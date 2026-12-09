@@ -19,6 +19,14 @@ report or address it came from.
   in decompiled code, so treat those values as approximations after a trap: the
   Toolbox may have destroyed them. The `macTrapWord` arguments preserve the values
   as they stood before the call.
+- `macTrapWord` is a synthetic userop with no memory effects, so the decompiler may
+  fold a load across a trap: a global read before a trap and a re-read after it can
+  collapse to one value even though the real trap may have written it (Toolbox
+  globals, low-memory globals, trap dispatch). Dataflow around traps is approximate
+  for memory as well as for D1/D2/A0/A1.
+- Non-returning traps (`_ExitToShell` 0xA9F4, `_Debugger` 0xA9FF, `_SysError` 0xA9C9)
+  are modelled as returning, so code after them is shown as reachable. Treat
+  anything after those three as unreachable in reality.
 
 ## Inferences
 

@@ -52,6 +52,21 @@ public class SmokeMacTrap extends GhidraScript {
         if (!c.contains("macTrapWord")) {
             throw new AssertionError("SMOKE FAIL: decompiled C lacks the macTrapWord trap call");
         }
+        // The fixture stores D0 to 0x2000 after the trap. The decompiler renders that
+        // address as _DAT_00002000 and may fold the store into the trap assignment.
+        int trapCall = c.indexOf("macTrapWord");
+        int lineStart = c.lastIndexOf('\n', trapCall) + 1;
+        int lineEnd = c.indexOf('\n', trapCall);
+        String trapLine = c.substring(lineStart, lineEnd < 0 ? c.length() : lineEnd);
+        boolean storeAfterCall = c.indexOf("_DAT_00002000", trapCall) >= 0
+                || c.indexOf("0x2000", trapCall) >= 0;
+        boolean storeFoldedIntoCall = trapLine.contains("_DAT_00002000")
+                || trapLine.contains("0x2000");
+        if (!storeAfterCall && !storeFoldedIntoCall) {
+            throw new AssertionError("SMOKE FAIL: decompiled C lost the post-trap store to 0x2000");
+        }
+        println("post-trap store to 0x2000 present"
+                + (storeFoldedIntoCall ? " (folded into the trap assignment)" : ""));
         println("SMOKE PASS: atrapm decompiled with macTrapWord call");
         decomp.dispose();
     }
