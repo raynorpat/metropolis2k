@@ -7,3 +7,10 @@ tools/bin/
 __pycache__/
 .pytest_cache/
 *.pyc
+# Game archives and Mac side-cars, should they ever appear outside work/
+*.sit
+*.sitx
+*.hqx
+*.sea
+SC2KDEMO.zip
+._*
