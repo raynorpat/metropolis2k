@@ -1,0 +1,267 @@
+=== A5 jump table (CODE 0) ===
+{
+  "above_a5": 2080,
+  "below_a5": 28782,
+  "jt_len": 2048,
+  "jt_off_from_a5": 32,
+  "n_entries": 256,
+  "per_segment": {
+    "1": 10,
+    "2": 42,
+    "3": 31,
+    "4": 8,
+    "5": 24,
+    "6": 32,
+    "7": 6,
+    "8": 6,
+    "9": 29,
+    "12": 30,
+    "13": 26,
+    "14": 10,
+    "15": 2
+  }
+}
+
+=== per-segment ===
+  CODE 1:   1214B  ~  408 insns    37 trap sites   18 distinct
+  CODE 2:  26274B  ~ 7600 insns   433 trap sites   93 distinct
+  CODE 3:  21738B  ~ 6322 insns   262 trap sites   54 distinct
+  CODE 4:  23562B  ~ 6455 insns   328 trap sites   40 distinct
+  CODE 5:  29350B  ~ 8675 insns   187 trap sites   22 distinct
+  CODE 6:  25126B  ~ 7223 insns   392 trap sites   68 distinct
+  CODE 7:  10736B  ~ 3131 insns   196 trap sites   57 distinct
+  CODE 8:  17828B  ~ 5270 insns   227 trap sites    2 distinct
+  CODE 9:  13910B  ~ 4266 insns   148 trap sites   46 distinct
+  CODE 12:  31876B  ~ 9679 insns   317 trap sites   45 distinct
+  CODE 13:  27082B  ~ 8384 insns    45 trap sites   18 distinct
+  CODE 14:  15864B  ~ 4661 insns    19 trap sites    3 distinct
+  CODE 15:   7304B  ~ 1769 insns   254 trap sites   56 distinct
+
+=== TRAP SET: 223 distinct, 2845 total sites ===
+   289x  $A861  Random
+   240x  $A9EB  FP68K
+   226x  $AB1D  QDExtensions
+   189x  $A893  MoveTo
+   123x  $A884  DrawString
+    79x  $AA14  RGBForeColor
+    77x  $A8A7  SetRect
+    64x  $A975  TickCount
+    60x  $A873  SetPort
+    50x  $A11E  NewPtr
+    47x  $A88C  StringWidth
+    46x  $A8AD  PtInRect
+    42x  $A8A8  OffsetRect
+    42x  $A880  SetPt
+    39x  $A029  HLock
+    35x  $A949  GetMenuHandle
+    34x  $A9A3  ReleaseResource
+    33x  $A888  TextFace
+    31x  $A9A0  GetResource
+    31x  $AA45  NewCWindow
+    31x  $A883  DrawChar
+    30x  $A972  GetMouse
+    28x  $A914  DisposeWindow
+    28x  $A891  LineTo
+    27x  $A973  StillDown
+    26x  $A01F  DisposePtr
+    26x  $A02E  BlockMove
+    24x  $A9BC  GetPicture
+    24x  $A8A3  EraseRect
+    23x  $A8F6  DrawPicture
+    22x  $A8EC  CopyBits
+    21x  $A871  GlobalToLocal
+    20x  $A874  GetPort
+    20x  $A8A5  FillRect
+    19x  $A945  CheckItem
+    18x  $A870  LocalToGlobal
+    17x  $A02A  HUnlock
+    17x  $A915  ShowWindow
+    16x  $A91D  SizeWindow
+    15x  $A9FF  Debugger
+    15x  $A922  BeginUpDate
+    15x  $A923  EndUpDate
+    14x  $A892  Line
+    12x  $A88A  TextSize
+    11x  $A9B4  SystemTask
+    11x  $A970  GetNextEvent
+    11x  $A900  GetFNum
+    11x  $A887  TextFont
+    10x  $A746  GetToolTrapAddress
+    10x  $A917  GetWRefCon
+    10x  $A8A9  InsetRect
+    10x  $A924  FrontWindow
+    10x  $A968  TrackControl
+     9x  $A916  HideWindow
+     9x  $A9CF  TESetText
+     8x  $A9D2  TENew
+     8x  $A9D3  TEUpdate
+     8x  $A9CD  TEDispose
+     8x  $A023  DisposeHandle
+     8x  $A89D  PenPat
+     8x  $A89E  PenNormal
+     8x  $A88D  CharWidth
+     8x  $A894  Move
+     8x  $A31E  NewPtrClear
+     8x  $A91F  SelectWindow
+     8x  $A91C  HiliteWindow
+     7x  $A91B  MoveWindow
+     7x  $A032  FlushEvents
+     7x  $AA15  RGBBackColor
+     7x  $A9D8  TEActivate
+     7x  $A800  SoundDispatch
+     7x  $AA46  GetNewCWindow
+     7x  $A918  SetWRefCon
+     6x  $A047  SetTrapAddress
+     6x  $A8AB  UnionRect
+     6x  $A8AA  SectRect
+     6x  $A01C  FreeMem
+     6x  $AA19  GetForeColor
+     6x  $A87B  ClipRect
+     6x  $A8A1  FrameRect
+     5x  $A93A  DisableItem
+     5x  $A937  DrawMenuBar
+     5x  $A939  EnableItem
+     5x  $A974  Button
+     5x  $A944  SetItmMark
+     5x  $A9D1  TESetSelect
+     4x  $A064  MoveHHi
+     4x  $A346  GetOSTrapAddress
+     4x  $A86B  LoWord
+     4x  $A95D  HiliteControl
+     4x  $A976  GetKeys
+     4x  $A89B  PenSize
+     4x  $A260  HFSDispatch
+     4x  $A122  NewHandle
+     4x  $A921  SendBehind
+     4x  $A909  CalcVis
+     4x  $A036  MoreMasters
+     3x  $A025  GetHandleSize
+     3x  $A146  GetTrapAddress
+     3x  $A86A  HiWord
+     3x  $A851  SetCursor
+     3x  $A9DD  TEScroll
+     3x  $AA2C  TestDeviceAttribute
+     3x  $A89C  PenMode
+     3x  $A8A2  PaintRect
+     3x  $A9DA  TEIdle
+     3x  $A9D4  TEClick
+     3x  $A9DC  TEKey
+     3x  $AA18  GetCTable
+     3x  $AA9A  AnimatePalette
+     3x  $A876  PortSize
+     3x  $A852  HideCursor
+     3x  $A853  ShowCursor
+     3x  $A8A4  InverRect
+     3x  $A8B4  FillRoundRect
+     3x  $A04A  HNoPurge
+     3x  $A99B  SetResLoad
+     3x  $AAA2  PaletteDispatch
+     2x  $A9F4  ExitToShell
+     2x  $A069  HGetState
+     2x  $A055  StripAddress
+     2x  $A92C  FindWindow
+     2x  $A959  MoveControl
+     2x  $A95C  SizeControl
+     2x  $A904  DrawGrowIcon
+     2x  $A969  DrawControls
+     2x  $A93B  GetMenuBar
+     2x  $A8EB  StdBits
+     2x  $A8D8  NewRgn
+     2x  $A889  TextMode
+     2x  $A963  SetControlValue
+     2x  $A925  DragWindow
+     2x  $A05D  SwapMMUMode
+     2x  $A86F  OpenPort
+     2x  $A875  SetPBits
+     2x  $A87D  ClosePort
+     2x  $AA7E  ?$AA7E
+     2x  $A660  FSDispatch
+     2x  $A198  HWPriv
+     2x  $A992  DetachResource
+     2x  $ABFF  DebugStr
+     2x  $A11A  GetZone
+     2x  $A01B  SetZone
+     2x  $AA2A  GetMainDevice
+     2x  $A954  NewControl
+     1x  $A9C9  SysError
+     1x  $A0BD  vCacheFlush
+     1x  $A83B  TrackBox
+     1x  $A9B3  SystemClick
+     1x  $A93D  MenuSelect
+     1x  $A91E  TrackGoAway
+     1x  $A93E  MenuKey
+     1x  $A9DF  TESetAlignment
+     1x  $A83D  TEDispatch
+     1x  $A8AE  EmptyRect
+     1x  $A946  GetMenuItemText
+     1x  $A9B6  OpenDeskAcc
+     1x  $A938  HiliteMenu
+     1x  $A936  DeleteMenu
+     1x  $A932  DisposeMenu
+     1x  $A9BF  GetRMenu
+     1x  $A935  InsertMenu
+     1x  $A933  AppendMenu
+     1x  $AA29  GetDeviceList
+     1x  $AA31  SetGDevice
+     1x  $AA2B  GetNextDevice
+     1x  $A898  GetPenState
+     1x  $A87A  GetClip
+     1x  $A879  SetClip
+     1x  $A899  SetPenState
+     1x  $A91A  SetWTitle
+     1x  $A96C  FindControl
+     1x  $A95A  GetControlReference
+     1x  $A8EF  ScrollRect
+     1x  $A9D9  TEDeactivate
+     1x  $A92D  CloseWindow
+     1x  $A8E2  EmptyRgn
+     1x  $A87E  AddPt
+     1x  $A928  InvalRect
+     1x  $A8CB  OpenPoly
+     1x  $A8CC  ClosePoly
+     1x  $A8C8  ErasePoly
+     1x  $A8C6  FramePoly
+     1x  $A8CD  KillPoly
+     1x  $A090  SysEnvirons
+     1x  $A207  HGetVInfo
+     1x  $A1AD  Gestalt
+     1x  $A88F  OSDispatch
+     1x  $A021  GetPtrSize
+     1x  $A060  FSDispatch
+     1x  $A000  Open
+     1x  $A001  Close
+     1x  $A002  Read
+     1x  $A003  Write
+     1x  $A014  GetVol
+     1x  $A044  SetFPos
+     1x  $A9EE  DECSTR68K
+     1x  $A9E1  HandToHand
+     1x  $A049  HPurge
+     1x  $A06A  HSetState
+     1x  $A51E  NewPtrSys
+     1x  $A033  VInstall
+     1x  $A034  VRemove
+     1x  $A9A5  SizeRsrc
+     1x  $A92B  GrowWindow
+     1x  $A83A  ZoomWindow
+     1x  $A063  MaxApplZone
+     1x  $A02D  SetApplLimit
+     1x  $A86E  InitGraf
+     1x  $A8FE  InitFonts
+     1x  $A912  InitWindows
+     1x  $A850  InitCursor
+     1x  $A930  InitMenus
+     1x  $A97B  InitDialogs
+     1x  $A9CC  TEInit
+     1x  $A9B9  GetCursor
+     1x  $A9C0  GetNewMBar
+     1x  $A93C  SetMenuBar
+     1x  $A94D  AppendResMenu
+     1x  $AA92  GetNewPalette
+     1x  $AA95  SetPalette
+     1x  $AAA0  Palette2CTab
+     1x  $A913  NewWindow
+
+  1 unnamed word(s) (likely embedded data, not traps): ?$AA7E
+
+wrote reports\trap_census_capstone.json

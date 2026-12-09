@@ -1,0 +1,1222 @@
+{
+  "jump_table": {
+    "above_a5": 2080,
+    "below_a5": 28782,
+    "jt_len": 2048,
+    "jt_off_from_a5": 32,
+    "n_entries": 256,
+    "per_segment": {
+      "1": 10,
+      "2": 42,
+      "3": 31,
+      "4": 8,
+      "5": 24,
+      "6": 32,
+      "7": 6,
+      "8": 6,
+      "9": 29,
+      "12": 30,
+      "13": 26,
+      "14": 10,
+      "15": 2
+    }
+  },
+  "per_segment": {
+    "1": {
+      "bytes": 1214,
+      "insns": 408,
+      "trap_sites": 37,
+      "distinct": 18
+    },
+    "2": {
+      "bytes": 26274,
+      "insns": 7600,
+      "trap_sites": 433,
+      "distinct": 93
+    },
+    "3": {
+      "bytes": 21738,
+      "insns": 6322,
+      "trap_sites": 262,
+      "distinct": 54
+    },
+    "4": {
+      "bytes": 23562,
+      "insns": 6455,
+      "trap_sites": 328,
+      "distinct": 40
+    },
+    "5": {
+      "bytes": 29350,
+      "insns": 8675,
+      "trap_sites": 187,
+      "distinct": 22
+    },
+    "6": {
+      "bytes": 25126,
+      "insns": 7223,
+      "trap_sites": 392,
+      "distinct": 68
+    },
+    "7": {
+      "bytes": 10736,
+      "insns": 3131,
+      "trap_sites": 196,
+      "distinct": 57
+    },
+    "8": {
+      "bytes": 17828,
+      "insns": 5270,
+      "trap_sites": 227,
+      "distinct": 2
+    },
+    "9": {
+      "bytes": 13910,
+      "insns": 4266,
+      "trap_sites": 148,
+      "distinct": 46
+    },
+    "12": {
+      "bytes": 31876,
+      "insns": 9679,
+      "trap_sites": 317,
+      "distinct": 45
+    },
+    "13": {
+      "bytes": 27082,
+      "insns": 8384,
+      "trap_sites": 45,
+      "distinct": 18
+    },
+    "14": {
+      "bytes": 15864,
+      "insns": 4661,
+      "trap_sites": 19,
+      "distinct": 3
+    },
+    "15": {
+      "bytes": 7304,
+      "insns": 1769,
+      "trap_sites": 254,
+      "distinct": 56
+    }
+  },
+  "coverage": null,
+  "traps": [
+    {
+      "word": "0xA861",
+      "name": "Random",
+      "count": 289
+    },
+    {
+      "word": "0xA9EB",
+      "name": "FP68K",
+      "count": 240
+    },
+    {
+      "word": "0xAB1D",
+      "name": "QDExtensions",
+      "count": 226
+    },
+    {
+      "word": "0xA893",
+      "name": "MoveTo",
+      "count": 189
+    },
+    {
+      "word": "0xA884",
+      "name": "DrawString",
+      "count": 123
+    },
+    {
+      "word": "0xAA14",
+      "name": "RGBForeColor",
+      "count": 79
+    },
+    {
+      "word": "0xA8A7",
+      "name": "SetRect",
+      "count": 77
+    },
+    {
+      "word": "0xA975",
+      "name": "TickCount",
+      "count": 64
+    },
+    {
+      "word": "0xA873",
+      "name": "SetPort",
+      "count": 60
+    },
+    {
+      "word": "0xA11E",
+      "name": "NewPtr",
+      "count": 50
+    },
+    {
+      "word": "0xA88C",
+      "name": "StringWidth",
+      "count": 47
+    },
+    {
+      "word": "0xA8AD",
+      "name": "PtInRect",
+      "count": 46
+    },
+    {
+      "word": "0xA8A8",
+      "name": "OffsetRect",
+      "count": 42
+    },
+    {
+      "word": "0xA880",
+      "name": "SetPt",
+      "count": 42
+    },
+    {
+      "word": "0xA029",
+      "name": "HLock",
+      "count": 39
+    },
+    {
+      "word": "0xA949",
+      "name": "GetMenuHandle",
+      "count": 35
+    },
+    {
+      "word": "0xA9A3",
+      "name": "ReleaseResource",
+      "count": 34
+    },
+    {
+      "word": "0xA888",
+      "name": "TextFace",
+      "count": 33
+    },
+    {
+      "word": "0xA9A0",
+      "name": "GetResource",
+      "count": 31
+    },
+    {
+      "word": "0xAA45",
+      "name": "NewCWindow",
+      "count": 31
+    },
+    {
+      "word": "0xA883",
+      "name": "DrawChar",
+      "count": 31
+    },
+    {
+      "word": "0xA972",
+      "name": "GetMouse",
+      "count": 30
+    },
+    {
+      "word": "0xA914",
+      "name": "DisposeWindow",
+      "count": 28
+    },
+    {
+      "word": "0xA891",
+      "name": "LineTo",
+      "count": 28
+    },
+    {
+      "word": "0xA973",
+      "name": "StillDown",
+      "count": 27
+    },
+    {
+      "word": "0xA01F",
+      "name": "DisposePtr",
+      "count": 26
+    },
+    {
+      "word": "0xA02E",
+      "name": "BlockMove",
+      "count": 26
+    },
+    {
+      "word": "0xA9BC",
+      "name": "GetPicture",
+      "count": 24
+    },
+    {
+      "word": "0xA8A3",
+      "name": "EraseRect",
+      "count": 24
+    },
+    {
+      "word": "0xA8F6",
+      "name": "DrawPicture",
+      "count": 23
+    },
+    {
+      "word": "0xA8EC",
+      "name": "CopyBits",
+      "count": 22
+    },
+    {
+      "word": "0xA871",
+      "name": "GlobalToLocal",
+      "count": 21
+    },
+    {
+      "word": "0xA874",
+      "name": "GetPort",
+      "count": 20
+    },
+    {
+      "word": "0xA8A5",
+      "name": "FillRect",
+      "count": 20
+    },
+    {
+      "word": "0xA945",
+      "name": "CheckItem",
+      "count": 19
+    },
+    {
+      "word": "0xA870",
+      "name": "LocalToGlobal",
+      "count": 18
+    },
+    {
+      "word": "0xA02A",
+      "name": "HUnlock",
+      "count": 17
+    },
+    {
+      "word": "0xA915",
+      "name": "ShowWindow",
+      "count": 17
+    },
+    {
+      "word": "0xA91D",
+      "name": "SizeWindow",
+      "count": 16
+    },
+    {
+      "word": "0xA9FF",
+      "name": "Debugger",
+      "count": 15
+    },
+    {
+      "word": "0xA922",
+      "name": "BeginUpDate",
+      "count": 15
+    },
+    {
+      "word": "0xA923",
+      "name": "EndUpDate",
+      "count": 15
+    },
+    {
+      "word": "0xA892",
+      "name": "Line",
+      "count": 14
+    },
+    {
+      "word": "0xA88A",
+      "name": "TextSize",
+      "count": 12
+    },
+    {
+      "word": "0xA9B4",
+      "name": "SystemTask",
+      "count": 11
+    },
+    {
+      "word": "0xA970",
+      "name": "GetNextEvent",
+      "count": 11
+    },
+    {
+      "word": "0xA900",
+      "name": "GetFNum",
+      "count": 11
+    },
+    {
+      "word": "0xA887",
+      "name": "TextFont",
+      "count": 11
+    },
+    {
+      "word": "0xA746",
+      "name": "GetToolTrapAddress",
+      "count": 10
+    },
+    {
+      "word": "0xA917",
+      "name": "GetWRefCon",
+      "count": 10
+    },
+    {
+      "word": "0xA8A9",
+      "name": "InsetRect",
+      "count": 10
+    },
+    {
+      "word": "0xA924",
+      "name": "FrontWindow",
+      "count": 10
+    },
+    {
+      "word": "0xA968",
+      "name": "TrackControl",
+      "count": 10
+    },
+    {
+      "word": "0xA916",
+      "name": "HideWindow",
+      "count": 9
+    },
+    {
+      "word": "0xA9CF",
+      "name": "TESetText",
+      "count": 9
+    },
+    {
+      "word": "0xA9D2",
+      "name": "TENew",
+      "count": 8
+    },
+    {
+      "word": "0xA9D3",
+      "name": "TEUpdate",
+      "count": 8
+    },
+    {
+      "word": "0xA9CD",
+      "name": "TEDispose",
+      "count": 8
+    },
+    {
+      "word": "0xA023",
+      "name": "DisposeHandle",
+      "count": 8
+    },
+    {
+      "word": "0xA89D",
+      "name": "PenPat",
+      "count": 8
+    },
+    {
+      "word": "0xA89E",
+      "name": "PenNormal",
+      "count": 8
+    },
+    {
+      "word": "0xA88D",
+      "name": "CharWidth",
+      "count": 8
+    },
+    {
+      "word": "0xA894",
+      "name": "Move",
+      "count": 8
+    },
+    {
+      "word": "0xA31E",
+      "name": "NewPtrClear",
+      "count": 8
+    },
+    {
+      "word": "0xA91F",
+      "name": "SelectWindow",
+      "count": 8
+    },
+    {
+      "word": "0xA91C",
+      "name": "HiliteWindow",
+      "count": 8
+    },
+    {
+      "word": "0xA91B",
+      "name": "MoveWindow",
+      "count": 7
+    },
+    {
+      "word": "0xA032",
+      "name": "FlushEvents",
+      "count": 7
+    },
+    {
+      "word": "0xAA15",
+      "name": "RGBBackColor",
+      "count": 7
+    },
+    {
+      "word": "0xA9D8",
+      "name": "TEActivate",
+      "count": 7
+    },
+    {
+      "word": "0xA800",
+      "name": "SoundDispatch",
+      "count": 7
+    },
+    {
+      "word": "0xAA46",
+      "name": "GetNewCWindow",
+      "count": 7
+    },
+    {
+      "word": "0xA918",
+      "name": "SetWRefCon",
+      "count": 7
+    },
+    {
+      "word": "0xA047",
+      "name": "SetTrapAddress",
+      "count": 6
+    },
+    {
+      "word": "0xA8AB",
+      "name": "UnionRect",
+      "count": 6
+    },
+    {
+      "word": "0xA8AA",
+      "name": "SectRect",
+      "count": 6
+    },
+    {
+      "word": "0xA01C",
+      "name": "FreeMem",
+      "count": 6
+    },
+    {
+      "word": "0xAA19",
+      "name": "GetForeColor",
+      "count": 6
+    },
+    {
+      "word": "0xA87B",
+      "name": "ClipRect",
+      "count": 6
+    },
+    {
+      "word": "0xA8A1",
+      "name": "FrameRect",
+      "count": 6
+    },
+    {
+      "word": "0xA93A",
+      "name": "DisableItem",
+      "count": 5
+    },
+    {
+      "word": "0xA937",
+      "name": "DrawMenuBar",
+      "count": 5
+    },
+    {
+      "word": "0xA939",
+      "name": "EnableItem",
+      "count": 5
+    },
+    {
+      "word": "0xA974",
+      "name": "Button",
+      "count": 5
+    },
+    {
+      "word": "0xA944",
+      "name": "SetItmMark",
+      "count": 5
+    },
+    {
+      "word": "0xA9D1",
+      "name": "TESetSelect",
+      "count": 5
+    },
+    {
+      "word": "0xA064",
+      "name": "MoveHHi",
+      "count": 4
+    },
+    {
+      "word": "0xA346",
+      "name": "GetOSTrapAddress",
+      "count": 4
+    },
+    {
+      "word": "0xA86B",
+      "name": "LoWord",
+      "count": 4
+    },
+    {
+      "word": "0xA95D",
+      "name": "HiliteControl",
+      "count": 4
+    },
+    {
+      "word": "0xA976",
+      "name": "GetKeys",
+      "count": 4
+    },
+    {
+      "word": "0xA89B",
+      "name": "PenSize",
+      "count": 4
+    },
+    {
+      "word": "0xA260",
+      "name": "HFSDispatch",
+      "count": 4
+    },
+    {
+      "word": "0xA122",
+      "name": "NewHandle",
+      "count": 4
+    },
+    {
+      "word": "0xA921",
+      "name": "SendBehind",
+      "count": 4
+    },
+    {
+      "word": "0xA909",
+      "name": "CalcVis",
+      "count": 4
+    },
+    {
+      "word": "0xA036",
+      "name": "MoreMasters",
+      "count": 4
+    },
+    {
+      "word": "0xA025",
+      "name": "GetHandleSize",
+      "count": 3
+    },
+    {
+      "word": "0xA146",
+      "name": "GetTrapAddress",
+      "count": 3
+    },
+    {
+      "word": "0xA86A",
+      "name": "HiWord",
+      "count": 3
+    },
+    {
+      "word": "0xA851",
+      "name": "SetCursor",
+      "count": 3
+    },
+    {
+      "word": "0xA9DD",
+      "name": "TEScroll",
+      "count": 3
+    },
+    {
+      "word": "0xAA2C",
+      "name": "TestDeviceAttribute",
+      "count": 3
+    },
+    {
+      "word": "0xA89C",
+      "name": "PenMode",
+      "count": 3
+    },
+    {
+      "word": "0xA8A2",
+      "name": "PaintRect",
+      "count": 3
+    },
+    {
+      "word": "0xA9DA",
+      "name": "TEIdle",
+      "count": 3
+    },
+    {
+      "word": "0xA9D4",
+      "name": "TEClick",
+      "count": 3
+    },
+    {
+      "word": "0xA9DC",
+      "name": "TEKey",
+      "count": 3
+    },
+    {
+      "word": "0xAA18",
+      "name": "GetCTable",
+      "count": 3
+    },
+    {
+      "word": "0xAA9A",
+      "name": "AnimatePalette",
+      "count": 3
+    },
+    {
+      "word": "0xA876",
+      "name": "PortSize",
+      "count": 3
+    },
+    {
+      "word": "0xA852",
+      "name": "HideCursor",
+      "count": 3
+    },
+    {
+      "word": "0xA853",
+      "name": "ShowCursor",
+      "count": 3
+    },
+    {
+      "word": "0xA8A4",
+      "name": "InverRect",
+      "count": 3
+    },
+    {
+      "word": "0xA8B4",
+      "name": "FillRoundRect",
+      "count": 3
+    },
+    {
+      "word": "0xA04A",
+      "name": "HNoPurge",
+      "count": 3
+    },
+    {
+      "word": "0xA99B",
+      "name": "SetResLoad",
+      "count": 3
+    },
+    {
+      "word": "0xAAA2",
+      "name": "PaletteDispatch",
+      "count": 3
+    },
+    {
+      "word": "0xA9F4",
+      "name": "ExitToShell",
+      "count": 2
+    },
+    {
+      "word": "0xA069",
+      "name": "HGetState",
+      "count": 2
+    },
+    {
+      "word": "0xA055",
+      "name": "StripAddress",
+      "count": 2
+    },
+    {
+      "word": "0xA92C",
+      "name": "FindWindow",
+      "count": 2
+    },
+    {
+      "word": "0xA959",
+      "name": "MoveControl",
+      "count": 2
+    },
+    {
+      "word": "0xA95C",
+      "name": "SizeControl",
+      "count": 2
+    },
+    {
+      "word": "0xA904",
+      "name": "DrawGrowIcon",
+      "count": 2
+    },
+    {
+      "word": "0xA969",
+      "name": "DrawControls",
+      "count": 2
+    },
+    {
+      "word": "0xA93B",
+      "name": "GetMenuBar",
+      "count": 2
+    },
+    {
+      "word": "0xA8EB",
+      "name": "StdBits",
+      "count": 2
+    },
+    {
+      "word": "0xA8D8",
+      "name": "NewRgn",
+      "count": 2
+    },
+    {
+      "word": "0xA889",
+      "name": "TextMode",
+      "count": 2
+    },
+    {
+      "word": "0xA963",
+      "name": "SetControlValue",
+      "count": 2
+    },
+    {
+      "word": "0xA925",
+      "name": "DragWindow",
+      "count": 2
+    },
+    {
+      "word": "0xA05D",
+      "name": "SwapMMUMode",
+      "count": 2
+    },
+    {
+      "word": "0xA86F",
+      "name": "OpenPort",
+      "count": 2
+    },
+    {
+      "word": "0xA875",
+      "name": "SetPBits",
+      "count": 2
+    },
+    {
+      "word": "0xA87D",
+      "name": "ClosePort",
+      "count": 2
+    },
+    {
+      "word": "0xAA7E",
+      "name": null,
+      "count": 2
+    },
+    {
+      "word": "0xA660",
+      "name": "FSDispatch",
+      "count": 2
+    },
+    {
+      "word": "0xA198",
+      "name": "HWPriv",
+      "count": 2
+    },
+    {
+      "word": "0xA992",
+      "name": "DetachResource",
+      "count": 2
+    },
+    {
+      "word": "0xABFF",
+      "name": "DebugStr",
+      "count": 2
+    },
+    {
+      "word": "0xA11A",
+      "name": "GetZone",
+      "count": 2
+    },
+    {
+      "word": "0xA01B",
+      "name": "SetZone",
+      "count": 2
+    },
+    {
+      "word": "0xAA2A",
+      "name": "GetMainDevice",
+      "count": 2
+    },
+    {
+      "word": "0xA954",
+      "name": "NewControl",
+      "count": 2
+    },
+    {
+      "word": "0xA9C9",
+      "name": "SysError",
+      "count": 1
+    },
+    {
+      "word": "0xA0BD",
+      "name": "vCacheFlush",
+      "count": 1
+    },
+    {
+      "word": "0xA83B",
+      "name": "TrackBox",
+      "count": 1
+    },
+    {
+      "word": "0xA9B3",
+      "name": "SystemClick",
+      "count": 1
+    },
+    {
+      "word": "0xA93D",
+      "name": "MenuSelect",
+      "count": 1
+    },
+    {
+      "word": "0xA91E",
+      "name": "TrackGoAway",
+      "count": 1
+    },
+    {
+      "word": "0xA93E",
+      "name": "MenuKey",
+      "count": 1
+    },
+    {
+      "word": "0xA9DF",
+      "name": "TESetAlignment",
+      "count": 1
+    },
+    {
+      "word": "0xA83D",
+      "name": "TEDispatch",
+      "count": 1
+    },
+    {
+      "word": "0xA8AE",
+      "name": "EmptyRect",
+      "count": 1
+    },
+    {
+      "word": "0xA946",
+      "name": "GetMenuItemText",
+      "count": 1
+    },
+    {
+      "word": "0xA9B6",
+      "name": "OpenDeskAcc",
+      "count": 1
+    },
+    {
+      "word": "0xA938",
+      "name": "HiliteMenu",
+      "count": 1
+    },
+    {
+      "word": "0xA936",
+      "name": "DeleteMenu",
+      "count": 1
+    },
+    {
+      "word": "0xA932",
+      "name": "DisposeMenu",
+      "count": 1
+    },
+    {
+      "word": "0xA9BF",
+      "name": "GetRMenu",
+      "count": 1
+    },
+    {
+      "word": "0xA935",
+      "name": "InsertMenu",
+      "count": 1
+    },
+    {
+      "word": "0xA933",
+      "name": "AppendMenu",
+      "count": 1
+    },
+    {
+      "word": "0xAA29",
+      "name": "GetDeviceList",
+      "count": 1
+    },
+    {
+      "word": "0xAA31",
+      "name": "SetGDevice",
+      "count": 1
+    },
+    {
+      "word": "0xAA2B",
+      "name": "GetNextDevice",
+      "count": 1
+    },
+    {
+      "word": "0xA898",
+      "name": "GetPenState",
+      "count": 1
+    },
+    {
+      "word": "0xA87A",
+      "name": "GetClip",
+      "count": 1
+    },
+    {
+      "word": "0xA879",
+      "name": "SetClip",
+      "count": 1
+    },
+    {
+      "word": "0xA899",
+      "name": "SetPenState",
+      "count": 1
+    },
+    {
+      "word": "0xA91A",
+      "name": "SetWTitle",
+      "count": 1
+    },
+    {
+      "word": "0xA96C",
+      "name": "FindControl",
+      "count": 1
+    },
+    {
+      "word": "0xA95A",
+      "name": "GetControlReference",
+      "count": 1
+    },
+    {
+      "word": "0xA8EF",
+      "name": "ScrollRect",
+      "count": 1
+    },
+    {
+      "word": "0xA9D9",
+      "name": "TEDeactivate",
+      "count": 1
+    },
+    {
+      "word": "0xA92D",
+      "name": "CloseWindow",
+      "count": 1
+    },
+    {
+      "word": "0xA8E2",
+      "name": "EmptyRgn",
+      "count": 1
+    },
+    {
+      "word": "0xA87E",
+      "name": "AddPt",
+      "count": 1
+    },
+    {
+      "word": "0xA928",
+      "name": "InvalRect",
+      "count": 1
+    },
+    {
+      "word": "0xA8CB",
+      "name": "OpenPoly",
+      "count": 1
+    },
+    {
+      "word": "0xA8CC",
+      "name": "ClosePoly",
+      "count": 1
+    },
+    {
+      "word": "0xA8C8",
+      "name": "ErasePoly",
+      "count": 1
+    },
+    {
+      "word": "0xA8C6",
+      "name": "FramePoly",
+      "count": 1
+    },
+    {
+      "word": "0xA8CD",
+      "name": "KillPoly",
+      "count": 1
+    },
+    {
+      "word": "0xA090",
+      "name": "SysEnvirons",
+      "count": 1
+    },
+    {
+      "word": "0xA207",
+      "name": "HGetVInfo",
+      "count": 1
+    },
+    {
+      "word": "0xA1AD",
+      "name": "Gestalt",
+      "count": 1
+    },
+    {
+      "word": "0xA88F",
+      "name": "OSDispatch",
+      "count": 1
+    },
+    {
+      "word": "0xA021",
+      "name": "GetPtrSize",
+      "count": 1
+    },
+    {
+      "word": "0xA060",
+      "name": "FSDispatch",
+      "count": 1
+    },
+    {
+      "word": "0xA000",
+      "name": "Open",
+      "count": 1
+    },
+    {
+      "word": "0xA001",
+      "name": "Close",
+      "count": 1
+    },
+    {
+      "word": "0xA002",
+      "name": "Read",
+      "count": 1
+    },
+    {
+      "word": "0xA003",
+      "name": "Write",
+      "count": 1
+    },
+    {
+      "word": "0xA014",
+      "name": "GetVol",
+      "count": 1
+    },
+    {
+      "word": "0xA044",
+      "name": "SetFPos",
+      "count": 1
+    },
+    {
+      "word": "0xA9EE",
+      "name": "DECSTR68K",
+      "count": 1
+    },
+    {
+      "word": "0xA9E1",
+      "name": "HandToHand",
+      "count": 1
+    },
+    {
+      "word": "0xA049",
+      "name": "HPurge",
+      "count": 1
+    },
+    {
+      "word": "0xA06A",
+      "name": "HSetState",
+      "count": 1
+    },
+    {
+      "word": "0xA51E",
+      "name": "NewPtrSys",
+      "count": 1
+    },
+    {
+      "word": "0xA033",
+      "name": "VInstall",
+      "count": 1
+    },
+    {
+      "word": "0xA034",
+      "name": "VRemove",
+      "count": 1
+    },
+    {
+      "word": "0xA9A5",
+      "name": "SizeRsrc",
+      "count": 1
+    },
+    {
+      "word": "0xA92B",
+      "name": "GrowWindow",
+      "count": 1
+    },
+    {
+      "word": "0xA83A",
+      "name": "ZoomWindow",
+      "count": 1
+    },
+    {
+      "word": "0xA063",
+      "name": "MaxApplZone",
+      "count": 1
+    },
+    {
+      "word": "0xA02D",
+      "name": "SetApplLimit",
+      "count": 1
+    },
+    {
+      "word": "0xA86E",
+      "name": "InitGraf",
+      "count": 1
+    },
+    {
+      "word": "0xA8FE",
+      "name": "InitFonts",
+      "count": 1
+    },
+    {
+      "word": "0xA912",
+      "name": "InitWindows",
+      "count": 1
+    },
+    {
+      "word": "0xA850",
+      "name": "InitCursor",
+      "count": 1
+    },
+    {
+      "word": "0xA930",
+      "name": "InitMenus",
+      "count": 1
+    },
+    {
+      "word": "0xA97B",
+      "name": "InitDialogs",
+      "count": 1
+    },
+    {
+      "word": "0xA9CC",
+      "name": "TEInit",
+      "count": 1
+    },
+    {
+      "word": "0xA9B9",
+      "name": "GetCursor",
+      "count": 1
+    },
+    {
+      "word": "0xA9C0",
+      "name": "GetNewMBar",
+      "count": 1
+    },
+    {
+      "word": "0xA93C",
+      "name": "SetMenuBar",
+      "count": 1
+    },
+    {
+      "word": "0xA94D",
+      "name": "AppendResMenu",
+      "count": 1
+    },
+    {
+      "word": "0xAA92",
+      "name": "GetNewPalette",
+      "count": 1
+    },
+    {
+      "word": "0xAA95",
+      "name": "SetPalette",
+      "count": 1
+    },
+    {
+      "word": "0xAAA0",
+      "name": "Palette2CTab",
+      "count": 1
+    },
+    {
+      "word": "0xA913",
+      "name": "NewWindow",
+      "count": 1
+    }
+  ]
+}
