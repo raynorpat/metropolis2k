@@ -10,6 +10,7 @@
 | Tool | Version | Install path | Local modification |
 |---|---|---|---|
 | Ghidra | 12.1.2 | `D:\ghidra` | Carries the local `patches/mactrap.patch` (MacTrap language); see `patches/README.md` |
+| capstone | 5.0.6 | Python 3.13 site-packages (`pip install capstone==5.0.6`) | None; imported by the vendored macrecomp scanner and `tools/trap_census.py` |
 
 ## Vendored sources
 

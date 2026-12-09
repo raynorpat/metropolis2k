@@ -137,16 +137,30 @@ The 20 targets that do not begin with `4E56` or `48E7`:
 The `FORM` at `0x1435aa` is the instruction immediate `2D 7C` + `FORM`, not a
 string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
 
-- Trap census cross-check. The vendored Capstone scanner
-  (`tools/vendor/scan_traps.py`) independently finds 256 A5 jump-table entries,
-  matching Task 6 exactly, and reproduces its per-segment entry distribution. It
-  reports 223 distinct trap words over 2,845 sites (7.8% unique), below the 40%
-  "looks like data" threshold. CODE 8 is the exception: 227 trap sites over only
-  2 distinct words, the classic signature of embedded data misread as A-line
-  opcodes inside a code segment; because the overall ratio is healthy, this is a
-  per-segment caution for Task 8, not evidence of packing. One word, `$AA7E`
-  (2 sites), is unnamed in `traps.json` and stays unclassified. Evidence:
-  `reports/trap_census_capstone.json`, `reports/trap_census_capstone.txt`.
+- Trap census cross-check. The Capstone wrapper (`tools/trap_census.py`,
+  reusing the vendored macrecomp scanner) independently finds 256 A5
+  jump-table entries, matching Task 6 exactly, and reproduces its per-segment
+  entry distribution. It reports 223 distinct trap words over 2,845 sites
+  (7.8% unique), below the scanner's 10-20% typical range and far below its
+  40% "looks like data" gate. That gate has a 50-site floor, so it cannot
+  certify individual segments: CODE 1 is 48.6% unique (18/37) and CODE 13 is
+  40.0% (18/45), yet neither triggers it. The stronger positive evidence is
+  the named-trap surface: 222 of 223 words carry a Toolbox name (2,843 of
+  2,845 sites). Evidence: `reports/trap_census_capstone.json`,
+  `reports/trap_census_capstone.txt`.
+- CODE 8 is SANE/QuickDraw helper code, not embedded data. Its two trap words
+  are exactly what a float-heavy segment produces. All 170 `0xA9EB` sites are
+  the SANE call sequence `3F 3C <opword> A9 EB` (`move.w #opword,-(sp);
+  _FP68K`), with 24 distinct opwords, all below `0x4000`; all 57 `0xA861`
+  sites are `42 67 A8 61` (`clr.w -(a7); _Random`). Every floating-point
+  operation funnels through `_FP68K`, and the segment's QuickDraw work adds
+  `_Random`, so two distinct words is the expected profile; Task 8 must not
+  distrust CODE 8 on that basis. The one unnamed word, `0xAA7E (null name)`
+  (2 sites), is not a trap at all: both counted sites are the displacement
+  word of `3F FD AA 7E` (`move.w (d16,PC),-(sp)`) in CODE 7, an operand the
+  scanner failed to consume. Evidence: `reports/trap_census_capstone.json`,
+  `reports/trap_census_capstone.txt`, byte scans of
+  `work/rsrc/app/CODE_8.bin` and `work/rsrc/app/CODE_7.bin`.
 
 ## Inferences
 

@@ -3,11 +3,16 @@
 Three files are copied verbatim from [sp00nznet/macrecomp](https://github.com/sp00nznet/macrecomp)
 at commit `3776a714aa99402038a169a05ed6cad6021c55ed`, retrieved on 2026-12-08:
 
-| File | Upstream path | SHA-256 |
+| File | Upstream path | SHA-256 (LF bytes) |
 |---|---|---|
-| `traps.json` | `tools/traps.json` | `935D217FBDEB3003AD2B2BE873B9D5BB6E91EDFC6F02343A668DCE37A567DDA4` |
-| `scan_traps.py` | `tools/scan_traps.py` | `5C3491EF8E8F70E5A11E2D1345823304C830715854F3391466608765F4B62189` |
-| `TRAPS_LICENSE.txt` | `LICENSE` | `969C26F4E5DA359FEA84127DFECD3057729CFED75211FB324BDB42AF6C087614` |
+| `traps.json` | `tools/traps.json` | `8D830A2B52703D1F3212B29249BBB39637F052AB90C77DF3AF515740DD34B5FC` |
+| `scan_traps.py` | `tools/scan_traps.py` | `E6916985504B67BFA9FD94BE9E4DB02B9E1FC198BA9CA8F27210FB05F530F432` |
+| `TRAPS_LICENSE.txt` | `LICENSE` | `DE6601CEA3A6BF2D821B6B89F59B9D6E719CC017E530BCB4BBE2FCF7306E6DDA` |
+
+The hashes are computed over LF bytes, which is what the committed blobs and
+upstream at this commit contain. A CRLF working-tree copy hashes differently.
+`tools/trap_census.py` is project code that loads `scan_traps.py`; it is not
+vendored and is not covered by this table.
 
 License: MIT, Copyright (c) 2026 sp00nz. The full text as shipped upstream is in
 `TRAPS_LICENSE.txt`; it covers all three files.
