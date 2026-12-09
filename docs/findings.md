@@ -980,6 +980,39 @@ Remaining gaps: the second `CompGame` at `0x1438c8`, the empty save paths, and
 deeper sound internals such as `0x1916ce`, `0x191900`/`0x191934`, `0x192dc4`,
 `0x192f7a` and `0x193008`, which need per-call evidence before naming.
 
+## End form
+
+**Decision:** the end form for this engagement is the **annotated
+decompilation**: the flat-image pipeline, the MacTrap Ghidra language, the
+100-function ledger, and the exported C under `work/decomp` (not committed). A
+source port or mechanical lift is explicitly **deferred**, not started.
+
+**Rationale:** the decompiler output is usable and trap-preserving; the
+100-name ledger already covers the event/menu/dialog, start-up/window,
+simulation/terrain, tile editing, file loading, thing update/draw, map zoom, and
+sound layers; the runtime run validates the hot paths; the 16 decompiler
+failures and duplicate-slot gaps are known and bounded.
+
+**Coverage numbers:** 874 exported functions, 16 failures, 100 ledger rows
+(86 confirmed / 14 hypothesis), 105 tests, 17,220 runtime dispatches mapped
+17,038/17,220.
+
+**What a port would need:** a Toolbox substitute layer (QuickDraw,
+Window/Menu/Dialog, Resource Manager, Sound, File Manager) or a static
+recompilation approach; `tools/cityfile.py` and the ledger provide the data and
+function map; the 16 failed exports and duplicate-slot functions must be
+resolved first.
+
+**Next steps if work resumes:** name the remaining duplicate slots and deeper
+sound internals, resolve the 16 failures, and continue the ledger in module
+order.
+
+**Known gaps:** sound is barely exercised at runtime; the duplicate `CompGame`
+at `0x1438c8` remains unnamed; the save paths (`SaveDial`/`SaveGame`) are empty;
+16 decompiler failures remain; and the 238 A4 CREL entries plus 597 DREL words
+are unapplied by design because the flat image has no A4 pool or `DATA_0`
+image.
+
 ## Inferences
 - The epilogue name slot is a whole-binary convention, not only CODE 4. The
   decode-driven scanner (`tools/name_slots.py`, `reports/name_slots.tsv`) finds
