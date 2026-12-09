@@ -1,3 +1,8 @@
+# Resource inventory of the single APPL fork (448 resources, 35 types).
+# classification: standard = documented Mac resource type; custom = other four-character type.
+# sample_ids: all IDs when a type has at most 16 resources, otherwise the first and last eight, comma separated.
+# Rows sort by total_size descending, then type; sizes are declared data sizes from the resource map.
+# first_bytes: first 8 bytes (or all bytes when shorter; space-separated lowercase hex) of the largest resource of that type.
 type	count	total_size	min_id	max_id	sample_ids	largest_id	largest_size	first_bytes	classification
 SPRT	3	777032	128	130	128,129,130	129	512176	01 d7 04 e8 00 00 12 68	custom
 PICT	65	592472	128	712	128,129,130,131,132,200,201,202,705,706,707,708,709,710,711,712	130	181564	c5 3c 00 00 00 00 01 cc	standard

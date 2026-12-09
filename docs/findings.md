@@ -474,8 +474,10 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   area, 1,792 bytes of per-resource length words and 8,438 bytes of resource-map
   and name tables. `reports/resource_types.tsv` is the full per-type table,
   sorted by `total_size`, and `python tools/rsrc_survey.py` regenerates it byte
-  for byte (LF, trailing newline). Of the 35 types, 30 are documented Mac types
-  and 5 are custom; the custom types hold 11 resources and 997,999 bytes:
+  for byte (LF, trailing newline). A `#` preamble in the table states the
+  classification, `sample_ids`, sort and size conventions. Of the 35 types,
+  30 are documented Mac types and 5 are custom; the custom types hold 11
+  resources and 997,999 bytes:
 
   | custom type | count | total_size | IDs |
   | --- | ---: | ---: | --- |
@@ -499,8 +501,8 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
 
   | Mac type | DOS candidate | Evidence | confidence |
   | --- | --- | --- | --- |
-  | `SPRT` | `LARGE.HED`+`LARGE.DAT`, `SMALL.HED`+`SMALL.DAT`, `OTHER.HED`+`OTHER.DAT` | Same sprite-bank role and format. Each Mac `SPRT` starts with a 16-bit shape count (471, 857, 50 for IDs 129, 128, 130) followed by 10-byte records `(shape id:2, data offset:4, width:2, height:2)`; the first data offset equals `2 + 10*count` for 128 and 129 (`0x217c`, `0x1268`). Each DOS `HED` is 12,000 B = 1,500 x 8-byte offset records paired with a DAT pixel blob, and the size ranking agrees: Mac 512,176 > 215,252 > 49,604 and DOS `LARGE.DAT` 475,565 > `SMALL.DAT` 186,174 > `OTHER.DAT` 45,629. Counts, record width (10 vs 8) and bytes differ, and only one incidental 10-byte run is shared, so this is a role/format pairing, not equality. Evidence: `work/rsrc/app/SPRT_*.bin`, `work/dos_files/LARGE.HED`, `SMALL.HED`, `OTHER.HED`, `reports/dos_dat_index.tsv`, `reports/shared_strings.tsv` | medium |
-  | `STRS` | `SC2000.EXE` message pool | Same messages. 294 of the 397 exact DOS/Mac printable-run matches occur in `STRS_0.bin` (247 rows have `STRS_0.bin` as their first holder), including `Reticulating Splines` and `Citizens Demand Police`. `STRS` is Pascal-string packed (first string `Version266.b100`), whereas the DOS copies are NUL-terminated runs in the EXE, so the match is content equality, not file equality. Evidence: `reports/shared_strings.tsv`, `reports/common_strings.txt`, bytes of `work/dos/SC2000.EXE` | high |
+  | `SPRT` | `LARGE.HED`+`LARGE.DAT`, `SMALL.HED`+`SMALL.DAT`, `OTHER.HED`+`OTHER.DAT` | Same sprite-bank role and format. Each Mac `SPRT` starts with a 16-bit shape count (471, 857, 50 for IDs 129, 128, 130) followed by 10-byte records `(shape id:2, data offset:4, width:2, height:2)`; the first data offset equals `2 + 10*count` for 128 and 129 (`0x217c`, `0x1268`). Each DOS `HED` is 12,000 B = 1,500 x 8-byte offset records paired with a DAT pixel blob, and the size ranking agrees: Mac 512,176 > 215,252 > 49,604 and DOS `LARGE.DAT` 475,565 > `SMALL.DAT` 186,174 > `OTHER.DAT` 45,629. Counts, record width (10 vs 8) and bytes differ; comparing the payloads as aligned 10-byte windows leaves exactly one shared window, the `ff ff ff ff ff ff ff ff ff ff` sentinel. The many other aligned windows are common repeated pixel values, not evidence of shared structure, so this is a role/format pairing, not equality. Evidence: `work/rsrc/app/SPRT_*.bin`, `work/dos_files/LARGE.HED`, `SMALL.HED`, `OTHER.HED`, `reports/dos_dat_index.tsv`, `reports/shared_strings.tsv` | medium |
+  | `STRS` | `SC2000.EXE` message pool | Same messages. 294 of the 397 exact DOS/Mac printable-run matches occur in `STRS_0.bin` (247 rows have `STRS_0.bin` as their first holder), including `Reticulating Splines` and `Citizens Demand Police`. `STRS` begins with two `00` bytes before the first length byte and some entries carry a trailing `00`, so it is approximately Pascal-string packed (first string `Version266.b100`); the DOS copies are NUL-terminated runs in the EXE, so the match is content equality, not file equality. Evidence: `reports/shared_strings.tsv`, `reports/common_strings.txt`, bytes of `work/dos/SC2000.EXE` | high |
   | `DATA` | none (partial `SC2000.EXE`) | Mac-only container. The start-up loader gets `ZERO` 0 at `0x11010a` and `DATA` 0 at `0x110118` and copies words from `DATA`; `0x17005c`, `0x170076` and `0x170090` load `DATA` 1000-1002, and `0x1703f0` loads `DATA` 1003. `DATA 1003` is a 182,297-byte tokenised newspaper-text database (3,297 printable runs, e.g. `-A spokesperson for the *`); `DATA 0` holds error/message tables. 118 exact runs from `DATA 0` and 12 token words from `DATA 1003` also occur in the DOS executable, but no DOS file carries either table. Evidence: `work/ghidra/sc2k_68k.bin` at the cited addresses, bytes of `work/rsrc/app/DATA_*.bin`, `reports/shared_strings.tsv` | unknown |
   | `ZERO` | none | Mac start-up data, not a DOS asset: 2,650 bytes, 84% zero bytes, loaded beside `DATA` 0 by the same `0x11010a`/`0x110118` loader. The type name and use fit an initialised/zero data segment. Evidence: `work/rsrc/app/ZERO_0.bin`, `work/ghidra/sc2k_68k.bin` | unknown |
   | `SCDD` | none | 38-byte Pascal owner/copyright string `SimCity2000™ .05 - © 1993 Maxis Inc.`; application metadata. Evidence: `work/rsrc/app/SCDD_0_Owner resource.bin` | unknown |
@@ -549,8 +551,8 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `TEXT` and `SCEN` chunk names in the specification are unrelated to the Mac
   resource types of the same names and do not occur in this city. Evidence:
   `work/dos/DEMOCITY.SC2`, `work/extracted/SimCity 2000 Demo Folder/Demo City`,
-  `python tools/rsrc_survey.py city`, `reports/mac_extracted_manifest.tsv`,
-  `reports/dos_extracted_manifest.tsv`.
+  `python tools/cityfile.py work/dos/DEMOCITY.SC2`,
+  `reports/mac_extracted_manifest.tsv`, `reports/dos_extracted_manifest.tsv`.
 - Optional resource conversion deferred (Task 14 Step 2). Nothing was downloaded
   or installed, so the survey stays offline and reproducible. The plan's optional
   step is to fetch a Windows build of resource_dasm from

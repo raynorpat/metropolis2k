@@ -19,11 +19,9 @@ columns are:
 Rows sort by total_size descending, then by type; the file is LF-terminated
 with a trailing newline, so a re-run reproduces it byte for byte.
 
-`city` parses a `.sc2` city file, checks the FORM/SCDH header, walks the
-top-level chunks, and decompresses the RLE chunks using the OpenCity2k/SC2k-docs
-rules (1..127 = literal count, 129..255 = repeat count-127; ALTM and CNAM are
-stored uncompressed).  It prints the chunk table and validates the observed
-uncompressed lengths against the specification.  The byte-identical DOS and Mac
+`city` delegates to `tools/cityfile.py`, which parses a `.sc2` city file, checks
+the FORM/SCDH header, walks the top-level chunks, and decompresses the RLE
+chunks using the OpenCity2k/SC2k-docs rules.  The byte-identical DOS and Mac
 copies of the demo city make this the reference layout for the Mac parser.
 """
 from __future__ import annotations
@@ -34,6 +32,8 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+import cityfile
 
 # Documented Mac resource types present in this fork.  "Documented" includes
 # the Toolbox types, the segment-loader types (CREL/DREL), the QuickTime music
@@ -46,17 +46,17 @@ STANDARD_TYPES = frozenset({
     "pltt", "snd ", "vers",
 })
 
-# Uncompressed top-level chunk lengths from the SC2k-docs specification.
-CITY_CHUNK_LENGTHS = {
-    "CNAM": 32, "MISC": 4800, "ALTM": 32768, "XTER": 16384, "XBLD": 16384,
-    "XZON": 16384, "XUND": 16384, "XTXT": 16384, "XLAB": 6400, "XMIC": 1200,
-    "XTHG": 480, "XBIT": 16384, "XTRF": 4096, "XPLT": 4096, "XVAL": 4096,
-    "XCRM": 4096, "XPLC": 1024, "XFIR": 1024, "XPOP": 1024, "XROG": 1024,
-    "XGRP": 3328,
-}
-# ALTM/CNAM are stored raw in city files; scenario files store their extra
-# chunks raw as well.
-CITY_UNCOMPRESSED = frozenset({"ALTM", "CNAM", "TEXT", "SCEN", "PICT", "TMPL"})
+PREAMBLE = (
+    "# Resource inventory of the single APPL fork (448 resources, 35 types).\n"
+    "# classification: standard = documented Mac resource type; custom = other "
+    "four-character type.\n"
+    "# sample_ids: all IDs when a type has at most 16 resources, otherwise the "
+    "first and last eight, comma separated.\n"
+    "# Rows sort by total_size descending, then type; sizes are declared data "
+    "sizes from the resource map.\n"
+    "# first_bytes: first 8 bytes (or all bytes when shorter; space-separated "
+    "lowercase hex) of the largest resource of that type.\n"
+)
 COLUMNS = ("type", "count", "total_size", "min_id", "max_id", "sample_ids",
            "largest_id", "largest_size", "first_bytes", "classification")
 
@@ -175,64 +175,9 @@ def survey(app: dict, rsrc_dir: Path) -> tuple[list[dict], dict[str, int]]:
 
 
 def render(rows: list[dict]) -> str:
-    lines = ["\t".join(COLUMNS)]
+    lines = [PREAMBLE.rstrip("\n"), "\t".join(COLUMNS)]
     lines += ["\t".join(str(row[column]) for column in COLUMNS) for row in rows]
     return "\n".join(lines) + "\n"
-
-
-def rle_decode(data: bytes) -> bytes:
-    """Decode the SC2 RLE variant: 1..127 literal bytes, 129..255 repeats."""
-    out = bytearray()
-    position = 0
-    while position < len(data):
-        code = data[position]
-        position += 1
-        if code == 0:
-            raise SystemExit(f"zero RLE literal count at compressed offset {position - 1}")
-        if code < 128:
-            out += data[position:position + code]
-            position += code
-        else:
-            if position >= len(data):
-                raise SystemExit("truncated RLE repeat at the end of the chunk")
-            out += bytes([data[position]]) * (code - 127)
-            position += 1
-    return bytes(out)
-
-
-def parse_city(path: Path) -> tuple[int, list[dict]]:
-    data = path.read_bytes()
-    if len(data) < 12 or data[:4] != b"FORM":
-        raise SystemExit(f"{path} does not start with FORM")
-    declared = int.from_bytes(data[4:8], "big")
-    if declared != len(data) - 8:
-        raise SystemExit(
-            f"FORM size {declared:#x} does not match {len(data) - 8:#x} data bytes")
-    if data[8:12] != b"SCDH":
-        raise SystemExit(f"{path} FORM type is {data[8:12]!r}, not SCDH")
-
-    chunks = []
-    offset = 12
-    while offset < len(data):
-        if offset + 8 > len(data):
-            raise SystemExit(f"truncated chunk header at {offset:#x}")
-        chunk_id = data[offset:offset + 4].decode("latin-1")
-        size = int.from_bytes(data[offset + 4:offset + 8], "big")
-        end = offset + 8 + size
-        if end > len(data):
-            raise SystemExit(f"chunk {chunk_id!r} at {offset:#x} runs past EOF")
-        payload = data[offset + 8:end]
-        raw = payload if chunk_id in CITY_UNCOMPRESSED else rle_decode(payload)
-        expected = CITY_CHUNK_LENGTHS.get(chunk_id)
-        if expected is not None and len(raw) != expected:
-            raise SystemExit(
-                f"chunk {chunk_id!r} at {offset:#x} expands to {len(raw)} bytes, "
-                f"specification says {expected}")
-        chunks.append({"id": chunk_id, "offset": offset, "size": size,
-                       "uncompressed": len(raw),
-                       "stored": "raw" if chunk_id in CITY_UNCOMPRESSED else "rle"})
-        offset = end
-    return len(data), chunks
 
 
 def command_survey(args: argparse.Namespace) -> int:
@@ -246,21 +191,7 @@ def command_survey(args: argparse.Namespace) -> int:
 
 
 def command_city(args: argparse.Namespace) -> int:
-    total, chunks = parse_city(args.city)
-    if len(chunks) < 12:
-        raise SystemExit(f"only {len(chunks)} chunks found in {args.city}")
-    by_id = {chunk["id"]: chunk for chunk in chunks}
-    if by_id.get("MISC", {}).get("offset") != 0xC:
-        raise SystemExit("MISC does not start at 0xc")
-    if "XGRP" not in by_id:
-        raise SystemExit("XGRP chunk is missing")
-    print(f"FORM {total} bytes, SCDH, {len(chunks)} chunks")
-    print("id\toffset\tstored_size\tuncompressed\tstored")
-    for chunk in chunks:
-        print(f"{chunk['id']}\t{chunk['offset']:#x}\t{chunk['size']}\t"
-              f"{chunk['uncompressed']}\t{chunk['stored']}")
-    print(f"XGRP at {by_id['XGRP']['offset']:#x}")
-    return 0
+    return cityfile.describe(args.city)
 
 
 def main(argv=None) -> int:
