@@ -257,8 +257,8 @@ def dump(root: Path, out_dir: Path, *, file_name: str | None = None,
         sys.exit("give exactly one selector: file_name= (CLI --file) or type_code= (CLI --type)")
     rec = _select(root, file_name, type_code)
     entries = read_appledouble(rec["appledouble"].read_bytes())
-    out_dir.mkdir(parents=True, exist_ok=True)
-    written = []
+    planned: list[tuple[str, dict]] = []
+    seen: set[str] = set()
     for r in parse_resource_fork(entries.get(AD_RESOURCE_FORK, b"")):
         if r["type"] == "CODE":
             stem = f"CODE_{r['id']}"
@@ -266,6 +266,14 @@ def dump(root: Path, out_dir: Path, *, file_name: str | None = None,
             stem = f"{re.sub(r'[^A-Za-z0-9]', '_', r['type'])}_{r['id']}"
             if r["name"]:
                 stem += "_" + re.sub(r"[^A-Za-z0-9 .-]", "_", r["name"])
+        if stem in seen:
+            raise ValueError(f"dump output collision: {stem!r} is produced by more than "
+                             f"one resource; refusing to overwrite")
+        seen.add(stem)
+        planned.append((stem, r))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for stem, r in planned:
         path = out_dir / f"{stem}.bin"
         path.write_bytes(r["data"])
         written.append(path)

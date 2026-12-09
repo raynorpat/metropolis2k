@@ -47,6 +47,28 @@ def build_empty_type_fork():
     return header(len(rmap)) + rmap
 
 
+def build_duplicate_fork():
+    """One CODE type with two references sharing id 1, so dump stems collide."""
+    first, second = b"AAAA", b"BBBB"
+    rdata = (struct.pack(">I", len(first)) + first
+             + struct.pack(">I", len(second)) + second)
+    data_off, map_off = 16, 16 + len(rdata)
+    type_list_off = 28
+    type_list = b"\x00\x00" + b"CODE" + struct.pack(">H", 1) + struct.pack(">H", 10)
+    ref_list = (struct.pack(">hHII", 1, 0xFFFF, 0, 0)
+                + struct.pack(">hHII", 1, 0xFFFF, len(first) + 4, 0))
+    name_list = b"\x00"
+    name_list_off = type_list_off + len(type_list) + len(ref_list)
+
+    def header(map_len):
+        return struct.pack(">IIII", data_off, map_off, len(rdata), map_len)
+
+    rmap = (header(0) + b"\x00" * 4 + b"\x00\x00" + b"\x00\x00"
+            + struct.pack(">HH", type_list_off, name_list_off) + type_list + ref_list + name_list)
+    rmap = rmap[:12] + struct.pack(">I", len(rmap)) + rmap[16:]
+    return header(len(rmap)) + rdata + rmap
+
+
 def build_appledouble(type_code=b"APPL", creator=b"SCDH", payload=b"ABCD", *, fork=None):
     rsrc = build_fork(payload) if fork is None else fork
     finder = type_code + creator + b"\x00" * 8              # 16 bytes: type, creator, flags, location, folder
@@ -90,6 +112,37 @@ def test_resource_length_past_data_area_raises_value_error():
     struct.pack_into(">I", fork, 16, 999)              # length field at the start of the data area
     with pytest.raises(ValueError, match="CODE 1"):
         resfork.parse_resource_fork(bytes(fork))
+
+
+def test_data_offset_inside_header_raises_value_error():
+    fork = bytearray(build_fork())
+    struct.pack_into(">I", fork, 0, 8)
+    with pytest.raises(ValueError, match="data offset"):
+        resfork.parse_resource_fork(bytes(fork))
+
+
+def test_name_length_past_name_list_raises_value_error():
+    fork = bytearray(build_fork())
+    map_off = struct.unpack_from(">I", fork, 4)[0]
+    name_list = map_off + struct.unpack_from(">H", fork, map_off + 26)[0]
+    fork[name_list] = 0xFF
+    with pytest.raises(ValueError, match="name list"):
+        resfork.parse_resource_fork(bytes(fork))
+
+
+def test_list_offset_past_map_raises_value_error():
+    type_fork = bytearray(build_fork())
+    map_off = struct.unpack_from(">I", type_fork, 4)[0]
+    struct.pack_into(">H", type_fork, map_off + 24, 0xFFFF)
+    with pytest.raises(ValueError, match="type list"):
+        resfork.parse_resource_fork(bytes(type_fork))
+
+    ref_fork = bytearray(build_fork())
+    map_off = struct.unpack_from(">I", ref_fork, 4)[0]
+    type_list = map_off + struct.unpack_from(">H", ref_fork, map_off + 24)[0]
+    struct.pack_into(">H", ref_fork, type_list + 8, 0xFFFF)
+    with pytest.raises(ValueError, match="reference"):
+        resfork.parse_resource_fork(bytes(ref_fork))
 
 
 def test_type_count_ffff_means_no_types():
@@ -164,6 +217,14 @@ def test_dump_writes_one_file_per_resource(tmp_path):
     written = resfork.dump(tmp_path / "in", tmp_path / "out", file_name="App")
     assert [p.name for p in written] == ["CODE_1.bin"]
     assert written[0].read_bytes() == b"ABCD"
+
+
+def test_dump_rejects_colliding_output_names(tmp_path):
+    (tmp_path / "in").mkdir()
+    (tmp_path / "in" / "._App").write_bytes(build_appledouble(fork=build_duplicate_fork()))
+    with pytest.raises(ValueError, match="CODE_1"):
+        resfork.dump(tmp_path / "in", tmp_path / "out", file_name="App")
+    assert not (tmp_path / "out").exists()
 
 
 def test_dump_other_types_keep_name_suffix(tmp_path):
