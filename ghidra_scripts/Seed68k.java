@@ -7,11 +7,15 @@ import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.Function;
+import ghidra.program.model.symbol.Reference;
+import ghidra.program.model.symbol.ReferenceIterator;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Seed68k extends GhidraScript {
     @Override
@@ -63,6 +67,12 @@ public class Seed68k extends GhidraScript {
             Address target = null;
             if (!field[3].equals("-")) {
                 target = toAddr(Long.decode(field[3]));
+                if (getInstructionAt(target) == null) {
+                    // A 16-byte string or other data item can start before the
+                    // routine and cover its LINK prologue. Clear only the first
+                    // four bytes so real instructions elsewhere are untouched.
+                    clearListing(target, target.add(3));
+                }
                 disassemble(target);
                 currentProgram.getProgramContext().setValue(register, target, target, BigInteger.valueOf(a5));
                 if (getFunctionAt(target) == null && createFunction(target, null) != null) {
@@ -73,6 +83,34 @@ public class Seed68k extends GhidraScript {
             }
             // Create the stub after its target so Ghidra records it as a thunk.
             if (getFunctionAt(jmp) == null && createFunction(jmp, null) != null) {
+                created++;
+            }
+        }
+
+        // Analysis can leave a direct call target under a string/data item (for
+        // example 0x123D90, whose LINK is covered by a "PlaceFloor" string). Seed
+        // those call targets too, clearing only the first four bytes.
+        Set<Address> callTargets = new HashSet<>();
+        ReferenceIterator refs = currentProgram.getReferenceManager().getReferenceIterator(toAddr(lo));
+        while (refs.hasNext()) {
+            Reference ref = refs.next();
+            if (!ref.getReferenceType().isCall()) {
+                continue;
+            }
+            Address to = ref.getToAddress();
+            long off = to.getOffset();
+            if (off < lo || off > hi || getFunctionAt(to) != null) {
+                continue;
+            }
+            callTargets.add(to);
+        }
+        for (Address target : callTargets) {
+            if (getInstructionAt(target) == null) {
+                clearListing(target, target.add(3));
+            }
+            disassemble(target);
+            currentProgram.getProgramContext().setValue(register, target, target, BigInteger.valueOf(a5));
+            if (getFunctionAt(target) == null && createFunction(target, null) != null) {
                 created++;
             }
         }

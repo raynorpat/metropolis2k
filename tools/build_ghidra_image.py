@@ -48,7 +48,9 @@ JSR_ABS_L = b"\x4E\xB9"
 MIN_STRING = 6
 CURRENT_A5 = 0x00000904   # low-memory CurrentA5
 LOADED_FORMAT = "[segment:2][4EF9:2][target:4]"
-A5_RELOCATION = "jsr/jmp absolute operands equal to jmp_addr-A5 are rewritten to A5+operand"
+A5_RELOCATION = ("CREL word bit 0 selects the base (0 = A5 world, 1 = A4 string pool); "
+                 "(word & 0xFFFE) is the even 32-bit slot offset, and A5 is added modulo "
+                 "2^32; A4 entries are counted but not applied")
 TOKENS = ("FORM", "SCDH", "CNAM", "XTER", "ALTM", "PICT", "TMPL", "SCEN")
 
 
@@ -139,57 +141,98 @@ def write_slot(flat: bytearray, slot_addr: int, loaded: bytes) -> None:
     flat[slot_addr:slot_addr + len(loaded)] = loaded
 
 
-def relocate_a5_calls(files: dict[int, bytes], jmp_offsets: dict[int, int]):
-    """Rewrite jsr/jmp absolute operands that name a loaded jump-table entry.
+def apply_crel(code_dir: Path, files: dict[int, bytes], segments: dict[int, dict]):
+    """Apply CREL_<id> to CODE <id>.
 
-    `jmp_offsets` maps jmp_addr - A5 to the entry index.  Capstone decodes every
-    non-zero segment so a data immediate such as `move.l #$22,d0` is left alone.
-    A linear sweep can lose alignment after an inline data word; an undecoded
-    `4E B9`/`4E F9` candidate is retried and accepted only when Capstone decodes
-    those six bytes as a single jsr/jmp with the slot operand.
+    A CREL resource is a flat array of 16-bit words.  Bit 0 selects the base
+    (0 = A5 world, 1 = A4 string pool); the remaining bits are an even offset
+    whose 32-bit slot gets that base added at load.  The A4 string pool is not
+    part of the flat image, so those entries are counted and left unchanged.
+    """
+    out = dict(files)
+    entries = {}
+    relocated = {}
+    a4_entries = {}
+    for sid in sorted(segments):
+        path = code_dir / f"CREL_{sid}.bin"
+        if not path.exists():
+            continue
+        raw = path.read_bytes()
+        if len(raw) % 2:
+            fail(f"CREL {sid} is {len(raw)} bytes, not a whole number of 16-bit words")
+        data = bytearray(out[sid])
+        words = struct.unpack(f">{len(raw) // 2}H", raw)
+        n_relocated = 0
+        n_a4 = 0
+        for word in words:
+            offset = word & 0xFFFE
+            if offset + 4 > len(data):
+                fail(f"CREL {sid} offset {offset:#x} + 4 is past the end of CODE {sid} "
+                     f"({len(data):#x} bytes)")
+            if word & 1:
+                n_a4 += 1
+                continue
+            value = struct.unpack_from(">I", data, offset)[0]
+            struct.pack_into(">I", data, offset, (value + A5) & 0xFFFFFFFF)
+            n_relocated += 1
+        out[sid] = bytes(data)
+        entries[sid] = len(words)
+        relocated[sid] = n_relocated
+        a4_entries[sid] = n_a4
+    return out, entries, relocated, a4_entries
+
+
+def drel_metadata(code_dir: Path):
+    """DREL_0 exists (it relocates DATA_0), but the flat image has no DATA image."""
+    path = code_dir / "DREL_0.bin"
+    if not path.exists():
+        return False, 0
+    raw = path.read_bytes()
+    if len(raw) % 2:
+        fail(f"DREL 0 is {len(raw)} bytes, not a whole number of 16-bit words")
+    return True, len(raw) // 2
+
+
+def verify_relocations(files: dict[int, bytes], segments: dict[int, dict],
+                       jmp_offsets: set[int]) -> None:
+    """Fail if an absolute call or below-A5 operand was missed by CREL.
+
+    Capstone is a verifier here, not a mutator.  Only absolute operands are
+    checked: `op.type == 3` with `mem.disp == 0` is an absolute memory operand,
+    while A5/A6-relative operands carry a displacement.  The linear sweep can
+    lose alignment after inline data, so a validated resync also checks raw
+    `4E B9`/`4E F9` six-byte calls that Capstone did not reach.
     """
     decoder = capstone.Cs(capstone.CS_ARCH_M68K,
                           capstone.CS_MODE_BIG_ENDIAN | capstone.CS_MODE_M68K_000)
     decoder.skipdata = True
     decoder.detail = True
-    relocated = {}
-    out = dict(files)
-    resynced = 0
-    for sid, data in sorted(files.items()):
-        if sid == 0:
-            continue
-        buf = bytearray(data)
-        starts = set()
-        count = 0
-        for insn in decoder.disasm(bytes(data), 0):
-            starts.add(insn.address)
-            if insn.mnemonic not in ("jsr", "jmp") or insn.size != 6:
+    for sid in sorted(segments):
+        data = files[sid]
+        for insn in decoder.disasm(data, 0):
+            if insn.id == 0:
                 continue
-            if data[insn.address:insn.address + 2] not in (JSR_ABS_L, JMP_ABS_L):
-                continue
-            value = getattr(insn.operands[0], "imm", None) if insn.operands else None
-            if value in jmp_offsets:
-                struct.pack_into(">I", buf, insn.address + 2, A5 + value)
-                count += 1
+            if insn.mnemonic in ("jsr", "jmp") and insn.size == 6 and insn.operands:
+                value = getattr(insn.operands[0], "imm", None)
+                if value in jmp_offsets:
+                    fail(f"CREL did not relocate call operand {value:#x} at "
+                         f"CODE {sid}+{insn.address:#x}")
+            for op in insn.operands:
+                if op.type == 3 and getattr(op, "mem", None) is not None and op.mem.disp == 0:
+                    value = getattr(op, "imm", None)
+                    if value is not None and 0xFFFF8F92 <= value <= 0xFFFFFFFF:
+                        fail(f"CREL did not relocate A5 operand {value:#x} at "
+                             f"CODE {sid}+{insn.address:#x}")
         for offset in range(len(data) - 5):
-            if offset in starts or data[offset:offset + 2] not in (JSR_ABS_L, JMP_ABS_L):
+            if data[offset:offset + 2] not in (JSR_ABS_L, JMP_ABS_L):
                 continue
             insns = list(decoder.disasm(data[offset:offset + 6], offset))
             if len(insns) != 1 or insns[0].size != 6 or insns[0].mnemonic not in ("jsr", "jmp"):
                 continue
             value = getattr(insns[0].operands[0], "imm", None) if insns[0].operands else None
             if value in jmp_offsets:
-                struct.pack_into(">I", buf, offset + 2, A5 + value)
-                count += 1
-                resynced += 1
-        if count:
-            relocated[sid] = count
-            out[sid] = bytes(buf)
-    total = sum(relocated.values())
-    if resynced > max(1, total // 100):
-        fail(f"{resynced} of {total} relocated calls needed a resync; "
-             "Capstone's instruction boundaries are implausible")
-    return out, relocated, resynced
+                fail(f"CREL did not relocate call operand {value:#x} at "
+                     f"CODE {sid}+{offset:#x}")
 
 
 def build(code_dir: Path, image_out: Path, map_out: Path, strings_out: Path,
@@ -233,10 +276,15 @@ def build(code_dir: Path, image_out: Path, map_out: Path, strings_out: Path,
         entry["loaded"] = loaded.hex()
 
     jmp_offsets = {entry["jmp_addr"] - A5: entry["index"] for entry in code0["entries"]}
-    relocated_files, relocated, resynced = relocate_a5_calls(files, jmp_offsets)
-    total_relocated = sum(relocated.values())
+    relocated_files, crel_entries, crel_relocated, crel_a4 = apply_crel(
+        code_dir, files, segments)
+    drel_present, drel_entries = drel_metadata(code_dir)
+    total_entries = sum(crel_entries.values())
+    total_relocated = sum(crel_relocated.values())
+    total_a4 = sum(crel_a4.values())
     if require_relocations and total_relocated == 0:
-        fail("no A5 jump-table calls relocated; the relocation rule no longer matches this binary")
+        fail("no A5 CREL relocations applied; the relocation data no longer matches this binary")
+    verify_relocations(relocated_files, segments, set(jmp_offsets))
 
     flat = bytearray(end)
     flat[CURRENT_A5:CURRENT_A5 + 4] = struct.pack(">I", A5)
@@ -245,10 +293,10 @@ def build(code_dir: Path, image_out: Path, map_out: Path, strings_out: Path,
         flat[seg["base"]:seg["base"] + len(data)] = data
     strings = []
     for sid, seg in segments.items():
-        for found in find_strings(files[sid], seg["base"]):
+        for found in find_strings(relocated_files[sid], seg["base"]):
             strings.append({"addr": found["addr"], "text": found["text"],
                             "length": found["length"], "segment": sid})
-    tokens = find_tokens(files)
+    tokens = find_tokens(relocated_files)
     for entry in code0["entries"]:
         write_slot(flat, entry["slot_addr"], bytes.fromhex(entry["loaded"]))
     plan = {"a5": A5, "current_a5_addr": CURRENT_A5,
@@ -258,7 +306,10 @@ def build(code_dir: Path, image_out: Path, map_out: Path, strings_out: Path,
             "routine_bias": ROUTINE_BIAS, "code_base": CODE_BASE,
             "code_spacing": CODE_SPACING, "min_string": MIN_STRING,
             "loaded_format": LOADED_FORMAT, "a5_relocation": A5_RELOCATION,
-            "relocated_calls": {"total": total_relocated, "per_segment": relocated},
+            "crel_entries": {"total": total_entries, "per_segment": crel_entries},
+            "crel_relocated": {"total": total_relocated, "per_segment": crel_relocated},
+            "crel_a4_entries": {"total": total_a4, "per_segment": crel_a4},
+            "drel_present": drel_present, "drel_entries": drel_entries,
             "segments": segments, "entries": code0["entries"],
             "strings": len(strings), "tokens": len(tokens)}
     # Plain-text copy of the layout for the Ghidra script, so it needs no JSON library.
@@ -288,11 +339,14 @@ def main(argv=None) -> int:
     plan = build(args.code_dir, args.image, args.map, args.strings, args.tsv, args.tokens,
                  require_relocations=True)
     print(f"{len(plan['segments'])} code segments, {len(plan['entries'])} jump-table entries, "
-          f"{plan['relocated_calls']['total']} relocated calls, "
+          f"{plan['crel_relocated']['total']} A5 CREL relocations "
+          f"({plan['crel_entries']['total']} entries, {plan['crel_a4_entries']['total']} A4), "
           f"{plan['strings']} strings, {plan['tokens']} token hits, "
           f"image {args.image.stat().st_size:#x} bytes")
-    for sid, count in sorted(plan["relocated_calls"]["per_segment"].items()):
-        print(f"  CODE {sid}: {count} calls relocated by A5")
+    for sid in sorted(plan["crel_entries"]["per_segment"]):
+        print(f"  CODE {sid}: {plan['crel_relocated']['per_segment'][sid]} A5, "
+              f"{plan['crel_a4_entries']['per_segment'][sid]} A4 of "
+              f"{plan['crel_entries']['per_segment'][sid]} CREL entries")
     for entry in plan["entries"]:
         print(f"  entry {entry['index']:3d}: slot {entry['slot_addr']:#08x} jmp {entry['jmp_addr']:#08x} "
               f"-> CODE {entry['segment']}+{entry['routine_off']:#06x} -> {entry['target']:#x}")
