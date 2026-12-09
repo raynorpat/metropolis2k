@@ -170,8 +170,8 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
 
 - Task 8 import and decompilation. The CREL-relocated image was imported at base
   0 with `68000:BE:32:MacTrap` / `-cspec default` and the three post-scripts ran
-  in one headless pass (94 s wall clock). The script log lines were:
-  `Seed68k: A5=10000 over 110000..1f1c87, functions before: 485, created: 404, removed: 0, final: 889, entries without a loaded segment: 0`;
+  in one headless pass (124 s wall clock). The script log lines were:
+  `Seed68k: A5=10000 over 110000..1f1c87, functions before: 485, created: 404, removed: 0, final: 889, seeded call targets: 12, unseeded: 0, entries without a loaded segment: 0`;
   `LabelTraps: 221 distinct traps, 2760 call sites`;
   `ExportDecomp: 873 functions exported, 16 failed`. The 485 is the function
   count at script start, after the first automatic analysis; a raw import has
@@ -194,17 +194,35 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   exists only under `work/decomp/` (git-ignored) and is not committed. Evidence:
   `work/ghidra/task8_crel2.log`, `work/decomp/sc2k_68k.bin/index.tsv`,
   `reports/decomp_failures.tsv`.
-- Three functions hidden under string data were seeded. Ghidra had created
-  16-byte string data at `0x123D84`, `0x123E8C` and `0x123EDC`
-  (`PlaceFloor`/`PlaceClo`/`KillFire`) that covered the `LINK` prologues at
-  `0x123D90`, `0x123E98` and `0x123EE8`. The routines are direct
-  `JSR 0x00123xxx` call targets, not jump-table entries. `Seed68k` now walks
-  call references in the code range, clears four bytes at a target that has no
-  instruction, disassembles it and creates the function. The three now exist and
-  export as `00123d90.c`, `00123e98.c` and `00123ee8.c`; 12 call targets were
-  seeded and 4 net new exports appeared (the three plus one more exposed call
-  target). Evidence: `task8_crel2.log`, `index.tsv`, reference probe of the
-  saved program (`UNCONDITIONAL_CALL` from `0x001233ea` etc.).
+- Four call-target functions hidden under string data were seeded without loss.
+  Analysis had created 16-byte string items at `0x123D84`, `0x123E08`,
+  `0x123E8C` and `0x123EDC`, each an `UNLK;RTS` epilogue (the previous
+  function's) + an 8-byte literal (`PlaceFlo`, `PlaceRio`, `PlaceClo`,
+  `KillFire`) + the next function's `LINK`. The targets are `0x123D90`,
+  `0x123E14`, `0x123E98` and `0x123EE8`. `Seed68k` now requires a plausible
+  entry (`4E56`, `48E7`, `2F0E`, `2F0F`, `4E71`, `4E75`), clears the whole item,
+  disassembles the epilogue, recreates the 8-byte literal, and removes/recreates
+  the previous function so its body reaches the `RTS`. The two previously
+  truncated functions now end with `RTS`: `FUN_00123CE4` body
+  `0x123CE4..0x123D87` and `FUN_00123E98` body `0x123E98..0x123EDF`. All four
+  literals are 8-byte string data. 12/12 call targets have genuine prologues;
+  seeded 12, unseeded 0. Of the twelve extra call-target functions, only these
+  four were under string data; the other eight already had instructions
+  (`0x121936`, `0x122222`, `0x1224AE`, `0x122778`, `0x1230C8`, `0x123CE4`,
+  `0x123F42`, `0x124436`). Evidence: `task8_seedguard.log`, probe of the saved
+  program, `index.tsv`.
+- Decompiler failure diagnosis (Task 16 handoff). All 16 rows in
+  `reports/decomp_failures.tsv` report `Low-level Error: Cannot properly adjust
+  input varnodes`, which is function input-varnode reconciliation (stack or
+  prototype), not the MacTrap pcodeop. Five of the 14 code failures contain no
+  `atrapm` at all (`0x143438`, `0x192146`, `0x192CAE`, `0x192E36`, `0x192ECA`),
+  so the pcodeop cannot be the cause; the 22-byte probe fails from odd stack
+  pops. Read those functions from the listing; their C is not exported.
+- Task 16 handoff warning. Any remaining small value `<=0x3108` in a CODE
+  segment is an A4 string-pool offset, not an image address. The 238 A4 CREL
+  entries and 597 DREL words are deliberately unapplied because the flat image
+  has no A4 pool or `DATA_0`; the DREL offsets (up to `0xE4AB`) exceed
+  `DATA_0`'s size (`0x385C`), so they cannot be applied blindly.
 - CREL is the authoritative relocation. The resource fork ships `CREL_2..8` and
   `CREL_12..15` (10,143 entries) plus `DREL_0` (597 entries). The review's
   4-byte-offset description does not hold: each entry is a **16-bit word**; bit
