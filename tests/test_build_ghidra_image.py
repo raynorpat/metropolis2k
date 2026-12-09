@@ -17,12 +17,17 @@ def code1():
     return b"\x00\x04\x00\x01" + b"\x00" * 16 + b"\x4E\x56\x00\x00"
 
 
-def build(tmp_path, *entries, code0_bytes=None, code1_bytes=None):
+def build(tmp_path, *entries, code0_bytes=None, code1_bytes=None, **kwargs):
     (tmp_path / "CODE_0.bin").write_bytes(code0(*entries) if code0_bytes is None else code0_bytes)
     (tmp_path / "CODE_1.bin").write_bytes(code1() if code1_bytes is None else code1_bytes)
     return image.build(tmp_path, tmp_path / "flat.bin", tmp_path / "segments.json",
                        tmp_path / "strings.json", tmp_path / "segments.tsv",
-                       tmp_path / "tokens.json")
+                       tmp_path / "tokens.json", **kwargs)
+
+
+def code_calls(*instructions):
+    """CODE 1: 4-byte header, the given instructions, then padding."""
+    return b"\x00\x00\x00\x00" + b"".join(instructions) + b"\x00" * 12
 
 
 def test_parse_code0_entries():
@@ -181,6 +186,62 @@ def test_slot_write_refuses_to_grow_the_image():
     assert len(flat) == 0x10
     image.write_slot(flat, 0x08, b"\x00" * 8)
     assert len(flat) == 0x10
+
+
+def test_relocates_jsr_absolute_jump_table_offset(tmp_path):
+    plan = build(tmp_path, (0x04, 1), (0x08, 1),
+                 code1_bytes=code_calls(bytes.fromhex("4eb900000022")))
+    assert plan["entries"][0]["jmp_addr"] == image.A5 + 0x22
+    flat = (tmp_path / "flat.bin").read_bytes()
+    base = plan["segments"][1]["base"]
+    assert flat[base + 4:base + 10] == b"\x4E\xB9" + struct.pack(">I", image.A5 + 0x22)
+    assert plan["relocated_calls"] == {"total": 1, "per_segment": {1: 1}}
+    assert plan["a5_relocation"] == image.A5_RELOCATION
+
+
+def test_relocates_jmp_absolute_jump_table_offset(tmp_path):
+    plan = build(tmp_path, (0x04, 1), (0x08, 1),
+                 code1_bytes=code_calls(bytes.fromhex("4ef90000002a")))
+    flat = (tmp_path / "flat.bin").read_bytes()
+    base = plan["segments"][1]["base"]
+    assert flat[base + 4:base + 10] == b"\x4E\xF9" + struct.pack(">I", image.A5 + 0x2A)
+    assert plan["relocated_calls"]["total"] == 1
+
+
+def test_leaves_move_immediate_that_equals_a_slot_offset(tmp_path):
+    plan = build(tmp_path, (0x04, 1), (0x08, 1),
+                 code1_bytes=code_calls(bytes.fromhex("203c00000022")))
+    flat = (tmp_path / "flat.bin").read_bytes()
+    base = plan["segments"][1]["base"]
+    assert flat[base + 4:base + 10] == bytes.fromhex("203c00000022")
+    assert plan["relocated_calls"]["total"] == 0
+
+
+def test_leaves_low_memory_jsr_that_is_not_a_slot(tmp_path):
+    plan = build(tmp_path, (0x04, 1), (0x08, 1),
+                 code1_bytes=code_calls(bytes.fromhex("4eb900000904")))
+    flat = (tmp_path / "flat.bin").read_bytes()
+    base = plan["segments"][1]["base"]
+    assert flat[base + 4:base + 10] == bytes.fromhex("4eb900000904")
+    assert plan["relocated_calls"]["total"] == 0
+
+
+def test_resyncs_call_swallowed_by_a_data_island(tmp_path):
+    # Capstone decodes one 8-byte subi.l that swallows the jsr at offset 8; the
+    # six bytes at the call still decode standalone as jsr $22.l.
+    plan = build(tmp_path, (0x04, 1), (0x08, 1),
+                 code1_bytes=code_calls(bytes.fromhex("04b02f004eb900000022588f")))
+    flat = (tmp_path / "flat.bin").read_bytes()
+    base = plan["segments"][1]["base"]
+    assert flat[base + 8:base + 14] == b"\x4E\xB9" + struct.pack(">I", image.A5 + 0x22)
+    assert plan["relocated_calls"]["total"] == 1
+
+
+def test_rejects_image_without_any_relocations(tmp_path):
+    with pytest.raises(SystemExit, match="no A5 jump-table calls relocated"):
+        build(tmp_path, (0x04, 1), (0x08, 1),
+              code1_bytes=code_calls(bytes.fromhex("203c00000022")),
+              require_relocations=True)
 
 
 def test_reports_are_lf_only_and_reproducible(tmp_path):

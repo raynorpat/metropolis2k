@@ -50,29 +50,37 @@ public class Seed68k extends GhidraScript {
                 continue;
             }
             Address slot = toAddr(Long.decode(field[1]));
-            disassemble(slot);
             Address jmp = toAddr(Long.decode(field[2]));
-            disassemble(jmp);
+            if (getInstructionAt(jmp) == null && getFunctionAt(jmp) == null) {
+                // The slot word can be claimed as data or as the start of an
+                // instruction, which hides the 4E F9 at slot+2. Clear all eight
+                // bytes, then disassemble the stub before the slot word.
+                clearListing(slot, slot.add(7));
+                disassemble(jmp);
+                disassemble(slot);
+            }
             currentProgram.getProgramContext().setValue(register, jmp, jmp, BigInteger.valueOf(a5));
-            if (getFunctionAt(jmp) == null && createFunction(jmp, null) != null) {
-                created++;
-            }
-            if (field[3].equals("-")) {
+            Address target = null;
+            if (!field[3].equals("-")) {
+                target = toAddr(Long.decode(field[3]));
+                disassemble(target);
+                currentProgram.getProgramContext().setValue(register, target, target, BigInteger.valueOf(a5));
+                if (getFunctionAt(target) == null && createFunction(target, null) != null) {
+                    created++;
+                }
+            } else {
                 unresolved++;
-                continue;
             }
-            Address target = toAddr(Long.decode(field[3]));
-            disassemble(target);
-            currentProgram.getProgramContext().setValue(register, target, target, BigInteger.valueOf(a5));
-            if (getFunctionAt(target) == null && createFunction(target, null) != null) {
+            // Create the stub after its target so Ghidra records it as a thunk.
+            if (getFunctionAt(jmp) == null && createFunction(jmp, null) != null) {
                 created++;
             }
         }
         analyzeAll(currentProgram);
 
-        // The image encodes jump-table calls as absolute offsets (0x92..0x81a), so the
-        // first analysis made functions there; they are not code. Keep only the code
-        // range and the loaded jump-table slots.
+        // Keep only the code range and the loaded jump-table slots. The builder
+        // relocates jump-table calls by A5, so this normally removes nothing; it
+        // guards against analysis inventing functions in the zero-filled A5 area.
         List<Function> outside = new ArrayList<>();
         for (Function function : currentProgram.getFunctionManager().getFunctions(true)) {
             long entry = function.getEntryPoint().getOffset();

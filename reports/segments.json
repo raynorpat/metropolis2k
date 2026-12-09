@@ -11,6 +11,23 @@
   "code_spacing": 65536,
   "min_string": 6,
   "loaded_format": "[segment:2][4EF9:2][target:4]",
+  "a5_relocation": "jsr/jmp absolute operands equal to jmp_addr-A5 are rewritten to A5+operand",
+  "relocated_calls": {
+    "total": 1618,
+    "per_segment": {
+      "2": 194,
+      "3": 139,
+      "4": 274,
+      "5": 435,
+      "6": 83,
+      "7": 18,
+      "8": 62,
+      "12": 62,
+      "13": 184,
+      "14": 80,
+      "15": 87
+    }
+  },
   "segments": {
     "1": {
       "base": 1114112,
