@@ -1,0 +1,10 @@
+# Exact-string cross-reference of the Mac CODE scan (reports/strings.json)
+# against printable runs of 6+ bytes in the DOS executable (work/dos/SC2000.EXE).
+# Format: <mac address hex> <text>.
+# Matches: 0.
+# The 963 Mac runs are mostly 68k opcode/symbol noise; the only readable text is
+# "OPENWD", "CLOSEWD", "Licensed to Maxis, Inc", the HALESTORM copyright and a few
+# function names, so no game message is stored as a plain string in Mac CODE. The
+# message table survives in the Mac resource fork instead: 397 DOS strings occur
+# byte-identically in work/rsrc/app/*.bin, 294 of them in STRS 0 alone. See
+# docs/findings.md.

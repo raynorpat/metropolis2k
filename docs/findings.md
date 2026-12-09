@@ -376,6 +376,79 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   does not use the Mac `TEXT_USA` name. Evidence: `reports/dos_dat_index.tsv`,
   `tools/dosdat.py`.
 
+- Cross-build string comparison (2026-12-09). `SC2000.EXE` holds 1,611 unique
+  printable runs of 6 or more bytes (`work/dos_strings.txt`, git-ignored); the Mac
+  CODE scan holds 963 (`reports/strings.json`), and **none** of them are equal.
+  The Mac list is mostly 68k opcode and symbol noise: the only free text is
+  `OPENWD`, `CLOSEWD`, `Licensed to Maxis, Inc` and the HALESTORM copyright, and
+  the only readable English fragments are function names (`main`, `Quit`,
+  `MouseEve`), so no game message is stored as a plain string in Mac CODE. The
+  messages do survive in the resource fork: 397 of the DOS runs also occur
+  byte-identically somewhere in the extracted Mac resources (294 in `STRS 0`
+  alone, 12,554 bytes), and 528 unique Mac resource runs are substrings of the
+  DOS text after whitespace normalisation. `reports/common_strings.txt`
+  is therefore a header plus zero rows; the useful overlap is at resource level.
+  Ten representative shared messages, all in the DOS EXE and in Mac `STRS 0`:
+  `Reticulating Splines`, `Do You Want to Issue the Bond?`,
+  `Citizens Demand Police`, `Residents Demand Zoo`,
+  `Commerce Demands Airport`, `Industry Demands Seaport`,
+  `Fire Protection Demanded`, `You Need $10,000 Cash`,
+  `Pick a team and name it:`, `This is not an IFF File`. Exact matching
+  undercounts in both directions because DOS runs are NUL-terminated and continue
+  across sentences while Mac `STRS` entries are length-prefixed: the Mac has
+  standalone `These outstanding bonds are killing us.` where the DOS run is the
+  whole two-sentence advisor message, and the Mac stores
+  `Unable To Load.  Old File Version =!` with two spaces where DOS has one.
+  Asymmetry: the DOS-only save/load UI (`Game Saved As:`,
+  `Overwrite existing file?`, `Bad DemoCity.sc2`, and `MiscRead`'s "Too Many
+  Items") has no Mac string at all, consistent with a demo that cannot save.
+  Evidence: `reports/common_strings.txt`, `work/dos_strings.txt`,
+  `work/rsrc/app/STRS_0.bin`.
+- The four-character IDs are a literal table in the DOS build (2026-12-09).
+  `CNAM` and `ALTM` sit in a run of NUL-terminated four-character names at
+  `0xe1a4d`-`0xe1b0f`: `CNAM MISC ALTM XTER XBLD XZON XUND XTXT XLAB XMIC XTHG
+  XBIT XTRF XPLT XVAL XCRM XPLC XFIR XPOP XROG XGRP`, then
+  `This is not an IFF File`, `This is not a SimCity 2000 File`, `FORM`, `SCDH`,
+  `Unable To Load. Old File Version =`. That order is the physical chunk order in
+  `DEMOCITY.SC2` (`MISC` at `0xc` through `XGRP` at `0xfcfb`), so the table is the
+  IFF reader's accept list and the byte-identical demo city (recorded above) is
+  the shared artifact. On the Mac the same IDs occur only as instruction
+  immediates in CODE 4: `ALTM` `0x143058`, `XTER` `0x14307c`, `FORM`
+  `0x1435aa`/`0x1436b2`, `SCDH` `0x143602`/`0x14371c`; `CNAM`, `PICT`, `TMPL`
+  and `SCEN` are absent from Mac CODE. `CNAM` is in the DOS table but not in
+  `DEMOCITY.SC2`; `SCEN` appears only inside the longer dialog names
+  `SCENARIO`/`SCENRDLG`; `PICT` and `TMPL` do not occur in the DOS executable at
+  all and are Mac resource types. Evidence: `reports/common_tokens.tsv`, bytes of
+  `work/dos/SC2000.EXE` and `work/dos/DEMOCITY.SC2`.
+- DOS asset names versus Mac resource types (hypotheses, not confirmed;
+  2026-12-09). The DOS build keeps the same content under 8.3 container names:
+
+  | DOS (`SC2000.DAT`) | Mac resource | reading | confidence |
+  | --- | --- | --- | --- |
+  | 168 `TXT####` | `TEXT` (167) | same text resources | high |
+  | `LARGE.HED`/`LARGE.DAT`, `SMALL.HED`/`SMALL.DAT` | `SPRT` 128/129/130 `ShapeData` | sprite banks: HED is a 1,500 x 8-byte index, DAT the pixels | medium |
+  | `MINE.PAL` 768 B | `pltt` 131 `Default Palette` or `pltt` 0 `Deette` | 256 x 3-byte RGB versus 4,112-byte Mac colour table | low |
+  | `ROADPAL.RAW` 48 B | `clut` 500 `Animated Clut` / 501 `Slow animated clut` | 16 x 3-byte palette versus colour-animation table | low |
+  | `CHICAM15.FNT`, `CHICAM12.FNT`, `DOVER9.FNT`, `DOVER7.FNT`, `6X13.FNT` | none | no `FONT`/`FOND` in the APPL resource list; Mac uses QuickDraw fonts | unknown |
+
+  The `TEXT` pairing is the strongest: every Mac `TEXT` id has a matching
+  `TXT####`, and the DOS build has one extra, `TXT1317` ("Click the DONE button
+  when you are finished adjusting your city budget."). `TXT4444` is
+  byte-identical to `TEXT 4444`; 37 of the 167 pairs match after whitespace
+  normalisation, while others are edited wording (`TXT1001` says "minimal
+  maintenance" where `TEXT 1001` says "small"), so treat them as the same
+  resources revised between builds, not as identical files. The DOS copies live
+  in the DAT, which is why they are absent from the EXE overlap above. For the
+  sprite pairing, both HED files are exactly 12,000 bytes and `SMALL.HED` reads
+  as records of `00 00 00 00 04 08 ff ff`, `2a 00 00 00 04 08 ff ff`, ... (a
+  32-bit offset plus a constant word), while the three Mac `SPRT` blobs are
+  215,252/512,176/49,604 bytes and need not preserve the DOS split. Mac `STR#`
+  2000/2100/2200 query strings also share entries with the DOS EXE (`Road`,
+  `Bridge`, `Residential`, `Medium`), but `STR#` 1000/1001 city and industry
+  names do not occur in the DOS string scan, so that pairing is unresolved.
+  Evidence: `reports/dos_dat_index.tsv`, `reports/resources.json`, payloads of
+  `work/dos/SC2000.DAT` and `work/rsrc/app/*.bin`.
+
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.
   Task 16 should scan each code range for an epilogue (`UNLK;RTS` or `RTS`)
