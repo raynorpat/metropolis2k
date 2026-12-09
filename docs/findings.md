@@ -1045,7 +1045,11 @@ image.
 All addresses below are virtual addresses in the preferred image base
 `0x400000`. The survey is reproducible with
 `ghidra_scripts/SurveyWin32Mfc.java`; its output is
-`reports/win32_functions.tsv`.
+`reports/win32_functions.tsv`. The ledger separates two dimensions:
+`status` records behavioural confidence (`confirmed` when two signals agree),
+while `name_source` records whether the displayed name is `binary` (from a
+`CRuntimeClass`, message map or other binary structure) or `reconstructed` (a
+clean-room C++ name inferred from behaviour).
 
 ### Observations
 
@@ -1104,25 +1108,33 @@ All addresses below are virtual addresses in the preferred image base
 - Message maps. `AFX_MSGMAP` is 8 bytes and `AFX_MSGMAP_ENTRY` is 24 bytes, as
   specified. `GetRuntimeClass` and `GetMessageMap` are adjacent
   `MOV EAX,imm32; RET` stubs, which makes the class-to-map correlation
-  mechanical. Confirmed maps: `CMainFrame` `0x4BB000` (32 entries),
-  `CSimcityDoc` `0x4BB798` (53), `CSimcityView` `0x4BC210` (95),
-  `CMyMDIChildWnd` `0x4C5C48` (2). The survey detected 64 maps in total. The
-  `CSimcityView` map uses `nCode = 0xFFFFFFFF` on its `ON_COMMAND`-style
-  entries, so a scanner must not reject that sentinel.
+  mechanical. Confirmed maps emitted for their classes: `CMainFrame`
+  `0x4BB000` (32 entries), `CSimcityDoc` `0x4BB798` (53), `CSimcityView`
+  `0x4BC210` (95), `CGameDialog` `0x4C58F0` (14), `CMyMDIChildWnd` `0x4C5C48`
+  (2), plus the app map `CSimcityApp` `0x4C6590` (18, stub `0x475B46`). The
+  survey detected 64 maps in total. The `CSimcityView` map uses
+  `nCode = 0xFFFFFFFF` on its `ON_COMMAND`-style entries, so a scanner must not
+  reject that sentinel.
 - Loaders.
   - `.sc2`: `FUN_00427284` (`CityFile::Open` candidate) opens the path through
     the MFC `CFile` wrapper (`0x491301` -> `CreateFileA` `IAT 0x4D7A60`) and
     calls `FUN_004273D9`, which reads 4-byte chunk IDs and lengths and compares
     them with `CNAM` (`0x4CF1F4`), `ALTM` (`0x4CF28C`), `XTER` (`0x4CF284`) and
     the other map chunks. `FUN_00427F9B` reads the file header and compares it
-    with `FORM` (`0x4CF10C`) and `SCDH` (`0x4CF104`). `FUN_00426A53` references
-    `democity.sc2` (`0x4CF1E4`) and the `PATHS`/`CITIES` path components and
-    calls `FUN_00427284`; its membership in `CSimcityDoc` is not proven, so the
-    ledger marks it `hypothesis`.
-  - `.DAT`: `FUN_004297EE` selects the `large.dat` / `smallmed.dat` /
-    `special.dat` CString at `0x4B2D60 + 0xC*bank`, opens it through `CFile`,
-    reads a 16-bit sprite count then `count * 10` bytes of records, and builds
-    the index at `0x4CF2D0` plus the decoded record table at `0x4B3DB8`.
+    with `FORM` (`0x4CF10C`) and `SCDH` (`0x4CF104`). `FUN_00426A53` is the
+    handler for command `0x8021` in the app message map `0x4C6590` (stub
+    `0x475B46`); it references `democity.sc2` (`0x4CF1E4`) and the
+    `PATHS`/`CITIES` path components and calls `FUN_00427284`. It writes
+    `this+0x320`, `this+0x32C` and `this+0x334`, beyond the 100-byte
+    `CSimcityDoc` object, so it is not a `CSimcityDoc` method; the ledger names
+    it `CSimcityApp::LoadDemoCity` and keeps it `hypothesis` because the command
+    name is uncertain.
+  - `.DAT`: `FUN_004297EE` selects from the CString array at
+    `0x4B2D60 + 0xC*bank`, initialized with `large.dat` (`0x4D1E9C`),
+    `smallmed.dat` (`0x4D1E8C`) and `special.dat` (`0x4D1E7C`), opens the
+    selected file through `CFile`, reads a 16-bit sprite count then
+    `count * 10` bytes of records, and builds the index at `0x4CF2D0` plus the
+    decoded record table at `0x4B3DB8`.
   - `TEXT_USA`: `FUN_004248BA` references `TEXT_` (`0x4CF138`), `DATA_`
     (`0x4CF148`) and `PATHS` (`0x4CE3A8`), opens the `.DAT`/`.IDX` pair and
     scans 8-byte index records for a requested text ID. `FUN_004785A5` reads the
@@ -1140,17 +1152,21 @@ All addresses below are virtual addresses in the preferred image base
     loops.
   - `CDib` methods confirmed by imports and body: `InitPalette` `0x464C83`
     (`CreatePalette`, `GetDeviceCaps`), `Create` `0x46545B`
-    (`CreateDIBSection`, `GetPaletteEntries`, 8-bpp top-down `BITMAPINFO`),
-    `Create(BITMAPINFO*)` `0x465302`, `Blit` `0x466CAE` and `BlitFull`
-    `0x466E06` (`BitBlt`, palette selection), and `LoadBMP` `0x465921`
-    (`_lopen`/`_lread`/`_llseek`).
+    (`CreateDIBSection`, `GetPaletteEntries`, 8-bpp `BITMAPINFO` whose height
+    is `this+0x18 * heightScale`; the DIB is top-down only when
+    `this+0x18 == -1`), `Create(BITMAPINFO*)` `0x465302`, `Blit` `0x466CAE`
+    and `BlitFull` `0x466E06` (`BitBlt`, palette selection), and `LoadBMP`
+    `0x465921` (`_lopen`/`_lread`/`_llseek`).
 - Tooling. The script reports 77 `CRuntimeClass` records, 64 `AFX_MSGMAP`
-  records and 228 `MOV EAX,imm32; RET` stubs. It re-validates every landmark
-  function against at least two signals and downgrades the row to `hypothesis`
-  when a check fails; the current run has three hypothesis rows:
-  `CSimcityApp` (class name not in the binary), `CSimcityDoc::LoadDemoCity`
-  (class membership not proven) and `MapRenderer::DrawMap` (reconstructed
-  name).
+  records and 228 `MOV EAX,imm32; RET` stubs, and writes 100 ledger rows
+  (97 `confirmed`, 3 `hypothesis`; 83 `name_source=binary`, 17
+  `name_source=reconstructed`). `checkCall` resolves `JMP` thunks, so calls
+  such as `CityFile::Open` -> `CityFile::Load` are verified through
+  `0x40263F`. It re-validates every landmark function against at least two
+  signals and downgrades the row to `hypothesis` when a check fails; the
+  current hypothesis rows are `CSimcityApp` (class name not in the binary),
+  `CSimcityApp::LoadDemoCity` (command name uncertain) and
+  `MapRenderer::DrawMap` (reconstructed name).
 
 ### Inferences
 
@@ -1162,7 +1178,8 @@ All addresses below are virtual addresses in the preferred image base
   view, not inherited from `CScrollView`.
 - The Win95 city parser is the same big-endian `FORM`/`SCDH` walker used by the
   Mac/DOS parser, with the added `CNAM` branch; `DEMOCITY.SC2` in this build is
-  67,514 bytes and starts with `CNAM`.
+  67,514 bytes, starts with `FORM` + length, then `SCDH`, and has `CNAM` at
+  offset 12.
 - `CDib` is the rendering seam to port: 8-bit top-down DIB, palette from the
   application palette object, `BitBlt` SRCCOPY, and a separate `PatBlt` fill for
   the area outside the map.
@@ -1172,9 +1189,10 @@ All addresses below are virtual addresses in the preferred image base
 - The literal class name `CSimcityApp` is absent from the binary; no
   `CRuntimeClass` or printable name string exists for it. The object, vtable and
   `InitInstance` are proven, but the name remains an inference.
-- `FUN_00426A53` (the `democity.sc2` startup load) is not in any confirmed
-  class vtable; do not assign it to `CSimcityDoc` until a call site or message
-  map proves the membership.
+- `FUN_00426A53` (`CSimcityApp::LoadDemoCity`) is identified by the app message
+  map entry `0x8021`, but the exact command name and the lifetime of the
+  `this+0x320`/`this+0x32C`/`this+0x334` fields are not proven; keep the row
+  `hypothesis` until a resource ID or menu command names it.
 - `MapRenderer::DrawMap` and the `CDib` method names are clean-room C++ names,
   not binary symbols; only their addresses and behavior are proven.
 - `PAL_MSTR` / `PAL_MAC` / `PAL_LOAD` do not occur as literal strings. Palette

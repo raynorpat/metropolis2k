@@ -16,8 +16,8 @@
 // reference, a vtable slot, or a direct call).  A landmark whose checks no
 // longer hold is downgraded to `hypothesis` rather than silently retained.
 //
-// The script is deterministic: no hashing of unordered collections, output
-// rows are sorted, and line endings are LF.
+// The script is deterministic: no hashing of unordered collections, final rows
+// are sorted by address, and line endings are LF.
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.listing.Function;
@@ -42,7 +42,7 @@ import java.util.TreeMap;
 public class SurveyWin32Mfc extends GhidraScript {
 
     private static final String HEADER =
-            "address\tname\tclass\tstatus\tevidence\tcpp_symbol";
+            "address\tname\tclass\tstatus\tevidence\tcpp_symbol\tname_source";
 
     private static final long CLASS_SIZE = 24;
     private static final long ENTRY_SIZE = 24;
@@ -59,6 +59,7 @@ public class SurveyWin32Mfc extends GhidraScript {
         String baseName;
         long messageMap;
         long getMessageMap;
+        long runtimeStub;
     }
 
     private static final class MapInfo {
@@ -66,7 +67,6 @@ public class SurveyWin32Mfc extends GhidraScript {
         long baseMap;
         long entries;
         int count;
-        long getMessageMap;
     }
 
     private static final class Check {
@@ -182,7 +182,48 @@ public class SurveyWin32Mfc extends GhidraScript {
                 return false;
             }
         }
+        // MFC class names are CamelCase (CDC is a short all-caps exception).
+        // This rejects data strings such as CITIES that happen to start with C.
+        boolean hasLower = false;
+        for (int i = 1; i < s.length(); i++) {
+            if (Character.isLowerCase(s.charAt(i))) {
+                hasLower = true;
+                break;
+            }
+        }
+        if (s.length() > 4 && !hasLower) {
+            return false;
+        }
         return true;
+    }
+
+    private boolean isFunctionEntry(long va) {
+        if (!isExecutable(va)) {
+            return false;
+        }
+        if (getFunctionAt(toAddr(va)) != null) {
+            return true;
+        }
+        Instruction ins = getInstructionAt(toAddr(va));
+        if (ins == null && readable(va, 1)) {
+            disassemble(toAddr(va));
+            ins = getInstructionAt(toAddr(va));
+        }
+        if (ins == null) {
+            return false;
+        }
+        long target = resolveThunk(va);
+        if (target != va) {
+            return getFunctionAt(toAddr(target)) != null
+                    || getInstructionAt(toAddr(target)) != null;
+        }
+        // A few MFC CreateObject bodies were not split into functions by
+        // analysis; accept only a decodable code opening at the pointer.
+        String m = ins.getMnemonicString();
+        return m.equalsIgnoreCase("PUSH") || m.equalsIgnoreCase("MOV")
+                || m.equalsIgnoreCase("SUB") || m.equalsIgnoreCase("TEST")
+                || m.equalsIgnoreCase("CMP") || m.equalsIgnoreCase("XOR")
+                || m.equalsIgnoreCase("LEA");
     }
 
     private void scanClasses() {
@@ -207,7 +248,7 @@ public class SurveyWin32Mfc extends GhidraScript {
                 if (schema != 0 && schema != 0xffff) {
                     continue;
                 }
-                if (create != 0 && !isExecutable(create)) {
+                if (create != 0 && !isFunctionEntry(create)) {
                     continue;
                 }
                 ClassInfo ci = new ClassInfo();
@@ -222,15 +263,11 @@ public class SurveyWin32Mfc extends GhidraScript {
             }
         }
         for (ClassInfo ci : preliminary.values()) {
-            if (ci.baseAddress != 0 && !preliminary.containsKey(ci.baseAddress)) {
-                continue;
-            }
-            if (ci.nextAddress != 0 && !preliminary.containsKey(ci.nextAddress)) {
-                continue;
-            }
             if (ci.baseAddress == ci.address) {
                 continue;
             }
+            // An unresolved base is kept and emitted as a hypothesis; only the
+            // GetRuntimeClass-stub requirement decides whether a row is real.
             classes.put(ci.address, ci);
         }
         for (ClassInfo ci : classes.values()) {
@@ -355,6 +392,7 @@ public class SurveyWin32Mfc extends GhidraScript {
             if (runtimeStub < 0) {
                 continue;
             }
+            ci.runtimeStub = runtimeStub;
             long bestStub = -1;
             long bestDistance = Long.MAX_VALUE;
             for (Map.Entry<Long, MapInfo> me : maps.entrySet()) {
@@ -371,7 +409,6 @@ public class SurveyWin32Mfc extends GhidraScript {
             }
             if (bestStub >= 0) {
                 ci.messageMap = bestStub;
-                maps.get(bestStub).getMessageMap = ci.getMessageMap;
             }
         }
     }
@@ -403,6 +440,37 @@ public class SurveyWin32Mfc extends GhidraScript {
         return new Check(false, "no reference to " + label + " @" + hex(dataVa));
     }
 
+    private Check checkStringExists(long stringVa, String expected) {
+        String actual = cstring(stringVa);
+        if (actual != null && actual.equals(expected)) {
+            return new Check(true, "literal \"" + expected + "\" @" + hex(stringVa));
+        }
+        return new Check(false, "literal at " + hex(stringVa) + " is not \"" + expected + "\"");
+    }
+
+    private Check checkMessageMapEntry(long mapAddress, long commandId, long handler) {
+        MapInfo mi = maps.get(mapAddress);
+        if (mi == null) {
+            return new Check(false, "AFX_MSGMAP " + hex(mapAddress) + " not found");
+        }
+        long want = resolveThunk(handler);
+        for (int i = 0; i < mi.count; i++) {
+            long e = mi.entries + i * ENTRY_SIZE;
+            long msg = u32(e);
+            long id = u32(e + 8);
+            long last = u32(e + 12);
+            long pfn = u32(e + 20);
+            if (msg == 0x111 && id <= commandId && commandId <= last
+                    && resolveThunk(pfn) == want) {
+                return new Check(true, "AFX_MSGMAP " + hex(mapAddress) + " entry " + i
+                        + " maps WM_COMMAND id " + hex(commandId) + " to " + hex(handler)
+                        + (pfn == handler ? "" : " via thunk " + hex(pfn)));
+            }
+        }
+        return new Check(false, "AFX_MSGMAP " + hex(mapAddress)
+                + " has no WM_COMMAND " + hex(commandId) + " -> " + hex(handler));
+    }
+
     // References to an import are recorded against the IAT slot, not the
     // EXTERNAL symbol, so callers pass the slot address from the PE import table.
     private Check checkIatRef(long func, long iatVa, String label) {
@@ -416,16 +484,31 @@ public class SurveyWin32Mfc extends GhidraScript {
     }
 
     private Check checkCall(long func, long callee, String label) {
-        for (Reference r : getReferencesTo(toAddr(callee))) {
-            if (!r.getReferenceType().isCall()) {
-                continue;
-            }
-            Function f = getFunctionContaining(r.getFromAddress());
-            if (f != null && f.getEntryPoint().getOffset() == func) {
-                return new Check(true, "calls " + label + " @" + hex(callee));
+        Function f = getFunctionAt(toAddr(func));
+        if (f == null) {
+            f = getFunctionContaining(toAddr(func));
+        }
+        long want = resolveThunk(callee);
+        if (f != null) {
+            for (Address a : f.getBody().getAddresses(true)) {
+                Instruction ins = getInstructionAt(a);
+                if (ins == null || !ins.getMnemonicString().equalsIgnoreCase("CALL")) {
+                    continue;
+                }
+                Address[] flows = ins.getFlows();
+                if (flows == null) {
+                    continue;
+                }
+                for (Address target : flows) {
+                    if (resolveThunk(target.getOffset()) == want) {
+                        return new Check(true, "calls " + label + " @" + hex(callee)
+                                + (target.getOffset() == callee ? ""
+                                        : " via thunk " + hex(target.getOffset())));
+                    }
+                }
             }
         }
-        return new Check(false, "no direct call to " + label + " @" + hex(callee));
+        return new Check(false, "no call to " + label + " @" + hex(callee));
     }
 
     private long resolveThunk(long va) {
@@ -464,9 +547,10 @@ public class SurveyWin32Mfc extends GhidraScript {
     }
 
     private void addRow(List<String> rows, long address, String name, String cls,
-            String status, String evidence, String cppSymbol) {
+            String status, String evidence, String cppSymbol, String nameSource) {
         rows.add(hex(address) + "\t" + clean(name) + "\t" + clean(cls) + "\t"
-                + status + "\t" + clean(evidence) + "\t" + clean(cppSymbol));
+                + status + "\t" + clean(evidence) + "\t" + clean(cppSymbol) + "\t"
+                + nameSource);
     }
 
     private String classEvidence(ClassInfo ci) {
@@ -499,12 +583,15 @@ public class SurveyWin32Mfc extends GhidraScript {
 
     private void emitClassRows(List<String> rows) {
         for (ClassInfo ci : classes.values()) {
+            if (ci.runtimeStub <= 0) {
+                continue;
+            }
             String status = "confirmed";
             if (ci.baseAddress != 0 && ci.baseName == null) {
                 status = "hypothesis";
             }
             addRow(rows, ci.address, ci.name, ci.name, status,
-                    classEvidence(ci), classCpp(ci));
+                    classEvidence(ci), classCpp(ci), "binary");
         }
         // CSimcityApp has no CRuntimeClass (it is declared without
         // DECLARE_DYNAMIC in this build); record the object and its vtable instead.
@@ -512,31 +599,42 @@ public class SurveyWin32Mfc extends GhidraScript {
                 "global CWinApp-derived object at 0x4B6A70; vtable 0x4C68F8 is set by "
                         + "CSimcityApp::CSimcityApp @00475B4C; no CRuntimeClass record/name "
                         + "string exists, so the class name is inferred from CSimcityDoc/CSimcityView",
-                "class CSimcityApp : public CWinApp");
+                "class CSimcityApp : public CWinApp", "reconstructed");
     }
 
     private void emitMapRows(List<String> rows) {
-        emitMapRow(rows, 0x4ce010L, "CMainFrame");
-        emitMapRow(rows, 0x4ce568L, "CSimcityDoc");
-        emitMapRow(rows, 0x4ce6d8L, "CSimcityView");
-        emitMapRow(rows, 0x4d2820L, "CMyMDIChildWnd");
+        java.util.Set<Long> emitted = new java.util.HashSet<>();
+        for (ClassInfo ci : classes.values()) {
+            if (ci.runtimeStub <= 0 || ci.messageMap == 0 || ci.getMessageMap == 0) {
+                continue;
+            }
+            emitMapRow(rows, ci.getMessageMap, ci.messageMap, ci.name, emitted);
+        }
+        emitMapRow(rows, 0x475b46L, 0x4c6590L, "CSimcityApp", emitted);
     }
 
-    private void emitMapRow(List<String> rows, long classAddress, String className) {
-        ClassInfo ci = classes.get(classAddress);
-        if (ci == null || ci.messageMap == 0 || ci.getMessageMap == 0) {
+    private void emitMapRow(List<String> rows, long stub, long mapAddress,
+            String className, java.util.Set<Long> emitted) {
+        if (!emitted.add(stub)) {
             return;
         }
-        MapInfo mi = maps.get(ci.messageMap);
-        addRow(rows, ci.getMessageMap, className + "::GetMessageMap", className,
+        MapInfo mi = maps.get(mapAddress);
+        if (mi == null) {
+            return;
+        }
+        String extra = mapAddress == 0x4c6590L
+                ? "; app command IDs 0xE100/0xE101/0xE140/0xE141/0x8021-0x8026"
+                : "";
+        addRow(rows, stub, className + "::GetMessageMap", className,
                 "confirmed",
-                "stub " + hex(ci.getMessageMap)
+                "stub " + hex(stub)
                         + " returns AFX_MSGMAP @" + hex(mi.address)
                         + "; pBaseMessageMap=" + hex(mi.baseMap)
                         + ", lpEntries=" + hex(mi.entries)
                         + "; " + mi.count + " AFX_MSGMAP_ENTRY records, terminator nSig=0"
-                        + "; adjacent to " + className + "::GetRuntimeClass",
-                "const AFX_MSGMAP* " + className + "::GetMessageMap() const");
+                        + extra,
+                "const AFX_MSGMAP* " + className + "::GetMessageMap() const",
+                "binary");
     }
 
     // A landmark function row: the status is confirmed only when every check
@@ -547,6 +645,7 @@ public class SurveyWin32Mfc extends GhidraScript {
         String cls;
         String cpp;
         String initialStatus;
+        String nameSource;
         List<Check> checks = new ArrayList<>();
         String manual;
         void add(Check c) {
@@ -577,17 +676,22 @@ public class SurveyWin32Mfc extends GhidraScript {
         init.add(checkDataRef(0x476077L, 0x4d2820L, "CMyMDIChildWnd CRuntimeClass"));
         landmarks.add(init);
 
-        Landmark loadDemo = landmark(0x426a53L, "CSimcityDoc::LoadDemoCity",
-                "CSimcityDoc", "void CSimcityDoc::LoadDemoCity()", "hypothesis",
-                "no CRuntimeClass/vtable proof that this member belongs to CSimcityDoc");
+        Landmark loadDemo = landmark(0x426a53L, "CSimcityApp::LoadDemoCity",
+                "CSimcityApp", "void CSimcityApp::LoadDemoCity()", "hypothesis",
+                "handler 0x8021 in app message map 0x4C6590 (stub 0x475B46); "
+                        + "it writes this+0x320/this+0x32C/this+0x334, beyond the 100-byte "
+                        + "CSimcityDoc object, so it is not a CSimcityDoc method; app command "
+                        + "IDs 0xE100/0xE101/0xE140/0xE141/0x8021-0x8026");
         loadDemo.add(checkStringRef(0x426a53L, 0x4cf1e4L, "democity.sc2"));
         loadDemo.add(checkStringRef(0x426a53L, 0x4cf1dcL, "CITIES"));
         loadDemo.add(checkCall(0x426a53L, 0x427284L, "CityFile::Open"));
+        loadDemo.add(checkMessageMapEntry(0x4c6590L, 0x8021L, 0x426a53L));
         landmarks.add(loadDemo);
 
         Landmark open = landmark(0x427284L, "CityFile::Open",
                 "CityFile", "bool CityFile::Open(const char* path)", "confirmed",
                 "opens the city file through the MFC CFile wrapper");
+        open.add(checkCall(0x427284L, 0x4273d9L, "CityFile::Load"));
         open.add(checkDataRef(0x427284L, 0x4b3938L, "city path CString"));
         open.add(checkDataRef(0x427284L, 0x4b3700L, "CFile error object"));
         landmarks.add(open);
@@ -609,9 +713,13 @@ public class SurveyWin32Mfc extends GhidraScript {
 
         Landmark sprite = landmark(0x4297eeL, "SpriteBank::Load",
                 "SpriteBank", "bool SpriteBank::Load(int bank)", "confirmed",
-                "loads large.dat/smallmed.dat/special.dat based on the bank index");
-        sprite.add(checkDataRef(0x4297eeL, 0x4b2d60L, "large.dat CString"));
+                "loads the CString array at 0x4B2D60, whose literals are large.dat "
+                        + "(0x4D1E9C), smallmed.dat (0x4D1E8C) and special.dat (0x4D1E7C)");
+        sprite.add(checkDataRef(0x4297eeL, 0x4b2d60L, "large.dat CString array"));
         sprite.add(checkDataRef(0x4297eeL, 0x4cf2d0L, "sprite bank index array"));
+        sprite.add(checkStringExists(0x4d1e9cL, "large.dat"));
+        sprite.add(checkStringExists(0x4d1e8cL, "smallmed.dat"));
+        sprite.add(checkStringExists(0x4d1e7cL, "special.dat"));
         landmarks.add(sprite);
 
         Landmark text = landmark(0x4248baL, "TextBank::GetText",
@@ -643,7 +751,8 @@ public class SurveyWin32Mfc extends GhidraScript {
 
         Landmark dibCreate = landmark(0x46545bL, "CDib::Create",
                 "CDib", "bool CDib::Create(int width, int heightScale)", "confirmed",
-                "8-bpp top-down BITMAPINFO with palette from GetPaletteEntries");
+                "8-bpp BITMAPINFO with biHeight = this+0x18 * heightScale; the DIB is "
+                        + "top-down only when this+0x18 == -1");
         dibCreate.add(checkIatRef(0x46545bL, 0x4d781cL, "CreateDIBSection"));
         dibCreate.add(checkIatRef(0x46545bL, 0x4d77f4L, "GetPaletteEntries"));
         landmarks.add(dibCreate);
@@ -712,7 +821,8 @@ public class SurveyWin32Mfc extends GhidraScript {
                 }
                 ev.append("unverified: ").append(String.join("; ", failed));
             }
-            addRow(rows, lm.address, lm.name, lm.cls, status, ev.toString(), lm.cpp);
+            addRow(rows, lm.address, lm.name, lm.cls, status, ev.toString(), lm.cpp,
+                    lm.nameSource);
         }
     }
 
@@ -725,6 +835,7 @@ public class SurveyWin32Mfc extends GhidraScript {
         lm.cpp = cpp;
         lm.initialStatus = initialStatus;
         lm.manual = manual;
+        lm.nameSource = "reconstructed";
         return lm;
     }
 
@@ -769,6 +880,12 @@ public class SurveyWin32Mfc extends GhidraScript {
         emitClassRows(rows);
         emitMapRows(rows);
         emitLandmarks(rows);
+
+        List<String> body = new ArrayList<>(rows.subList(1, rows.size()));
+        body.sort(Comparator.comparingLong(r -> Long.parseLong(r.substring(0, 8), 16)));
+        rows = new ArrayList<>();
+        rows.add(HEADER);
+        rows.addAll(body);
 
         String out = getScriptArgs().length > 0
                 ? getScriptArgs()[0]

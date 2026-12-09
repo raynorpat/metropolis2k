@@ -70,7 +70,7 @@ Task 1: Provenance, .gitignore & demo extraction
 
 **Acceptance criteria:**
 - [x] Ghidra project created under `work/ghidra/` (git-ignored) for `simdemo.exe` at image base `0x400000`.
-- [x] `reports/win32_functions.tsv` exists with columns (`address`, `name`, `class`, `status`, `evidence`, `cpp_symbol`) and documents `CSimcityApp`, `CMainFrame`, `CSimcityDoc`, `CSimcityView`, plus confirmed base classes (`CFrameWnd` vs `CMDIFrameWnd`).
+- [x] `reports/win32_functions.tsv` exists with columns (`address`, `name`, `class`, `status`, `evidence`, `cpp_symbol`, `name_source`) and documents `CSimcityApp`, `CMainFrame`, `CSimcityDoc`, `CSimcityView`, plus confirmed base classes (`CFrameWnd` vs `CMDIFrameWnd`). `status` records behavioural confidence; `name_source` records `binary` vs `reconstructed`.
 - [x] Initial function addresses identified for `.sc2` loading, `.DAT` sprite loading, `TEXT_USA` loading, and main map paint/blit routines.
 
 **Verification:**
