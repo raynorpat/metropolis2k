@@ -18,5 +18,5 @@ SC2KDEMO.zip
 # or Mac side-cars; the negation must come after the archive patterns above.
 !tests/fixtures/**
 # Keep interpreter caches inside the fixture exception out of the repository.
-tests/fixtures/__pycache__/
-tests/fixtures/*.pyc
+tests/fixtures/**/__pycache__/
+tests/fixtures/**/*.pyc

@@ -4,7 +4,12 @@
 |---|---|---|---|
 | `SimCity 2000 Demo.sit` | 1060825 | `499E54B44655BBCDA54967F75DE83CCA86453B3D9533C7D0E5D5D7F26EE4339B` | StuffIt 5 |
 | `SC2KDEMO.zip` | record in Task 11 | record in Task 11 | ZIP |
-| `tools/vendor/` | per file, see `tools/vendor/README.md` | per file, see `tools/vendor/README.md` | vendored source from `https://github.com/sp00nznet/macrecomp` @ `3776a714aa99402038a169a05ed6cad6021c55ed` |
+
+## Vendored sources
+
+| Source | Upstream URL | Commit | License | Per-file hashes |
+|---|---|---|---|---|
+| macrecomp (`traps.json`, `scan_traps.py`, license text) | `https://github.com/sp00nznet/macrecomp` | `3776a714aa99402038a169a05ed6cad6021c55ed` | MIT, see `tools/vendor/TRAPS_LICENSE.txt` | `tools/vendor/README.md` |
 
 ## Where the corpus lives
 
