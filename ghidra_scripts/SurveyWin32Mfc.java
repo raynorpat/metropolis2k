@@ -4,6 +4,7 @@
 //
 //   analyzeHeadless work/ghidra/win32 SimcityWin32 \
 //       -process simdemo.exe -noanalysis \
+//       -scriptPath ghidra_scripts \
 //       -postScript SurveyWin32Mfc.java reports/win32_functions.tsv
 //
 // The script scans .rdata/.data for 24-byte CRuntimeClass records and
