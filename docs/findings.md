@@ -317,11 +317,12 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `SC2000.CFG` 303 `1AE18BA8…31E17`, `DEMOCITY.SC2` 67,436 `3701AFD5…DA6A2`,
   `README.TXT` 11,376 `73693C52…DA97D9`. The `VESA/` drivers and installers in
   the archive were not extracted and were not run.
-- `DEMOCITY.SC2` is the same city file as the Mac archive's `Demo City`: both are
+- `DEMOCITY.SC2` is byte-identical to the Mac archive's `Demo City`: both are
   SHA-256 `3701AFD5DAFF72C77C772F23C328DF8533B667E1D34A8223790B43A5AD4DA6A2`
-  and 67,436 bytes. Evidence: `reports/dos_extracted_manifest.tsv`,
-  `reports/mac_extracted_manifest.tsv` (`Demo City` row). This is a direct
-  cross-version data-format cross-check for Task 12.
+  and 67,436 bytes. This gives Task 14 a byte-identical reference copy
+  (`3701AFD5…`) for validating the documented `.sc2` layout against the Mac
+  `Demo City`. Evidence: `reports/dos_extracted_manifest.tsv`,
+  `reports/mac_extracted_manifest.tsv` (`Demo City` row).
 - Bounded DOSBox launch (2026-12-09). A subagent cannot see the emulator window,
   so this is not a visual confirmation. `DOSBox 0.74-3` (`scoop\shims\dosbox.exe`
   → `scoop\apps\dosbox\current\DOSBox.exe`, PE subsystem 2/GUI) was started with
@@ -339,14 +340,22 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `dosbox -c "mount c work\dos" -c "c:" -c "SC2000.EXE"`, and confirm the title
   screen appears. The observation is only that the program stayed resident for
   20 s; it does not establish that the demo is playable.
+- DOSBox window capture (2026-12-09). A `PrintWindow` capture of the DOSBox
+  window at about 15 s, using the same `windib` launch, showed the demo past the
+  title screen: the DEMOCITY map frame (`Mar 1981 <DEMOCITY> $966,715`) and the
+  Maxis welcome dialog. The image is not committed because it contains
+  copyrighted game art. This confirms the demo reaches the map screen; a human
+  should still do one visual run.
 - DOS configuration (`work\dos\SC2000.CFG`): video `VESA Super VGA`
   (`VIDEONAME=VESA Super VGA`, `VIDEOCARD=ve:31`, lines 4-5), music `NONE`
   (`MUSICNAME=NONE`, line 8), sound effects `NONE` (`SFXNAME=NONE`, line 16),
   MIDI bank `GM` (`MUSICFILES=GM`, line 24).
-- `work\dos\README.TXT` documents the VESA drivers shipped in the archive's
-  `SC2000\VESA` subdirectory (lines 66-70), and says the demo covers "importing
-  cities from other versions of SimCity 2000" (lines 26-28). It also states the
-  installer defaults to `VESA SUPER VGA` when it detects VESA (lines 34-40, 60).
+- `work\dos\README.TXT` refers to the VESA drivers in the installed `SC2000\VESA`
+  subdirectory (lines 66-70); the zip itself ships those drivers under `VESA/`
+  at its root, and they were not extracted. The README also says the demo covers
+  "importing cities from other versions of SimCity 2000" (lines 26-28) and that
+  the installer defaults to `VESA SUPER VGA` when it detects VESA (lines 34-40,
+  60).
 
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.
