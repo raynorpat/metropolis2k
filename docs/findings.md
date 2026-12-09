@@ -284,7 +284,35 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   sites are the two corrected names. The census stays word-keyed, so counts and
   the Capstone comparison are unaffected. Evidence: `tools/vendor/traps.json`
   raw keys, `reports/trap_census.tsv`, `reports/trap_census_capstone.json`.
+- Epilogue name slots (CODE 4). A function often ends with `UNLK;RTS` immediately
+  followed by an ASCII name slot and then the next function's `LINK`; the slot
+  names the function that just returned, not the next one. Verified mappings
+  (entry -> slot text): `0x142ff2` -> `DoLoad`, `0x143438` -> `GameRead`,
+  `0x1434d0` -> `GameWrit`, `0x143576` -> `WriteHea`, `0x14363a` -> `ReadHead`,
+  `0x143744` -> `CompGame` (the CODE 4 chunk reader). Slots are fixed at 8 bytes,
+  so longer names are truncated (`GameWrit`, `WriteHea`, `ReadHead`) and short
+  ones are space-padded (`DoLoad  `). Byte evidence (`4E 5E 4E 75` + name +
+  `4E 56`): `0x14341c`, `0x1434c4`, `0x14356a`, `0x14362e`, `0x143738`,
+  `0x1438bc`. `0x1434d0` (`GameWrite`) and `0x143576` (`WriteHeader`) exist in
+  CODE 4 but were never created as Ghidra functions: they are absent from both
+  `index.tsv` and `reports/decomp_failures.tsv`. The first `FORM`/`SCDH` token
+  pair (`0x1435aa`/`0x143602`) lies inside `0x143576` `WriteHeader`, so it is the
+  write path; the read path is the second pair (`0x1436b2`/`0x14371c`) inside
+  `0x14363a` `ReadHeader`. Evidence: bytes of `work/ghidra/sc2k_68k.bin`,
+  `reports/tokens.json`.
+- Top of the call graph. `0x110010` is the start-up/entry wrapper: it calls the
+  code pointer at `DAT_0011000c + 0x10000` and then `_ExitToShell`; its only
+  references are its own jump-table thunk `0x10022` and the relocation scanner
+  `0x1101d2`. `0x120004` is the outer loop: it calls `0x120302`
+  (`UI_PumpEvents`) inside `do { ... } while (true)`. Both are known top-of-graph
+  functions and are not landmark rows in `reports/functions.tsv`. Evidence:
+  `work/decomp/sc2k_68k.bin/00110010.c`, `00120004.c`, `index.tsv`.
 
 ## Inferences
+- The epilogue name slot is probably a whole-binary convention, not only CODE 4.
+  Task 16 should scan each code range for an epilogue (`UNLK;RTS` or `RTS`)
+  followed by 4-12 printable bytes and the next `LINK` prologue, and use a hit to
+  propose a name. Treat every proposed name as a `hypothesis` until code evidence
+  (traps, constants, call relationships) agrees.
 
 ## Unknowns
