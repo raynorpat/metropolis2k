@@ -88,14 +88,14 @@ Task 1: Provenance, .gitignore & demo extraction
 **Description:** Scaffold `simcity2000/CMakeLists.txt` targeting Win32 x86 with Visual Studio generator, static MFC (`CMAKE_MFC_FLAG=1`, `/MT` Release / `/MTd` Debug), and MBCS (`_MBCS`). Add a minimal compiling `CSimcityApp`, `CMainFrame`, `CSimcityDoc`, `CSimcityView` skeleton (matching Task 2's SDI/MDI finding), an empty `simcity2000_tests` CTest target (no third-party or MFC dependency), and a post-build step copying `-DSC2K_DEMO_DIR` runtime assets to `$<TARGET_FILE_DIR:simcity2000>/data_files`.
 
 **Acceptance criteria:**
-- [ ] `cmake -S simcity2000 -B build -G "Visual Studio 18 2026" -A Win32 -DSC2K_DEMO_DIR=work/win95` configures cleanly (verifying installed VS MFC x86 static libraries).
-- [ ] `cmake --build build --config Debug` and `--config Release` both produce `simcity2000.exe` and `simcity2000_tests.exe` with zero errors (maps to M0 AC #1).
-- [ ] `ctest --test-dir build -C Debug --output-on-failure` runs and passes.
+- [x] `cmake -S simcity2000 -B build -G "Visual Studio 18 2026" -A Win32 -DSC2K_DEMO_DIR=work/win95` configures cleanly (verifying installed VS MFC x86 static libraries).
+- [x] `cmake --build build --config Debug` and `--config Release` both produce `simcity2000.exe` and `simcity2000_tests.exe` with zero errors (maps to M0 AC #1).
+- [x] `ctest --test-dir build -C Debug --output-on-failure` runs and passes.
 
 **Verification:**
-- [ ] Build succeeds in Debug and Release.
-- [ ] `dumpbin /dependents build/bin/Release/simcity2000.exe` confirms no `mfc*.dll` or `vcruntime*.dll` dynamic dependency (static MFC + static CRT).
-- [ ] `simcity2000.exe` launches an empty MFC frame and exits cleanly when closed (maps to M0 AC #2).
+- [x] Build succeeds in Debug and Release.
+- [x] `dumpbin /dependents build/bin/Release/simcity2000.exe` confirms no `mfc*.dll` or `vcruntime*.dll` dynamic dependency (static MFC + static CRT).
+- [x] `simcity2000.exe` launches an empty MFC frame and exits cleanly when closed (maps to M0 AC #2).
 
 **Dependencies:** Task 1, Task 2  
 **Files likely touched:** `simcity2000/CMakeLists.txt`, `simcity2000/app/SimcityApp.h`, `simcity2000/app/SimcityApp.cpp`, `simcity2000/app/MainFrame.h`, `simcity2000/app/MainFrame.cpp`, `simcity2000/tests/test_main.cpp`  
