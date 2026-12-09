@@ -366,8 +366,9 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `TXT1004` `0xaa3cc`, `TXT4444` `0xaa454`, `TXT4445` `0xaa568`,
   `DOVER9.FNT` `0xaa633`), while the same bytes read big-endian do not, so
   `dosdat.pick` chose `"<"` on positive evidence rather than the fallback. The
-  last entry is `TXT128` at `0x15fb9d` (1,440,605); the file is 1,446,237 bytes,
-  so every offset is inside it. All 265 names are unique printable ASCII; exact
+  last entry is `TXT128` at `0x15fb5d` (1,440,605); the file is 1,446,237 bytes,
+  so every offset is inside it. The report derives each payload size from the
+  next offset (the last from EOF). All 265 names are unique printable ASCII; exact
   12-character names such as `CHICAM15.FNT` fill the field with no terminator.
   168 names have no dot (`TXT####` text resources) and the extensions seen are
   `PAL RAW HED DAT FNT`. This matches the community description (16-byte record,
