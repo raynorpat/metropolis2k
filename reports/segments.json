@@ -1,9 +1,16 @@
 {
   "a5": 65536,
+  "current_a5_addr": 2308,
   "globals_low": 36754,
   "above_a5": 2080,
   "below_a5": 28782,
   "jump_table_off": 32,
+  "jump_table_len": 2048,
+  "routine_bias": 4,
+  "code_base": 1048576,
+  "code_spacing": 65536,
+  "min_string": 6,
+  "loaded_format": "[segment:2][4EF9:2][target:4]",
   "segments": {
     "1": {
       "base": 1114112,
@@ -64,2049 +71,2562 @@
       "a5_offset": 32,
       "segment": 1,
       "routine_off": 12,
-      "stub_addr": 65568,
-      "target": 1114128
+      "slot_addr": 65568,
+      "jmp_addr": 65570,
+      "target": 1114128,
+      "loaded": "00014ef900110010"
     },
     {
       "index": 1,
       "a5_offset": 40,
       "segment": 1,
       "routine_off": 656,
-      "stub_addr": 65576,
-      "target": 1114772
+      "slot_addr": 65576,
+      "jmp_addr": 65578,
+      "target": 1114772,
+      "loaded": "00014ef900110294"
     },
     {
       "index": 2,
       "a5_offset": 48,
       "segment": 1,
       "routine_off": 676,
-      "stub_addr": 65584,
-      "target": 1114792
+      "slot_addr": 65584,
+      "jmp_addr": 65586,
+      "target": 1114792,
+      "loaded": "00014ef9001102a8"
     },
     {
       "index": 3,
       "a5_offset": 56,
       "segment": 1,
       "routine_off": 696,
-      "stub_addr": 65592,
-      "target": 1114812
+      "slot_addr": 65592,
+      "jmp_addr": 65594,
+      "target": 1114812,
+      "loaded": "00014ef9001102bc"
     },
     {
       "index": 4,
       "a5_offset": 64,
       "segment": 1,
       "routine_off": 724,
-      "stub_addr": 65600,
-      "target": 1114840
+      "slot_addr": 65600,
+      "jmp_addr": 65602,
+      "target": 1114840,
+      "loaded": "00014ef9001102d8"
     },
     {
       "index": 5,
       "a5_offset": 72,
       "segment": 1,
       "routine_off": 778,
-      "stub_addr": 65608,
-      "target": 1114894
+      "slot_addr": 65608,
+      "jmp_addr": 65610,
+      "target": 1114894,
+      "loaded": "00014ef90011030e"
     },
     {
       "index": 6,
       "a5_offset": 80,
       "segment": 1,
       "routine_off": 810,
-      "stub_addr": 65616,
-      "target": 1114926
+      "slot_addr": 65616,
+      "jmp_addr": 65618,
+      "target": 1114926,
+      "loaded": "00014ef90011032e"
     },
     {
       "index": 7,
       "a5_offset": 88,
       "segment": 1,
       "routine_off": 844,
-      "stub_addr": 65624,
-      "target": 1114960
+      "slot_addr": 65624,
+      "jmp_addr": 65626,
+      "target": 1114960,
+      "loaded": "00014ef900110350"
     },
     {
       "index": 8,
       "a5_offset": 96,
       "segment": 1,
       "routine_off": 876,
-      "stub_addr": 65632,
-      "target": 1114992
+      "slot_addr": 65632,
+      "jmp_addr": 65634,
+      "target": 1114992,
+      "loaded": "00014ef900110370"
     },
     {
       "index": 9,
       "a5_offset": 104,
       "segment": 1,
       "routine_off": 1170,
-      "stub_addr": 65640,
-      "target": 1115286
+      "slot_addr": 65640,
+      "jmp_addr": 65642,
+      "target": 1115286,
+      "loaded": "00014ef900110496"
     },
     {
       "index": 10,
       "a5_offset": 112,
       "segment": 9,
       "routine_off": 1960,
-      "stub_addr": 65648,
-      "target": 1640364
+      "slot_addr": 65648,
+      "jmp_addr": 65650,
+      "target": 1640364,
+      "loaded": "00094ef9001907ac"
     },
     {
       "index": 11,
       "a5_offset": 120,
       "segment": 9,
       "routine_off": 13606,
-      "stub_addr": 65656,
-      "target": 1652010
+      "slot_addr": 65656,
+      "jmp_addr": 65658,
+      "target": 1652010,
+      "loaded": "00094ef90019352a"
     },
     {
       "index": 12,
       "a5_offset": 128,
       "segment": 9,
       "routine_off": 8468,
-      "stub_addr": 65664,
-      "target": 1646872
+      "slot_addr": 65664,
+      "jmp_addr": 65666,
+      "target": 1646872,
+      "loaded": "00094ef900192118"
     },
     {
       "index": 13,
       "a5_offset": 136,
       "segment": 9,
       "routine_off": 8858,
-      "stub_addr": 65672,
-      "target": 1647262
+      "slot_addr": 65672,
+      "jmp_addr": 65674,
+      "target": 1647262,
+      "loaded": "00094ef90019229e"
     },
     {
       "index": 14,
       "a5_offset": 144,
       "segment": 9,
       "routine_off": 10258,
-      "stub_addr": 65680,
-      "target": 1648662
+      "slot_addr": 65680,
+      "jmp_addr": 65682,
+      "target": 1648662,
+      "loaded": "00094ef900192816"
     },
     {
       "index": 15,
       "a5_offset": 152,
       "segment": 9,
       "routine_off": 11496,
-      "stub_addr": 65688,
-      "target": 1649900
+      "slot_addr": 65688,
+      "jmp_addr": 65690,
+      "target": 1649900,
+      "loaded": "00094ef900192cec"
     },
     {
       "index": 16,
       "a5_offset": 160,
       "segment": 9,
       "routine_off": 11974,
-      "stub_addr": 65696,
-      "target": 1650378
+      "slot_addr": 65696,
+      "jmp_addr": 65698,
+      "target": 1650378,
+      "loaded": "00094ef900192eca"
     },
     {
       "index": 17,
       "a5_offset": 168,
       "segment": 9,
       "routine_off": 12610,
-      "stub_addr": 65704,
-      "target": 1651014
+      "slot_addr": 65704,
+      "jmp_addr": 65706,
+      "target": 1651014,
+      "loaded": "00094ef900193146"
     },
     {
       "index": 18,
       "a5_offset": 176,
       "segment": 9,
       "routine_off": 12414,
-      "stub_addr": 65712,
-      "target": 1650818
+      "slot_addr": 65712,
+      "jmp_addr": 65714,
+      "target": 1650818,
+      "loaded": "00094ef900193082"
     },
     {
       "index": 19,
       "a5_offset": 184,
       "segment": 9,
       "routine_off": 12478,
-      "stub_addr": 65720,
-      "target": 1650882
+      "slot_addr": 65720,
+      "jmp_addr": 65722,
+      "target": 1650882,
+      "loaded": "00094ef9001930c2"
     },
     {
       "index": 20,
       "a5_offset": 192,
       "segment": 9,
       "routine_off": 12940,
-      "stub_addr": 65728,
-      "target": 1651344
+      "slot_addr": 65728,
+      "jmp_addr": 65730,
+      "target": 1651344,
+      "loaded": "00094ef900193290"
     },
     {
       "index": 21,
       "a5_offset": 200,
       "segment": 9,
       "routine_off": 5180,
-      "stub_addr": 65736,
-      "target": 1643584
+      "slot_addr": 65736,
+      "jmp_addr": 65738,
+      "target": 1643584,
+      "loaded": "00094ef900191440"
     },
     {
       "index": 22,
       "a5_offset": 208,
       "segment": 9,
       "routine_off": 5834,
-      "stub_addr": 65744,
-      "target": 1644238
+      "slot_addr": 65744,
+      "jmp_addr": 65746,
+      "target": 1644238,
+      "loaded": "00094ef9001916ce"
     },
     {
       "index": 23,
       "a5_offset": 216,
       "segment": 9,
       "routine_off": 6328,
-      "stub_addr": 65752,
-      "target": 1644732
+      "slot_addr": 65752,
+      "jmp_addr": 65754,
+      "target": 1644732,
+      "loaded": "00094ef9001918bc"
     },
     {
       "index": 24,
       "a5_offset": 224,
       "segment": 9,
       "routine_off": 6396,
-      "stub_addr": 65760,
-      "target": 1644800
+      "slot_addr": 65760,
+      "jmp_addr": 65762,
+      "target": 1644800,
+      "loaded": "00094ef900191900"
     },
     {
       "index": 25,
       "a5_offset": 232,
       "segment": 9,
       "routine_off": 6448,
-      "stub_addr": 65768,
-      "target": 1644852
+      "slot_addr": 65768,
+      "jmp_addr": 65770,
+      "target": 1644852,
+      "loaded": "00094ef900191934"
     },
     {
       "index": 26,
       "a5_offset": 240,
       "segment": 9,
       "routine_off": 0,
-      "stub_addr": 65776,
-      "target": 1638404
+      "slot_addr": 65776,
+      "jmp_addr": 65778,
+      "target": 1638404,
+      "loaded": "00094ef900190004"
     },
     {
       "index": 27,
       "a5_offset": 248,
       "segment": 9,
       "routine_off": 888,
-      "stub_addr": 65784,
-      "target": 1639292
+      "slot_addr": 65784,
+      "jmp_addr": 65786,
+      "target": 1639292,
+      "loaded": "00094ef90019037c"
     },
     {
       "index": 28,
       "a5_offset": 256,
       "segment": 9,
       "routine_off": 902,
-      "stub_addr": 65792,
-      "target": 1639306
+      "slot_addr": 65792,
+      "jmp_addr": 65794,
+      "target": 1639306,
+      "loaded": "00094ef90019038a"
     },
     {
       "index": 29,
       "a5_offset": 264,
       "segment": 9,
       "routine_off": 916,
-      "stub_addr": 65800,
-      "target": 1639320
+      "slot_addr": 65800,
+      "jmp_addr": 65802,
+      "target": 1639320,
+      "loaded": "00094ef900190398"
     },
     {
       "index": 30,
       "a5_offset": 272,
       "segment": 9,
       "routine_off": 926,
-      "stub_addr": 65808,
-      "target": 1639330
+      "slot_addr": 65808,
+      "jmp_addr": 65810,
+      "target": 1639330,
+      "loaded": "00094ef9001903a2"
     },
     {
       "index": 31,
       "a5_offset": 280,
       "segment": 9,
       "routine_off": 990,
-      "stub_addr": 65816,
-      "target": 1639394
+      "slot_addr": 65816,
+      "jmp_addr": 65818,
+      "target": 1639394,
+      "loaded": "00094ef9001903e2"
     },
     {
       "index": 32,
       "a5_offset": 288,
       "segment": 9,
       "routine_off": 1016,
-      "stub_addr": 65824,
-      "target": 1639420
+      "slot_addr": 65824,
+      "jmp_addr": 65826,
+      "target": 1639420,
+      "loaded": "00094ef9001903fc"
     },
     {
       "index": 33,
       "a5_offset": 296,
       "segment": 9,
       "routine_off": 1020,
-      "stub_addr": 65832,
-      "target": 1639424
+      "slot_addr": 65832,
+      "jmp_addr": 65834,
+      "target": 1639424,
+      "loaded": "00094ef900190400"
     },
     {
       "index": 34,
       "a5_offset": 304,
       "segment": 9,
       "routine_off": 1088,
-      "stub_addr": 65840,
-      "target": 1639492
+      "slot_addr": 65840,
+      "jmp_addr": 65842,
+      "target": 1639492,
+      "loaded": "00094ef900190444"
     },
     {
       "index": 35,
       "a5_offset": 312,
       "segment": 9,
       "routine_off": 1122,
-      "stub_addr": 65848,
-      "target": 1639526
+      "slot_addr": 65848,
+      "jmp_addr": 65850,
+      "target": 1639526,
+      "loaded": "00094ef900190466"
     },
     {
       "index": 36,
       "a5_offset": 320,
       "segment": 9,
       "routine_off": 1220,
-      "stub_addr": 65856,
-      "target": 1639624
+      "slot_addr": 65856,
+      "jmp_addr": 65858,
+      "target": 1639624,
+      "loaded": "00094ef9001904c8"
     },
     {
       "index": 37,
       "a5_offset": 328,
       "segment": 9,
       "routine_off": 1264,
-      "stub_addr": 65864,
-      "target": 1639668
+      "slot_addr": 65864,
+      "jmp_addr": 65866,
+      "target": 1639668,
+      "loaded": "00094ef9001904f4"
     },
     {
       "index": 38,
       "a5_offset": 336,
       "segment": 9,
       "routine_off": 1286,
-      "stub_addr": 65872,
-      "target": 1639690
+      "slot_addr": 65872,
+      "jmp_addr": 65874,
+      "target": 1639690,
+      "loaded": "00094ef90019050a"
     },
     {
       "index": 39,
       "a5_offset": 344,
       "segment": 2,
       "routine_off": 0,
-      "stub_addr": 65880,
-      "target": 1179652
+      "slot_addr": 65880,
+      "jmp_addr": 65882,
+      "target": 1179652,
+      "loaded": "00024ef900120004"
     },
     {
       "index": 40,
       "a5_offset": 352,
       "segment": 2,
       "routine_off": 208,
-      "stub_addr": 65888,
-      "target": 1179860
+      "slot_addr": 65888,
+      "jmp_addr": 65890,
+      "target": 1179860,
+      "loaded": "00024ef9001200d4"
     },
     {
       "index": 41,
       "a5_offset": 360,
       "segment": 2,
       "routine_off": 262,
-      "stub_addr": 65896,
-      "target": 1179914
+      "slot_addr": 65896,
+      "jmp_addr": 65898,
+      "target": 1179914,
+      "loaded": "00024ef90012010a"
     },
     {
       "index": 42,
       "a5_offset": 368,
       "segment": 2,
       "routine_off": 766,
-      "stub_addr": 65904,
-      "target": 1180418
+      "slot_addr": 65904,
+      "jmp_addr": 65906,
+      "target": 1180418,
+      "loaded": "00024ef900120302"
     },
     {
       "index": 43,
       "a5_offset": 376,
       "segment": 2,
       "routine_off": 1908,
-      "stub_addr": 65912,
-      "target": 1181560
+      "slot_addr": 65912,
+      "jmp_addr": 65914,
+      "target": 1181560,
+      "loaded": "00024ef900120778"
     },
     {
       "index": 44,
       "a5_offset": 384,
       "segment": 2,
       "routine_off": 1942,
-      "stub_addr": 65920,
-      "target": 1181594
+      "slot_addr": 65920,
+      "jmp_addr": 65922,
+      "target": 1181594,
+      "loaded": "00024ef90012079a"
     },
     {
       "index": 45,
       "a5_offset": 392,
       "segment": 2,
       "routine_off": 1978,
-      "stub_addr": 65928,
-      "target": 1181630
+      "slot_addr": 65928,
+      "jmp_addr": 65930,
+      "target": 1181630,
+      "loaded": "00024ef9001207be"
     },
     {
       "index": 46,
       "a5_offset": 400,
       "segment": 2,
       "routine_off": 2014,
-      "stub_addr": 65936,
-      "target": 1181666
+      "slot_addr": 65936,
+      "jmp_addr": 65938,
+      "target": 1181666,
+      "loaded": "00024ef9001207e2"
     },
     {
       "index": 47,
       "a5_offset": 408,
       "segment": 2,
       "routine_off": 3678,
-      "stub_addr": 65944,
-      "target": 1183330
+      "slot_addr": 65944,
+      "jmp_addr": 65946,
+      "target": 1183330,
+      "loaded": "00024ef900120e62"
     },
     {
       "index": 48,
       "a5_offset": 416,
       "segment": 2,
       "routine_off": 3204,
-      "stub_addr": 65952,
-      "target": 1182856
+      "slot_addr": 65952,
+      "jmp_addr": 65954,
+      "target": 1182856,
+      "loaded": "00024ef900120c88"
     },
     {
       "index": 49,
       "a5_offset": 424,
       "segment": 2,
       "routine_off": 2620,
-      "stub_addr": 65960,
-      "target": 1182272
+      "slot_addr": 65960,
+      "jmp_addr": 65962,
+      "target": 1182272,
+      "loaded": "00024ef900120a40"
     },
     {
       "index": 50,
       "a5_offset": 432,
       "segment": 2,
       "routine_off": 15378,
-      "stub_addr": 65968,
-      "target": 1195030
+      "slot_addr": 65968,
+      "jmp_addr": 65970,
+      "target": 1195030,
+      "loaded": "00024ef900123c16"
     },
     {
       "index": 51,
       "a5_offset": 440,
       "segment": 2,
       "routine_off": 14996,
-      "stub_addr": 65976,
-      "target": 1194648
+      "slot_addr": 65976,
+      "jmp_addr": 65978,
+      "target": 1194648,
+      "loaded": "00024ef900123a98"
     },
     {
       "index": 52,
       "a5_offset": 448,
       "segment": 2,
       "routine_off": 17570,
-      "stub_addr": 65984,
-      "target": 1197222
+      "slot_addr": 65984,
+      "jmp_addr": 65986,
+      "target": 1197222,
+      "loaded": "00024ef9001244a6"
     },
     {
       "index": 53,
       "a5_offset": 456,
       "segment": 2,
       "routine_off": 17672,
-      "stub_addr": 65992,
-      "target": 1197324
+      "slot_addr": 65992,
+      "jmp_addr": 65994,
+      "target": 1197324,
+      "loaded": "00024ef90012450c"
     },
     {
       "index": 54,
       "a5_offset": 464,
       "segment": 2,
       "routine_off": 17774,
-      "stub_addr": 66000,
-      "target": 1197426
+      "slot_addr": 66000,
+      "jmp_addr": 66002,
+      "target": 1197426,
+      "loaded": "00024ef900124572"
     },
     {
       "index": 55,
       "a5_offset": 472,
       "segment": 2,
       "routine_off": 17956,
-      "stub_addr": 66008,
-      "target": 1197608
+      "slot_addr": 66008,
+      "jmp_addr": 66010,
+      "target": 1197608,
+      "loaded": "00024ef900124628"
     },
     {
       "index": 56,
       "a5_offset": 480,
       "segment": 2,
       "routine_off": 21018,
-      "stub_addr": 66016,
-      "target": 1200670
+      "slot_addr": 66016,
+      "jmp_addr": 66018,
+      "target": 1200670,
+      "loaded": "00024ef90012521e"
     },
     {
       "index": 57,
       "a5_offset": 488,
       "segment": 2,
       "routine_off": 24082,
-      "stub_addr": 66024,
-      "target": 1203734
+      "slot_addr": 66024,
+      "jmp_addr": 66026,
+      "target": 1203734,
+      "loaded": "00024ef900125e16"
     },
     {
       "index": 58,
       "a5_offset": 496,
       "segment": 2,
       "routine_off": 25030,
-      "stub_addr": 66032,
-      "target": 1204682
+      "slot_addr": 66032,
+      "jmp_addr": 66034,
+      "target": 1204682,
+      "loaded": "00024ef9001261ca"
     },
     {
       "index": 59,
       "a5_offset": 504,
       "segment": 2,
       "routine_off": 24406,
-      "stub_addr": 66040,
-      "target": 1204058
+      "slot_addr": 66040,
+      "jmp_addr": 66042,
+      "target": 1204058,
+      "loaded": "00024ef900125f5a"
     },
     {
       "index": 60,
       "a5_offset": 512,
       "segment": 2,
       "routine_off": 25548,
-      "stub_addr": 66048,
-      "target": 1205200
+      "slot_addr": 66048,
+      "jmp_addr": 66050,
+      "target": 1205200,
+      "loaded": "00024ef9001263d0"
     },
     {
       "index": 61,
       "a5_offset": 520,
       "segment": 2,
       "routine_off": 25630,
-      "stub_addr": 66056,
-      "target": 1205282
+      "slot_addr": 66056,
+      "jmp_addr": 66058,
+      "target": 1205282,
+      "loaded": "00024ef900126422"
     },
     {
       "index": 62,
       "a5_offset": 528,
       "segment": 2,
       "routine_off": 25124,
-      "stub_addr": 66064,
-      "target": 1204776
+      "slot_addr": 66064,
+      "jmp_addr": 66066,
+      "target": 1204776,
+      "loaded": "00024ef900126228"
     },
     {
       "index": 63,
       "a5_offset": 536,
       "segment": 2,
       "routine_off": 25220,
-      "stub_addr": 66072,
-      "target": 1204872
+      "slot_addr": 66072,
+      "jmp_addr": 66074,
+      "target": 1204872,
+      "loaded": "00024ef900126288"
     },
     {
       "index": 64,
       "a5_offset": 544,
       "segment": 2,
       "routine_off": 24732,
-      "stub_addr": 66080,
-      "target": 1204384
+      "slot_addr": 66080,
+      "jmp_addr": 66082,
+      "target": 1204384,
+      "loaded": "00024ef9001260a0"
     },
     {
       "index": 65,
       "a5_offset": 552,
       "segment": 2,
       "routine_off": 25302,
-      "stub_addr": 66088,
-      "target": 1204954
+      "slot_addr": 66088,
+      "jmp_addr": 66090,
+      "target": 1204954,
+      "loaded": "00024ef9001262da"
     },
     {
       "index": 66,
       "a5_offset": 560,
       "segment": 2,
       "routine_off": 25384,
-      "stub_addr": 66096,
-      "target": 1205036
+      "slot_addr": 66096,
+      "jmp_addr": 66098,
+      "target": 1205036,
+      "loaded": "00024ef90012632c"
     },
     {
       "index": 67,
       "a5_offset": 568,
       "segment": 2,
       "routine_off": 25466,
-      "stub_addr": 66104,
-      "target": 1205118
+      "slot_addr": 66104,
+      "jmp_addr": 66106,
+      "target": 1205118,
+      "loaded": "00024ef90012637e"
     },
     {
       "index": 68,
       "a5_offset": 576,
       "segment": 2,
       "routine_off": 26058,
-      "stub_addr": 66112,
-      "target": 1205710
+      "slot_addr": 66112,
+      "jmp_addr": 66114,
+      "target": 1205710,
+      "loaded": "00024ef9001265ce"
     },
     {
       "index": 69,
       "a5_offset": 584,
       "segment": 2,
       "routine_off": 25712,
-      "stub_addr": 66120,
-      "target": 1205364
+      "slot_addr": 66120,
+      "jmp_addr": 66122,
+      "target": 1205364,
+      "loaded": "00024ef900126474"
     },
     {
       "index": 70,
       "a5_offset": 592,
       "segment": 2,
       "routine_off": 25870,
-      "stub_addr": 66128,
-      "target": 1205522
+      "slot_addr": 66128,
+      "jmp_addr": 66130,
+      "target": 1205522,
+      "loaded": "00024ef900126512"
     },
     {
       "index": 71,
       "a5_offset": 600,
       "segment": 2,
       "routine_off": 5326,
-      "stub_addr": 66136,
-      "target": 1184978
+      "slot_addr": 66136,
+      "jmp_addr": 66138,
+      "target": 1184978,
+      "loaded": "00024ef9001214d2"
     },
     {
       "index": 72,
       "a5_offset": 608,
       "segment": 2,
       "routine_off": 5810,
-      "stub_addr": 66144,
-      "target": 1185462
+      "slot_addr": 66144,
+      "jmp_addr": 66146,
+      "target": 1185462,
+      "loaded": "00024ef9001216b6"
     },
     {
       "index": 73,
       "a5_offset": 616,
       "segment": 2,
       "routine_off": 3740,
-      "stub_addr": 66152,
-      "target": 1183392
+      "slot_addr": 66152,
+      "jmp_addr": 66154,
+      "target": 1183392,
+      "loaded": "00024ef900120ea0"
     },
     {
       "index": 74,
       "a5_offset": 624,
       "segment": 2,
       "routine_off": 3858,
-      "stub_addr": 66160,
-      "target": 1183510
+      "slot_addr": 66160,
+      "jmp_addr": 66162,
+      "target": 1183510,
+      "loaded": "00024ef900120f16"
     },
     {
       "index": 75,
       "a5_offset": 632,
       "segment": 2,
       "routine_off": 3986,
-      "stub_addr": 66168,
-      "target": 1183638
+      "slot_addr": 66168,
+      "jmp_addr": 66170,
+      "target": 1183638,
+      "loaded": "00024ef900120f96"
     },
     {
       "index": 76,
       "a5_offset": 640,
       "segment": 2,
       "routine_off": 4092,
-      "stub_addr": 66176,
-      "target": 1183744
+      "slot_addr": 66176,
+      "jmp_addr": 66178,
+      "target": 1183744,
+      "loaded": "00024ef900121000"
     },
     {
       "index": 77,
       "a5_offset": 648,
       "segment": 2,
       "routine_off": 4130,
-      "stub_addr": 66184,
-      "target": 1183782
+      "slot_addr": 66184,
+      "jmp_addr": 66186,
+      "target": 1183782,
+      "loaded": "00024ef900121026"
     },
     {
       "index": 78,
       "a5_offset": 656,
       "segment": 2,
       "routine_off": 5046,
-      "stub_addr": 66192,
-      "target": 1184698
+      "slot_addr": 66192,
+      "jmp_addr": 66194,
+      "target": 1184698,
+      "loaded": "00024ef9001213ba"
     },
     {
       "index": 79,
       "a5_offset": 664,
       "segment": 2,
       "routine_off": 5368,
-      "stub_addr": 66200,
-      "target": 1185020
+      "slot_addr": 66200,
+      "jmp_addr": 66202,
+      "target": 1185020,
+      "loaded": "00024ef9001214fc"
     },
     {
       "index": 80,
       "a5_offset": 672,
       "segment": 2,
       "routine_off": 6170,
-      "stub_addr": 66208,
-      "target": 1185822
+      "slot_addr": 66208,
+      "jmp_addr": 66210,
+      "target": 1185822,
+      "loaded": "00024ef90012181e"
     },
     {
       "index": 81,
       "a5_offset": 680,
       "segment": 5,
       "routine_off": 15066,
-      "stub_addr": 66216,
-      "target": 1391326
+      "slot_addr": 66216,
+      "jmp_addr": 66218,
+      "target": 1391326,
+      "loaded": "00054ef900153ade"
     },
     {
       "index": 82,
       "a5_offset": 688,
       "segment": 5,
       "routine_off": 20486,
-      "stub_addr": 66224,
-      "target": 1396746
+      "slot_addr": 66224,
+      "jmp_addr": 66226,
+      "target": 1396746,
+      "loaded": "00054ef90015500a"
     },
     {
       "index": 83,
       "a5_offset": 696,
       "segment": 5,
       "routine_off": 26784,
-      "stub_addr": 66232,
-      "target": 1403044
+      "slot_addr": 66232,
+      "jmp_addr": 66234,
+      "target": 1403044,
+      "loaded": "00054ef9001568a4"
     },
     {
       "index": 84,
       "a5_offset": 704,
       "segment": 5,
       "routine_off": 26392,
-      "stub_addr": 66240,
-      "target": 1402652
+      "slot_addr": 66240,
+      "jmp_addr": 66242,
+      "target": 1402652,
+      "loaded": "00054ef90015671c"
     },
     {
       "index": 85,
       "a5_offset": 712,
       "segment": 5,
       "routine_off": 24504,
-      "stub_addr": 66248,
-      "target": 1400764
+      "slot_addr": 66248,
+      "jmp_addr": 66250,
+      "target": 1400764,
+      "loaded": "00054ef900155fbc"
     },
     {
       "index": 86,
       "a5_offset": 720,
       "segment": 5,
       "routine_off": 24944,
-      "stub_addr": 66256,
-      "target": 1401204
+      "slot_addr": 66256,
+      "jmp_addr": 66258,
+      "target": 1401204,
+      "loaded": "00054ef900156174"
     },
     {
       "index": 87,
       "a5_offset": 728,
       "segment": 5,
       "routine_off": 7450,
-      "stub_addr": 66264,
-      "target": 1383710
+      "slot_addr": 66264,
+      "jmp_addr": 66266,
+      "target": 1383710,
+      "loaded": "00054ef900151d1e"
     },
     {
       "index": 88,
       "a5_offset": 736,
       "segment": 5,
       "routine_off": 14136,
-      "stub_addr": 66272,
-      "target": 1390396
+      "slot_addr": 66272,
+      "jmp_addr": 66274,
+      "target": 1390396,
+      "loaded": "00054ef90015373c"
     },
     {
       "index": 89,
       "a5_offset": 744,
       "segment": 5,
       "routine_off": 14894,
-      "stub_addr": 66280,
-      "target": 1391154
+      "slot_addr": 66280,
+      "jmp_addr": 66282,
+      "target": 1391154,
+      "loaded": "00054ef900153a32"
     },
     {
       "index": 90,
       "a5_offset": 752,
       "segment": 5,
       "routine_off": 14648,
-      "stub_addr": 66288,
-      "target": 1390908
+      "slot_addr": 66288,
+      "jmp_addr": 66290,
+      "target": 1390908,
+      "loaded": "00054ef90015393c"
     },
     {
       "index": 91,
       "a5_offset": 760,
       "segment": 5,
       "routine_off": 13900,
-      "stub_addr": 66296,
-      "target": 1390160
+      "slot_addr": 66296,
+      "jmp_addr": 66298,
+      "target": 1390160,
+      "loaded": "00054ef900153650"
     },
     {
       "index": 92,
       "a5_offset": 768,
       "segment": 5,
       "routine_off": 13930,
-      "stub_addr": 66304,
-      "target": 1390190
+      "slot_addr": 66304,
+      "jmp_addr": 66306,
+      "target": 1390190,
+      "loaded": "00054ef90015366e"
     },
     {
       "index": 93,
       "a5_offset": 776,
       "segment": 5,
       "routine_off": 13960,
-      "stub_addr": 66312,
-      "target": 1390220
+      "slot_addr": 66312,
+      "jmp_addr": 66314,
+      "target": 1390220,
+      "loaded": "00054ef90015368c"
     },
     {
       "index": 94,
       "a5_offset": 784,
       "segment": 5,
       "routine_off": 13988,
-      "stub_addr": 66320,
-      "target": 1390248
+      "slot_addr": 66320,
+      "jmp_addr": 66322,
+      "target": 1390248,
+      "loaded": "00054ef9001536a8"
     },
     {
       "index": 95,
       "a5_offset": 792,
       "segment": 5,
       "routine_off": 14018,
-      "stub_addr": 66328,
-      "target": 1390278
+      "slot_addr": 66328,
+      "jmp_addr": 66330,
+      "target": 1390278,
+      "loaded": "00054ef9001536c6"
     },
     {
       "index": 96,
       "a5_offset": 800,
       "segment": 5,
       "routine_off": 14048,
-      "stub_addr": 66336,
-      "target": 1390308
+      "slot_addr": 66336,
+      "jmp_addr": 66338,
+      "target": 1390308,
+      "loaded": "00054ef9001536e4"
     },
     {
       "index": 97,
       "a5_offset": 808,
       "segment": 5,
       "routine_off": 14078,
-      "stub_addr": 66344,
-      "target": 1390338
+      "slot_addr": 66344,
+      "jmp_addr": 66346,
+      "target": 1390338,
+      "loaded": "00054ef900153702"
     },
     {
       "index": 98,
       "a5_offset": 816,
       "segment": 5,
       "routine_off": 14106,
-      "stub_addr": 66352,
-      "target": 1390366
+      "slot_addr": 66352,
+      "jmp_addr": 66354,
+      "target": 1390366,
+      "loaded": "00054ef90015371e"
     },
     {
       "index": 99,
       "a5_offset": 824,
       "segment": 5,
       "routine_off": 11438,
-      "stub_addr": 66360,
-      "target": 1387698
+      "slot_addr": 66360,
+      "jmp_addr": 66362,
+      "target": 1387698,
+      "loaded": "00054ef900152cb2"
     },
     {
       "index": 100,
       "a5_offset": 832,
       "segment": 5,
       "routine_off": 4720,
-      "stub_addr": 66368,
-      "target": 1380980
+      "slot_addr": 66368,
+      "jmp_addr": 66370,
+      "target": 1380980,
+      "loaded": "00054ef900151274"
     },
     {
       "index": 101,
       "a5_offset": 840,
       "segment": 5,
       "routine_off": 6472,
-      "stub_addr": 66376,
-      "target": 1382732
+      "slot_addr": 66376,
+      "jmp_addr": 66378,
+      "target": 1382732,
+      "loaded": "00054ef90015194c"
     },
     {
       "index": 102,
       "a5_offset": 848,
       "segment": 5,
       "routine_off": 6582,
-      "stub_addr": 66384,
-      "target": 1382842
+      "slot_addr": 66384,
+      "jmp_addr": 66386,
+      "target": 1382842,
+      "loaded": "00054ef9001519ba"
     },
     {
       "index": 103,
       "a5_offset": 856,
       "segment": 5,
       "routine_off": 7300,
-      "stub_addr": 66392,
-      "target": 1383560
+      "slot_addr": 66392,
+      "jmp_addr": 66394,
+      "target": 1383560,
+      "loaded": "00054ef900151c88"
     },
     {
       "index": 104,
       "a5_offset": 864,
       "segment": 5,
       "routine_off": 3842,
-      "stub_addr": 66400,
-      "target": 1380102
+      "slot_addr": 66400,
+      "jmp_addr": 66402,
+      "target": 1380102,
+      "loaded": "00054ef900150f06"
     },
     {
       "index": 105,
       "a5_offset": 872,
       "segment": 6,
       "routine_off": 10896,
-      "stub_addr": 66408,
-      "target": 1452692
+      "slot_addr": 66408,
+      "jmp_addr": 66410,
+      "target": 1452692,
+      "loaded": "00064ef900162a94"
     },
     {
       "index": 106,
       "a5_offset": 880,
       "segment": 6,
       "routine_off": 11784,
-      "stub_addr": 66416,
-      "target": 1453580
+      "slot_addr": 66416,
+      "jmp_addr": 66418,
+      "target": 1453580,
+      "loaded": "00064ef900162e0c"
     },
     {
       "index": 107,
       "a5_offset": 888,
       "segment": 6,
       "routine_off": 10942,
-      "stub_addr": 66424,
-      "target": 1452738
+      "slot_addr": 66424,
+      "jmp_addr": 66426,
+      "target": 1452738,
+      "loaded": "00064ef900162ac2"
     },
     {
       "index": 108,
       "a5_offset": 896,
       "segment": 6,
       "routine_off": 11308,
-      "stub_addr": 66432,
-      "target": 1453104
+      "slot_addr": 66432,
+      "jmp_addr": 66434,
+      "target": 1453104,
+      "loaded": "00064ef900162c30"
     },
     {
       "index": 109,
       "a5_offset": 904,
       "segment": 6,
       "routine_off": 11532,
-      "stub_addr": 66440,
-      "target": 1453328
+      "slot_addr": 66440,
+      "jmp_addr": 66442,
+      "target": 1453328,
+      "loaded": "00064ef900162d10"
     },
     {
       "index": 110,
       "a5_offset": 912,
       "segment": 6,
       "routine_off": 11020,
-      "stub_addr": 66448,
-      "target": 1452816
+      "slot_addr": 66448,
+      "jmp_addr": 66450,
+      "target": 1452816,
+      "loaded": "00064ef900162b10"
     },
     {
       "index": 111,
       "a5_offset": 920,
       "segment": 6,
       "routine_off": 11164,
-      "stub_addr": 66456,
-      "target": 1452960
+      "slot_addr": 66456,
+      "jmp_addr": 66458,
+      "target": 1452960,
+      "loaded": "00064ef900162ba0"
     },
     {
       "index": 112,
       "a5_offset": 928,
       "segment": 6,
       "routine_off": 12062,
-      "stub_addr": 66464,
-      "target": 1453858
+      "slot_addr": 66464,
+      "jmp_addr": 66466,
+      "target": 1453858,
+      "loaded": "00064ef900162f22"
     },
     {
       "index": 113,
       "a5_offset": 936,
       "segment": 6,
       "routine_off": 12480,
-      "stub_addr": 66472,
-      "target": 1454276
+      "slot_addr": 66472,
+      "jmp_addr": 66474,
+      "target": 1454276,
+      "loaded": "00064ef9001630c4"
     },
     {
       "index": 114,
       "a5_offset": 944,
       "segment": 6,
       "routine_off": 12972,
-      "stub_addr": 66480,
-      "target": 1454768
+      "slot_addr": 66480,
+      "jmp_addr": 66482,
+      "target": 1454768,
+      "loaded": "00064ef9001632b0"
     },
     {
       "index": 115,
       "a5_offset": 952,
       "segment": 6,
       "routine_off": 15784,
-      "stub_addr": 66488,
-      "target": 1457580
+      "slot_addr": 66488,
+      "jmp_addr": 66490,
+      "target": 1457580,
+      "loaded": "00064ef900163dac"
     },
     {
       "index": 116,
       "a5_offset": 960,
       "segment": 6,
       "routine_off": 12422,
-      "stub_addr": 66496,
-      "target": 1454218
+      "slot_addr": 66496,
+      "jmp_addr": 66498,
+      "target": 1454218,
+      "loaded": "00064ef90016308a"
     },
     {
       "index": 117,
       "a5_offset": 968,
       "segment": 6,
       "routine_off": 16826,
-      "stub_addr": 66504,
-      "target": 1458622
+      "slot_addr": 66504,
+      "jmp_addr": 66506,
+      "target": 1458622,
+      "loaded": "00064ef9001641be"
     },
     {
       "index": 118,
       "a5_offset": 976,
       "segment": 6,
       "routine_off": 17668,
-      "stub_addr": 66512,
-      "target": 1459464
+      "slot_addr": 66512,
+      "jmp_addr": 66514,
+      "target": 1459464,
+      "loaded": "00064ef900164508"
     },
     {
       "index": 119,
       "a5_offset": 984,
       "segment": 6,
       "routine_off": 17980,
-      "stub_addr": 66520,
-      "target": 1459776
+      "slot_addr": 66520,
+      "jmp_addr": 66522,
+      "target": 1459776,
+      "loaded": "00064ef900164640"
     },
     {
       "index": 120,
       "a5_offset": 992,
       "segment": 6,
       "routine_off": 17996,
-      "stub_addr": 66528,
-      "target": 1459792
+      "slot_addr": 66528,
+      "jmp_addr": 66530,
+      "target": 1459792,
+      "loaded": "00064ef900164650"
     },
     {
       "index": 121,
       "a5_offset": 1000,
       "segment": 6,
       "routine_off": 18218,
-      "stub_addr": 66536,
-      "target": 1460014
+      "slot_addr": 66536,
+      "jmp_addr": 66538,
+      "target": 1460014,
+      "loaded": "00064ef90016472e"
     },
     {
       "index": 122,
       "a5_offset": 1008,
       "segment": 6,
       "routine_off": 12304,
-      "stub_addr": 66544,
-      "target": 1454100
+      "slot_addr": 66544,
+      "jmp_addr": 66546,
+      "target": 1454100,
+      "loaded": "00064ef900163014"
     },
     {
       "index": 123,
       "a5_offset": 1016,
       "segment": 6,
       "routine_off": 660,
-      "stub_addr": 66552,
-      "target": 1442456
+      "slot_addr": 66552,
+      "jmp_addr": 66554,
+      "target": 1442456,
+      "loaded": "00064ef900160298"
     },
     {
       "index": 124,
       "a5_offset": 1024,
       "segment": 6,
       "routine_off": 820,
-      "stub_addr": 66560,
-      "target": 1442616
+      "slot_addr": 66560,
+      "jmp_addr": 66562,
+      "target": 1442616,
+      "loaded": "00064ef900160338"
     },
     {
       "index": 125,
       "a5_offset": 1032,
       "segment": 6,
       "routine_off": 868,
-      "stub_addr": 66568,
-      "target": 1442664
+      "slot_addr": 66568,
+      "jmp_addr": 66570,
+      "target": 1442664,
+      "loaded": "00064ef900160368"
     },
     {
       "index": 126,
       "a5_offset": 1040,
       "segment": 6,
       "routine_off": 1598,
-      "stub_addr": 66576,
-      "target": 1443394
+      "slot_addr": 66576,
+      "jmp_addr": 66578,
+      "target": 1443394,
+      "loaded": "00064ef900160642"
     },
     {
       "index": 127,
       "a5_offset": 1048,
       "segment": 6,
       "routine_off": 2028,
-      "stub_addr": 66584,
-      "target": 1443824
+      "slot_addr": 66584,
+      "jmp_addr": 66586,
+      "target": 1443824,
+      "loaded": "00064ef9001607f0"
     },
     {
       "index": 128,
       "a5_offset": 1056,
       "segment": 6,
       "routine_off": 3714,
-      "stub_addr": 66592,
-      "target": 1445510
+      "slot_addr": 66592,
+      "jmp_addr": 66594,
+      "target": 1445510,
+      "loaded": "00064ef900160e86"
     },
     {
       "index": 129,
       "a5_offset": 1064,
       "segment": 6,
       "routine_off": 5144,
-      "stub_addr": 66600,
-      "target": 1446940
+      "slot_addr": 66600,
+      "jmp_addr": 66602,
+      "target": 1446940,
+      "loaded": "00064ef90016141c"
     },
     {
       "index": 130,
       "a5_offset": 1072,
       "segment": 6,
       "routine_off": 5626,
-      "stub_addr": 66608,
-      "target": 1447422
+      "slot_addr": 66608,
+      "jmp_addr": 66610,
+      "target": 1447422,
+      "loaded": "00064ef9001615fe"
     },
     {
       "index": 131,
       "a5_offset": 1080,
       "segment": 6,
       "routine_off": 8448,
-      "stub_addr": 66616,
-      "target": 1450244
+      "slot_addr": 66616,
+      "jmp_addr": 66618,
+      "target": 1450244,
+      "loaded": "00064ef900162104"
     },
     {
       "index": 132,
       "a5_offset": 1088,
       "segment": 6,
       "routine_off": 7998,
-      "stub_addr": 66624,
-      "target": 1449794
+      "slot_addr": 66624,
+      "jmp_addr": 66626,
+      "target": 1449794,
+      "loaded": "00064ef900161f42"
     },
     {
       "index": 133,
       "a5_offset": 1096,
       "segment": 6,
       "routine_off": 9742,
-      "stub_addr": 66632,
-      "target": 1451538
+      "slot_addr": 66632,
+      "jmp_addr": 66634,
+      "target": 1451538,
+      "loaded": "00064ef900162612"
     },
     {
       "index": 134,
       "a5_offset": 1104,
       "segment": 6,
       "routine_off": 0,
-      "stub_addr": 66640,
-      "target": 1441796
+      "slot_addr": 66640,
+      "jmp_addr": 66642,
+      "target": 1441796,
+      "loaded": "00064ef900160004"
     },
     {
       "index": 135,
       "a5_offset": 1112,
       "segment": 6,
       "routine_off": 214,
-      "stub_addr": 66648,
-      "target": 1442010
+      "slot_addr": 66648,
+      "jmp_addr": 66650,
+      "target": 1442010,
+      "loaded": "00064ef9001600da"
     },
     {
       "index": 136,
       "a5_offset": 1120,
       "segment": 6,
       "routine_off": 530,
-      "stub_addr": 66656,
-      "target": 1442326
+      "slot_addr": 66656,
+      "jmp_addr": 66658,
+      "target": 1442326,
+      "loaded": "00064ef900160216"
     },
     {
       "index": 137,
       "a5_offset": 1128,
       "segment": 3,
       "routine_off": 9716,
-      "stub_addr": 66664,
-      "target": 1254904
+      "slot_addr": 66664,
+      "jmp_addr": 66666,
+      "target": 1254904,
+      "loaded": "00034ef9001325f8"
     },
     {
       "index": 138,
       "a5_offset": 1136,
       "segment": 3,
       "routine_off": 11342,
-      "stub_addr": 66672,
-      "target": 1256530
+      "slot_addr": 66672,
+      "jmp_addr": 66674,
+      "target": 1256530,
+      "loaded": "00034ef900132c52"
     },
     {
       "index": 139,
       "a5_offset": 1144,
       "segment": 3,
       "routine_off": 11414,
-      "stub_addr": 66680,
-      "target": 1256602
+      "slot_addr": 66680,
+      "jmp_addr": 66682,
+      "target": 1256602,
+      "loaded": "00034ef900132c9a"
     },
     {
       "index": 140,
       "a5_offset": 1152,
       "segment": 3,
       "routine_off": 13898,
-      "stub_addr": 66688,
-      "target": 1259086
+      "slot_addr": 66688,
+      "jmp_addr": 66690,
+      "target": 1259086,
+      "loaded": "00034ef90013364e"
     },
     {
       "index": 141,
       "a5_offset": 1160,
       "segment": 3,
       "routine_off": 11854,
-      "stub_addr": 66696,
-      "target": 1257042
+      "slot_addr": 66696,
+      "jmp_addr": 66698,
+      "target": 1257042,
+      "loaded": "00034ef900132e52"
     },
     {
       "index": 142,
       "a5_offset": 1168,
       "segment": 3,
       "routine_off": 11486,
-      "stub_addr": 66704,
-      "target": 1256674
+      "slot_addr": 66704,
+      "jmp_addr": 66706,
+      "target": 1256674,
+      "loaded": "00034ef900132ce2"
     },
     {
       "index": 143,
       "a5_offset": 1176,
       "segment": 3,
       "routine_off": 13184,
-      "stub_addr": 66712,
-      "target": 1258372
+      "slot_addr": 66712,
+      "jmp_addr": 66714,
+      "target": 1258372,
+      "loaded": "00034ef900133384"
     },
     {
       "index": 144,
       "a5_offset": 1184,
       "segment": 3,
       "routine_off": 17976,
-      "stub_addr": 66720,
-      "target": 1263164
+      "slot_addr": 66720,
+      "jmp_addr": 66722,
+      "target": 1263164,
+      "loaded": "00034ef90013463c"
     },
     {
       "index": 145,
       "a5_offset": 1192,
       "segment": 3,
       "routine_off": 18392,
-      "stub_addr": 66728,
-      "target": 1263580
+      "slot_addr": 66728,
+      "jmp_addr": 66730,
+      "target": 1263580,
+      "loaded": "00034ef9001347dc"
     },
     {
       "index": 146,
       "a5_offset": 1200,
       "segment": 3,
       "routine_off": 19862,
-      "stub_addr": 66736,
-      "target": 1265050
+      "slot_addr": 66736,
+      "jmp_addr": 66738,
+      "target": 1265050,
+      "loaded": "00034ef900134d9a"
     },
     {
       "index": 147,
       "a5_offset": 1208,
       "segment": 3,
       "routine_off": 20084,
-      "stub_addr": 66744,
-      "target": 1265272
+      "slot_addr": 66744,
+      "jmp_addr": 66746,
+      "target": 1265272,
+      "loaded": "00034ef900134e78"
     },
     {
       "index": 148,
       "a5_offset": 1216,
       "segment": 3,
       "routine_off": 20120,
-      "stub_addr": 66752,
-      "target": 1265308
+      "slot_addr": 66752,
+      "jmp_addr": 66754,
+      "target": 1265308,
+      "loaded": "00034ef900134e9c"
     },
     {
       "index": 149,
       "a5_offset": 1224,
       "segment": 3,
       "routine_off": 20160,
-      "stub_addr": 66760,
-      "target": 1265348
+      "slot_addr": 66760,
+      "jmp_addr": 66762,
+      "target": 1265348,
+      "loaded": "00034ef900134ec4"
     },
     {
       "index": 150,
       "a5_offset": 1232,
       "segment": 3,
       "routine_off": 20198,
-      "stub_addr": 66768,
-      "target": 1265386
+      "slot_addr": 66768,
+      "jmp_addr": 66770,
+      "target": 1265386,
+      "loaded": "00034ef900134eea"
     },
     {
       "index": 151,
       "a5_offset": 1240,
       "segment": 3,
       "routine_off": 20240,
-      "stub_addr": 66776,
-      "target": 1265428
+      "slot_addr": 66776,
+      "jmp_addr": 66778,
+      "target": 1265428,
+      "loaded": "00034ef900134f14"
     },
     {
       "index": 152,
       "a5_offset": 1248,
       "segment": 3,
       "routine_off": 20668,
-      "stub_addr": 66784,
-      "target": 1265856
+      "slot_addr": 66784,
+      "jmp_addr": 66786,
+      "target": 1265856,
+      "loaded": "00034ef9001350c0"
     },
     {
       "index": 153,
       "a5_offset": 1256,
       "segment": 3,
       "routine_off": 20784,
-      "stub_addr": 66792,
-      "target": 1265972
+      "slot_addr": 66792,
+      "jmp_addr": 66794,
+      "target": 1265972,
+      "loaded": "00034ef900135134"
     },
     {
       "index": 154,
       "a5_offset": 1264,
       "segment": 3,
       "routine_off": 20920,
-      "stub_addr": 66800,
-      "target": 1266108
+      "slot_addr": 66800,
+      "jmp_addr": 66802,
+      "target": 1266108,
+      "loaded": "00034ef9001351bc"
     },
     {
       "index": 155,
       "a5_offset": 1272,
       "segment": 3,
       "routine_off": 21250,
-      "stub_addr": 66808,
-      "target": 1266438
+      "slot_addr": 66808,
+      "jmp_addr": 66810,
+      "target": 1266438,
+      "loaded": "00034ef900135306"
     },
     {
       "index": 156,
       "a5_offset": 1280,
       "segment": 3,
       "routine_off": 21292,
-      "stub_addr": 66816,
-      "target": 1266480
+      "slot_addr": 66816,
+      "jmp_addr": 66818,
+      "target": 1266480,
+      "loaded": "00034ef900135330"
     },
     {
       "index": 157,
       "a5_offset": 1288,
       "segment": 3,
       "routine_off": 15766,
-      "stub_addr": 66824,
-      "target": 1260954
+      "slot_addr": 66824,
+      "jmp_addr": 66826,
+      "target": 1260954,
+      "loaded": "00034ef900133d9a"
     },
     {
       "index": 158,
       "a5_offset": 1296,
       "segment": 3,
       "routine_off": 476,
-      "stub_addr": 66832,
-      "target": 1245664
+      "slot_addr": 66832,
+      "jmp_addr": 66834,
+      "target": 1245664,
+      "loaded": "00034ef9001301e0"
     },
     {
       "index": 159,
       "a5_offset": 1304,
       "segment": 3,
       "routine_off": 1146,
-      "stub_addr": 66840,
-      "target": 1246334
+      "slot_addr": 66840,
+      "jmp_addr": 66842,
+      "target": 1246334,
+      "loaded": "00034ef90013047e"
     },
     {
       "index": 160,
       "a5_offset": 1312,
       "segment": 3,
       "routine_off": 2982,
-      "stub_addr": 66848,
-      "target": 1248170
+      "slot_addr": 66848,
+      "jmp_addr": 66850,
+      "target": 1248170,
+      "loaded": "00034ef900130baa"
     },
     {
       "index": 161,
       "a5_offset": 1320,
       "segment": 3,
       "routine_off": 2462,
-      "stub_addr": 66856,
-      "target": 1247650
+      "slot_addr": 66856,
+      "jmp_addr": 66858,
+      "target": 1247650,
+      "loaded": "00034ef9001309a2"
     },
     {
       "index": 162,
       "a5_offset": 1328,
       "segment": 3,
       "routine_off": 384,
-      "stub_addr": 66864,
-      "target": 1245572
+      "slot_addr": 66864,
+      "jmp_addr": 66866,
+      "target": 1245572,
+      "loaded": "00034ef900130184"
     },
     {
       "index": 163,
       "a5_offset": 1336,
       "segment": 3,
       "routine_off": 4788,
-      "stub_addr": 66872,
-      "target": 1249976
+      "slot_addr": 66872,
+      "jmp_addr": 66874,
+      "target": 1249976,
+      "loaded": "00034ef9001312b8"
     },
     {
       "index": 164,
       "a5_offset": 1344,
       "segment": 3,
       "routine_off": 8196,
-      "stub_addr": 66880,
-      "target": 1253384
+      "slot_addr": 66880,
+      "jmp_addr": 66882,
+      "target": 1253384,
+      "loaded": "00034ef900132008"
     },
     {
       "index": 165,
       "a5_offset": 1352,
       "segment": 3,
       "routine_off": 8432,
-      "stub_addr": 66888,
-      "target": 1253620
+      "slot_addr": 66888,
+      "jmp_addr": 66890,
+      "target": 1253620,
+      "loaded": "00034ef9001320f4"
     },
     {
       "index": 166,
       "a5_offset": 1360,
       "segment": 3,
       "routine_off": 8806,
-      "stub_addr": 66896,
-      "target": 1253994
+      "slot_addr": 66896,
+      "jmp_addr": 66898,
+      "target": 1253994,
+      "loaded": "00034ef90013226a"
     },
     {
       "index": 167,
       "a5_offset": 1368,
       "segment": 3,
       "routine_off": 9180,
-      "stub_addr": 66904,
-      "target": 1254368
+      "slot_addr": 66904,
+      "jmp_addr": 66906,
+      "target": 1254368,
+      "loaded": "00034ef9001323e0"
     },
     {
       "index": 168,
       "a5_offset": 1376,
       "segment": 12,
       "routine_off": 25434,
-      "stub_addr": 66912,
-      "target": 1860446
+      "slot_addr": 66912,
+      "jmp_addr": 66914,
+      "target": 1860446,
+      "loaded": "000c4ef9001c635e"
     },
     {
       "index": 169,
       "a5_offset": 1384,
       "segment": 12,
       "routine_off": 24764,
-      "stub_addr": 66920,
-      "target": 1859776
+      "slot_addr": 66920,
+      "jmp_addr": 66922,
+      "target": 1859776,
+      "loaded": "000c4ef9001c60c0"
     },
     {
       "index": 170,
       "a5_offset": 1392,
       "segment": 12,
       "routine_off": 24840,
-      "stub_addr": 66928,
-      "target": 1859852
+      "slot_addr": 66928,
+      "jmp_addr": 66930,
+      "target": 1859852,
+      "loaded": "000c4ef9001c610c"
     },
     {
       "index": 171,
       "a5_offset": 1400,
       "segment": 12,
       "routine_off": 25138,
-      "stub_addr": 66936,
-      "target": 1860150
+      "slot_addr": 66936,
+      "jmp_addr": 66938,
+      "target": 1860150,
+      "loaded": "000c4ef9001c6236"
     },
     {
       "index": 172,
       "a5_offset": 1408,
       "segment": 12,
       "routine_off": 25362,
-      "stub_addr": 66944,
-      "target": 1860374
+      "slot_addr": 66944,
+      "jmp_addr": 66946,
+      "target": 1860374,
+      "loaded": "000c4ef9001c6316"
     },
     {
       "index": 173,
       "a5_offset": 1416,
       "segment": 12,
       "routine_off": 26138,
-      "stub_addr": 66952,
-      "target": 1861150
+      "slot_addr": 66952,
+      "jmp_addr": 66954,
+      "target": 1861150,
+      "loaded": "000c4ef9001c661e"
     },
     {
       "index": 174,
       "a5_offset": 1424,
       "segment": 12,
       "routine_off": 31246,
-      "stub_addr": 66960,
-      "target": 1866258
+      "slot_addr": 66960,
+      "jmp_addr": 66962,
+      "target": 1866258,
+      "loaded": "000c4ef9001c7a12"
     },
     {
       "index": 175,
       "a5_offset": 1432,
       "segment": 12,
       "routine_off": 31366,
-      "stub_addr": 66968,
-      "target": 1866378
+      "slot_addr": 66968,
+      "jmp_addr": 66970,
+      "target": 1866378,
+      "loaded": "000c4ef9001c7a8a"
     },
     {
       "index": 176,
       "a5_offset": 1440,
       "segment": 12,
       "routine_off": 31500,
-      "stub_addr": 66976,
-      "target": 1866512
+      "slot_addr": 66976,
+      "jmp_addr": 66978,
+      "target": 1866512,
+      "loaded": "000c4ef9001c7b10"
     },
     {
       "index": 177,
       "a5_offset": 1448,
       "segment": 12,
       "routine_off": 31640,
-      "stub_addr": 66984,
-      "target": 1866652
+      "slot_addr": 66984,
+      "jmp_addr": 66986,
+      "target": 1866652,
+      "loaded": "000c4ef9001c7b9c"
     },
     {
       "index": 178,
       "a5_offset": 1456,
       "segment": 12,
       "routine_off": 31828,
-      "stub_addr": 66992,
-      "target": 1866840
+      "slot_addr": 66992,
+      "jmp_addr": 66994,
+      "target": 1866840,
+      "loaded": "000c4ef9001c7c58"
     },
     {
       "index": 179,
       "a5_offset": 1464,
       "segment": 12,
       "routine_off": 13500,
-      "stub_addr": 67000,
-      "target": 1848512
+      "slot_addr": 67000,
+      "jmp_addr": 67002,
+      "target": 1848512,
+      "loaded": "000c4ef9001c34c0"
     },
     {
       "index": 180,
       "a5_offset": 1472,
       "segment": 12,
       "routine_off": 13968,
-      "stub_addr": 67008,
-      "target": 1848980
+      "slot_addr": 67008,
+      "jmp_addr": 67010,
+      "target": 1848980,
+      "loaded": "000c4ef9001c3694"
     },
     {
       "index": 181,
       "a5_offset": 1480,
       "segment": 12,
       "routine_off": 14190,
-      "stub_addr": 67016,
-      "target": 1849202
+      "slot_addr": 67016,
+      "jmp_addr": 67018,
+      "target": 1849202,
+      "loaded": "000c4ef9001c3772"
     },
     {
       "index": 182,
       "a5_offset": 1488,
       "segment": 12,
       "routine_off": 14338,
-      "stub_addr": 67024,
-      "target": 1849350
+      "slot_addr": 67024,
+      "jmp_addr": 67026,
+      "target": 1849350,
+      "loaded": "000c4ef9001c3806"
     },
     {
       "index": 183,
       "a5_offset": 1496,
       "segment": 12,
       "routine_off": 14394,
-      "stub_addr": 67032,
-      "target": 1849406
+      "slot_addr": 67032,
+      "jmp_addr": 67034,
+      "target": 1849406,
+      "loaded": "000c4ef9001c383e"
     },
     {
       "index": 184,
       "a5_offset": 1504,
       "segment": 12,
       "routine_off": 14450,
-      "stub_addr": 67040,
-      "target": 1849462
+      "slot_addr": 67040,
+      "jmp_addr": 67042,
+      "target": 1849462,
+      "loaded": "000c4ef9001c3876"
     },
     {
       "index": 185,
       "a5_offset": 1512,
       "segment": 12,
       "routine_off": 14506,
-      "stub_addr": 67048,
-      "target": 1849518
+      "slot_addr": 67048,
+      "jmp_addr": 67050,
+      "target": 1849518,
+      "loaded": "000c4ef9001c38ae"
     },
     {
       "index": 186,
       "a5_offset": 1520,
       "segment": 12,
       "routine_off": 20018,
-      "stub_addr": 67056,
-      "target": 1855030
+      "slot_addr": 67056,
+      "jmp_addr": 67058,
+      "target": 1855030,
+      "loaded": "000c4ef9001c4e36"
     },
     {
       "index": 187,
       "a5_offset": 1528,
       "segment": 12,
       "routine_off": 14562,
-      "stub_addr": 67064,
-      "target": 1849574
+      "slot_addr": 67064,
+      "jmp_addr": 67066,
+      "target": 1849574,
+      "loaded": "000c4ef9001c38e6"
     },
     {
       "index": 188,
       "a5_offset": 1536,
       "segment": 12,
       "routine_off": 15564,
-      "stub_addr": 67072,
-      "target": 1850576
+      "slot_addr": 67072,
+      "jmp_addr": 67074,
+      "target": 1850576,
+      "loaded": "000c4ef9001c3cd0"
     },
     {
       "index": 189,
       "a5_offset": 1544,
       "segment": 12,
       "routine_off": 16112,
-      "stub_addr": 67080,
-      "target": 1851124
+      "slot_addr": 67080,
+      "jmp_addr": 67082,
+      "target": 1851124,
+      "loaded": "000c4ef9001c3ef4"
     },
     {
       "index": 190,
       "a5_offset": 1552,
       "segment": 12,
       "routine_off": 17992,
-      "stub_addr": 67088,
-      "target": 1853004
+      "slot_addr": 67088,
+      "jmp_addr": 67090,
+      "target": 1853004,
+      "loaded": "000c4ef9001c464c"
     },
     {
       "index": 191,
       "a5_offset": 1560,
       "segment": 12,
       "routine_off": 17378,
-      "stub_addr": 67096,
-      "target": 1852390
+      "slot_addr": 67096,
+      "jmp_addr": 67098,
+      "target": 1852390,
+      "loaded": "000c4ef9001c43e6"
     },
     {
       "index": 192,
       "a5_offset": 1568,
       "segment": 12,
       "routine_off": 0,
-      "stub_addr": 67104,
-      "target": 1835012
+      "slot_addr": 67104,
+      "jmp_addr": 67106,
+      "target": 1835012,
+      "loaded": "000c4ef9001c0004"
     },
     {
       "index": 193,
       "a5_offset": 1576,
       "segment": 12,
       "routine_off": 246,
-      "stub_addr": 67112,
-      "target": 1835258
+      "slot_addr": 67112,
+      "jmp_addr": 67114,
+      "target": 1835258,
+      "loaded": "000c4ef9001c00fa"
     },
     {
       "index": 194,
       "a5_offset": 1584,
       "segment": 12,
       "routine_off": 620,
-      "stub_addr": 67120,
-      "target": 1835632
+      "slot_addr": 67120,
+      "jmp_addr": 67122,
+      "target": 1835632,
+      "loaded": "000c4ef9001c0270"
     },
     {
       "index": 195,
       "a5_offset": 1592,
       "segment": 12,
       "routine_off": 948,
-      "stub_addr": 67128,
-      "target": 1835960
+      "slot_addr": 67128,
+      "jmp_addr": 67130,
+      "target": 1835960,
+      "loaded": "000c4ef9001c03b8"
     },
     {
       "index": 196,
       "a5_offset": 1600,
       "segment": 12,
       "routine_off": 2598,
-      "stub_addr": 67136,
-      "target": 1837610
+      "slot_addr": 67136,
+      "jmp_addr": 67138,
+      "target": 1837610,
+      "loaded": "000c4ef9001c0a2a"
     },
     {
       "index": 197,
       "a5_offset": 1608,
       "segment": 12,
       "routine_off": 1298,
-      "stub_addr": 67144,
-      "target": 1836310
+      "slot_addr": 67144,
+      "jmp_addr": 67146,
+      "target": 1836310,
+      "loaded": "000c4ef9001c0516"
     },
     {
       "index": 198,
       "a5_offset": 1616,
       "segment": 13,
       "routine_off": 7844,
-      "stub_addr": 67152,
-      "target": 1908392
+      "slot_addr": 67152,
+      "jmp_addr": 67154,
+      "target": 1908392,
+      "loaded": "000d4ef9001d1ea8"
     },
     {
       "index": 199,
       "a5_offset": 1624,
       "segment": 13,
       "routine_off": 12286,
-      "stub_addr": 67160,
-      "target": 1912834
+      "slot_addr": 67160,
+      "jmp_addr": 67162,
+      "target": 1912834,
+      "loaded": "000d4ef9001d3002"
     },
     {
       "index": 200,
       "a5_offset": 1632,
       "segment": 13,
       "routine_off": 17010,
-      "stub_addr": 67168,
-      "target": 1917558
+      "slot_addr": 67168,
+      "jmp_addr": 67170,
+      "target": 1917558,
+      "loaded": "000d4ef9001d4276"
     },
     {
       "index": 201,
       "a5_offset": 1640,
       "segment": 13,
       "routine_off": 18482,
-      "stub_addr": 67176,
-      "target": 1919030
+      "slot_addr": 67176,
+      "jmp_addr": 67178,
+      "target": 1919030,
+      "loaded": "000d4ef9001d4836"
     },
     {
       "index": 202,
       "a5_offset": 1648,
       "segment": 13,
       "routine_off": 17424,
-      "stub_addr": 67184,
-      "target": 1917972
+      "slot_addr": 67184,
+      "jmp_addr": 67186,
+      "target": 1917972,
+      "loaded": "000d4ef9001d4414"
     },
     {
       "index": 203,
       "a5_offset": 1656,
       "segment": 13,
       "routine_off": 17944,
-      "stub_addr": 67192,
-      "target": 1918492
+      "slot_addr": 67192,
+      "jmp_addr": 67194,
+      "target": 1918492,
+      "loaded": "000d4ef9001d461c"
     },
     {
       "index": 204,
       "a5_offset": 1664,
       "segment": 13,
       "routine_off": 18884,
-      "stub_addr": 67200,
-      "target": 1919432
+      "slot_addr": 67200,
+      "jmp_addr": 67202,
+      "target": 1919432,
+      "loaded": "000d4ef9001d49c8"
     },
     {
       "index": 205,
       "a5_offset": 1672,
       "segment": 13,
       "routine_off": 19128,
-      "stub_addr": 67208,
-      "target": 1919676
+      "slot_addr": 67208,
+      "jmp_addr": 67210,
+      "target": 1919676,
+      "loaded": "000d4ef9001d4abc"
     },
     {
       "index": 206,
       "a5_offset": 1680,
       "segment": 13,
       "routine_off": 24448,
-      "stub_addr": 67216,
-      "target": 1924996
+      "slot_addr": 67216,
+      "jmp_addr": 67218,
+      "target": 1924996,
+      "loaded": "000d4ef9001d5f84"
     },
     {
       "index": 207,
       "a5_offset": 1688,
       "segment": 13,
       "routine_off": 19372,
-      "stub_addr": 67224,
-      "target": 1919920
+      "slot_addr": 67224,
+      "jmp_addr": 67226,
+      "target": 1919920,
+      "loaded": "000d4ef9001d4bb0"
     },
     {
       "index": 208,
       "a5_offset": 1696,
       "segment": 13,
       "routine_off": 20086,
-      "stub_addr": 67232,
-      "target": 1920634
+      "slot_addr": 67232,
+      "jmp_addr": 67234,
+      "target": 1920634,
+      "loaded": "000d4ef9001d4e7a"
     },
     {
       "index": 209,
       "a5_offset": 1704,
       "segment": 13,
       "routine_off": 21422,
-      "stub_addr": 67240,
-      "target": 1921970
+      "slot_addr": 67240,
+      "jmp_addr": 67242,
+      "target": 1921970,
+      "loaded": "000d4ef9001d53b2"
     },
     {
       "index": 210,
       "a5_offset": 1712,
       "segment": 13,
       "routine_off": 15408,
-      "stub_addr": 67248,
-      "target": 1915956
+      "slot_addr": 67248,
+      "jmp_addr": 67250,
+      "target": 1915956,
+      "loaded": "000d4ef9001d3c34"
     },
     {
       "index": 211,
       "a5_offset": 1720,
       "segment": 13,
       "routine_off": 16008,
-      "stub_addr": 67256,
-      "target": 1916556
+      "slot_addr": 67256,
+      "jmp_addr": 67258,
+      "target": 1916556,
+      "loaded": "000d4ef9001d3e8c"
     },
     {
       "index": 212,
       "a5_offset": 1728,
       "segment": 13,
       "routine_off": 15744,
-      "stub_addr": 67264,
-      "target": 1916292
+      "slot_addr": 67264,
+      "jmp_addr": 67266,
+      "target": 1916292,
+      "loaded": "000d4ef9001d3d84"
     },
     {
       "index": 213,
       "a5_offset": 1736,
       "segment": 13,
       "routine_off": 15986,
-      "stub_addr": 67272,
-      "target": 1916534
+      "slot_addr": 67272,
+      "jmp_addr": 67274,
+      "target": 1916534,
+      "loaded": "000d4ef9001d3e76"
     },
     {
       "index": 214,
       "a5_offset": 1744,
       "segment": 13,
       "routine_off": 21834,
-      "stub_addr": 67280,
-      "target": 1922382
+      "slot_addr": 67280,
+      "jmp_addr": 67282,
+      "target": 1922382,
+      "loaded": "000d4ef9001d554e"
     },
     {
       "index": 215,
       "a5_offset": 1752,
       "segment": 13,
       "routine_off": 22594,
-      "stub_addr": 67288,
-      "target": 1923142
+      "slot_addr": 67288,
+      "jmp_addr": 67290,
+      "target": 1923142,
+      "loaded": "000d4ef9001d5846"
     },
     {
       "index": 216,
       "a5_offset": 1760,
       "segment": 13,
       "routine_off": 23444,
-      "stub_addr": 67296,
-      "target": 1923992
+      "slot_addr": 67296,
+      "jmp_addr": 67298,
+      "target": 1923992,
+      "loaded": "000d4ef9001d5b98"
     },
     {
       "index": 217,
       "a5_offset": 1768,
       "segment": 13,
       "routine_off": 25606,
-      "stub_addr": 67304,
-      "target": 1926154
+      "slot_addr": 67304,
+      "jmp_addr": 67306,
+      "target": 1926154,
+      "loaded": "000d4ef9001d640a"
     },
     {
       "index": 218,
       "a5_offset": 1776,
       "segment": 13,
       "routine_off": 26034,
-      "stub_addr": 67312,
-      "target": 1926582
+      "slot_addr": 67312,
+      "jmp_addr": 67314,
+      "target": 1926582,
+      "loaded": "000d4ef9001d65b6"
     },
     {
       "index": 219,
       "a5_offset": 1784,
       "segment": 13,
       "routine_off": 26492,
-      "stub_addr": 67320,
-      "target": 1927040
+      "slot_addr": 67320,
+      "jmp_addr": 67322,
+      "target": 1927040,
+      "loaded": "000d4ef9001d6780"
     },
     {
       "index": 220,
       "a5_offset": 1792,
       "segment": 13,
       "routine_off": 26516,
-      "stub_addr": 67328,
-      "target": 1927064
+      "slot_addr": 67328,
+      "jmp_addr": 67330,
+      "target": 1927064,
+      "loaded": "000d4ef9001d6798"
     },
     {
       "index": 221,
       "a5_offset": 1800,
       "segment": 13,
       "routine_off": 26614,
-      "stub_addr": 67336,
-      "target": 1927162
+      "slot_addr": 67336,
+      "jmp_addr": 67338,
+      "target": 1927162,
+      "loaded": "000d4ef9001d67fa"
     },
     {
       "index": 222,
       "a5_offset": 1808,
       "segment": 13,
       "routine_off": 26638,
-      "stub_addr": 67344,
-      "target": 1927186
+      "slot_addr": 67344,
+      "jmp_addr": 67346,
+      "target": 1927186,
+      "loaded": "000d4ef9001d6812"
     },
     {
       "index": 223,
       "a5_offset": 1816,
       "segment": 13,
       "routine_off": 26838,
-      "stub_addr": 67352,
-      "target": 1927386
+      "slot_addr": 67352,
+      "jmp_addr": 67354,
+      "target": 1927386,
+      "loaded": "000d4ef9001d68da"
     },
     {
       "index": 224,
       "a5_offset": 1824,
       "segment": 14,
       "routine_off": 0,
-      "stub_addr": 67360,
-      "target": 1966084
+      "slot_addr": 67360,
+      "jmp_addr": 67362,
+      "target": 1966084,
+      "loaded": "000e4ef9001e0004"
     },
     {
       "index": 225,
       "a5_offset": 1832,
       "segment": 14,
       "routine_off": 1228,
-      "stub_addr": 67368,
-      "target": 1967312
+      "slot_addr": 67368,
+      "jmp_addr": 67370,
+      "target": 1967312,
+      "loaded": "000e4ef9001e04d0"
     },
     {
       "index": 226,
       "a5_offset": 1840,
       "segment": 14,
       "routine_off": 3114,
-      "stub_addr": 67376,
-      "target": 1969198
+      "slot_addr": 67376,
+      "jmp_addr": 67378,
+      "target": 1969198,
+      "loaded": "000e4ef9001e0c2e"
     },
     {
       "index": 227,
       "a5_offset": 1848,
       "segment": 14,
       "routine_off": 4372,
-      "stub_addr": 67384,
-      "target": 1970456
+      "slot_addr": 67384,
+      "jmp_addr": 67386,
+      "target": 1970456,
+      "loaded": "000e4ef9001e1118"
     },
     {
       "index": 228,
       "a5_offset": 1856,
       "segment": 14,
       "routine_off": 4416,
-      "stub_addr": 67392,
-      "target": 1970500
+      "slot_addr": 67392,
+      "jmp_addr": 67394,
+      "target": 1970500,
+      "loaded": "000e4ef9001e1144"
     },
     {
       "index": 229,
       "a5_offset": 1864,
       "segment": 14,
       "routine_off": 4482,
-      "stub_addr": 67400,
-      "target": 1970566
+      "slot_addr": 67400,
+      "jmp_addr": 67402,
+      "target": 1970566,
+      "loaded": "000e4ef9001e1186"
     },
     {
       "index": 230,
       "a5_offset": 1872,
       "segment": 14,
       "routine_off": 4538,
-      "stub_addr": 67408,
-      "target": 1970622
+      "slot_addr": 67408,
+      "jmp_addr": 67410,
+      "target": 1970622,
+      "loaded": "000e4ef9001e11be"
     },
     {
       "index": 231,
       "a5_offset": 1880,
       "segment": 14,
       "routine_off": 4642,
-      "stub_addr": 67416,
-      "target": 1970726
+      "slot_addr": 67416,
+      "jmp_addr": 67418,
+      "target": 1970726,
+      "loaded": "000e4ef9001e1226"
     },
     {
       "index": 232,
       "a5_offset": 1888,
       "segment": 14,
       "routine_off": 12542,
-      "stub_addr": 67424,
-      "target": 1978626
+      "slot_addr": 67424,
+      "jmp_addr": 67426,
+      "target": 1978626,
+      "loaded": "000e4ef9001e3102"
     },
     {
       "index": 233,
       "a5_offset": 1896,
       "segment": 14,
       "routine_off": 12716,
-      "stub_addr": 67432,
-      "target": 1978800
+      "slot_addr": 67432,
+      "jmp_addr": 67434,
+      "target": 1978800,
+      "loaded": "000e4ef9001e31b0"
     },
     {
       "index": 234,
       "a5_offset": 1904,
       "segment": 4,
       "routine_off": 12084,
-      "stub_addr": 67440,
-      "target": 1322808
+      "slot_addr": 67440,
+      "jmp_addr": 67442,
+      "target": 1322808,
+      "loaded": "00044ef900142f38"
     },
     {
       "index": 235,
       "a5_offset": 1912,
       "segment": 4,
       "routine_off": 19638,
-      "stub_addr": 67448,
-      "target": 1330362
+      "slot_addr": 67448,
+      "jmp_addr": 67450,
+      "target": 1330362,
+      "loaded": "00044ef900144cba"
     },
     {
       "index": 236,
       "a5_offset": 1920,
       "segment": 4,
       "routine_off": 12176,
-      "stub_addr": 67456,
-      "target": 1322900
+      "slot_addr": 67456,
+      "jmp_addr": 67458,
+      "target": 1322900,
+      "loaded": "00044ef900142f94"
     },
     {
       "index": 237,
       "a5_offset": 1928,
       "segment": 4,
       "routine_off": 12144,
-      "stub_addr": 67464,
-      "target": 1322868
+      "slot_addr": 67464,
+      "jmp_addr": 67466,
+      "target": 1322868,
+      "loaded": "00044ef900142f74"
     },
     {
       "index": 238,
       "a5_offset": 1936,
       "segment": 4,
       "routine_off": 19568,
-      "stub_addr": 67472,
-      "target": 1330292
+      "slot_addr": 67472,
+      "jmp_addr": 67474,
+      "target": 1330292,
+      "loaded": "00044ef900144c74"
     },
     {
       "index": 239,
       "a5_offset": 1944,
       "segment": 4,
       "routine_off": 0,
-      "stub_addr": 67480,
-      "target": 1310724
+      "slot_addr": 67480,
+      "jmp_addr": 67482,
+      "target": 1310724,
+      "loaded": "00044ef900140004"
     },
     {
       "index": 240,
       "a5_offset": 1952,
       "segment": 4,
       "routine_off": 4114,
-      "stub_addr": 67488,
-      "target": 1314838
+      "slot_addr": 67488,
+      "jmp_addr": 67490,
+      "target": 1314838,
+      "loaded": "00044ef900141016"
     },
     {
       "index": 241,
       "a5_offset": 1960,
       "segment": 4,
       "routine_off": 11980,
-      "stub_addr": 67496,
-      "target": 1322704
+      "slot_addr": 67496,
+      "jmp_addr": 67498,
+      "target": 1322704,
+      "loaded": "00044ef900142ed0"
     },
     {
       "index": 242,
       "a5_offset": 1968,
       "segment": 15,
       "routine_off": 0,
-      "stub_addr": 67504,
-      "target": 2031620
+      "slot_addr": 67504,
+      "jmp_addr": 67506,
+      "target": 2031620,
+      "loaded": "000f4ef9001f0004"
     },
     {
       "index": 243,
       "a5_offset": 1976,
       "segment": 15,
       "routine_off": 426,
-      "stub_addr": 67512,
-      "target": 2032046
+      "slot_addr": 67512,
+      "jmp_addr": 67514,
+      "target": 2032046,
+      "loaded": "000f4ef9001f01ae"
     },
     {
       "index": 244,
       "a5_offset": 1984,
       "segment": 7,
       "routine_off": 9364,
-      "stub_addr": 67520,
-      "target": 1516696
+      "slot_addr": 67520,
+      "jmp_addr": 67522,
+      "target": 1516696,
+      "loaded": "00074ef900172498"
     },
     {
       "index": 245,
       "a5_offset": 1992,
       "segment": 7,
       "routine_off": 0,
-      "stub_addr": 67528,
-      "target": 1507332
+      "slot_addr": 67528,
+      "jmp_addr": 67530,
+      "target": 1507332,
+      "loaded": "00074ef900170004"
     },
     {
       "index": 246,
       "a5_offset": 2000,
       "segment": 7,
       "routine_off": 914,
-      "stub_addr": 67536,
-      "target": 1508246
+      "slot_addr": 67536,
+      "jmp_addr": 67538,
+      "target": 1508246,
+      "loaded": "00074ef900170396"
     },
     {
       "index": 247,
       "a5_offset": 2008,
       "segment": 7,
       "routine_off": 1682,
-      "stub_addr": 67544,
-      "target": 1509014
+      "slot_addr": 67544,
+      "jmp_addr": 67546,
+      "target": 1509014,
+      "loaded": "00074ef900170696"
     },
     {
       "index": 248,
       "a5_offset": 2016,
       "segment": 7,
       "routine_off": 1896,
-      "stub_addr": 67552,
-      "target": 1509228
+      "slot_addr": 67552,
+      "jmp_addr": 67554,
+      "target": 1509228,
+      "loaded": "00074ef90017076c"
     },
     {
       "index": 249,
       "a5_offset": 2024,
       "segment": 7,
       "routine_off": 186,
-      "stub_addr": 67560,
-      "target": 1507518
+      "slot_addr": 67560,
+      "jmp_addr": 67562,
+      "target": 1507518,
+      "loaded": "00074ef9001700be"
     },
     {
       "index": 250,
       "a5_offset": 2032,
       "segment": 8,
       "routine_off": 8824,
-      "stub_addr": 67568,
-      "target": 1581692
+      "slot_addr": 67568,
+      "jmp_addr": 67570,
+      "target": 1581692,
+      "loaded": "00084ef90018227c"
     },
     {
       "index": 251,
       "a5_offset": 2040,
       "segment": 8,
       "routine_off": 11416,
-      "stub_addr": 67576,
-      "target": 1584284
+      "slot_addr": 67576,
+      "jmp_addr": 67578,
+      "target": 1584284,
+      "loaded": "00084ef900182c9c"
     },
     {
       "index": 252,
       "a5_offset": 2048,
       "segment": 8,
       "routine_off": 16422,
-      "stub_addr": 67584,
-      "target": 1589290
+      "slot_addr": 67584,
+      "jmp_addr": 67586,
+      "target": 1589290,
+      "loaded": "00084ef90018402a"
     },
     {
       "index": 253,
       "a5_offset": 2056,
       "segment": 8,
       "routine_off": 0,
-      "stub_addr": 67592,
-      "target": 1572868
+      "slot_addr": 67592,
+      "jmp_addr": 67594,
+      "target": 1572868,
+      "loaded": "00084ef900180004"
     },
     {
       "index": 254,
       "a5_offset": 2064,
       "segment": 8,
       "routine_off": 2808,
-      "stub_addr": 67600,
-      "target": 1575676
+      "slot_addr": 67600,
+      "jmp_addr": 67602,
+      "target": 1575676,
+      "loaded": "00084ef900180afc"
     },
     {
       "index": 255,
       "a5_offset": 2072,
       "segment": 8,
       "routine_off": 5180,
-      "stub_addr": 67608,
-      "target": 1578048
+      "slot_addr": 67608,
+      "jmp_addr": 67610,
+      "target": 1578048,
+      "loaded": "00084ef900181440"
     }
   ],
-  "strings": 963
+  "strings": 963,
+  "tokens": 6
 }

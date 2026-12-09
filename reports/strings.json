@@ -2,4816 +2,5779 @@
   {
     "addr": 1114204,
     "text": "/<CODE?",
+    "length": 7,
     "segment": 1
   },
   {
     "addr": 1114242,
     "text": "/<CREL?",
+    "length": 7,
     "segment": 1
   },
   {
     "addr": 1114310,
     "text": "/<CODE? ",
+    "length": 8,
     "segment": 1
   },
   {
     "addr": 1114342,
     "text": "/<STRSBg",
+    "length": 8,
     "segment": 1
   },
   {
     "addr": 1114378,
     "text": "/<ZEROBg",
+    "length": 8,
     "segment": 1
   },
   {
     "addr": 1114392,
     "text": "/<DATABg",
+    "length": 8,
     "segment": 1
   },
   {
     "addr": 1114402,
     "text": " W P\"x",
+    "length": 6,
     "segment": 1
   },
   {
     "addr": 1114438,
     "text": "/<DRELBg",
+    "length": 8,
     "segment": 1
   },
   {
     "addr": 1115098,
     "text": "B@H@Nu",
+    "length": 6,
     "segment": 1
   },
   {
     "addr": 1179708,
     "text": "gtkrU@g@jl",
+    "length": 10,
     "segment": 2
   },
   {
     "addr": 1179848,
     "text": "N^Numain    NV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1179902,
     "text": "N^NuQuit    NV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1180406,
     "text": "N^NuSetGameMNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1180731,
     "text": "v(_N^Nuproccess",
+    "length": 15,
     "segment": 2
   },
   {
     "addr": 1181127,
     "text": "|Nq`T/.",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1181164,
     "text": "`2B'/.",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1181220,
     "text": "N^NuMouseEve",
+    "length": 12,
     "segment": 2
   },
   {
     "addr": 1181548,
     "text": "N^NuhouseWinNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1181582,
     "text": "N^NuisCmdDowNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1181618,
     "text": "N^NuisShiftDNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1181654,
     "text": "N^NuisOptionNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1181752,
     "text": "N^NuisKeyPreNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1181918,
     "text": "j>`./<",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1182260,
     "text": "N^NuKeyEventNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1182844,
     "text": "N^NuMaintainNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1182946,
     "text": "N^NuKillCursNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1183016,
     "text": "kdW@j``",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1183150,
     "text": "N^NuHandleReNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1183192,
     "text": "lxJFmt",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1183202,
     "text": "lnJEmj",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1183318,
     "text": "N^NuInvertZoNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1183380,
     "text": "N^NuSetGameCNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1183498,
     "text": "N^NuGameErroNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1183626,
     "text": "N^NuCenterWiNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1183732,
     "text": "N^NuWaitForPNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1183770,
     "text": "N^NuSetFont NV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1184138,
     "text": "^GBg/4T",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1184234,
     "text": "N^NuYesNoDiaNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1184486,
     "text": "/<TEXT?<",
+    "length": 8,
     "segment": 2
   },
   {
     "addr": 1184558,
     "text": " R\"R0(",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1184686,
     "text": "N^NuAboutDiaNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1184900,
     "text": "^GBg/4T",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1184966,
     "text": "N^NuMessageDNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1185008,
     "text": "N^NuSorryDemNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1185296,
     "text": "^GBg/4D",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1185434,
     "text": "N^NuPictureDNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1185450,
     "text": "N^NuSaveDialNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1185578,
     "text": "/<TEXT?.",
+    "length": 8,
     "segment": 2
   },
   {
     "addr": 1185810,
     "text": "N^NuHelpDialNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1185904,
     "text": "`hB'/.",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1186007,
     "text": "XRGB'Htv",
+    "length": 8,
     "segment": 2
   },
   {
     "addr": 1186090,
     "text": "N^NuDialogBuNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1186142,
     "text": "g4k2W@g",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1186718,
     "text": "N^NuEmergenc",
+    "length": 12,
     "segment": 2
   },
   {
     "addr": 1187334,
     "text": "N^NuStartHurNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1187430,
     "text": "l&JCm\"",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1187514,
     "text": "N^NuStartManNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1187674,
     "text": "N^NuStartMajNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1187813,
     "text": "&JDo.0",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1188138,
     "text": "N^NuStartFloNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1188250,
     "text": "ljJCmf",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1188374,
     "text": "N^NuStartFirNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1188516,
     "text": "N^NuStartMasNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1188806,
     "text": "l8JDm4",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1188942,
     "text": "N^NuStartVolNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1189026,
     "text": "N^NuStartCloNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1189358,
     "text": "N^NuStartRioNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1189740,
     "text": "N^NuStartCraNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1189984,
     "text": "N^NuStartFirNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1190396,
     "text": "N^NuStartQuaNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1190826,
     "text": "QFQEJFl",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1190860,
     "text": "N^NuStartMonNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1191288,
     "text": "N^NuStartTorNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1191591,
     "text": "_gzB'0.",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1191834,
     "text": "N^NuStartMelNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1191961,
     "text": "_XE`|0F",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1192089,
     "text": "FSEJEo",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1192124,
     "text": "N^NuStartMicNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1192244,
     "text": "T@g4jF`",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1192590,
     "text": "kRW@g>jLR@j&`",
+    "length": 13,
     "segment": 2
   },
   {
     "addr": 1192676,
     "text": "JGoN0F",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1193098,
     "text": "kRW@g>jLR@j&`",
+    "length": 13,
     "segment": 2
   },
   {
     "addr": 1193733,
     "text": "GJ@mt0.",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1193771,
     "text": "FJ@mN0.",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1194096,
     "text": "R@jN`&0F",
+    "length": 8,
     "segment": 2
   },
   {
     "addr": 1194316,
     "text": "kRW@g>jLR@j&`",
+    "length": 13,
     "segment": 2
   },
   {
     "addr": 1194422,
     "text": "kRW@g>jLR@j&`",
+    "length": 13,
     "segment": 2
   },
   {
     "addr": 1194636,
     "text": "N^NuCASpreadNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1194842,
     "text": "`:W@g&j4`",
+    "length": 9,
     "segment": 2
   },
   {
     "addr": 1195018,
     "text": "N^NuDrawFireNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1195224,
     "text": "N^NuPlaceFirNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1195396,
     "text": "N^NuPlaceFloNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1195528,
     "text": "N^NuPlaceRioNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1195660,
     "text": "N^NuPlaceCloNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1195696,
     "text": "l&JFm\"",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1195740,
     "text": "N^NuKillFireNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1195776,
     "text": "l0JFm,",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1195830,
     "text": "N^NuKillRiotNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1195994,
     "text": "N^NuDisasterNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1196129,
     "text": "FNqJ@g",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1196866,
     "text": "gPkNU@g&jHJ9",
+    "length": 12,
     "segment": 2
   },
   {
     "addr": 1197028,
     "text": "N^NuMenuEven",
+    "length": 12,
     "segment": 2
   },
   {
     "addr": 1197194,
     "text": "N^NuDelayedM",
+    "length": 12,
     "segment": 2
   },
   {
     "addr": 1197312,
     "text": "N^NuDisableMNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1197414,
     "text": "N^NuEnableMeNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1197596,
     "text": "N^NuMakePapeNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1199036,
     "text": "N^NuRotateHoNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1199868,
     "text": "N^NuRotateDaNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1200658,
     "text": "N^NuRotateObNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1202100,
     "text": "N^NuRotateHoNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1202932,
     "text": "N^NuRotateDaNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1203722,
     "text": "N^NuRotateObNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1203886,
     "text": "Nq`v y",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1203906,
     "text": "Nq`b y",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1203926,
     "text": "Nq`N y",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1203945,
     "text": "DNq`: y",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1203966,
     "text": "Nq`& y",
+    "length": 6,
     "segment": 2
   },
   {
     "addr": 1204026,
     "text": "N^NuGameUpda",
+    "length": 12,
     "segment": 2
   },
   {
     "addr": 1204241,
     "text": " f6 T h",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1204372,
     "text": "N^NuhouseUpdNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1204670,
     "text": "N^NumapUpdatNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1204764,
     "text": "N^NuhouseWinNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1204860,
     "text": "N^NutoolUpdaNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1204942,
     "text": "N^NuterUpdatNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205024,
     "text": "N^NupopUpdatNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205106,
     "text": "N^NuindUpdatNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205188,
     "text": "N^NugraphUpdNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205270,
     "text": "N^NuneighborNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205352,
     "text": "N^NustatusUpNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205440,
     "text": "k$W@j `",
+    "length": 7,
     "segment": 2
   },
   {
     "addr": 1205510,
     "text": "N^NuHiliteZoNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205698,
     "text": "N^NuDisableTNV",
+    "length": 14,
     "segment": 2
   },
   {
     "addr": 1205910,
     "text": "N^NuTerrainB",
+    "length": 12,
     "segment": 2
   },
   {
     "addr": 1245560,
     "text": "N^NuInitLabeNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1245652,
     "text": "N^NuKillLabeNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1245836,
     "text": "0E2Fr3",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1245880,
     "text": "N^NuMakeMicrNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1246012,
     "text": "g B'/.",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1246322,
     "text": "N^NuGetTextDNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1247022,
     "text": "g0 R h",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1247090,
     "text": "N^NuMicroDiaNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1247432,
     "text": "JEgp0E ",
+    "length": 7,
     "segment": 3
   },
   {
     "addr": 1247558,
     "text": "N^NuDrawMicr",
+    "length": 12,
     "segment": 3
   },
   {
     "addr": 1248106,
     "text": "N^NuLabelDiaNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1248158,
     "text": "N^NuGetNewLaNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1248812,
     "text": "N^NuDrawLabeNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1249848,
     "text": "N^NuInitMicr",
+    "length": 12,
     "segment": 3
   },
   {
     "addr": 1250800,
     "text": "H@T@ y",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1253092,
     "text": "N^NuSimMicro",
+    "length": 12,
     "segment": 3
   },
   {
     "addr": 1253270,
     "text": "N^NuGetMaxEmNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1253372,
     "text": "N^NuFindMicrNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1253608,
     "text": "N^NuStartDisNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1253818,
     "text": "lpJDml",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1253982,
     "text": "N^NuDispatchNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1254192,
     "text": "lpJDml",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1254356,
     "text": "N^NuDispatchNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1254552,
     "text": "lpJDml",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1254716,
     "text": "N^NuDispatchNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1254748,
     "text": "JFm40F/",
+    "length": 7,
     "segment": 3
   },
   {
     "addr": 1254892,
     "text": "N^NuDrawGYLiNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1255024,
     "text": "&_ S-h",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1256170,
     "text": "N^NuGenerateNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1256518,
     "text": "N^NuMakeWateNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1256590,
     "text": "N^NuRaiseSeaNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1256662,
     "text": "N^NuLowerSeaNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1257030,
     "text": "N^NuMakeStreNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1257762,
     "text": "JFo*JGo&p",
+    "length": 9,
     "segment": 3
   },
   {
     "addr": 1257910,
     "text": "l*JGo&p",
+    "length": 7,
     "segment": 3
   },
   {
     "addr": 1258022,
     "text": "N^NuPlaceWatNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1258082,
     "text": "N^NuCheckTerNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1258164,
     "text": "l*JDm&",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1258306,
     "text": "l(JDm$",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1258360,
     "text": "N^NuCheckTilNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1259074,
     "text": "N^NuSetTerraNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1259168,
     "text": "N^NuSetCoolTNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1259435,
     "text": "_\\@Z@?",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1259476,
     "text": "N^NuAddPlantNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1259618,
     "text": "N^NuFractalMNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1259970,
     "text": "N^NuDoFracLeNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1260078,
     "text": "N^NuGetMap  NV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1260334,
     "text": "N^NuSmoothTeNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1260439,
     "text": "ERG`60F",
+    "length": 7,
     "segment": 3
   },
   {
     "addr": 1260544,
     "text": "N^NuMakeCoasNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1260796,
     "text": "xzSFJFl",
+    "length": 7,
     "segment": 3
   },
   {
     "addr": 1260810,
     "text": "N^NuMakeRiveNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1260942,
     "text": "N^NuSmoothSeNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1261434,
     "text": "JEf00F",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1261894,
     "text": "JCgHHn",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1262088,
     "text": "JCf.0F",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1262688,
     "text": "N^NuQuery   NV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1263152,
     "text": "N^NuDoCityAnNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1263414,
     "text": "krW@g`jlR@j:`",
+    "length": 13,
     "segment": 3
   },
   {
     "addr": 1263552,
     "text": "N^NuStartDiaNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1263568,
     "text": "N^NuScenarioNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1263636,
     "text": "N^NuNewGame NV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1263740,
     "text": "N^NuPrepareMNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1264448,
     "text": "/<STR#?<",
+    "length": 8,
     "segment": 3
   },
   {
     "addr": 1265038,
     "text": "N^NuPrepareDNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265122,
     "text": "JCgr:,",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1265260,
     "text": "N^NuDrawValvNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265296,
     "text": "N^NuDrawNumbNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265336,
     "text": "N^NuNumberWiNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265374,
     "text": "N^NuDrawDollNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265416,
     "text": "N^NuDollarWiNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265588,
     "text": "N^NuCashToStNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265668,
     "text": "N^NuDrawBalaNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265744,
     "text": "N^NuBalanceWNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265844,
     "text": "N^NuDrawUBudNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1265960,
     "text": "N^NuDrawBudgNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1266022,
     "text": "o$Bg?<",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1266058,
     "text": "`\"Bg?<",
+    "length": 6,
     "segment": 3
   },
   {
     "addr": 1266096,
     "text": "N^NuBudgNumWNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1266426,
     "text": "N^NuDrawCostNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1266468,
     "text": "N^NuEraseCosNV",
+    "length": 14,
     "segment": 3
   },
   {
     "addr": 1266910,
     "text": "N^NuDateCash",
+    "length": 12,
     "segment": 3
   },
   {
     "addr": 1310949,
     "text": "E(_Bg/<",
+    "length": 7,
     "segment": 4
   },
   {
     "addr": 1311806,
     "text": "N^NuBudgetDiNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1312227,
     "text": " NqB'N",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1312278,
     "text": "N^NuBudgetBu",
+    "length": 12,
     "segment": 4
   },
   {
     "addr": 1312568,
     "text": "(_ T-h",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1314826,
     "text": "N^NuDrawBudgNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1315736,
     "text": "N^NuBudgetCaNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1315838,
     "text": "&_ S-h",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1316437,
     "text": "FR@Y@l",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1317250,
     "text": "`Rpd\"9",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1317360,
     "text": "N^NuBudgetAd",
+    "length": 12,
     "segment": 4
   },
   {
     "addr": 1317460,
     "text": "(_N^NuDrawAdviNV",
+    "length": 16,
     "segment": 4
   },
   {
     "addr": 1318234,
     "text": "N^NuFinanceBNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1318816,
     "text": "N^NuPFHbook NV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1319835,
     "text": "lW@g.j",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1319926,
     "text": "N^NuSchoolBoNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1320555,
     "text": "j 0tpL.",
+    "length": 7,
     "segment": 4
   },
   {
     "addr": 1321126,
     "text": "N^NuTaxBook NV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1322092,
     "text": "N^NuTransitB",
+    "length": 12,
     "segment": 4
   },
   {
     "addr": 1322378,
     "text": "N^NuIssueBonNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1322692,
     "text": "N^NuRepayBonNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1322796,
     "text": "N^NuIndFinanNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1322856,
     "text": "N^NuinitFileNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1322872,
     "text": "N^NuSaveAsGaNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1322888,
     "text": "N^NuDoSave  NV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1322982,
     "text": "N^NuLoadGameNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1323093,
     "text": "H/<ALTM?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323129,
     "text": "H/<XTER?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323165,
     "text": "H/<XBLD?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323201,
     "text": "H/<XZON?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323237,
     "text": "H/<XUND?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323273,
     "text": "H/<XTXT?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323309,
     "text": "H/<XLAB?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323345,
     "text": "L/<XMIC?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323381,
     "text": "P/<XTHG?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323417,
     "text": "h/<XBIT?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323453,
     "text": "h/<XTRF?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323489,
     "text": "h/<XPLT?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323525,
     "text": "h/<XVAL?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323561,
     "text": "h/<XCRM?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323597,
     "text": "h/<XPLC?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323634,
     "text": "/<XFIR?.",
+    "length": 8,
     "segment": 4
   },
   {
     "addr": 1323669,
     "text": "h/<XPOP?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1323706,
     "text": "/<XROG?.",
+    "length": 8,
     "segment": 4
   },
   {
     "addr": 1323741,
     "text": "n/<XGRP?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1324060,
     "text": "N^NuDoLoad  NV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1324076,
     "text": "N^NuLoadScenNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1324188,
     "text": "`&Bg?.",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1324228,
     "text": "N^NuGameReadNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1324342,
     "text": "`2Bg?.",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1324394,
     "text": "N^NuGameWritNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1324456,
     "text": "-|FORM",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1324544,
     "text": "-|SCDH",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1324590,
     "text": "N^NuWriteHeaNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1324856,
     "text": "N^NuReadHeadNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1325244,
     "text": "N^NuCompGameNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1325710,
     "text": "N^NuCompGameNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1325735,
     "text": "D/<MISC?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1326681,
     "text": ".` 0F ",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1328188,
     "text": "N^NuMiscReadNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1330257,
     "text": "D/<MISC?.",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1330280,
     "text": "N^NuMiscWritNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1330350,
     "text": "N^NuBootUpGaNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1330366,
     "text": "N^NuSaveGameNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1330382,
     "text": "N^NuDoOldLoaNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1330527,
     "text": "_\\@V@?",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1331339,
     "text": "dl 0EA",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1332510,
     "text": "N^NuAddOldTi",
+    "length": 12,
     "segment": 4
   },
   {
     "addr": 1332632,
     "text": "J@g\"k W@j",
+    "length": 9,
     "segment": 4
   },
   {
     "addr": 1332690,
     "text": "N^NuFillOutMNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1332784,
     "text": "N^NuAddMapWaNV",
+    "length": 14,
     "segment": 4
   },
   {
     "addr": 1333038,
     "text": "JEf\"0F",
+    "length": 6,
     "segment": 4
   },
   {
     "addr": 1333970,
     "text": "N^NuSmoothMa",
+    "length": 12,
     "segment": 4
   },
   {
     "addr": 1334270,
     "text": "N^NuOldLoadD",
+    "length": 12,
     "segment": 4
   },
   {
     "addr": 1376516,
     "text": "kFU@jB`\"Bg?",
+    "length": 11,
     "segment": 5
   },
   {
     "addr": 1376642,
     "text": "k0U@g j*`",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1376862,
     "text": "k0W@j,`",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1377034,
     "text": "ljB'?9",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1377172,
     "text": "kfW@g>j",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1377186,
     "text": "U@jV`@?",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1377340,
     "text": "U@jt`d?",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1377850,
     "text": "kBW@g2j<R@j",
+    "length": 11,
     "segment": 5
   },
   {
     "addr": 1378182,
     "text": "N^NuWallWand",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1378401,
     "text": "_\\@Z@?",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1378444,
     "text": "N^NuAddTree NV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1378745,
     "text": "_\\@Z@?",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1378786,
     "text": "N^NuAddTreesNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1378872,
     "text": "N^NuDropWateNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1379216,
     "text": "N^NuScaleIn NV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1379554,
     "text": "N^NuScaleOutNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1380040,
     "text": "N^NuAddBuild",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1380716,
     "text": "JEf\"0F",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1380968,
     "text": "N^NuMakeBuilNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1381059,
     "text": "\"N^NuCenterTiNV",
+    "length": 15,
     "segment": 5
   },
   {
     "addr": 1381544,
     "text": "N^NuAddHydroNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1381820,
     "text": "JGo.0F",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1382258,
     "text": "N^NuAddOnramNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1382720,
     "text": "N^NuAddJunctNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1382830,
     "text": "N^NuAddCityBNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1382908,
     "text": "_@g.0F",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1383432,
     "text": "N^NuPlaceTil",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1383698,
     "text": "N^NuPlaceUndNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1384142,
     "text": "N^NuGameCont",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1384327,
     "text": ",NqJ0q",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1384969,
     "text": "<Nq`TN",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1385090,
     "text": "N^NuterConte",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1387377,
     "text": "\"`RJGgN",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1387466,
     "text": "N^NutoolCont",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1387686,
     "text": "N^NuToggleUnNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1387894,
     "text": "N^NuTryBackgNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1388606,
     "text": "N^NumapConteNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1388790,
     "text": "N^NupopConteNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1389069,
     "text": "^f|B'/.",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1389114,
     "text": "lP`F<.",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1389200,
     "text": "N^NuindConteNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1389426,
     "text": "N^NugraphConNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1389585,
     "text": "ERERFx",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1389766,
     "text": "N^NustatusCoNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1389818,
     "text": "T@g*j>R@j",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1389996,
     "text": "T@g(j:R@j",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1390146,
     "text": "(_N^NuhouseWinNV",
+    "length": 16,
     "segment": 5
   },
   {
     "addr": 1390178,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390208,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390236,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390266,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390296,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390326,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390354,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390384,
     "text": "N^NuScrollAcNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390476,
     "text": "k0U@g j*`",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1390747,
     "text": "2JGgPA",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1390842,
     "text": "N^NuScrollThNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1390896,
     "text": "N^NuRoundWorNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1391016,
     "text": "N^NuResetVieNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1391142,
     "text": "N^NuThumbTheNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1391170,
     "text": "k<U@g(j6`",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1391314,
     "text": "N^NuResetThuNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1394918,
     "text": "`4U@j0`$=|",
+    "length": 10,
     "segment": 5
   },
   {
     "addr": 1396612,
     "text": "N^NuDemolishNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1396734,
     "text": "N^NuDirtyCloNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1397342,
     "text": "N^NuFindCornNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1397649,
     "text": "\"`xBg?",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1397798,
     "text": "N^NuTerrainE",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1398042,
     "text": "lPJGmL",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1398366,
     "text": "N^NuLevelDirNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1398600,
     "text": "kjW@gBj",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1398614,
     "text": "U@jZ`D?",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1399054,
     "text": "N^NuDirtToolNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1399146,
     "text": "N^NuPayLevelNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1399610,
     "text": "H@J@f<?<",
+    "length": 8,
     "segment": 5
   },
   {
     "addr": 1399764,
     "text": "JGo 0F",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1399920,
     "text": "JFo,JGo(p",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1400074,
     "text": "l,JGo(p",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1400150,
     "text": "N^NuDozerDemNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1400302,
     "text": "J@gZ0E",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1400428,
     "text": "N^NuAverageDNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1400550,
     "text": "ltJEmp",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1400574,
     "text": "J@gN0E",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1400688,
     "text": "N^NuAverageUNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1400752,
     "text": "N^NuAddDirt NV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1400988,
     "text": "JGo,0F",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1401192,
     "text": "N^NuLegalRaiNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1401304,
     "text": "JGo\"0F",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1401570,
     "text": "N^NuRaiseDirNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1401890,
     "text": "l*JDm&",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1401992,
     "text": "lzJDmv",
+    "length": 6,
     "segment": 5
   },
   {
     "addr": 1402194,
     "text": "N^NuSubDirt NV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1402438,
     "text": "N^NuUpDownDiNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1402640,
     "text": "N^NuMoveDirtNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1402724,
     "text": "kJU@g0jD`",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1402840,
     "text": "N^NuPointToTNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1402924,
     "text": "kDU@g,j>`",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1402952,
     "text": "`(TDVC?",
+    "length": 7,
     "segment": 5
   },
   {
     "addr": 1403032,
     "text": "N^NuPointToLNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1403076,
     "text": "kZU@g<jT`",
+    "length": 9,
     "segment": 5
   },
   {
     "addr": 1403196,
     "text": "N^NuTileToPoNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1403334,
     "text": "N^NuCanISinkNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1403472,
     "text": "N^NuCanIGrowNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1403560,
     "text": "N^NuAverageNNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1403660,
     "text": "N^NuAverageUNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1403918,
     "text": "N^NuAverageANV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1404188,
     "text": "N^NuAverageUNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1404454,
     "text": "N^NuCalcTileNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1404720,
     "text": "N^NuCalcTileNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1404986,
     "text": "N^NuCalcTileNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1405104,
     "text": "N^NuGetViablNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1405426,
     "text": "N^NuCheckMyGNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1405480,
     "text": "N^NuGetEndPoNV",
+    "length": 14,
     "segment": 5
   },
   {
     "addr": 1405594,
     "text": "N^NuCalcDir ",
+    "length": 12,
     "segment": 5
   },
   {
     "addr": 1441998,
     "text": "N^NucolorAniNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1442314,
     "text": "N^NucolorAniNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1442444,
     "text": "N^NucolorAniNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1442604,
     "text": "N^NuGameSongNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1442652,
     "text": "N^NuGameSounNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1442812,
     "text": "RFBg0.",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1443116,
     "text": "`2B'0.",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1443382,
     "text": "N^NuStringMeNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1443812,
     "text": "N^NuPictMenuNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1444513,
     "text": "Z`XRG09",
+    "length": 7,
     "segment": 6
   },
   {
     "addr": 1444670,
     "text": "N^NuPowerDiaNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1445314,
     "text": "JGgL/<",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1445498,
     "text": "N^NuDrawPoweNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1446037,
     "text": "Z`XRG09",
+    "length": 7,
     "segment": 6
   },
   {
     "addr": 1446184,
     "text": "N^NuArcoDialNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1446928,
     "text": "N^NuDrawArcoNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1447246,
     "text": "`fB'/.",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1447410,
     "text": "N^NuDisplayGNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1448402,
     "text": "`@B'/.",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1448658,
     "text": "N^NuOrdinancNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1449131,
     "text": "\\pKL@h",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1449782,
     "text": "N^NuDrawOrdiNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1450192,
     "text": "N^NuOrdinanc",
+    "length": 12,
     "segment": 6
   },
   {
     "addr": 1451091,
     "text": "2g&`.#",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1451526,
     "text": "N^NuStartupDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1451630,
     "text": "`rB'/0u",
+    "length": 7,
     "segment": 6
   },
   {
     "addr": 1452680,
     "text": "N^NuStadiumDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1452726,
     "text": "N^NuGFillRecNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1452804,
     "text": "N^NuGFrameReNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1452948,
     "text": "N^NuGDrawButNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1453092,
     "text": "N^NuGDrawButNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1453314,
     "text": "(_N^NuGDrawBarNV",
+    "length": 16,
     "segment": 6
   },
   {
     "addr": 1453568,
     "text": "N^NuGDrawSinNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1453846,
     "text": "N^NuGInvertRNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1454088,
     "text": "N^NuNewThingNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1454206,
     "text": "N^NuKillThinNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1454264,
     "text": "N^NuGetNewSlNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1454722,
     "text": "N^NuSimThing",
+    "length": 12,
     "segment": 6
   },
   {
     "addr": 1455534,
     "text": "N^NuDrawThin",
+    "length": 12,
     "segment": 6
   },
   {
     "addr": 1455794,
     "text": "N^NuDrawPoliNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1456244,
     "text": "N^NuDrawTraiNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1456312,
     "text": "N^NuGetRandDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1456386,
     "text": "N^NuTurnTo  NV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1456484,
     "text": "N^NuGetSmootNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1456588,
     "text": "N^NuGetDestDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1456740,
     "text": "N^NuGetDestDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1456808,
     "text": "N^NuGetDestDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1457568,
     "text": "N^NuMoveObjeNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1458316,
     "text": "N^NuDirtyThiNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1458332,
     "text": "N^NuDrawMonsNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1458348,
     "text": "N^NuDSMon   NV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1458610,
     "text": "N^NuDrawTornNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1459452,
     "text": "N^NuMakeNewPNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1459764,
     "text": "N^NuMakeNewCNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1459780,
     "text": "N^NuMakeNewSNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1459796,
     "text": "N^NuMakeNewHNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1460002,
     "text": "N^NuMakeExplNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1460078,
     "text": "N^NuMakeTraiNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1460842,
     "text": "N^NuMakeNewTNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1462284,
     "text": "N^NuSimPlane",
+    "length": 12,
     "segment": 6
   },
   {
     "addr": 1463424,
     "text": "N^NuSimCopteNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1463464,
     "text": "llJFmh",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1463578,
     "text": "N^NuShootCopNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1463806,
     "text": "N^NuSimExploNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1463822,
     "text": "N^NuSimMonstNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1464040,
     "text": "N^NuSimTornaNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1464056,
     "text": "N^NuSimHero NV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1464072,
     "text": "N^NuSimFireTNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1464088,
     "text": "N^NuSimPolicNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1464262,
     "text": "kvW@gVjpR@j4`",
+    "length": 13,
     "segment": 6
   },
   {
     "addr": 1464276,
     "text": "JCof0D",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1464323,
     "text": "0`8JDo4p",
+    "length": 8,
     "segment": 6
   },
   {
     "addr": 1465398,
     "text": "N^NuSimTrainNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1465668,
     "text": "N^NuIsValidTNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1465964,
     "text": "N^NuSwapTraiNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466352,
     "text": "N^NuFlipTraiNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466464,
     "text": "lBJCm>",
+    "length": 6,
     "segment": 6
   },
   {
     "addr": 1466548,
     "text": "N^NuGetRailDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466794,
     "text": "N^NuGetRoadDNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466810,
     "text": "N^NuSimBoat NV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466826,
     "text": "N^NuBoatMoveNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466842,
     "text": "N^NuCheckBoaNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466858,
     "text": "N^NuSimShip NV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466874,
     "text": "N^NuCheckShiNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466890,
     "text": "N^NuCanShipGNV",
+    "length": 14,
     "segment": 6
   },
   {
     "addr": 1466906,
     "text": "N^NuShipMove",
+    "length": 12,
     "segment": 6
   },
   {
     "addr": 1507420,
     "text": "/<DATA?<",
+    "length": 8,
     "segment": 7
   },
   {
     "addr": 1507446,
     "text": "/<DATA?<",
+    "length": 8,
     "segment": 7
   },
   {
     "addr": 1507472,
     "text": "/<DATA?<",
+    "length": 8,
     "segment": 7
   },
   {
     "addr": 1507506,
     "text": "N^NuinitPapeNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1508192,
     "text": "N^NuNewPaperNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1508234,
     "text": "N^NuSwapByteNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1508336,
     "text": "/<DATA?<",
+    "length": 8,
     "segment": 7
   },
   {
     "addr": 1508808,
     "text": "`4B'/.",
+    "length": 6,
     "segment": 7
   },
   {
     "addr": 1508898,
     "text": "`,B' y",
+    "length": 6,
     "segment": 7
   },
   {
     "addr": 1509002,
     "text": "N^NuPaperDiaNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1509216,
     "text": "N^NuGameNewsNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1509296,
     "text": "N^NuAgeStoriNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1510096,
     "text": "N^NuTellStorNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1510294,
     "text": "N^NuMakeHeadNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1510390,
     "text": "N^NuMakeStorNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1511648,
     "text": "N^NuRandStorNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1514612,
     "text": "N^NuDrawPapeNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1514742,
     "text": "HD`<Hn",
+    "length": 6,
     "segment": 7
   },
   {
     "addr": 1514916,
     "text": "N^NuPaperFuzNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1515050,
     "text": "N^NuPaperStoNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1515240,
     "text": "N^NuStoryLinNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1515304,
     "text": "kFU@g0j@`",
+    "length": 9,
     "segment": 7
   },
   {
     "addr": 1515388,
     "text": "N^NuPaperLinNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1515484,
     "text": "N^NuPaperSplNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1516410,
     "text": "N^NuSpinOpen?",
+    "length": 13,
     "segment": 7
   },
   {
     "addr": 1516684,
     "text": "N^NuWeatherLNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1517652,
     "text": "N^NuSimProblNV",
+    "length": 14,
     "segment": 7
   },
   {
     "addr": 1518052,
     "text": "N^NuVoteSurv",
+    "length": 12,
     "segment": 7
   },
   {
     "addr": 1573242,
     "text": "JDoTJ01",
+    "length": 7,
     "segment": 8
   },
   {
     "addr": 1575463,
     "text": "<XG0G ",
+    "length": 6,
     "segment": 8
   },
   {
     "addr": 1575498,
     "text": "N^NumapScan NV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1575664,
     "text": "N^NuHasPowerNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1576162,
     "text": "N^NuPutBuildNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1576518,
     "text": "N^NuPutChurcNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1577504,
     "text": "f>JDo:",
+    "length": 6,
     "segment": 8
   },
   {
     "addr": 1578036,
     "text": "N^NuGrowBuilNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1578514,
     "text": "N^NuAbandonBNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1578589,
     "text": "@g,`6z",
+    "length": 6,
     "segment": 8
   },
   {
     "addr": 1578758,
     "text": "N^NuBreakBuiNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1578996,
     "text": "N^NuZoneBiteNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1581374,
     "text": "N^NuAddStruc",
+    "length": 12,
     "segment": 8
   },
   {
     "addr": 1581680,
     "text": "N^NuBreakStrNV",
+    "length": 14,
     "segment": 8
   },
   {
     "addr": 1582825,
     "text": "jgH-p}",
+    "length": 6,
     "segment": 8
   },
   {
     "addr": 1583272,
     "text": "T@g4jB` U@jl`ZBg",
+    "length": 16,
     "segment": 8
   },
   {
     "addr": 1584254,
     "text": "N^NusimMonth",
+    "length": 12,
     "segment": 8
   },
   {
     "addr": 1584896,
     "text": "H@U@dzBg",
+    "length": 8,
     "segment": 8
   },
   {
     "addr": 1585036,
     "text": "H@J@f>p-",
+    "length": 8,
     "segment": 8
   },
   {
     "addr": 1585938,
     "text": "`Pp2r,L.",
+    "length": 8,
     "segment": 8
   },
   {
     "addr": 1589096,
     "text": "N^NusimEcon ?",
+    "length": 13,
     "segment": 8
   },
   {
     "addr": 1589221,
     "text": "fffffff?",
+    "length": 8,
     "segment": 8
   },
   {
     "addr": 1589231,
     "text": "fffffff?",
+    "length": 8,
     "segment": 8
   },
   {
     "addr": 1589241,
     "text": "fffffff?",
+    "length": 8,
     "segment": 8
   },
   {
     "addr": 1589251,
     "text": "fffffffD",
+    "length": 8,
     "segment": 8
   },
   {
     "addr": 1589566,
     "text": "N^NuInventio",
+    "length": 12,
     "segment": 8
   },
   {
     "addr": 1590566,
     "text": "N^NuCalcCity",
+    "length": 12,
     "segment": 8
   },
   {
     "addr": 1638467,
     "text": "@S@BXQ",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1638729,
     "text": "0!|ERIK",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1638753,
     "text": "z I\"_\\O>",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1639481,
     "text": "(N^\"_O",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1639694,
     "text": "YO/<STR#?.",
+    "length": 10,
     "segment": 9
   },
   {
     "addr": 1639716,
     "text": "g\" @ P0",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1639751,
     "text": ".N^ _P",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1639833,
     "text": "OPENWD",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1639870,
     "text": "N^ _TON",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1639879,
     "text": "CLOSEWD",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1639895,
     "text": "jN^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1640034,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1640122,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1640210,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1640276,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1640322,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1640360,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1640828,
     "text": "/<ICN#?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1640889,
     "text": "dBg/<MPLR/.",
+    "length": 11,
     "segment": 9
   },
   {
     "addr": 1640956,
     "text": "-|inpt",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641023,
     "text": ".Bg/<MPLR?<",
+    "length": 11,
     "segment": 9
   },
   {
     "addr": 1641068,
     "text": "gzB'Hx",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641088,
     "text": "-|outp",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641151,
     "text": ".Bg/<MPLR?<",
+    "length": 11,
     "segment": 9
   },
   {
     "addr": 1641216,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641278,
     "text": "/<MPLR <",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1641335,
     "text": "8N^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1641356,
     "text": "Bg/<a/uxHm",
+    "length": 10,
     "segment": 9
   },
   {
     "addr": 1641432,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641484,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641564,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641580,
     "text": "/<Jnth?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1641612,
     "text": "/<MDRV?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1641692,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641766,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1641798,
     "text": "/<SONG?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1641834,
     "text": "/<cmid?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1641858,
     "text": "/<MIDI?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1641882,
     "text": "/<Midi?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1641990,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642032,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642064,
     "text": "/<SONG?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1642100,
     "text": "/<cmid?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1642124,
     "text": "/<MIDI?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1642148,
     "text": "/<Midi?.",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1642328,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642404,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642486,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642576,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642602,
     "text": "J_f40.",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642662,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1642786,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643080,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643190,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643270,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643328,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643372,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643416,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643460,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643510,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643560,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643580,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643619,
     "text": "&j$X@g",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1643701,
     "text": "tj$V@g",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1644233,
     "text": "-N^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1644796,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1644848,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1644940,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645198,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645298,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645312,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645346,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645380,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645442,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645492,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645645,
     "text": "|N^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1645842,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645950,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1645980,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646008,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646218,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646352,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646415,
     "text": "D(@`,B'p&",
+    "length": 9,
     "segment": 9
   },
   {
     "addr": 1646470,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646670,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646736,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646770,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646868,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1646914,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1647202,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1647258,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1647766,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1647779,
     "text": "VN^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1647793,
     "text": "ZN^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1647896,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1647934,
     "text": "/<csnd?",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1648006,
     "text": "/<snd ?",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1648090,
     "text": "g(k&U@g",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1648284,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648380,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648414,
     "text": "JGoBp&",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648492,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648548,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648590,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648650,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648658,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648690,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648705,
     "text": "0N^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1648798,
     "text": "!|\"_\"Q",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648926,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1648964,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649170,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649252,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649336,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649448,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649500,
     "text": "/<csnd n",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1649530,
     "text": "/<snd  n",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1649620,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649660,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649700,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649730,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649770,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649783,
     "text": "HN^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1649834,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1649894,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1650008,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650066,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650112,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650226,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650374,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650550,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650692,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650814,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650878,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1650944,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1651008,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1651094,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1651160,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1651240,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651305,
     "text": "^N^NuNV",
+    "length": 7,
     "segment": 9
   },
   {
     "addr": 1651340,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651394,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651432,
     "text": "(_N^NuNV",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1651554,
     "text": "gdBg n",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651572,
     "text": "/<ERIKHm",
+    "length": 8,
     "segment": 9
   },
   {
     "addr": 1651594,
     "text": "fjBg n",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651640,
     "text": "`<Bg?-",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651726,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651774,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1651872,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1652006,
     "text": "N^NuNV",
+    "length": 6,
     "segment": 9
   },
   {
     "addr": 1652186,
     "text": "N^Nu`lSSoundMusicSys ",
+    "length": 21,
     "segment": 9
   },
   {
     "addr": 1652208,
     "text": " Copyright 1989-1993 by HALESTORM, Incorporated, All Rights Reserved",
+    "length": 68,
     "segment": 9
   },
   {
     "addr": 1652277,
     "text": "Licensed to Maxis, Inc",
+    "length": 22,
     "segment": 9
   },
   {
     "addr": 1835158,
     "text": "Nq`8J9",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1835174,
     "text": "Nq`(Jy",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1835220,
     "text": "bBNqBy",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1835246,
     "text": "N^NuDrawHousNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1835497,
     "text": "8Nq`8J9",
+    "length": 7,
     "segment": 12
   },
   {
     "addr": 1835514,
     "text": "Nq`(Jy",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1835620,
     "text": "N^NuUpdateHoNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1835840,
     "text": "Nq`8J9",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1835855,
     "text": "jNq`(Jy",
+    "length": 7,
     "segment": 12
   },
   {
     "addr": 1835948,
     "text": "N^NuUpdateHoNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1836206,
     "text": "Nq`(Jy",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1836298,
     "text": "N^NuUpdateHoNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1837292,
     "text": "N^NuDirtyTilNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1837346,
     "text": "N^NuSetDisplNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1837598,
     "text": "N^NuInvertShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1837996,
     "text": "N^NuInvertTeNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1838356,
     "text": "N^NuDrawAllUNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1838512,
     "text": "JDf\"Rn",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1838704,
     "text": "N^NuDrawAllCNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1840030,
     "text": "N^NuDrawUndeNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1840886,
     "text": "N^NuDrawColo",
+    "length": 12,
     "segment": 12
   },
   {
     "addr": 1841180,
     "text": "N^NuDrawAllLNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1841440,
     "text": "l>JDm:",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1841530,
     "text": "N^NuDrawAllLNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1841790,
     "text": "l>JDm:",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1841880,
     "text": "N^NuDrawAllSNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1842228,
     "text": "JDf^JCf\"0F",
+    "length": 10,
     "segment": 12
   },
   {
     "addr": 1842354,
     "text": "JCf\"0F",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1844012,
     "text": "N^NuDrawLargNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1844282,
     "text": "N^NuDrawAllSNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1844626,
     "text": "JDf^JCf\"0F",
+    "length": 10,
     "segment": 12
   },
   {
     "addr": 1844752,
     "text": "JCf\"0F",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1846408,
     "text": "N^NuDrawSmalNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1846546,
     "text": "RESDPG",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1846656,
     "text": "RESDPG",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1846672,
     "text": "N^NuDrawAllTNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1847026,
     "text": "JDfXJFf\"0G",
+    "length": 10,
     "segment": 12
   },
   {
     "addr": 1847146,
     "text": "JFf\"0G",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1848500,
     "text": "N^NuDrawTinyNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1848626,
     "text": "(_ T-h",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1848968,
     "text": "N^NuDrawToolNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1849190,
     "text": "N^NuZoomMap NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1849338,
     "text": "N^NuShowSmalNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1849394,
     "text": "N^NuShowPop NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1849450,
     "text": "N^NuShowInd NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1849506,
     "text": "N^NuShowGrapNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1849562,
     "text": "N^NuShowNeigNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1850250,
     "text": "`ZBg?<",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1850432,
     "text": "`ZBg/<",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1850564,
     "text": "N^NuDrawPop NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1851112,
     "text": "N^NuDrawInd NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1851340,
     "text": "HFBg/0e",
+    "length": 7,
     "segment": 12
   },
   {
     "addr": 1851484,
     "text": "gHpd0G\"",
+    "length": 7,
     "segment": 12
   },
   {
     "addr": 1851666,
     "text": "gLpd0G\"",
+    "length": 7,
     "segment": 12
   },
   {
     "addr": 1851831,
     "text": "^`t*0u",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1852378,
     "text": "N^NuDrawGrapNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1852854,
     "text": "&_ S-h",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1852992,
     "text": "N^NuDrawStatNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1853364,
     "text": "? / / ?",
+    "length": 7,
     "segment": 12
   },
   {
     "addr": 1853730,
     "text": "N^NuDrawNeig",
+    "length": 12,
     "segment": 12
   },
   {
     "addr": 1853910,
     "text": "N^NuDrawCityNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1854200,
     "text": "N^NuDrawNeig",
+    "length": 12,
     "segment": 12
   },
   {
     "addr": 1854588,
     "text": "N^NuDrawDoub?",
+    "length": 13,
     "segment": 12
   },
   {
     "addr": 1855004,
     "text": "N^NuDoubleWi?",
+    "length": 13,
     "segment": 12
   },
   {
     "addr": 1855114,
     "text": " P(P y",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1855814,
     "text": "N^NuDrawMap ",
+    "length": 12,
     "segment": 12
   },
   {
     "addr": 1856258,
     "text": "N^NuDrawDiamNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1856422,
     "text": "N^NumdTerraiNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1856638,
     "text": "N^NumdZones NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1856916,
     "text": "N^NumdRoads NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1857154,
     "text": "N^NumdRails NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1857508,
     "text": "N^NumdTraffiNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1857786,
     "text": "N^NumdPower NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1858040,
     "text": "N^NumdSewer NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1858258,
     "text": "N^NumdPopulaNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1858486,
     "text": "N^NumdGrowthNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1858704,
     "text": "N^NumdCrime NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1858922,
     "text": "N^NumdPoliceNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1859140,
     "text": "N^NumdPollutNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1859358,
     "text": "N^NumdValue NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1859576,
     "text": "N^NumdFire  NV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1859764,
     "text": "N^NumdSpeciaNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1859840,
     "text": "N^NuinitShapNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1859878,
     "text": "/<SPRT0",
+    "length": 7,
     "segment": 12
   },
   {
     "addr": 1860034,
     "text": "N^NuloadShapNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1860138,
     "text": "N^NuunloadShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1860180,
     "text": "`(B'/.",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1860360,
     "text": "(_N^NustartShaNV",
+    "length": 16,
     "segment": 12
   },
   {
     "addr": 1860434,
     "text": "N^NuendShapeNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1860830,
     "text": "N^NudrawShapNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1861138,
     "text": "N^NudrawMaskNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1861446,
     "text": "N^NudrawShadNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1861752,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1862340,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1862996,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1863818,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1863982,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1864314,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1864464,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1864780,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1864926,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1865236,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1865406,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1865746,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1865912,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1866246,
     "text": "N^NurenderShNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1866366,
     "text": "N^NuappSelecNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1866500,
     "text": "N^NuappDragWNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1866640,
     "text": "N^NuappGrowWNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1866667,
     "text": "vNq$@ ",
+    "length": 6,
     "segment": 12
   },
   {
     "addr": 1866772,
     "text": "N^NuappZoomWNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1866828,
     "text": "N^NuLastWindNV",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1866870,
     "text": "(_N^NuappFront",
+    "length": 14,
     "segment": 12
   },
   {
     "addr": 1900576,
     "text": "N^NuAddRoadBNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1900616,
     "text": "N^NuAddRailBNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1900656,
     "text": "N^NuAddWireBNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1900706,
     "text": "N^NuEngineerNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1901239,
     "text": "fBg/0u",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1902744,
     "text": "N^NuBridgeDi",
+    "length": 12,
     "segment": 13
   },
   {
     "addr": 1902854,
     "text": "N^NuBridgeTiNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1903106,
     "text": "`jRGJCm",
+    "length": 7,
     "segment": 13
   },
   {
     "addr": 1903484,
     "text": "k2[@j.V@j",
+    "length": 9,
     "segment": 13
   },
   {
     "addr": 1903968,
     "text": "H@T@=@",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1904280,
     "text": "k2[@j.V@j",
+    "length": 9,
     "segment": 13
   },
   {
     "addr": 1904338,
     "text": "N^NuAddBridgNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1906428,
     "text": "N^NuAddHiwayNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1906848,
     "text": "N^NuFatLineSNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1907074,
     "text": "N^NuFatInverNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1907246,
     "text": "N^NuFatBeginNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1908380,
     "text": "N^NuFatStepTNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1908988,
     "text": "N^NuAddHiwayNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1909480,
     "text": "N^NuAddHiwayNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1910544,
     "text": "N^NuConnectHNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1912570,
     "text": "N^NuPutHiwayNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1912656,
     "text": "j&`l?<",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1912822,
     "text": "N^NuPutCrossNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1913203,
     "text": "ET@`,p",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1913256,
     "text": "N^NuGetHiwayNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1913452,
     "text": "N^NuFatAltitNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1914092,
     "text": "JCfp0F",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1914466,
     "text": "N^NuFatTerraNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1914888,
     "text": "N^NuAreaSeleNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1915214,
     "text": "gRB'/.",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1915340,
     "text": "N^NuInvertArNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1915746,
     "text": "N^NuLineSeleNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1915944,
     "text": "N^NuInvertLiNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1916280,
     "text": "N^NuBeginTraNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1916522,
     "text": "N^NuTraceEdiNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1916544,
     "text": "N^NuEndTraceNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1917546,
     "text": "N^NuStepTracNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1917960,
     "text": "N^NuAddZone NV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1918277,
     "text": "Ff`JEg",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1918412,
     "text": "l8JDm4",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1918480,
     "text": "N^NuAddRoadsNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1918815,
     "text": "Ff`JEg",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1918950,
     "text": "l8JDm4",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1919018,
     "text": "N^NuAddRailsNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1919352,
     "text": "l8JDm4",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1919420,
     "text": "N^NuAddWiresNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1919664,
     "text": "N^NuAddPipesNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1919908,
     "text": "N^NuAddSubwaNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1920270,
     "text": "N^NuAddWiresNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1920386,
     "text": "JGo(0F",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1920474,
     "text": "TDJFo0p",
+    "length": 7,
     "segment": 13
   },
   {
     "addr": 1920622,
     "text": "N^NuConnectWNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1921042,
     "text": "N^NuAddRoadsNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1921958,
     "text": "N^NuConnectRNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1922370,
     "text": "N^NuAddRailsNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1923130,
     "text": "N^NuConnectRNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1923390,
     "text": "N^NuAddPipesNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1923520,
     "text": "JGoZ0F",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1923708,
     "text": "TDJFonp",
+    "length": 7,
     "segment": 13
   },
   {
     "addr": 1923980,
     "text": "N^NuConnectPNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1924246,
     "text": "N^NuAddSubwaNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1924376,
     "text": "JGoz0F",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1924984,
     "text": "N^NuConnectSNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1925932,
     "text": "N^NuAddTunneNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1926022,
     "text": "N^NuGetBestDNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1926142,
     "text": "N^NuNextBestNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1926170,
     "text": "JGo\\0F",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1926570,
     "text": "N^NuReconnecNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1926598,
     "text": "JGoB0F",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1926894,
     "text": "N^NuReconnecNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1927011,
     "text": "~N^NuNuNV",
+    "length": 9,
     "segment": 13
   },
   {
     "addr": 1927028,
     "text": "N^NuGetRRandNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1927052,
     "text": "N^NuSetRRandH",
+    "length": 13,
     "segment": 13
   },
   {
     "addr": 1927132,
     "text": "B@H@NuNuNV",
+    "length": 10,
     "segment": 13
   },
   {
     "addr": 1927150,
     "text": "N^NuGetSRandNV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1927174,
     "text": "N^NuSetSRandp",
+    "length": 13,
     "segment": 13
   },
   {
     "addr": 1927212,
     "text": "B@H@Nup",
+    "length": 7,
     "segment": 13
   },
   {
     "addr": 1927440,
     "text": "NuNuNV",
+    "length": 6,
     "segment": 13
   },
   {
     "addr": 1927490,
     "text": "N^NuSGIRand NV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1927548,
     "text": "N^NuSGRand  NV",
+    "length": 14,
     "segment": 13
   },
   {
     "addr": 1927614,
     "text": "N^NuSGSRand ",
+    "length": 12,
     "segment": 13
   },
   {
     "addr": 1966266,
     "text": "N^NuOperatePNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1967280,
     "text": "N^NuPowerGri",
+    "length": 12,
     "segment": 14
   },
   {
     "addr": 1967858,
     "text": "N^NuOperateSNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1968116,
     "text": "`DJGm>",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1968134,
     "text": "`&JFm ",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1968230,
     "text": "`DJGm>",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1968248,
     "text": "`&JFm ",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1968804,
     "text": "g:`d]@g4`^0.",
+    "length": 12,
     "segment": 14
   },
   {
     "addr": 1969186,
     "text": "N^NuSewerGriNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1970390,
     "text": "N^NuSimulate",
+    "length": 12,
     "segment": 14
   },
   {
     "addr": 1970488,
     "text": "N^NuInitStacNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1970553,
     "text": "fN^NuStackPusNV",
+    "length": 15,
     "segment": 14
   },
   {
     "addr": 1970609,
     "text": "fN^NuQueuePopNV",
+    "length": 15,
     "segment": 14
   },
   {
     "addr": 1970669,
     "text": "`N^NuStackPopNV",
+    "length": 15,
     "segment": 14
   },
   {
     "addr": 1970713,
     "text": "`N^NuStackPeeNV",
+    "length": 15,
     "segment": 14
   },
   {
     "addr": 1970750,
     "text": "N^NuStackSizNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1971512,
     "text": "H@J@fF~",
+    "length": 7,
     "segment": 14
   },
   {
     "addr": 1971520,
     "text": "`<|3` p",
+    "length": 7,
     "segment": 14
   },
   {
     "addr": 1971592,
     "text": "N^NuCityCensNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1971990,
     "text": "[@fNHn",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1972272,
     "text": "[@fNHn",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1972514,
     "text": "fLBg?.",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1973936,
     "text": "N^NuAddMilitNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1974232,
     "text": "N^NuMilitaryNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1976365,
     "text": "\"RF0F ",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1976387,
     "text": ",RE0E.",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1977263,
     "text": "hBP`X0F",
+    "length": 7,
     "segment": 14
   },
   {
     "addr": 1977377,
     "text": "tRE0E.",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1977598,
     "text": "N^NuStatusScNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1977630,
     "text": "JGmHJFmD",
+    "length": 8,
     "segment": 14
   },
   {
     "addr": 1977710,
     "text": "N^NuAddQMap NV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1978614,
     "text": "N^NuAddQRegiNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1978672,
     "text": "lbJFm^",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1978788,
     "text": "N^NuFindRoadNV",
+    "length": 14,
     "segment": 14
   },
   {
     "addr": 1981436,
     "text": "fNSGJGo4Hn",
+    "length": 10,
     "segment": 14
   },
   {
     "addr": 1981506,
     "text": "JGf|<.",
+    "length": 6,
     "segment": 14
   },
   {
     "addr": 1981808,
     "text": "N^NuTrafficT",
+    "length": 12,
     "segment": 14
   },
   {
     "addr": 1981932,
     "text": "N^NuTrafficT",
+    "length": 12,
     "segment": 14
   },
   {
     "addr": 2031630,
     "text": "NqBg?<",
+    "length": 6,
     "segment": 15
   },
   {
     "addr": 2031648,
     "text": "J_fRJ.",
+    "length": 6,
     "segment": 15
   },
   {
     "addr": 2031661,
     "text": "*(_ T h",
+    "length": 7,
     "segment": 15
   },
   {
     "addr": 2031687,
     "text": "Tg,Bg/",
+    "length": 6,
     "segment": 15
   },
   {
     "addr": 2031918,
     "text": "kJW@g8jDR@j\"`",
+    "length": 13,
     "segment": 15
   },
   {
     "addr": 2032032,
     "text": "(_N^NuinitialiNV",
+    "length": 16,
     "segment": 15
   },
   {
     "addr": 2032104,
     "text": "N^Nucloseup NV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2032142,
     "text": "N^NuinitToolNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2032216,
     "text": "N^NuPrepareCNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2032249,
     "text": "I/<DRVR",
+    "length": 7,
     "segment": 15
   },
   {
     "addr": 2032259,
     "text": "7N^NuPrepareMNV",
+    "length": 15,
     "segment": 15
   },
   {
     "addr": 2032354,
     "text": "N^NuPrepareSNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2032531,
     "text": "R(_N^NuPrepareCNV",
+    "length": 17,
     "segment": 15
   },
   {
     "addr": 2032629,
     "text": "ZN^NuPrepareWNV",
+    "length": 15,
     "segment": 15
   },
   {
     "addr": 2033764,
     "text": "N^NuinitHousNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2034016,
     "text": "N^NuDrawMaxiNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2034068,
     "text": "N^NuBlackOutNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2034142,
     "text": "(_ T-h",
+    "length": 6,
     "segment": 15
   },
   {
     "addr": 2034218,
     "text": "(_N^NuinitToolNV",
+    "length": 16,
     "segment": 15
   },
   {
     "addr": 2034454,
     "text": "N^NuinitStatNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2034528,
     "text": "(_ T-h",
+    "length": 6,
     "segment": 15
   },
   {
     "addr": 2034642,
     "text": "(_N^NuinitTerWNV",
+    "length": 16,
     "segment": 15
   },
   {
     "addr": 2034744,
     "text": "N^NufixToolBNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2035304,
     "text": "(_N^NuinitMapWNV",
+    "length": 16,
     "segment": 15
   },
   {
     "addr": 2035978,
     "text": "N^NuinitPopWNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2036590,
     "text": "N^NuinitIndWNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2037080,
     "text": "`JB'/0u",
+    "length": 7,
     "segment": 15
   },
   {
     "addr": 2037196,
     "text": "N^NuinitGrapNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2037392,
     "text": "N^NuinitNeigNV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2038620,
     "text": "N^NuPrepareANV",
+    "length": 14,
     "segment": 15
   },
   {
     "addr": 2038826,
     "text": "^GBg/6T",
+    "length": 7,
     "segment": 15
   },
   {
     "addr": 2038908,
     "text": "N^NuNoColorQ",
+    "length": 12,
     "segment": 15
   }
 ]
