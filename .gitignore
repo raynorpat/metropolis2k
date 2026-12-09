@@ -14,3 +14,6 @@ __pycache__/
 *.sea
 SC2KDEMO.zip
 ._*
+# Test fixtures are synthetic and safe to commit even when named like archives
+# or Mac side-cars; the negation must come after the archive patterns above.
+!tests/fixtures/**
