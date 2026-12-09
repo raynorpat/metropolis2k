@@ -1,9 +1,13 @@
-"""List the file index of the DOS SimCity 2000 SC2000.DAT container.
+"""Read the file index of the DOS SimCity 2000 SC2000.DAT container.
 
 The index is a run of 16-byte records at offset 0: a 12-byte name and a 32-bit
 offset.  The byte order of the offset is detected from whether the offsets rise;
 little-endian is the documented order and is also the fallback, with a warning
 when neither reading rises.
+
+Subcommands:
+  index    write the name/offset/size table (the default when none is given)
+  extract  write every payload to <output>/<name>
 """
 from __future__ import annotations
 
@@ -64,12 +68,18 @@ def validate(entries: list[tuple[str, int]], size: int) -> None:
             f"last offset {last:#x} is past the end of the {size:#x}-byte file")
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("dat", type=Path)
-    parser.add_argument("-o", "--output", type=Path)
-    args = parser.parse_args(argv)
-    data = args.dat.read_bytes()
+def spans(entries: list[tuple[str, int]], size: int) -> list[tuple[str, int, int]]:
+    """Return (name, offset, size) with the last payload running to EOF."""
+    out = []
+    for position, (name, offset) in enumerate(entries):
+        end = entries[position + 1][1] if position + 1 < len(entries) else size
+        out.append((name, offset, end - offset))
+    return out
+
+
+def load(dat: Path) -> tuple[bytes, list[tuple[str, int]], str]:
+    """Read and validate a container, returning its bytes, entries and order."""
+    data = dat.read_bytes()
     size = len(data)
     little, big = index(data, "<"), index(data, ">")
     order = pick(data)
@@ -82,17 +92,65 @@ def main(argv=None) -> int:
             file=sys.stderr,
         )
     validate(entries, size)
-    lines = []
-    for position, (name, offset) in enumerate(entries):
-        end = entries[position + 1][1] if position + 1 < len(entries) else size
-        lines.append(f"{name}\t{offset:#x}\t{end - offset:#x}")
+    return data, entries, order
+
+
+def extract(data: bytes, entries: list[tuple[str, int]], out_dir: Path) -> int:
+    """Write every payload under out_dir, refusing duplicate or unsafe names."""
+    table = spans(entries, len(data))
+    seen: set[str] = set()
+    for name, _, _ in table:
+        if name in seen:
+            raise SystemExit(f"duplicate entry name: {name!r}")
+        if name in (".", "..") or "/" in name or "\\" in name:
+            raise SystemExit(f"unsafe entry name: {name!r}")
+        seen.add(name)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, offset, size in table:
+        (out_dir / name).write_bytes(data[offset:offset + size])
+    return len(table)
+
+
+def command_index(args: argparse.Namespace) -> int:
+    data, entries, order = load(args.dat)
+    lines = [f"{name}\t{offset:#x}\t{size:#x}" for name, offset, size in spans(entries, len(data))]
     text = "\n".join(["name\toffset\tsize"] + lines)
     if args.output is None:
         print(text)
     else:
         args.output.write_text(text + "\n", encoding="utf-8", newline="\n")
-        print(f"wrote {len(entries)} entries to {args.output} ({'little' if order == '<' else 'big'}-endian offsets)")
+        print(
+            f"wrote {len(entries)} entries to {args.output} "
+            f"({'little' if order == '<' else 'big'}-endian offsets)")
     return 0
+
+
+def command_extract(args: argparse.Namespace) -> int:
+    data, entries, _ = load(args.dat)
+    count = extract(data, entries, args.output)
+    print(f"wrote {count} files to {args.output}")
+    return 0
+
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] not in ("index", "extract", "-h", "--help"):
+        argv.insert(0, "index")
+    parser = argparse.ArgumentParser(prog="dosdat", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    index_parser = sub.add_parser("index", help="write the name/offset/size table")
+    index_parser.add_argument("dat", type=Path)
+    index_parser.add_argument("-o", "--output", type=Path)
+    index_parser.set_defaults(run=command_index)
+
+    extract_parser = sub.add_parser("extract", help="write every payload to a directory")
+    extract_parser.add_argument("dat", type=Path)
+    extract_parser.add_argument("-o", "--output", type=Path, required=True)
+    extract_parser.set_defaults(run=command_extract)
+
+    args = parser.parse_args(argv)
+    return args.run(args)
 
 
 if __name__ == "__main__":

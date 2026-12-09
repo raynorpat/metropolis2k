@@ -1,0 +1,407 @@
+# Exact printable-run equality (not substring containment) between the DOS
+# executable (work\dos\SC2000.EXE) and the extracted Mac resources in work\rsrc\app/*.bin.
+# Runs are ASCII 0x20-0x7E of 6 or more bytes. One row per distinct text;
+# dos_offset is its first occurrence in the DOS executable, mac_resource
+# and mac_offset its first occurrence in sorted resource order. in_strs0
+# marks a text that also occurs in STRS_0.bin. match_kind is exact.
+# Whitespace-normalised containment covers 528 Mac runs but is not
+# tabulated: dos_text would then be the containing DOS run, not an equal
+# string.
+dos_text	dos_offset	mac_resource	mac_offset	in_strs0	match_kind
+ !"#$%&'()	0xe552a	DATA_0.bin	0x1b1b	no	exact
+ !&#$%*'()+-,1./052349678:>;<=B?@ADCFEHGJILKNMPOUTSRQVWXYZ[\]^_`dabchefgijkolmnpqrstuvwxyz{|}~	0xe87d7	DATA_0.bin	0x96f	no	exact
+ "#$!&'(%*+,)-.	0xe876c	DATA_0.bin	0x904	no	exact
+ $!"#(%&',)*+-.	0xe88d6	DATA_0.bin	0xa6e	no	exact
+ Budget	0xe2943	STRS_0.bin	0x1f21	yes	exact
+ cars/minute	0xe0251	STRS_0.bin	0x15c9	yes	exact
+$%&#()*'+-,/01.34527896:<=>;@AB?DCFEHGJILKNMPOUTSRQVWXYZ[\]^_`bcdafgheijkmnolpqrstuvwxyz{|}~	0xe866f	DATA_0.bin	0x807	no	exact
+$10,000	0xe3bfa	STRS_0.bin	0x9c1	yes	exact
+$10k Bond	0xe3c02	STRS_0.bin	0x9c9	yes	exact
+$20,000	0xe3bf2	STRS_0.bin	0x9b9	yes	exact
+% Hills	0xe3711	STRS_0.bin	0x1501	yes	exact
+% Trees	0xe3721	STRS_0.bin	0x1511	yes	exact
+% Water	0xe3719	STRS_0.bin	0x1509	yes	exact
+(statistics are for 	0xe4a92	STRS_0.bin	0x1027	yes	exact
+(statistics are for citywide	0xe4b5c	STRS_0.bin	0x115b	yes	exact
+(statistics are total	0xe4c11	STRS_0.bin	0x12c9	yes	exact
+*+,-./012	0xe5538	DATA_0.bin	0x1b29	no	exact
+*PAUSED*	0xe417f	STRS_0.bin	0x18d5	yes	exact
+++LL""	0x62085	DATA_0.bin	0x1ce3	no	exact
+,000 acre	0xe0271	STRS_0.bin	0x1613	yes	exact
+023416785:;<9=>	0xe877c	DATA_0.bin	0x914	no	exact
+041238567<9:;=>	0xe88e6	DATA_0.bin	0xa7e	no	exact
+1% Income Tax	0xe34f9	STRS_0.bin	0x7f7	yes	exact
+1% Sales Tax	0xe34ec	STRS_0.bin	0x7e9	yes	exact
+8888888888	0xe5169	SPRT_129_ShapeData.bin	0x1146c	no	exact
+A Single Penny	0xe2a72	STRS_0.bin	0x2dc7	yes	exact
+A@CDEB	0xe878c	DATA_0.bin	0x924	no	exact
+A@EBCD	0xe88f6	DATA_0.bin	0xa8e	no	exact
+Adding Forest	0xe3787	STRS_0.bin	0x157b	yes	exact
+Aerospace	0xe3e67	STRS_0.bin	0x2c05	yes	exact
+Airport	0xe07c9	STR__2100_Query Zone types.bin	0x51	yes	exact
+Analysis	0xe2258	STRS_0.bin	0xa39	yes	exact
+Annual Carnival	0xe35f0	STRS_0.bin	0x8f7	yes	exact
+Annual Cost : $#3	0xe46f0	STRS_0.bin	0xc4f	yes	exact
+Anti-Drug Campaign	0xe3580	STRS_0.bin	0x883	yes	exact
+Arcologies	0xe0762	STRS_0.bin	0x225	yes	exact
+Attendance : #1	0xe47c0	STRS_0.bin	0x12f7	yes	exact
+August	0xe099b	DATA_1003_Token Data.bin	0x2c3b3	yes	exact
+Automotive	0xe3e5c	STRS_0.bin	0x2bf9	yes	exact
+Bad File ID	0xe20ad	DATA_0.bin	0x5d3	no	exact
+Bad Master Directory Block	0xe1f89	DATA_0.bin	0x48b	no	exact
+Bad Name Error	0xe1dd8	DATA_0.bin	0x2a1	no	exact
+Barracks	0xeaca4	DATA_0.bin	0x12c1	no	exact
+Baseball	0xe43f9	STRS_0.bin	0x9dd	yes	exact
+Big Park	0xe0886	STRS_0.bin	0x385	yes	exact
+Blizzard	0xe0645	STRS_0.bin	0x9f	yes	exact
+Blizzard Warning	0xe4355	DATA_1003_Token Data.bin	0x2a804	yes	exact
+Blocked by Another Crossing	0xe0fb8	STRS_0.bin	0x1983	yes	exact
+Bond Payments	0xe27ef	STRS_0.bin	0x209d	yes	exact
+Braun Llama Dome	0xe0751	DATA_1003_Token Data.bin	0x2b334	yes	exact
+Bridge	0xe3ada	STR__2000_Tile Query Strings.bin	0x77	yes	exact
+Brownouts Reported	0xe4342	STRS_0.bin	0x30c1	yes	exact
+Built in : #1	0xe48bc	STRS_0.bin	0xe03	yes	exact
+Bus Depot	0xe0788	STRS_0.bin	0x279	yes	exact
+Bus Stations   : #1	0xe4a56	STRS_0.bin	0xfeb	yes	exact
+Buses          : #2	0xe4a6a	STRS_0.bin	0xfff	yes	exact
+Business Advertising	0xe35c7	STRS_0.bin	0x8cd	yes	exact
+CPR Training	0xe3593	STRS_0.bin	0x897	yes	exact
+Cancel	0xe3ac5	STRS_0.bin	0x69f	yes	exact
+Cannot Cross Ocean	0xe101d	STRS_0.bin	0x1a05	yes	exact
+Carving Water	0xe3738	STRS_0.bin	0x1529	yes	exact
+Catalog Modified	0xe2079	DATA_0.bin	0x597	no	exact
+Causeway	0xe0f41	STRS_0.bin	0x1a6d	yes	exact
+Centering Tool	0xe08b7	STRS_0.bin	0x3b9	yes	exact
+Chemical Spill	0xe4166	STRS_0.bin	0x18bb	yes	exact
+Chilly	0xe0625	STRS_0.bin	0x7b	yes	exact
+Church	0xead94	DATA_0.bin	0x137b	no	exact
+Citizens Demand Police	0xe420b	STRS_0.bin	0x2f9f	yes	exact
+Citizens Demand Schools	0xe4266	STRS_0.bin	0x2ffb	yes	exact
+Citizens are protesting your	0xe1580	STRS_0.bin	0x631	yes	exact
+City Beautification	0xe35dc	STRS_0.bin	0x8e3	yes	exact
+City Hall	0xe0740	DATA_0.bin	0x11bf	yes	exact
+City Industry	0xe3e18	STRS_0.bin	0x2b47	yes	exact
+City Ordinances	0xe27df	STRS_0.bin	0x208d	yes	exact
+City Size	0xe3c3f	STRS_0.bin	0x2c41	yes	exact
+CivAir	0xeac84	DATA_0.bin	0x12ad	no	exact
+CivPark	0xead04	DATA_0.bin	0x130d	no	exact
+Coal Power	0xe3a24	DATA_0.bin	0x11b1	yes	exact
+College	0xe0840	DATA_0.bin	0x122f	yes	exact
+Commerce	0xe34cf	STRS_0.bin	0x2001	yes	exact
+Commerce Demands Airport	0xe4297	STRS_0.bin	0x302d	yes	exact
+Commercial	0xe4f5a	STR__2100_Query Zone types.bin	0x1b	yes	exact
+Construction	0xe3e4f	STR__2000_Tile Query Strings.bin	0x1a9	yes	exact
+Construction Costs Will Be	0xe0e9e	STRS_0.bin	0x1c7d	yes	exact
+Costs Exceed Operating Funds	0xe0fd4	STRS_0.bin	0x199f	yes	exact
+Creating Hills	0xe3729	STRS_0.bin	0x1519	yes	exact
+Cricket	0xe4409	STRS_0.bin	0x9ef	yes	exact
+Crime Rate	0xe090f	STRS_0.bin	0x41b	yes	exact
+Crimes Reported : #2	0xe4710	STRS_0.bin	0xb67	yes	exact
+Current Rates are ###	0xe3343	STRS_0.bin	0x203d	yes	exact
+DCE Extension Error	0xe1d49	DATA_0.bin	0x201	no	exact
+De-zone	0xe0699	STRS_0.bin	0xf5	yes	exact
+December	0xe09bd	DATA_1003_Token Data.bin	0x2c3d5	yes	exact
+Demand	0xe3eaf	STRS_0.bin	0x2b6f	yes	exact
+Demolish/Clear	0xe0660	STRS_0.bin	0xbb	yes	exact
+Dense Commercial	0xe0806	STRS_0.bin	0x2fb	yes	exact
+Dense Industrial	0xe0828	STRS_0.bin	0x31f	yes	exact
+Dense Residential	0xe07e3	STRS_0.bin	0x2d7	yes	exact
+Density	0xe08f8	STRS_0.bin	0x403	yes	exact
+Desalinization	0xe0724	DATA_0.bin	0x1399	yes	exact
+Design Capacity : #1000	0xe49be	STRS_0.bin	0xf21	yes	exact
+Desktop Damaged	0xe208a	DATA_0.bin	0x5ab	no	exact
+Directory - Not File	0xe204a	DATA_0.bin	0x563	no	exact
+Directory Full Error	0xe1d92	DATA_0.bin	0x251	no	exact
+Directory Not Found	0xe1fbb	DATA_0.bin	0x4c3	no	exact
+Disk Full Error	0xe1da7	DATA_0.bin	0x269	no	exact
+Disk Write Protected	0xe1e56	DATA_0.bin	0x331	no	exact
+Dispatch Firefighters	0xe06bd	STRS_0.bin	0x119	yes	exact
+Dispatch Military	0xe06d3	STRS_0.bin	0x12f	yes	exact
+Dispatch Police	0xe06ad	STRS_0.bin	0x109	yes	exact
+Do You Want to Issue the Bond?	0xe32e4	STRS_0.bin	0x2851	yes	exact
+Do You Want to Repay the Bond?	0xe3359	STRS_0.bin	0x28b3	yes	exact
+Do you want it converted?	0xe1a08	STRS_0.bin	0x296d	yes	exact
+Duplicate Filename	0xe1e8f	DATA_0.bin	0x373	no	exact
+EST Total$	0xe368a	STRS_0.bin	0x703	yes	exact
+Earthquake	0xe410e	MENU_1004_Disasters.bin	0x46	yes	exact
+Edit New Map	0xe31a9	MENU_1001_File.bin	0x2f	yes	exact
+Education	0xe2830	STRS_0.bin	0x96b	yes	exact
+Electronics	0xe3e7f	STRS_0.bin	0x2c1d	yes	exact
+Employees : #1	0xe46a2	STRS_0.bin	0xac7	yes	exact
+End Of File	0xe1df5	DATA_0.bin	0x2c3	no	exact
+Energy Conservation	0xe3600	STRS_0.bin	0x907	yes	exact
+Engineers Report:	0xe0f75	STRS_0.bin	0x1c6b	yes	exact
+Enter sign text :	0xe2261	STRS_0.bin	0xa4d	yes	exact
+Estimate	0xe2953	STRS_0.bin	0x1f31	yes	exact
+Expense	0xe294b	STRS_0.bin	0x1f29	yes	exact
+February	0xe0978	DATA_1003_Token Data.bin	0x2c390	yes	exact
+Fed Rate	0xe3cb7	STRS_0.bin	0x2cbf	yes	exact
+File Already Open for Write	0xe1ea2	DATA_0.bin	0x389	no	exact
+File Busy	0xe1e85	DATA_0.bin	0x367	no	exact
+File Deleted on Rename	0xe1f72	DATA_0.bin	0x471	no	exact
+File ID Already Exists	0xe2033	DATA_0.bin	0x549	no	exact
+File Locked	0xe1e6b	DATA_0.bin	0x349	no	exact
+File Not Found	0xe1e47	DATA_0.bin	0x31f	no	exact
+File Not Open	0xe1de7	DATA_0.bin	0x2b3	no	exact
+File Self-Exchange	0xe209a	DATA_0.bin	0x5bd	no	exact
+Files on Different Volume	0xe205f	DATA_0.bin	0x57b	no	exact
+Finance	0xe364b	STRS_0.bin	0x953	yes	exact
+Fire Department	0xe280f	STRS_0.bin	0x20bd	yes	exact
+Fire Dept	0xe33e6	STRS_0.bin	0x2815	yes	exact
+Fire Depts	0xe0954	STRS_0.bin	0x465	yes	exact
+Fire Power	0xe0949	STRS_0.bin	0x459	yes	exact
+Fire Protection Demanded	0xe4222	STRS_0.bin	0x2fb7	yes	exact
+Fire Station	0xe085e	DATA_0.bin	0x11e7	yes	exact
+Fire Storm	0xe4144	STRS_0.bin	0x1897	yes	exact
+Five Cents	0xe2a3d	STRS_0.bin	0x2d8f	yes	exact
+Five Dollars	0xe2a65	STRS_0.bin	0x2db9	yes	exact
+Football	0xe43f0	STRS_0.bin	0x9d3	yes	exact
+Forest Arco	0xe3b0e	DATA_0.bin	0x13b9	yes	exact
+Free Clinics	0xe3550	STRS_0.bin	0x851	yes	exact
+Fusion	0xe3a7a	STRS_0.bin	0x1b3	yes	exact
+Fusion Power	0xeab04	DATA_0.bin	0x11a1	no	exact
+Gas Power	0xe3a47	DATA_0.bin	0x115b	yes	exact
+General I/O Error	0xe1dc6	DATA_0.bin	0x28d	no	exact
+Get File Position Error	0xe1ed5	DATA_0.bin	0x3c1	no	exact
+Hangar	0xead84	DATA_0.bin	0x1371	no	exact
+Health	0xe3c91	STRS_0.bin	0x17cb	yes	exact
+Health & Welfare	0xe281f	STRS_0.bin	0x20cd	yes	exact
+Highway	0xe0772	STR__2000_Tile Query Strings.bin	0x5d	no	exact
+Homeless Shelters	0xe3626	STRS_0.bin	0x92d	yes	exact
+Hospital	0xe086b	DATA_0.bin	0x11cb	yes	exact
+Hurricane	0xe064e	STRS_0.bin	0xa9	yes	exact
+Hurricane Warning	0xe4366	DATA_1003_Token Data.bin	0x2a815	yes	exact
+Hydro Power	0xeaa84	DATA_0.bin	0x1131	no	exact
+HydroElectric Dams can only	0xe0bd5	STRS_0.bin	0x5f7	yes	exact
+I have no advice at this time.	0xe2af8	STRS_0.bin	0x214b	yes	exact
+I/O Abort Error	0xe1d11	DATA_0.bin	0x1c3	no	exact
+I/O Bad Unit Error	0xe1cca	DATA_0.bin	0x171	no	exact
+I/O Close Error	0xe1d01	DATA_0.bin	0x1b1	no	exact
+I/O Control Error	0xe1c88	DATA_0.bin	0x125	no	exact
+I/O Driver Not Open	0xe1d21	DATA_0.bin	0x1d5	no	exact
+I/O Open Error	0xe1cf2	DATA_0.bin	0x19f	no	exact
+I/O Read Error	0xe1cab	DATA_0.bin	0x14d	no	exact
+I/O Status Error	0xe1c9a	DATA_0.bin	0x139	no	exact
+I/O Unit Empty Error	0xe1cdd	DATA_0.bin	0x187	no	exact
+I/O Unit Table Full	0xe1d35	DATA_0.bin	0x1eb	no	exact
+I/O Write Error	0xe1cba	DATA_0.bin	0x15f	no	exact
+Industrial	0xe4f65	STR__2100_Query Zone types.bin	0x31	no	exact
+Industry	0xe34d8	MENU_1005_Windows.bin	0x48	yes	exact
+Industry Demands Seaport	0xe427e	STRS_0.bin	0x3013	yes	exact
+Industry Needs Connections	0xe430c	STRS_0.bin	0x30a5	yes	exact
+Invalid Slot Number	0xe1d5d	DATA_0.bin	0x217	no	exact
+Issue Bond	0xe31d7	STRS_0.bin	0x27ef	yes	exact
+January	0xe0970	DATA_1003_Token Data.bin	0x2c388	yes	exact
+Junior Sports	0xe355d	STRS_0.bin	0x85f	yes	exact
+Just A Dollar	0xe2a9f	STRS_0.bin	0x2df5	yes	exact
+Land Value	0xe093e	STRS_0.bin	0x44d	yes	exact
+Launch Arco	0xe3b20	DATA_0.bin	0x13cf	yes	exact
+Legalized Gambling	0xe3507	STRS_0.bin	0x805	yes	exact
+Level Terrain	0xe066f	STRS_0.bin	0xcb	yes	exact
+Library	0xe0848	STR__2000_Tile Query Strings.bin	0x75b	yes	exact
+Library System	0xead74	DATA_0.bin	0x1361	no	exact
+Light Commercial	0xe07f5	STRS_0.bin	0x2e9	yes	exact
+Light Industrial	0xe0817	STRS_0.bin	0x30d	yes	exact
+Light Residential	0xe07d1	STRS_0.bin	0x2c5	yes	exact
+Llama Dome	0xeae14	DATA_0.bin	0x13dd	no	exact
+Load Saved City	0xe318a	STRS_0.bin	0x174f	yes	exact
+Load Scenario	0xe31b6	MENU_1001_File.bin	0x40	yes	exact
+Lower Terrain	0xe068b	STRS_0.bin	0xe7	yes	exact
+Major Flood	0xe415a	STRS_0.bin	0x18af	yes	exact
+Marina	0xe089b	DATA_0.bin	0x1385	yes	exact
+Marinas must be placed	0xe0bab	STRS_0.bin	0x5cf	yes	exact
+Mass Riots	0xe414f	STRS_0.bin	0x18a3	yes	exact
+Material : Bronze	0xe48aa	STRS_0.bin	0xdf1	yes	exact
+Max. Output : #1 MWatts	0xe4658	STRS_0.bin	0xa75	yes	exact
+Max. system Output : #2 MWatts	0xe4b3d	STRS_0.bin	0x1121	yes	exact
+Mayor's House	0xead54	DATA_0.bin	0x1341	no	exact
+Mayors House	0xe0733	DATA_1003_Token Data.bin	0x2b2a4	yes	exact
+Medium	0xe3bcd	STR__2200_Query low-high.bin	0xc	yes	exact
+Meltdown	0xe4129	STRS_0.bin	0x187b	yes	exact
+Memory Full - File Won't Fit	0xe1e16	DATA_0.bin	0x2e9	no	exact
+Merely Five Bucks	0xe2aad	STRS_0.bin	0x2e03	yes	exact
+Microwave	0xe3a70	STRS_0.bin	0x1a9	yes	exact
+Microwave Power	0xeaaf4	DATA_0.bin	0x1191	no	exact
+MilAir	0xeac94	DATA_0.bin	0x12b7	no	exact
+MilPark	0xead14	DATA_0.bin	0x1317	no	exact
+MilSilo	0xeadb4	DATA_0.bin	0x138f	no	exact
+MilTower	0xeac44	DATA_0.bin	0x127d	no	exact
+MilWare	0xead34	DATA_0.bin	0x132d	no	exact
+Monster	0xe4121	MENU_1004_Disasters.bin	0x55	yes	exact
+More Smoothing	0xe3750	STRS_0.bin	0x1541	yes	exact
+Move To Offspring Error	0xe1fde	DATA_0.bin	0x4eb	no	exact
+Museum	0xe0850	DATA_0.bin	0x11f7	yes	exact
+Nat'l Pop	0xe3cad	STRS_0.bin	0x2cb5	yes	exact
+Needs an Opposite Shore	0xe0fa0	STRS_0.bin	0x196b	yes	exact
+Neighborhood Watch	0xe35a0	STRS_0.bin	0x8a5	yes	exact
+New City	0xe0067	MENU_1001_File.bin	0x14	no	exact
+No File Threads	0xe2023	DATA_0.bin	0x537	no	exact
+No Free WDCB's	0xe1fcf	DATA_0.bin	0x4d9	no	exact
+No Such Drive	0xe1f30	DATA_0.bin	0x427	no	exact
+No Such Volume	0xe1db7	DATA_0.bin	0x27b	no	exact
+Not A Macintosh Disk	0xe1f3e	DATA_0.bin	0x437	no	exact
+November	0xe09b4	DATA_1003_Token Data.bin	0x2c3cc	yes	exact
+Nuclear	0xe3a51	STRS_0.bin	0x189	yes	exact
+Nuclear Free Zone	0xe3614	STRS_0.bin	0x91b	yes	exact
+Nuclear Power	0xeaad4	DATA_0.bin	0x1173	no	exact
+October	0xe09ac	DATA_1003_Token Data.bin	0x2c3c4	yes	exact
+Oil Power	0xe3a3d	DATA_0.bin	0x1167	yes	exact
+Oldest Bond Rate is ###	0xe3378	STRS_0.bin	0x2053	yes	exact
+One Cent	0xe2a34	STRS_0.bin	0x2d85	yes	exact
+One Dollar	0xe2a5a	STRS_0.bin	0x2dad	yes	exact
+Onramp	0xe0781	STRS_0.bin	0x271	yes	exact
+Operating System Error:	0xe20b9	DATA_0.bin	0x5e1	no	exact
+Opposite Shore Too Steep	0xe0ff1	STRS_0.bin	0x19bd	yes	exact
+Other Dromedaries : #0	0xe4882	STRS_0.bin	0xdc3	yes	exact
+Our fire coverage is excellent.	0xe2ca2	STRS_0.bin	0x22fb	yes	exact
+Our fire response is adequate.	0xe2cc2	STRS_0.bin	0x231b	yes	exact
+Overcast	0xe062c	STRS_0.bin	0x83	yes	exact
+Parking Fines	0xe351a	STRS_0.bin	0x819	yes	exact
+Passengers/day  : #3	0xe4afb	STRS_0.bin	0x10c1	yes	exact
+Passengers/day : #3	0xe4a7e	STRS_0.bin	0x1013	yes	exact
+Permision Error on Open File	0xe1efc	DATA_0.bin	0x3ed	no	exact
+Petrochemical	0xe3e3c	STRS_0.bin	0x2bd7	yes	exact
+Pick a team and name it:	0xe4433	STRS_0.bin	0x769	yes	exact
+Plymouth Arco	0xe3b00	DATA_0.bin	0x13a9	yes	exact
+Police	0xe0857	STRS_0.bin	0x351	yes	exact
+Police Department	0xe27fd	STRS_0.bin	0x20ab	yes	exact
+Police Depts	0xe0927	STRS_0.bin	0x435	yes	exact
+Police Power	0xe091a	STRS_0.bin	0x427	yes	exact
+Police Station	0xeab44	DATA_0.bin	0x11d7	no	exact
+Pollution	0xe0934	STRS_0.bin	0x443	yes	exact
+Pollution Controls	0xe3638	STRS_0.bin	0x93f	yes	exact
+Population	0xe3d29	MENU_1005_Windows.bin	0x39	yes	exact
+Power Lines	0xe06e5	STR__2000_Tile Query Strings.bin	0x27	yes	exact
+Power Plant	0xe06f1	STRS_0.bin	0x14d	yes	exact
+Power Plant Needed	0xe41dc	STRS_0.bin	0x2f71	yes	exact
+Power%	0xe3c83	STRS_0.bin	0x2c87	yes	exact
+Pre-Position on File	0xe1e01	DATA_0.bin	0x2d1	no	exact
+Price $1	0xe2adb	STRS_0.bin	0x2e33	yes	exact
+Price $5	0xe2ae4	STRS_0.bin	0x2e3d	yes	exact
+Prison	0xe0874	DATA_0.bin	0x1225	yes	exact
+Pro-Reading Campaign	0xe356b	STRS_0.bin	0x86d	yes	exact
+Promotional	0xe366d	STRS_0.bin	0x975	yes	exact
+Property Taxes	0xe27d0	STRS_0.bin	0x207d	yes	exact
+Public Smoking Ban	0xe353d	STRS_0.bin	0x83d	yes	exact
+Query Tool	0xe08ac	STRS_0.bin	0x3ad	yes	exact
+Rail Bridge	0xe0f35	STRS_0.bin	0x1a61	yes	exact
+Rail Depot	0xe079e	STRS_0.bin	0x291	yes	exact
+Rail Stations  : #1	0xe4abc	STRS_0.bin	0x1053	yes	exact
+Raise Terrain	0xe067d	STRS_0.bin	0xd9	yes	exact
+Raising Bridge	0xe0f4a	STRS_0.bin	0x1a77	yes	exact
+Rate of Growth	0xe0900	STRS_0.bin	0x40b	yes	exact
+Ratios	0xe3e9e	STRS_0.bin	0x2b5d	yes	exact
+Reference Number Error	0xe1ebe	DATA_0.bin	0x3a7	no	exact
+Reinforced	0xe0f6a	STRS_0.bin	0x1a99	yes	exact
+Rename	0xe2251	STRS_0.bin	0xa2b	yes	exact
+Repay Bond	0xe31e2	STRS_0.bin	0x27fb	yes	exact
+Reservoir	0xeacd4	DATA_0.bin	0x12e1	no	exact
+Resident Age	0xe3d77	STRS_0.bin	0x2b07	yes	exact
+Residential	0xe4f4e	STR__2100_Query Zone types.bin	0x3	yes	exact
+Residents	0xe34c5	STRS_0.bin	0x1ff7	yes	exact
+Residents Demand Marina	0xe42de	STRS_0.bin	0x3077	yes	exact
+Residents Demand Park	0xe42f6	STRS_0.bin	0x308f	yes	exact
+Residents Demand Stadium	0xe42c5	STRS_0.bin	0x305d	yes	exact
+Residents Demand Zoo	0xe42b0	STRS_0.bin	0x3047	yes	exact
+Response Time : #3 minutes	0xe4768	STRS_0.bin	0xbd3	yes	exact
+Reticulating Splines	0xe3772	STRS_0.bin	0x1565	yes	exact
+Running at #2% of Capacity	0xe4670	STRS_0.bin	0xa8d	yes	exact
+Runway	0xeabf4	DATA_0.bin	0x1251	no	exact
+SRCITPVXpwheugn%	0xea780	DATA_0.bin	0x1b8a	no	exact
+Safety & Health	0xe3653	STRS_0.bin	0x95b	yes	exact
+School	0xe0839	DATA_0.bin	0x1211	yes	exact
+Schools	0xe095f	STRS_0.bin	0x471	yes	exact
+Seaport	0xe07c1	STR__2100_Query Zone types.bin	0x59	yes	exact
+Select 	0xe3ad2	STRS_0.bin	0x1929	yes	exact
+Select Arcology	0xe3b2d	STRS_0.bin	0x6a9	yes	exact
+September	0xe09a2	DATA_1003_Token Data.bin	0x2c3ba	yes	exact
+Server Volume Disconnected	0xe2008	DATA_0.bin	0x519	no	exact
+Shoreline Needs Clearing	0xe0f87	STRS_0.bin	0x1951	yes	exact
+Shorline Too Steep	0xe100a	STRS_0.bin	0x19d7	yes	exact
+Should We Build the Tunnel?	0xe0eb9	STRS_0.bin	0x1c99	yes	exact
+Show Bonds	0xe31cc	STRS_0.bin	0x27e3	yes	exact
+Sign Tool	0xe08a2	STRS_0.bin	0x3a3	yes	exact
+SimBus System	0xeace4	DATA_0.bin	0x12ed	no	exact
+SimNation	0xe4e6d	STRS_0.bin	0x17ad	yes	exact
+SimPark System	0xeab74	DATA_0.bin	0x1201	no	exact
+SimRail System	0xeacf4	DATA_0.bin	0x12fd	no	exact
+SimSubway	0xeacb4	DATA_0.bin	0x12cd	no	exact
+Small Park	0xe087b	STRS_0.bin	0x379	yes	exact
+Smoothing	0xe3746	STRS_0.bin	0x1537	yes	exact
+Smoothing Coast	0xe3795	STRS_0.bin	0x1589	yes	exact
+Soccer	0xe4402	STRS_0.bin	0x9e7	yes	exact
+Solar Power	0xe3a64	DATA_0.bin	0x1183	yes	exact
+Sorry, 	0xe3fe7	STRS_0.bin	0x13f9	yes	exact
+Sorry, you may not	0xe0b2a	STRS_0.bin	0x58d	yes	exact
+Stacks	0xead44	DATA_0.bin	0x1337	no	exact
+Stadium	0xe0893	DATA_0.bin	0x121b	yes	exact
+Start New City	0xe319a	STRS_0.bin	0x175f	yes	exact
+Statue	0xe074a	DATA_0.bin	0x123f	yes	exact
+Steel/Mining	0xe3e26	STRS_0.bin	0x2bbf	yes	exact
+Still A Quarter	0xe2a8f	STRS_0.bin	0x2de5	yes	exact
+Structures	0xe08c6	STRS_0.bin	0x3c9	yes	exact
+Sub Station	0xe07a9	STRS_0.bin	0x29d	yes	exact
+Sub<-->Rail	0xe07b5	STRS_0.bin	0x2a9	yes	exact
+Subway	0xe0797	STRS_0.bin	0x289	yes	exact
+Subway Stations : #1	0xe4ae6	STRS_0.bin	0x10ab	yes	exact
+Support1	0xeac54	DATA_0.bin	0x1289	no	exact
+Support2	0xeac64	DATA_0.bin	0x1295	no	exact
+Support3	0xeac74	DATA_0.bin	0x12a1	no	exact
+Suspension	0xe0f59	STRS_0.bin	0x1a87	yes	exact
+Tax Rates	0xe3ea5	STRS_0.bin	0x2b65	yes	exact
+Terrain Generation	0xe36fe	STRS_0.bin	0x14ed	yes	exact
+Textiles	0xe3e33	STRS_0.bin	0x2bcd	yes	exact
+The City Council believes that	0xe3303	STRS_0.bin	0x2871	yes	exact
+This is not an IFF File	0xe1ad2	STRS_0.bin	0x2987	yes	exact
+This is the upper limit.	0xe1050	STRS_0.bin	0x13df	yes	exact
+To Date	0xe2965	STRS_0.bin	0x1f45	yes	exact
+Too Many Files Open	0xe1e33	DATA_0.bin	0x309	no	exact
+Tornado	0xe0658	MENU_1004_Disasters.bin	0x3a	yes	exact
+Tornado Warning	0xe4378	DATA_1003_Token Data.bin	0x2a827	yes	exact
+Total$	0xe32da	STRS_0.bin	0x1f83	yes	exact
+Tourism	0xe3e8b	STRS_0.bin	0x2c29	yes	exact
+Tourist Advertising	0xe35b3	STRS_0.bin	0x8b9	yes	exact
+Tracing Streams	0xe37a5	STRS_0.bin	0x1599	yes	exact
+Traffic	0xe08dd	STRS_0.bin	0x3e7	yes	exact
+Transit Authority	0xe283a	STRS_0.bin	0x20e9	yes	exact
+Transportation	0xe4f33	STRS_0.bin	0x16a5	yes	exact
+Treatment	0xe071a	STRS_0.bin	0x1d9	yes	exact
+Tunnel	0xe077a	STRS_0.bin	0x269	yes	exact
+Tunnel Exceeds City Limits	0xe0df4	STRS_0.bin	0x1b31	yes	exact
+Tunnel is too Deep to Build	0xe0e0f	STRS_0.bin	0x1b4d	yes	exact
+Twenty-Five Cents	0xe2a48	STRS_0.bin	0x2d9b	yes	exact
+Unemp.	0xe3ca2	STRS_0.bin	0x2ca9	yes	exact
+Unstable Terrain at Exit Point	0xe0e2b	STRS_0.bin	0x1b69	yes	exact
+Volcano	0xe413c	STRS_0.bin	0x188f	yes	exact
+Volume Already Mounted	0xe1f19	DATA_0.bin	0x40d	no	exact
+Volume Ejected	0xe1eed	DATA_0.bin	0x3db	no	exact
+Volume Locked	0xe1e77	DATA_0.bin	0x357	no	exact
+Volume on External File System	0xe1f53	DATA_0.bin	0x44f	no	exact
+Volunteer Fire Dept.	0xe3528	STRS_0.bin	0x827	yes	exact
+WWWWWW	0xe8f14	DATA_0.bin	0xf36	no	exact
+Warehouse	0xead24	DATA_0.bin	0x1321	no	exact
+Water Pump	0xe0703	STRS_0.bin	0x1c1	yes	exact
+Water Shortage Reported	0xe423b	STRS_0.bin	0x2fd1	yes	exact
+Water Supply	0xe08eb	STRS_0.bin	0x3f5	yes	exact
+Water Tower	0xe070e	STRS_0.bin	0x1cd	yes	exact
+Water Treatment	0xead64	DATA_0.bin	0x1351	no	exact
+Water%	0xe3c8a	STRS_0.bin	0x2c8f	yes	exact
+We Cannot Cross Tunnels	0xe0ddc	STRS_0.bin	0x1b19	yes	exact
+Wind Power	0xe3a59	DATA_0.bin	0x114d	yes	exact
+Work Force	0xe3d84	STRS_0.bin	0x2b15	yes	exact
+Write Permission Error	0xe1fa4	DATA_0.bin	0x4a9	no	exact
+Wrong Volume Type	0xe1ff6	DATA_0.bin	0x505	no	exact
+YTD Total$	0xe367f	STRS_0.bin	0x6f7	yes	exact
+Year End	0xe295c	STRS_0.bin	0x1f3b	yes	exact
+Yet More Smoothing	0xe375f	STRS_0.bin	0x1551	yes	exact
+You Need $10,000 Cash	0xe3390	STRS_0.bin	0x28d3	yes	exact
+You can't send firetrucks here.	0xe404f	STRS_0.bin	0x1479	yes	exact
+You can't send police here.	0xe400f	STRS_0.bin	0x1429	yes	exact
+You have no police to dispatch.	0xe3fef	STRS_0.bin	0x1401	yes	exact
+^]`_`_^]	0x73f31	DATA_0.bin	0xac6	no	exact
+be placed on Waterfall Tiles.	0xe0bf1	STRS_0.bin	0x613	yes	exact
+destruction of the forest.	0xe1617	STRS_0.bin	0x64f	yes	exact
+pop - 45,000	0xe3b57	STRS_0.bin	0x7cd	yes	exact
+pop - 55,000	0xe3b3d	STRS_0.bin	0x7b1	yes	exact
+the edge of the map.	0xe0b50	STRS_0.bin	0x5b9	yes	exact
+to Repay an Outstanding Bond.	0xe33a6	STRS_0.bin	0x28e9	yes	exact

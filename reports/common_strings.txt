@@ -8,3 +8,5 @@
 # message table survives in the Mac resource fork instead: 397 DOS strings occur
 # byte-identically in work/rsrc/app/*.bin, 294 of them in STRS 0 alone. See
 # docs/findings.md.
+# Machine-readable resource-side mappings: reports/text_mapping.tsv (168 TXT####
+# rows) and reports/shared_strings.tsv (397 exact pairs).

@@ -373,8 +373,11 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   168 names have no dot (`TXT####` text resources) and the extensions seen are
   `PAL RAW HED DAT FNT`. This matches the community description (16-byte record,
   12-byte 8.3 name, little-endian 32-bit offset); it also confirms the DOS build
-  does not use the Mac `TEXT_USA` name. Evidence: `reports/dos_dat_index.tsv`,
-  `tools/dosdat.py`.
+  does not use the Mac `TEXT_USA` name. The same validated index drives
+  `python tools\dosdat.py extract work\dos\SC2000.DAT -o work\dos_files`, which
+  writes all 265 payloads under git-ignored `work\`; the bare `python
+  tools\dosdat.py <dat> -o <tsv>` form still writes the index.
+  Evidence: `reports/dos_dat_index.tsv`, `tools/dosdat.py`.
 
 - Cross-build string comparison (2026-12-09). `SC2000.EXE` holds 1,611 unique
   printable runs of 6 or more bytes (`work/dos_strings.txt`, git-ignored); the Mac
@@ -385,8 +388,8 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `MouseEve`), so no game message is stored as a plain string in Mac CODE. The
   messages do survive in the resource fork: 397 of the DOS runs also occur
   byte-identically somewhere in the extracted Mac resources (294 in `STRS 0`
-  alone, 12,554 bytes), and 528 unique Mac resource runs are substrings of the
-  DOS text after whitespace normalisation. `reports/common_strings.txt`
+  alone, a 12,554-byte resource), and 528 unique Mac resource runs are substrings
+  of the DOS text after whitespace normalisation. `reports/common_strings.txt`
   is therefore a header plus zero rows; the useful overlap is at resource level.
   Ten representative shared messages, all in the DOS EXE and in Mac `STRS 0`:
   `Reticulating Splines`, `Do You Want to Issue the Bond?`,
@@ -405,14 +408,17 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   Evidence: `reports/common_strings.txt`, `work/dos_strings.txt`,
   `work/rsrc/app/STRS_0.bin`.
 - The four-character IDs are a literal table in the DOS build (2026-12-09).
-  `CNAM` and `ALTM` sit in a run of NUL-terminated four-character names at
-  `0xe1a4d`-`0xe1b0f`: `CNAM MISC ALTM XTER XBLD XZON XUND XTXT XLAB XMIC XTHG
-  XBIT XTRF XPLT XVAL XCRM XPLC XFIR XPOP XROG XGRP`, then
-  `This is not an IFF File`, `This is not a SimCity 2000 File`, `FORM`, `SCDH`,
-  `Unable To Load. Old File Version =`. That order is the physical chunk order in
-  `DEMOCITY.SC2` (`MISC` at `0xc` through `XGRP` at `0xfcfb`), so the table is the
-  IFF reader's accept list and the byte-identical demo city (recorded above) is
-  the shared artifact. On the Mac the same IDs occur only as instruction
+  `CNAM` and `ALTM` sit in a run of NUL-terminated names at
+  `0xe1a4d`-`0xe1b0f`. Reading just the four-character entries gives `CNAM MISC
+  ALTM XTER XBLD XZON XUND XTXT XLAB XMIC XTHG XBIT XTRF XPLT XVAL XCRM XPLC
+  XFIR XPOP XROG XGRP`, then `This is not an IFF File`, `This is not a SimCity
+  2000 File`, `FORM`, `SCDH`, `Unable To Load. Old File Version =`. The raw bytes
+  are not contiguous: `MiscInfo` and `\nBad DemoCity.sc2\n` sit between `CNAM`
+  and `MISC`, so the four-character list is an ordering, not literal adjacency.
+  That order matches the physical chunk order in `DEMOCITY.SC2` (`MISC` at `0xc`
+  through `XGRP` at `0xfcfb`), consistent with the table being the reader's
+  accept list; the byte-identical demo city (recorded above) is the shared
+  artifact. On the Mac the same IDs occur only as instruction
   immediates in CODE 4: `ALTM` `0x143058`, `XTER` `0x14307c`, `FORM`
   `0x1435aa`/`0x1436b2`, `SCDH` `0x143602`/`0x14371c`; `CNAM`, `PICT`, `TMPL`
   and `SCEN` are absent from Mac CODE. `CNAM` is in the DOS table but not in
@@ -439,15 +445,29 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   maintenance" where `TEXT 1001` says "small"), so treat them as the same
   resources revised between builds, not as identical files. The DOS copies live
   in the DAT, which is why they are absent from the EXE overlap above. For the
-  sprite pairing, both HED files are exactly 12,000 bytes and `SMALL.HED` reads
-  as records of `00 00 00 00 04 08 ff ff`, `2a 00 00 00 04 08 ff ff`, ... (a
-  32-bit offset plus a constant word), while the three Mac `SPRT` blobs are
+  sprite pairing, both HED files are exactly 12,000 bytes, i.e. 1,500 eight-byte
+  records: record 0 is `ff ff ff ff ff ff ff ff`, a sentinel, so the offset
+  records start at record 1 (`00 00 00 00 04 08 ff ff`, `2a 00 00 00 04 08 ff
+  ff`, ..., a 32-bit offset plus a constant word). The three Mac `SPRT` blobs are
   215,252/512,176/49,604 bytes and need not preserve the DOS split. Mac `STR#`
   2000/2100/2200 query strings also share entries with the DOS EXE (`Road`,
   `Bridge`, `Residential`, `Medium`), but `STR#` 1000/1001 city and industry
   names do not occur in the DOS string scan, so that pairing is unresolved.
   Evidence: `reports/dos_dat_index.tsv`, `reports/resources.json`, payloads of
   `work/dos/SC2000.DAT` and `work/rsrc/app/*.bin`.
+- Machine-readable text mapping (2026-12-09). `python tools\dosdat.py extract
+  work\dos\SC2000.DAT -o work\dos_files` writes all 265 validated payloads
+  (git-ignored; 1,441,997 bytes total), and `python tools\xref.py` builds two
+  reports from them. `reports/text_mapping.tsv` has 168 rows, one per DOS
+  `TXT####`: `identical` 7, `whitespace-equal` 30, `differs` 130, `dos-only` 1.
+  `reports/shared_strings.tsv` has 397 rows of exact printable-run equality
+  against the extracted Mac resources (`match_kind=exact`; 294 of the texts also
+  occur in `STRS_0.bin`). Two caveats on the mapping: 53 of the 167 Mac `TEXT`
+  files begin with four spaces, which `whitespace-equal` absorbs; and
+  `TXT128` is the last index entry, so its 5,632-byte DOS size is the
+  runs-to-EOF rule rather than the true text length, making its `differs`
+  classification partly an index artifact. Evidence: `reports/text_mapping.tsv`,
+  `reports/shared_strings.tsv`, `tools/dosdat.py`, `tools/xref.py`.
 
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.

@@ -45,3 +45,47 @@ def test_validate_rejects_offset_past_eof():
     entries = [("A", 0x40), ("B", 0x200)]
     with pytest.raises(SystemExit, match="past the end"):
         dosdat.validate(entries, 0x100)
+
+
+def container(entries, order="<"):
+    """Build a valid container: index records followed by the payloads."""
+    offset = 16 * len(entries)
+    head = b""
+    body = b""
+    for name, payload in entries:
+        head += struct.pack(order + "12sI", name, offset)
+        body += payload
+        offset += len(payload)
+    return head + body
+
+
+def test_extract_writes_exact_payloads(tmp_path):
+    data = container([(b"A.TXT", b"hello\n"), (b"B.BIN", b"\x00\x01\x02")])
+    source = tmp_path / "SC2000.DAT"
+    source.write_bytes(data)
+    out = tmp_path / "dos_files"
+    dosdat.main(["extract", str(source), "-o", str(out)])
+    assert sorted(p.name for p in out.iterdir()) == ["A.TXT", "B.BIN"]
+    assert (out / "A.TXT").read_bytes() == b"hello\n"
+    assert (out / "B.BIN").read_bytes() == b"\x00\x01\x02"
+
+
+def test_extract_rejects_duplicate_names_without_output(tmp_path):
+    data = container([(b"A.TXT", b"one"), (b"A.TXT", b"two")])
+    source = tmp_path / "SC2000.DAT"
+    source.write_bytes(data)
+    out = tmp_path / "dos_files"
+    with pytest.raises(SystemExit, match="duplicate entry name"):
+        dosdat.main(["extract", str(source), "-o", str(out)])
+    assert not out.exists()
+
+
+def test_extract_writes_nothing_when_validation_fails(tmp_path):
+    data = struct.pack("<12sI", b"A", 0x10) * 2 + b"payload"
+    source = tmp_path / "SC2000.DAT"
+    source.write_bytes(data)
+    out = tmp_path / "dos_files"
+    with pytest.raises(SystemExit, match="lies inside the"):
+        dosdat.main(["extract", str(source), "-o", str(out)])
+    assert not out.exists()
+

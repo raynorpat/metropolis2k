@@ -1,11 +1,11 @@
 # Four-character chunk/container tokens: Mac CODE immediates (reports/tokens.json)
 # versus the raw DOS executable (work/dos/SC2000.EXE). dos_found = the token
 # bytes occur anywhere in the DOS file; dos_offsets are file offsets (hex).
-# dos_context is 8 bytes before through 11 bytes after the token, hex, for up
-# to four hits. mac_address is from reports/tokens.json, or - if the Mac CODE
-# scan found none. FORM/SCDH/CNAM are required rows; PICT/TMPL/SCEN were also
-# in the Mac scanner's token list (docs/findings.md) and are included for
-# completeness.
+# dos_context is a 20-byte window: 8 bytes before + the 4-byte token + 8 bytes
+# after, hex, for up to four hits. mac_address is from reports/tokens.json, or -
+# if the Mac CODE scan found none. FORM/SCDH/CNAM are required rows; PICT/TMPL/
+# SCEN were also in the Mac scanner's token list (docs/findings.md) and are
+# included for completeness.
 token	mac_address	dos_found	dos_offsets	dos_context
 FORM	0x1435aa,0x1436b2	yes	0xe1b0a	30 30 20 46 69 6c 65 00 46 4f 52 4d 00 53 43 44 48 00 55 6e
 SCDH	0x143602,0x14371c	yes	0xe1b0f	6c 65 00 46 4f 52 4d 00 53 43 44 48 00 55 6e 61 62 6c 65 20

@@ -1,0 +1,176 @@
+# One row per DOS TXT#### entry in SC2000.DAT, matched by id to the Mac
+# TEXT resources in the APPL fork.
+# relation: identical = byte-equal; whitespace-equal = equal after
+# collapsing ASCII whitespace; differs = both sides exist but the text
+# changed; dos-only = the Mac TEXT id does not exist.
+# dos_offset is a hex file offset; mac_size and dos_size are decimal bytes.
+# Relation counts: identical=7 whitespace-equal=30 differs=130 dos-only=1
+mac_type	mac_id	mac_name	mac_size	dos_name	dos_offset	dos_size	relation	note
+TEXT	128	Game Credits	1189	TXT128	0x15fb5d	5632	differs	wording differs
+TEXT	500	EditHelp	163	TXT500	0x15b488	160	whitespace-equal	equal after collapsing whitespace
+TEXT	1000	Coal	207	TXT1000	0x156eb3	203	whitespace-equal	equal after collapsing whitespace
+TEXT	1001	Hydro	149	TXT1001	0x15d5ce	148	differs	wording differs
+TEXT	1002	Oil	119	TXT1002	0xfcdeb	116	whitespace-equal	equal after collapsing whitespace
+TEXT	1003	Gas	145	TXT1003	0xb1395	144	differs	wording differs
+TEXT	1004	Nuclear	139	TXT1004	0xaa3cc	136	whitespace-equal	equal after collapsing whitespace
+TEXT	1005	Wind	105	TXT1005	0x154267	102	differs	wording differs
+TEXT	1006	Solar	131	TXT1006	0xef81f	128	whitespace-equal	equal after collapsing whitespace
+TEXT	1007	Microwave	224	TXT1007	0x156797	225	whitespace-equal	equal after collapsing whitespace
+TEXT	1008	Fusion	145	TXT1008	0x156878	146	differs	wording differs
+TEXT	1009	Plymouth Arco	494	TXT1009	0x15690a	496	differs	wording differs
+TEXT	1010	Forest Arco	532	TXT1010	0x15723c	536	differs	wording differs
+TEXT	1011	Darco	592	TXT1011	0x156afa	591	differs	wording differs
+TEXT	1012	Launch Arco	771	TXT1012	0x156f7e	702	differs	wording differs
+TEXT	1100	dozer	438	TXT1100	0x154530	484	differs	wording differs
+TEXT	1101	trees	226	TXT1101	0x154714	236	differs	wording differs
+TEXT	1102	Dispatch	507	TXT1102	0x1574d0	544	differs	wording differs
+TEXT	1103	power	461	TXT1103	0x157e92	491	differs	wording differs
+TEXT	1104	water	627	TXT1104	0x1580eb	644	differs	wording differs
+TEXT	1105	Kudos	349	TXT1105	0xb11da	364	differs	wording differs
+TEXT	1106	roads	733	TXT1106	0x1536d9	789	differs	wording differs
+TEXT	1107	rail	580	TXT1107	0x1542cd	611	differs	wording differs
+TEXT	1108	ports	303	TXT1108	0x15ac12	337	differs	wording differs
+TEXT	1109	res	239	TXT1109	0x1535da	255	differs	wording differs
+TEXT	1110	com	253	TXT1110	0x15b1ec	264	differs	wording differs
+TEXT	1111	ind	201	TXT1111	0x15a36b	222	whitespace-equal	equal after collapsing whitespace
+TEXT	1112	education	972	TXT1112	0x15bd87	1020	differs	wording differs
+TEXT	1113	safety	484	TXT1113	0x15d662	495	differs	wording differs
+TEXT	1114	recreation	496	TXT1114	0x15cb61	506	differs	wording differs
+TEXT	1115	sign	536	TXT1115	0x153da4	564	differs	wording differs
+TEXT	1116	query	307	TXT1116	0x15664d	330	differs	wording differs
+TEXT	1117	center	268	TXT1117	0x156d49	362	differs	wording differs
+TEXT	1118	zoomout	196	TXT1118	0x1539ee	220	whitespace-equal	equal after collapsing whitespace
+TEXT	1119	zoomin	196	TXT1119	0x158aa6	221	whitespace-equal	equal after collapsing whitespace
+TEXT	1120	demand	263	TXT1120	0x157d76	284	differs	wording differs
+TEXT	1121	rot.left	141	TXT1121	0x154800	149	differs	wording differs
+TEXT	1122	rot.right	125	TXT1122	0x153d16	142	differs	wording differs
+TEXT	1123	map	411	TXT1123	0x154913	454	differs	wording differs
+TEXT	1124	population	447	TXT1124	0x153fd8	496	differs	wording differs
+TEXT	1125	Neighbors	416	TXT1125	0x1599a4	453	differs	wording differs
+TEXT	1126	Graphs	399	TXT1126	0xb093b	453	differs	wording differs
+TEXT	1127	industry	413	TXT1127	0x153b50	454	differs	wording differs
+TEXT	1128	Council	160	TXT1128	0x1577e2	194	differs	wording differs
+TEXT	1129	build layer	310	TXT1129	0x157967	417	differs	wording differs
+TEXT	1130	Sign layer	105	TXT1130	0x157cf2	132	whitespace-equal	equal after collapsing whitespace
+TEXT	1131	road-tree layer	135	TXT1131	0x158c91	152	whitespace-equal	equal after collapsing whitespace
+TEXT	1132	zoning layer	211	TXT1132	0x158d29	233	whitespace-equal	equal after collapsing whitespace
+TEXT	1133	underground layer	201	TXT1133	0x15bbc5	305	differs	wording differs
+TEXT	1200	coast	77	TXT1200	0x1591c9	74	whitespace-equal	equal after collapsing whitespace
+TEXT	1201	river	73	TXT1201	0xb114a	70	whitespace-equal	equal after collapsing whitespace
+TEXT	1202	mountains	77	TXT1202	0xb1190	74	whitespace-equal	equal after collapsing whitespace
+TEXT	1203	water	165	TXT1203	0x15a2c9	162	whitespace-equal	equal after collapsing whitespace
+TEXT	1204	trees	82	TXT1204	0xb1346	79	whitespace-equal	equal after collapsing whitespace
+TEXT	1205	Make map	134	TXT1205	0x159d92	137	differs	wording differs
+TEXT	1206	raise tool	99	TXT1206	0xb1425	104	differs	wording differs
+TEXT	1207	lower tool	101	TXT1207	0xb148d	106	differs	wording differs
+TEXT	1208	up down	180	TXT1208	0xb14f7	177	whitespace-equal	equal after collapsing whitespace
+TEXT	1209	level	179	TXT1209	0xb15a8	187	differs	wording differs
+TEXT	1210	sea up	114	TXT1210	0xb1663	111	whitespace-equal	equal after collapsing whitespace
+TEXT	1211	sea down	115	TXT1211	0xb16d2	112	whitespace-equal	equal after collapsing whitespace
+TEXT	1212	drop water	51	TXT1212	0x154895	126	differs	wording differs
+TEXT	1213	drop stream	128	TXT1213	0x159927	125	whitespace-equal	equal after collapsing whitespace
+TEXT	1214	drop tree	120	TXT1214	0x15836f	117	whitespace-equal	equal after collapsing whitespace
+TEXT	1215	drop trees	134	TXT1215	0x1583e4	133	differs	wording differs
+TEXT	1216	zoom out	76	TXT1216	0x158469	178	differs	wording differs
+TEXT	1217	zoomin	74	TXT1217	0x15851b	178	differs	wording differs
+TEXT	1218	rotate left	127	TXT1218	0x15a9ae	124	differs	wording differs
+TEXT	1219	rotate right	111	TXT1219	0x15862e	108	differs	wording differs
+TEXT	1220	center	327	TXT1220	0x15869a	325	differs	wording differs
+TEXT	1222	done	190	TXT1222	0x15ab50	194	differs	wording differs
+TEXT	1300	Arrows	624	TXT1300	0xb0b00	693	differs	wording differs
+TEXT	1301	Book Symbol	411	TXT1301	0x15a6cd	153	differs	wording differs
+TEXT	1302	Balloons	208	TXT1302	0x158e12	212	differs	wording differs
+TEXT	1303	budget status	275	TXT1303	0xb0ff1	345	differs	wording differs
+TEXT	1304	YTD & EST Totals	524	TXT1304	0x15936d	556	differs	wording differs
+TEXT	1305	Total Funds	266	TXT1305	0x158b83	270	whitespace-equal	equal after collapsing whitespace
+TEXT	1306	Percentages	716	TXT1306	0x158ee6	739	differs	wording differs
+TEXT	1307	Year To Date	574	TXT1307	0x15a766	584	differs	wording differs
+TEXT	1308	Estimated	558	TXT1308	0x159599	562	differs	wording differs
+TEXT	1309	Zone Tax	521	TXT1309	0xb1742	539	differs	wording differs
+TEXT	1310	Ordinances	488	TXT1310	0x157b08	490	differs	wording differs
+TEXT	1311	Finance	366	TXT1311	0x15c894	362	whitespace-equal	equal after collapsing whitespace
+TEXT	1312	Police	275	TXT1312	0x159b69	270	differs	wording differs
+TEXT	1313	Fire	283	TXT1313	0x159c77	283	differs	wording differs
+TEXT	1314	Health	308	TXT1314	0x15ca39	296	differs	wording differs
+TEXT	1315	Education	342	TXT1315	0x159e1b	347	differs	wording differs
+TEXT	1316	Transit	421	TXT1316	0x15a113	438	differs	wording differs
+TEXT	1400	Map Button One	203	TXT1400	0x15aa2a	294	differs	wording differs
+TEXT	1401	-	246	TXT1401	0x1576f0	242	differs	wording differs
+TEXT	1402	Power Layer	107	TXT1402	0x15a096	125	differs	wording differs
+TEXT	1403	Water Layer	123	TXT1403	0x15a449	130	differs	wording differs
+TEXT	1404	-	256	TXT1404	0xf49a5	288	differs	wording differs
+TEXT	1405	-	267	TXT1405	0x159f76	288	differs	wording differs
+TEXT	1406	-	105	TXT1406	0x15a4cb	100	differs	wording differs
+TEXT	1407	Land Value	193	TXT1407	0x15929a	211	differs	wording differs
+TEXT	1408	-	141	TXT1408	0x159213	135	differs	wording differs
+TEXT	1409	ColorTile	188	TXT1409	0xf4323	179	differs	wording differs
+TEXT	1410	Map Region	346	TXT1410	0x1597cb	348	differs	wording differs
+TEXT	1500	1% Sales Tax	101	TXT1500	0x1585cd	97	whitespace-equal	equal after collapsing whitespace
+TEXT	1501	1% Income Tax	102	TXT1501	0x15807d	110	differs	wording differs
+TEXT	1502	Legalized Gambling	199	TXT1502	0x1578a4	195	whitespace-equal	equal after collapsing whitespace
+TEXT	1503	Parking Fines	153	TXT1503	0x15ad63	163	differs	wording differs
+TEXT	1504	Volunteer Fire	144	TXT1504	0x15ae06	149	differs	wording differs
+TEXT	1505	Smoking Ban	179	TXT1505	0x15ae9b	175	differs	wording differs
+TEXT	1506	Free Clinics	146	TXT1506	0x15af4a	147	differs	wording differs
+TEXT	1507	Junior Sports	130	TXT1507	0x15afdd	131	differs	wording differs
+TEXT	1508	Pro Reading	118	TXT1508	0x15b060	116	differs	wording differs
+TEXT	1509	Anti Drug	78	TXT1509	0x15b0d4	77	differs	wording differs
+TEXT	1510	CPR	88	TXT1510	0x15b121	93	differs	wording differs
+TEXT	1511	Neighborhood Watch	132	TXT1511	0x157454	124	differs	wording differs
+TEXT	1512	Tourist Ads	111	TXT1512	0x15b17e	110	differs	wording differs
+TEXT	1513	Business Ads	124	TXT1513	0x15b2f4	119	differs	wording differs
+TEXT	1514	City Beauty	113	TXT1514	0x15b36b	113	identical	bytes equal
+TEXT	1515	Annual Carnival	100	TXT1515	0x15b3dc	100	differs	wording differs
+TEXT	1516	Energy Conservation	151	TXT1516	0xfc783	161	differs	wording differs
+TEXT	1517	Nuke Free	309	TXT1517	0x15d851	310	whitespace-equal	equal after collapsing whitespace
+TEXT	1518	Shelters	124	TXT1518	0x15b528	123	differs	wording differs
+TEXT	1519	Pollute Controls	139	TXT1519	0x15b5a3	139	differs	wording differs
+TEXT	1600	1 Year	151	TXT1600	0x15b62e	147	differs	wording differs
+TEXT	1601	Decade	149	TXT1601	0x15b6c1	145	differs	wording differs
+TEXT	1602	Century	152	TXT1602	0x15b752	153	differs	wording differs
+TEXT	1603	City Size	199	TXT1603	0x15b7eb	204	differs	wording differs
+TEXT	1604	Residents	114	TXT1604	0x15b8b7	110	differs	wording differs
+TEXT	1605	Commerce	143	TXT1605	0x15b925	155	differs	wording differs
+TEXT	1606	Industry	142	TXT1606	0x15b9c0	138	differs	wording differs
+TEXT	1607	Traffic	81	TXT1607	0x15ba4a	85	differs	wording differs
+TEXT	1608	Pollution	89	TXT1608	0x15ba9f	92	differs	wording differs
+TEXT	1609	Land Value	103	TXT1609	0x15bafb	94	differs	wording differs
+TEXT	1610	Crime	112	TXT1610	0x15bb59	108	whitespace-equal	equal after collapsing whitespace
+TEXT	1611	Power%	134	TXT1611	0x153aca	134	differs	wording differs
+TEXT	1612	Water%	145	TXT1612	0x15bcf6	145	differs	wording differs
+TEXT	1613	Health	155	TXT1613	0x1541c8	159	whitespace-equal	equal after collapsing whitespace
+TEXT	1614	Education	154	TXT1614	0x15881f	163	differs	wording differs
+TEXT	1615	Unemployment	91	TXT1615	0x15c183	98	differs	wording differs
+TEXT	1616	GNP	124	TXT1616	0x15c1e5	143	differs	wording differs
+TEXT	1617	Natl Pop	154	TXT1617	0x15c274	198	differs	wording differs
+TEXT	1618	Fed Rate	281	TXT1618	0x15c33a	280	differs	wording differs
+TEXT	1650	age-dem	160	TXT1650	0x15c452	160	identical	bytes equal
+TEXT	1651	health-dem	152	TXT1651	0x15c4f2	152	identical	bytes equal
+TEXT	1652	education-dem	230	TXT1652	0x15c58a	229	differs	wording differs
+TEXT	1660	ratio-ind	214	TXT1660	0x15c66f	212	differs	wording differs
+TEXT	1661	tax-ind	502	TXT1661	0xb0db5	572	differs	wording differs
+TEXT	1662	demand-ind	337	TXT1662	0x15c743	337	identical	bytes equal
+TEXT	1670	steel	21	TXT1670	0xfc6c5	190	differs	wording differs
+TEXT	1671	textiles	21	TXT1671	0xfc605	192	differs	wording differs
+TEXT	1672	petrochem	27	TXT1672	0xfc948	209	differs	wording differs
+TEXT	1673	food	18	TXT1673	0xfc8aa	158	differs	wording differs
+TEXT	1674	construc	24	TXT1674	0xfc824	134	differs	wording differs
+TEXT	1675	auto	22	TXT1675	0xfcb3c	215	differs	wording differs
+TEXT	1676	aerospace	21	TXT1676	0xfcabb	129	differs	wording differs
+TEXT	1677	finance	19	TXT1677	0xfca69	82	differs	wording differs
+TEXT	1678	media	17	TXT1678	0xfca19	80	differs	wording differs
+TEXT	1679	electronics	23	TXT1679	0xf47ab	164	differs	wording differs
+TEXT	1680	tourism	19	TXT1680	0xf46ca	225	differs	wording differs
+TEXT	1685	Neighbor wind	326	TXT1685	0xf458e	316	differs	wording differs
+TEXT	1686	Status wind	338	TXT1686	0x15a576	343	differs	wording differs
+TEXT	2000	wire bridge	203	TXT2000	0xf43d6	219	differs	wording differs
+TEXT	2001	rail bridge	215	TXT2001	0xf44b1	221	differs	wording differs
+TEXT	2002	causeway bridge info	121	TXT2002	0xf484f	114	differs	wording differs
+TEXT	2003	raising bridge info	137	TXT2003	0xf48c1	133	differs	wording differs
+TEXT	2004	suspension bridge info	98	TXT2004	0xf4946	95	differs	wording differs
+TEXT	2005	hiway bridge	74	TXT2005	0x15b440	72	differs	wording differs
+TEXT	2006	girder bridge	63	TXT2006	0x15c9fe	59	whitespace-equal	equal after collapsing whitespace
+TEXT	4444	End Demo	276	TXT4444	0xaa454	276	identical	bytes equal
+TEXT	4445	-	203	TXT4445	0xaa568	203	identical	bytes equal
+TEXT	4446	Welcome to demo	364	TXT4446	0xfc499	364	identical	bytes equal
+-	-	-	-	TXT1317	0x15a52f	71	dos-only	no Mac TEXT with this id
