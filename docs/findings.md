@@ -761,8 +761,9 @@ exported 873 functions (16 failed, unchanged). The 15 new names:
 Rejected name-slot candidates where code disagreed:
 - `SaveDial` at `0x1216ae` maps to `0x1216a6`, but that body is empty (`return;`),
   so the slot alone would invent a save dialog that is not there.
-- `GameSong` at `0x160330` maps to `0x160298`, whose code only gates on `FreeMem`
-  and calls an unnamed thunk; no sound or MIDI trap appears, so it stays unnamed.
+- `GameSong` at `0x160330` is now `Sound_PlayGameSong` (`0x160298`); it calls
+  the named `Sound_DispatchCommand`, so the old “no sound trap” rejection no
+  longer applies.
 - `GDrawSin` at slot `0x162e04` (function `0x162d10`) draws a similar bevel but
   has only four dispatches per trap against 27 for `UI_DrawBevelBar`; it is left
   unnamed, as discussed above.
@@ -846,8 +847,9 @@ Rejections and deferrals:
   there is no save dialog to name.
 - `SaveGame` at `0x144cc2` maps to `0x144cba`, also an empty `return;`. Together
   with `File_LoadGame` this supports the observation that the demo is read-only.
-- `GameSong` at `0x160330` maps to `0x160298`, which only gates on `FreeMem` and
-  calls an unnamed thunk; no sound/MIDI trap appears.
+- `GameSong` at `0x160330` is now `Sound_PlayGameSong` (`0x160298`); the
+  earlier “no sound/MIDI trap” note was superseded by the batch-5 sound-layer
+  naming.
 - `GDrawSin` at `0x162e04` (function `0x162d10`) is a bevel variant already
   deprioritised in the batch-2 worklist; it remains unnamed.
 - `StartHur` at `0x121e0a` is the hurricane sweep at `0x121bca`, not the
@@ -891,7 +893,7 @@ under-covered simulation, tile, file and drawing modules.
 | `00150f06` | `Tile_MakeBuilding` | `0x15126c` `MakeBuil` | footprint validation, tile placement and invalid-placement dialog. |
 | `001519ba` | `Tile_PlaceTile` | `0x151c0c` `PlaceTil` | maintains the per-type tile counters in `DAT_0000f0a6`. |
 | `0015500a` | `Tile_FindCorners` | `0x155262` `FindCorn` | aligns a footprint origin against the corner words in `f544`/`f548`/`f54c`. |
-| `001d0912` | `Tile_AddBridge` | `0x1d0ed6` `AddBridg` | bridge-band checks in `f748`/`f348` and placement; shared by the AddRoadB/AddRailB/AddWireB wrappers. |
+| `001d0912` | `Tile_AddBridge` | `0x1d0ed6` `AddBridg` | reads tile ids from `f748` and structure/flags from `f348`, then places; shared by the AddRoadB/AddRailB/AddWireB wrappers. |
 | `001d5f84` | `Tile_AddTunnel` | `0x1d6330` `AddTunne` | `f348`/`f948`/`f748`/`f148` terrain checks, then tile placement and dirtying. |
 | `001630c4` | `Sim_UpdateThings` | `0x163286` `SimThing` | loops the thing table and dispatches to the per-type updaters. |
 | `001632b0` | `Sim_DrawThing` | `0x1635b2` `DrawThin` | switches on thing type and calls the sprite renderers. |
@@ -927,12 +929,12 @@ and a 10-function sound layer.
 |---|---|---|---|
 | `00154f90` | `UI_ExpandDirtyRect` | `0x155002` `DirtyClo` | expands `DAT_0000e4ba/e4be/e4c0` from tile screen extents in `DAT_0000bbc4`; called by `Tile_Demolish`. |
 | `00122778` | `Sim_StartFire` | `0x122864` `StartFir` | ring search for an unoccupied tile >5, then fire placement `0x123c16`; called by `Sim_StartDisaster`. |
-| `001224ae` | `Sim_StartRiot` | `0x1225f2` `StartRio` | ring search over riot tile bands, writes tile `0xfd`; called by `Sim_StartDisaster`. |
-| `00122222` | `Sim_StartMassDisaster` | `0x1222a8` `StartMas` | loops `(DAT_0000f042/10000)+5` times and calls `Sim_StartRiot` at random points. |
+| `001224ae` | `Sim_StartRiot` | `0x1225f2` `StartRio` | ring search over bands 0x1d-0x2b/0x3f-0x46/0x4b-0x4c/0x5d-0x60, writes tile `0xfd`; called by `Sim_StartDisaster`. |
+| `00122222` | `Sim_StartMassDisaster` | `0x1222a8` `StartMas` | loops `(DAT_0000f042/10000)+5` times and calls `Sim_StartRiot` at offsets -0x10..+0xf. |
 | `001d0004` | `Tile_AddRoadBridge` | `0x1d0024` `AddRoadB` | only calls `Tile_AddBridge(param_1)`; no type argument, so hypothesis. |
 | `001d002c` | `Tile_AddRailBridge` | `0x1d004c` `AddRailB` | only calls `Tile_AddBridge(param_1)`; hypothesis. |
 | `001d0054` | `Tile_AddWireBridge` | `0x1d0074` `AddWireB` | only calls `Tile_AddBridge(param_1)`; hypothesis. |
-| `0019094a` | `Sound_Init` | none | resets sound globals, `GetResource`/`NewPtrClear` for the voice tables, calls `Sound_Shutdown`. |
+| `0019094a` | `Sound_Init` | none | resets sound globals and allocates the voice tables; `Sound_Shutdown` is called only on the allocation-failure path. |
 | `00190b04` | `Sound_Shutdown` | none | sends `SoundDispatch` 0xA800 stop commands and disposes the sound buffers. |
 | `001907ac` | `Sound_ProcessMIDIEvent` | none | parses MIDI note/controller events and queues voices via `0x190666`/`0x1906be`. |
 | `001905dc` | `Sound_UpdateEffects` | none | expires and plays the 0x32 queued voices in `DAT_0000fe34`/`fe38`. |
@@ -944,7 +946,7 @@ and a 10-function sound layer.
 | `00160338` | `Sound_PlayGameMusic` | `0x160360` `GameSoun` | checks free memory and calls `Sound_PlaySong`. |
 | `00180cee` | `Sim_PutChurch` | `0x180e4a` `PutChurc` | places a 2x2 church footprint and sets `f548`/`f54c`/`ed68`. |
 | `0018161e` | `Sim_BreakBuilding` | `0x18170a` `BreakBui` | converts a building to rubble variant `0x10004` with orientation handling. |
-| `00181800` | `Sim_AddStructure` | `0x182142` `AddStruc` | checks tile chains and adds road/rail/wire/pipe structure tiles. |
+| `00181800` | `Sim_AddStructure` | `0x182142` `AddStruc` | reads `f348` flags, writes `f548`/`f54c`/`ed68` while adding structure tiles. |
 | `001c43e6` | `UI_DrawStatus` | `0x1c4644` `DrawStat` | draws the status window picture/text with `GetPicture`/`DrawString`. |
 | `001d6338` | `Tile_GetBestDirection` | `0x1d638a` `GetBestD` | returns the dominant 4-way direction from a coordinate delta. |
 | `001d6392` | `Tile_GetNextBestDirection` | `0x1d6402` `NextBest` | returns the next-best direction with tie handling. |
@@ -955,8 +957,13 @@ Sound-layer mapping: CODE 9 owns the subsystem (`Sound_Init`, `Sound_Shutdown`,
 `Sound_ProcessMIDIEvent`, `Sound_UpdateEffects`, `Sound_DispatchCommand`,
 `Sound_StartMusic`, `Sound_PlaySong`, `Sound_StopSong`); the game wrappers in
 CODE 6 are `Sound_PlayGameSong` (`GameSong`) and `Sound_PlayGameMusic`
-(`GameSoun`). The no-slot sound names are `hypothesis` because they are
-role-level: trap words, globals and call sites, without an epilogue slot.
+(`GameSoun`). `Sound_Init` calls `Sound_Shutdown` only on the allocation-failure
+path; the normal path calls `0x190758`. The no-slot sound names are
+`hypothesis` because they are role-level: trap words, globals and call sites,
+without an epilogue slot. More generally, a function with no independent name
+slot or other corroboration stays `hypothesis` even when it has an exported
+body and traps; that is why the eight CODE 9 sound functions are hypotheses
+despite rich bodies.
 
 The batch-4 corrections are in `00a7837`: `File_ReadChunk` is now a
 hypothesis with the same evidence class as `File_LoadCity`; `Tile_AddBridge`/
