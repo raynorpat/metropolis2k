@@ -356,6 +356,24 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   "importing cities from other versions of SimCity 2000" (lines 26-28) and that
   the installer defaults to `VESA SUPER VGA` when it detects VESA (lines 34-40,
   60).
+- `SC2000.DAT` index (2026-12-09). The container opens with a run of 265
+  contiguous 16-byte records at offset 0 and the first data offset is exactly
+  `0x1090` (4240 = 265 x 16), so the index ends where the data begins. Each
+  record is a 12-byte NUL/space-padded 8.3 name followed by a 32-bit offset.
+  Little-endian offsets rise strictly (`MINE.PAL` `0x1090`, `ROADPAL.RAW`
+  `0x1390`, `INDBIT.RAW` `0x13c0`, `LARGE.HED` `0x1c30`, `SMALL.HED` `0x4b10`,
+  `LARGE.DAT` `0x79f0`, `SMALL.DAT` `0x7bb9d`, `CHICAM15.FNT` `0xa92db`,
+  `TXT1004` `0xaa3cc`, `TXT4444` `0xaa454`, `TXT4445` `0xaa568`,
+  `DOVER9.FNT` `0xaa633`), while the same bytes read big-endian do not, so
+  `dosdat.pick` chose `"<"` on positive evidence rather than the fallback. The
+  last entry is `TXT128` at `0x15fb9d` (1,440,605); the file is 1,446,237 bytes,
+  so every offset is inside it. All 265 names are unique printable ASCII; exact
+  12-character names such as `CHICAM15.FNT` fill the field with no terminator.
+  168 names have no dot (`TXT####` text resources) and the extensions seen are
+  `PAL RAW HED DAT FNT`. This matches the community description (16-byte record,
+  12-byte 8.3 name, little-endian 32-bit offset); it also confirms the DOS build
+  does not use the Mac `TEXT_USA` name. Evidence: `reports/dos_dat_index.tsv`,
+  `tools/dosdat.py`.
 
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.
