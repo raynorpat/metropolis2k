@@ -291,9 +291,9 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `0x1434d0` -> `GameWrit`, `0x143576` -> `WriteHea`, `0x14363a` -> `ReadHead`,
   `0x143744` -> `CompGame` (the CODE 4 chunk reader). Slots are fixed at 8 bytes,
   so longer names are truncated (`GameWrit`, `WriteHea`, `ReadHead`) and short
-  ones are space-padded (`DoLoad  `). Byte evidence (`4E 5E 4E 75` + name +
-  `4E 56`): `0x14341c`, `0x1434c4`, `0x14356a`, `0x14362e`, `0x143738`,
-  `0x1438bc`. `0x1434d0` (`GameWrite`) and `0x143576` (`WriteHeader`) exist in
+  ones are space-padded (`DoLoad  `). Name-slot addresses (the `UNLK;RTS`
+  epilogue is four bytes earlier): `0x143420`, `0x1434c8`, `0x14356e`,
+  `0x143632`, `0x14373c`, `0x1438c0`. `0x1434d0` (`GameWrite`) and `0x143576` (`WriteHeader`) exist in
   CODE 4 but were never created as Ghidra functions: they are absent from both
   `index.tsv` and `reports/decomp_failures.tsv`. The first `FORM`/`SCDH` token
   pair (`0x1435aa`/`0x143602`) lies inside `0x143576` `WriteHeader`, so it is the
@@ -664,13 +664,13 @@ now appears in `UI_RunMainLoop` (`00120004.c`) and `UI_HandleUpdateEvent()` in
 | address | name | evidence |
 |---|---|---|
 | `00110010` | `Init_Entry` | entry wrapper calls the body through a code pointer then `ExitToShell` (`0x9F4`); only its thunk `00010022` and the relocation scanner refer to it (hypothesis). |
-| `00120004` | `UI_RunMainLoop` | `do { UI_PumpEvents(); ... } while(true)` after `thunk_FUN_001f0004`/`FUN_001216b6`; reached through thunk `0001015a` and the pointer call in `Init_Entry`; 8-byte name slot at `0x1200c8` reads `main    `. |
+| `00120004` | `UI_RunMainLoop` | `do { UI_PumpEvents(); ... } while(true)` after `thunk_FUN_001f0004`/`FUN_001216b6`; reached through thunk `0001015a` and the pointer call in `Init_Entry`; 8-byte name slot at `0x1200CC` reads `main    `. |
 | `001200d4` | `Sim_QuitApplication` | `ExitToShell` (`0x9F4`) after the File-menu item 9 path in `FUN_00123fe6`; also called with error-message strings. |
 | `00120302` | `UI_PumpEvents` | `GetNextEvent` (`0x970`) loop with a switch that calls `FUN_0012046a`, `FUN_00120844` and `FUN_00125e16` for mouse, key and update events. |
 | `0012046a` | `UI_HandleMouseEvent` | mouseDown case 1; `FindWindow` (`0x92C`), `TrackBox` (`0x83B`), `SystemClick` (`0x9B3`), `MenuSelect` (`0x93D`), `TrackGoAway` (`0x91E`); slot at `0x120628` reads `MouseEve`. |
 | `00120844` | `UI_HandleKeyEvent` | keyDown case 3; `MenuKey` (`0x93E`) plus `QDExtensions` (`0xB1D`) key decode; compares `DAT_00008fda` with `VERS`/`JOKE`/`INVE`/`LLIW`; slot at `0x120a38` reads `KeyEvent`. |
 | `00125e16` | `UI_HandleUpdateEvent` | updateEvt case 6, called between `BeginUpDate` (`0x922`) and `EndUpDate` (`0x923`); `GetWRefCon` (`0x917`), `SetPort` (`0x873`), `DrawControls` (`0x969`), `DrawGrowIcon` (`0x904`); slot at `0x125f3e` reads `GameUpda`. |
-| `00142ff2` | `File_LoadCity` | reads the header then `ALTM` (`0x143058`) and `XTER` (`0x14307c`); `DoLoad` slot at `0x14341c`; decompilation fails, so it stays a hypothesis. |
+| `00142ff2` | `File_LoadCity` | reads the header then `ALTM` (`0x143058`) and `XTER` (`0x14307c`); `DoLoad` slot at `0x143420`; decompilation fails, so it stays a hypothesis. |
 | `0014363a` | `File_ValidateCityHeader` | `Read` (`0xA002`) then compares the first words with `FORM` (`0x464f524d`) and `SCDH` (`0x53434448`) at `0x1436b2`/`0x14371c`. |
 | `00162c30` | `UI_DrawBevelBar` | fills then bevels a rect with `RGBForeColor` (`0xA14`), `FillRect` (`0x8A5`), `PenSize` (`0x89B`), `MoveTo` (`0x893`), `LineTo` (`0x891`) and `Line` (`0x892`); slot at `0x162d08` reads `GDrawBar`. |
 
@@ -680,10 +680,11 @@ then land inside `UI_DrawBevelBar` (`0x162C3E`-`0x162D00`), with 27 dispatches
 per drawing trap.
 
 Rejected candidate: `FUN_00162d10` carries the epilogue slot `GDrawSin` and
-draws the same bevel, but only four dispatches per trap reach its body and it
-is a single-line variant. `FUN_00162b10`/`FUN_00162ba0` (`GDrawBut`) draw a
-centred label and call `FUN_00162c30` first, so the bar drawing belongs to
-`UI_DrawBevelBar`.
+draws a similar bevel. The discriminator is runtime density: its body receives
+four `GetForeColor`/`FillRect` dispatches per trap against 27 for `UI_DrawBevelBar`,
+and it adds an `InsetRect` step that `UI_DrawBevelBar` does not. `FUN_00162b10`/
+`FUN_00162ba0` (`GDrawBut`) draw a centred label and call `FUN_00162c30` first,
+so the bar drawing belongs to `UI_DrawBevelBar`.
 
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.

@@ -26,9 +26,7 @@ public class ApplyLedger extends GhidraScript {
         return word == 0x4E56   // LINK A6
                 || word == 0x48E7 // MOVEM.L ...,-(SP)
                 || word == 0x2F0E // MOVE.L A6,-(SP)
-                || word == 0x2F0F // MOVE.L A7,-(SP)
-                || word == 0x4E71 // NOP
-                || word == 0x4E75; // RTS
+                || word == 0x2F0F; // MOVE.L A7,-(SP)
     }
 
     private static String identifier(String name) {
