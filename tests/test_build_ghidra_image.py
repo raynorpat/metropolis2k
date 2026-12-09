@@ -149,9 +149,38 @@ def test_rejects_duplicate_numeric_ids(tmp_path):
 
 
 def test_rejects_far_model_code(tmp_path):
-    far = b"\x00\x04\x00\x01\xFF\xFF" + b"\x00" * 16
+    far = b"\xFF\xFF" + b"\x00" * 22
     with pytest.raises(SystemExit, match="far-model CODE is not supported"):
         build(tmp_path, (0x10, 1), code1_bytes=far)
+
+
+def test_rejects_routine_with_one_byte_left(tmp_path):
+    # CODE 1 is 24 bytes: offset 19 + 4 targets byte 23, the last one.
+    with pytest.raises(SystemExit, match="leaves fewer than 2 bytes"):
+        build(tmp_path, (19, 1))
+
+
+def test_accepts_two_byte_routine_at_segment_end(tmp_path):
+    plan = build(tmp_path, (18, 1))
+    target = plan["entries"][0]["target"]
+    assert target == image.CODE_BASE + image.CODE_SPACING + 22
+    flat = (tmp_path / "flat.bin").read_bytes()
+    assert flat[target:target + 2] == b"\x00\x00"
+
+
+def test_rejects_a5_world_overlapping_code(tmp_path):
+    # Self-consistent but absurd: the table would sit at A5+0x1FF0000.
+    with pytest.raises(SystemExit, match="overlaps CODE_BASE"):
+        build(tmp_path, (0x10, 1), code0_bytes=code0((0x10, 1), above=0x1FF0800, table_off=0x1FF0000))
+
+
+def test_slot_write_refuses_to_grow_the_image():
+    flat = bytearray(0x10)
+    with pytest.raises(SystemExit, match="runs past"):
+        image.write_slot(flat, 0x10, b"\x00" * 8)
+    assert len(flat) == 0x10
+    image.write_slot(flat, 0x08, b"\x00" * 8)
+    assert len(flat) == 0x10
 
 
 def test_reports_are_lf_only_and_reproducible(tmp_path):

@@ -123,6 +123,13 @@ def write_json(path: Path, payload) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def write_slot(flat: bytearray, slot_addr: int, loaded: bytes) -> None:
+    """Write a loaded jump-table slot, refusing to grow the image buffer."""
+    if slot_addr + len(loaded) > len(flat):
+        fail(f"slot {slot_addr:#x} runs past the {len(flat):#x}-byte image")
+    flat[slot_addr:slot_addr + len(loaded)] = loaded
+
+
 def build(code_dir: Path, image_out: Path, map_out: Path, strings_out: Path,
           tsv_out: Path, tokens_out: Path) -> dict:
     """Write the flat image, layout reports and string/token lists; return the map."""
@@ -132,12 +139,14 @@ def build(code_dir: Path, image_out: Path, map_out: Path, strings_out: Path,
     if not any(sid >= 1 for sid in files):
         fail(f"need at least one CODE_N.bin in {code_dir}")
     code0 = parse_code0(files[0])
+    if A5 + code0["above_a5"] > CODE_BASE:
+        fail(f"A5 world {A5:#x}+{code0['above_a5']:#x} overlaps CODE_BASE {CODE_BASE:#x}")
     for sid, data in sorted(files.items()):
         if sid == 0:
             continue
         if len(data) < ROUTINE_BIAS + 2:
             fail(f"CODE {sid} is {len(data)} bytes, too short for a segment header")
-        if struct.unpack_from(">H", data, 4)[0] == 0xFFFF:
+        if struct.unpack_from(">H", data, 0)[0] == 0xFFFF:
             fail(f"CODE {sid}: far-model CODE is not supported")
         if len(data) > CODE_SPACING:
             fail(f"CODE {sid} is {len(data):#x} bytes, larger than CODE_SPACING {CODE_SPACING:#x}")
@@ -164,14 +173,14 @@ def build(code_dir: Path, image_out: Path, map_out: Path, strings_out: Path,
             fail(f"entry {entry['index']}: routine offset {entry['routine_off']:#x} + {ROUTINE_BIAS} "
                  f"is past the end of CODE {entry['segment']} ({len(data):#x} bytes)")
         target = segment["base"] + entry["routine_off"] + ROUTINE_BIAS
-        if not segment["base"] <= target < segment["base"] + segment["size"]:
-            fail(f"entry {entry['index']}: target {target:#x} falls outside CODE {entry['segment']}")
+        if target + 2 > segment["base"] + segment["size"]:
+            fail(f"routine at {target:#x} leaves fewer than 2 bytes in CODE {entry['segment']}")
         entry["slot_addr"] = A5 + entry["a5_offset"]
         entry["jmp_addr"] = entry["slot_addr"] + 2
         entry["target"] = target
         loaded = struct.pack(">H", entry["segment"]) + JMP_ABS_L + struct.pack(">I", target)
         entry["loaded"] = loaded.hex()
-        flat[entry["slot_addr"]:entry["slot_addr"] + 8] = loaded
+        write_slot(flat, entry["slot_addr"], loaded)
     plan = {"a5": A5, "current_a5_addr": CURRENT_A5,
             "globals_low": A5 - code0["below_a5"], "above_a5": code0["above_a5"],
             "below_a5": code0["below_a5"], "jump_table_off": code0["jump_table_off"],
