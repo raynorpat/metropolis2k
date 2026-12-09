@@ -1,0 +1,95 @@
+[SYSTEMLESS] Native PowerPC slice preferred when available
+[SYSTEMLESS] Renderer requested=Auto, selected=platform
+[SYSTEMLESS] Starting emulator...
+[SYSTEMLESS] Game: C:\Users\raynorpat\Downloads\SimCity 2000 Demo.sit
+[SYSTEMLESS] Selected executable: SimCity 2000 Demo Folder/SimCity2000™ Interactive Demo
+[INIT] CurDirStore=19 SFSaveDisk=1
+[INIT] Zone header: start=$00200000 allocStart=$004DBA0C bkLim=$004DBA0C zcbFree=2996684 (2.9MB)
+[INIT] Set MainDevice=$002078E0, TheGDevice=$002078E0 (ptr=$002078AC)
+[INIT] GDevice chain: $8A4→$002078E0→$002078AC gdPMap→$002078A8→$00207874
+[INIT]   PixMap: rowBytes=$8330 bounds=(0,0,600,800) pixelSize=8
+[INIT]   GDevice: gdRect=(0,0,600,800) gdFlags=$BC01
+[HEADLESS-TIME] start frontend_ticks=600 guest_tick=600 mac_seconds=3871497600 input_clock=frontend_ticks instructions_per_tick=415628
+[INITGRAF] global_ptr=$00451838 randSeed_addr=$004517BA
+[INITGRAF] screenBits: base=$07F80000 rowBytes=816 bounds=(0,0,600,800)
+[INITGRAF] qd.thePort=$00212298 (default screen port)
+[TRAP] GetPicture(131) -> handle=$002058E4 ptr=$002E1398
+[WINDOW] NewCWindow: bounds=(0,0,600,800) procID=2 visible=false title=""
+[WINDOW-INIT] init_cgraf_window: window=$00220074 bounds=(0,0,600,800) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$00220074 pixmap=$002E33AC bounds=(0,0,600,800) goAway=false
+[WINDOW] NewCWindow: bounds=(40,0,600,799) procID=8 visible=true title="SimCity 2000"
+[WINDOW-INIT] init_cgraf_window: window=$004249C4 bounds=(40,0,600,799) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$004249C4 pixmap=$00424AC4 bounds=(40,0,600,799) goAway=false
+[TRAP] GetPicture(130) -> handle=$002058E0 ptr=$00547274
+[WINDOW] GetNewCWindow: WIND 128 bounds=(50,10,250,250) procID=2048 position=$0000 title="New Window"
+[WINDOW-INIT] init_cgraf_window: window=$00573A9C bounds=(50,10,250,250) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$00573A9C pixmap=$00573B9C bounds=(50,10,250,250) goAway=false
+[TRAP] GetPicture(500) -> handle=$00205964 ptr=$00575730
+[WINDOW] NewCWindow: bounds=(40,83,66,247) procID=2 visible=false title=""
+[WINDOW-INIT] init_cgraf_window: window=$005791BC bounds=(40,83,66,247) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$005791BC pixmap=$005792BC bounds=(40,83,66,247) goAway=false
+[WINDOW] GetNewCWindow: WIND 128 bounds=(50,10,250,250) procID=2048 position=$0000 title="New Window"
+[WINDOW-INIT] init_cgraf_window: window=$0057BEC4 bounds=(50,10,250,250) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$0057BEC4 pixmap=$0057BFC4 bounds=(50,10,250,250) goAway=false
+[TRAP] GetPicture(522) -> handle=$00205984 ptr=$00575730
+[WINDOW] GetNewCWindow: WIND 129 bounds=(62,62,190,190) procID=2060 position=$0000 title="Map"
+[WINDOW-INIT] init_cgraf_window: window=$00584B80 bounds=(62,62,190,190) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$00584B80 pixmap=$00584C80 bounds=(62,62,190,190) goAway=true
+[TRAP] GetPicture(513) -> handle=$00205978 ptr=$0058B0C0
+[TRAP] GetPicture(514) -> handle=$0020597C ptr=$00575730
+[WINDOW] GetNewCWindow: WIND 130 bounds=(40,40,240,280) procID=2048 position=$0000 title="New Window"
+[WINDOW-INIT] init_cgraf_window: window=$00592A84 bounds=(40,40,240,280) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$00592A84 pixmap=$00592B84 bounds=(40,40,240,280) goAway=true
+[WINDOW] GetNewCWindow: WIND 130 bounds=(40,40,240,280) procID=2048 position=$0000 title="New Window"
+[WINDOW-INIT] init_cgraf_window: window=$0059DC88 bounds=(40,40,240,280) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$0059DC88 pixmap=$0059DD88 bounds=(40,40,240,280) goAway=true
+[TRAP] GetPicture(519) -> handle=$00205980 ptr=$0059EE54
+[WINDOW] GetNewCWindow: WIND 130 bounds=(40,40,240,280) procID=2048 position=$0000 title="New Window"
+[WINDOW-INIT] init_cgraf_window: window=$005A9EF4 bounds=(40,40,240,280) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$005A9EF4 pixmap=$005A9FF4 bounds=(40,40,240,280) goAway=true
+[WINDOW] GetNewCWindow: WIND 130 bounds=(40,40,240,280) procID=2048 position=$0000 title="New Window"
+[WINDOW-INIT] init_cgraf_window: window=$005BB1D8 bounds=(40,40,240,280) MBarHeight=20 → visRgn.top=0
+[WINDOW] CGrafWindow: window=$005BB1D8 pixmap=$005BB2D8 bounds=(40,40,240,280) goAway=true
+[HEADLESS-TIME] complete frontend_ticks=600 guest_tick=1200 instructions=6506362 input_events=0 same_tick_frames=0 budget_exhausted_frames=0 captured_mono_samples=96368 audio_hash=80935bfa085711d9
+[HEADLESS] Screenshot #9999: C:\Users\RAYNOR~2\AppData\Local\Temp\systemless_headless_9999.png (ticks=1200)
+[TRAP-HIST] top 40 of 117 distinct traps (17220 total dispatches)
+[TRAP-HIST]         8754  idx=$975  (tool $A975 / os $A075)
+[TRAP-HIST]         2896  idx=$9B4  (tool $A9B4 / os $A0B4)
+[TRAP-HIST]         2895  idx=$970  (tool $A970 / os $A070)
+[TRAP-HIST]          526  idx=$01B  (tool $A81B / os $A01B)
+[TRAP-HIST]          264  idx=$11A  (tool $A91A / os $A01A)
+[TRAP-HIST]          192  idx=$893  (tool $A893 / os $A093)
+[TRAP-HIST]          188  idx=$A14  (tool $AA14 / os $A014)
+[TRAP-HIST]          140  idx=$891  (tool $A891 / os $A091)
+[TRAP-HIST]          131  idx=$861  (tool $A861 / os $A061)
+[TRAP-HIST]          110  idx=$B1D  (tool $AB1D / os $A01D)
+[TRAP-HIST]           79  idx=$892  (tool $A892 / os $A092)
+[TRAP-HIST]           64  idx=$029  (tool $A829 / os $A029)
+[TRAP-HIST]           62  idx=$89B  (tool $A89B / os $A09B)
+[TRAP-HIST]           62  idx=$89E  (tool $A89E / os $A09E)
+[TRAP-HIST]           58  idx=$924  (tool $A924 / os $A024)
+[TRAP-HIST]           57  idx=$9A0  (tool $A9A0 / os $A0A0)
+[TRAP-HIST]           54  idx=$A9A  (tool $AA9A / os $A09A)
+[TRAP-HIST]           49  idx=$884  (tool $A884 / os $A084)
+[TRAP-HIST]           44  idx=$11E  (tool $A91E / os $A01E)
+[TRAP-HIST]           37  idx=$88C  (tool $A88C / os $A08C)
+[TRAP-HIST]           36  idx=$8A5  (tool $A8A5 / os $A0A5)
+[TRAP-HIST]           33  idx=$A19  (tool $AA19 / os $A019)
+[TRAP-HIST]           30  idx=$9B9  (tool $A9B9 / os $A0B9)
+[TRAP-HIST]           29  idx=$870  (tool $A870 / os $A070)
+[TRAP-HIST]           24  idx=$873  (tool $A873 / os $A073)
+[TRAP-HIST]           22  idx=$05D  (tool $A85D / os $A05D)
+[TRAP-HIST]           20  idx=$064  (tool $A864 / os $A064)
+[TRAP-HIST]           19  idx=$04A  (tool $A84A / os $A04A)
+[TRAP-HIST]           18  idx=$992  (tool $A992 / os $A092)
+[TRAP-HIST]           17  idx=$055  (tool $A855 / os $A055)
+[TRAP-HIST]           17  idx=$9A3  (tool $A9A3 / os $A0A3)
+[TRAP-HIST]           16  idx=$8A8  (tool $A8A8 / os $A0A8)
+[TRAP-HIST]           13  idx=$A2C  (tool $AA2C / os $A02C)
+[TRAP-HIST]           12  idx=$746  (tool $AF46 / os $A046)
+[TRAP-HIST]           11  idx=$894  (tool $A894 / os $A094)
+[TRAP-HIST]           11  idx=$8A9  (tool $A8A9 / os $A0A9)
+[TRAP-HIST]           10  idx=$025  (tool $A825 / os $A025)
+[TRAP-HIST]           10  idx=$9EE  (tool $A9EE / os $A0EE)
+[TRAP-HIST]            9  idx=$949  (tool $A949 / os $A049)
+[TRAP-HIST]            9  idx=$9F0  (tool $A9F0 / os $A0F0)

@@ -561,6 +561,65 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   compare them with the DOS art and audio. That remains a deferred convenience,
   not evidence used above.
 
+- Systemless v0.131.0 ran the demo headless for 600 frontend ticks with
+  `SYSTEMLESS_TRACE_TRAP_COUNTS=1` (`reports/systemless_run.txt`). The renderer
+  selected `platform`; the launch used the archive's 68k-only
+  `SimCity2000™ Interactive Demo`. The run completed with no startup error,
+  6,506,362 instructions, `same_tick_frames=0` and
+  `budget_exhausted_frames=0`; it reports 117 distinct traps over 17,220
+  dispatches. The window trace creates the main `SimCity 2000` window and a
+  `Map` window, so startup reached the title/early-map UI. No input was injected,
+  so the demo never enters a city. The screenshot went to
+  `%TEMP%\systemless_headless_9999.png` and is not committed.
+- `[TRAP-HIST]` prints a canonical `tool`/`os` guess for each 12-bit index, not
+  the exact trap word. A diagnostic rerun with
+  `SYSTEMLESS_TRACE_ALL_TRAPS=1` logged `[ALL-TRAP] PC=$... trap=$....` for the
+  same 17,220 dispatches, so the table below uses exact words. The guesses are
+  misleading when the index is ambiguous or loses a bit: index `$01B` is
+  `$A01B SetZone` (the printed tool guess `$A81B HCreateResFile` is wrong),
+  `$11A` is `$A11A GetZone` (bit 8 is lost, so `$A91A SetWTitle` and `$A01A`
+  are both wrong), `$04A` is `$A04A HNoPurge` (not `$A84A FracMul`), and `$746`
+  is `$A746 GetToolTrapAddress` (not `$AF46`).
+
+  | # | Trap | Word | Runtime calls | Static sites | Executed PCs | In census |
+  |---:|---|---|---:|---:|---:|---|
+  | 1 | `TickCount` | `0xA975` | 8,754 | 61 | 16 | yes |
+  | 2 | `SystemTask` | `0xA9B4` | 2,896 | 11 | 1 | yes |
+  | 3 | `GetNextEvent` | `0xA970` | 2,895 | 11 | 1 | yes |
+  | 4 | `SetZone` | `0xA01B` | 526 | 2 | 2 | yes |
+  | 5 | `GetZone` | `0xA11A` | 264 | 2 | 2 | yes |
+  | 6 | `MoveTo` | `0xA893` | 192 | 189 | 18 | yes |
+  | 7 | `RGBForeColor` | `0xAA14` | 188 | 77 | 17 | yes |
+  | 8 | `LineTo` | `0xA891` | 140 | 28 | 14 | yes |
+  | 9 | `Random` | `0xA861` | 131 | 242 | 13 | yes |
+  | 10 | `QDExtensions` | `0xAB1D` | 110 | 224 | 70 | yes |
+  | 11 | `Line` | `0xA892` | 79 | 14 | 6 | yes |
+  | 12 | `HLock` | `0xA029` | 64 | 39 | 18 | yes |
+  | 13 | `PenNormal` | `0xA89E` | 62 | 8 | 4 | yes |
+  | 14 | `PenSize` | `0xA89B` | 62 | 4 | 4 | yes |
+  | 15 | `FrontWindow` | `0xA924` | 58 | 10 | 4 | yes |
+
+  All fifteen appear in `reports/trap_census.tsv`. The census counts static
+  A-line call sites, not calls, so the two numeric columns are not directly
+  comparable; presence is the meaningful test, and the ratio separates hot
+  wrappers from cold drawing code. The top three traps account for 84.5% of all
+  dispatches and the top fifteen for 95.4%.
+- Runtime/static divergence. The run executed 492 distinct `(trap, PC)` pairs,
+  about 18% of the census's 2,760 sites, as expected for a ten-second
+  startup-only run. 106 of the 221 census words (722 sites, 26%) did not fire in
+  this run. The largest cold word is `FP68K` (`0xA9EB`, 240 sites, 0 calls),
+  followed by `PtInRect` (46), `SetPt` (36), `GetMouse` (29), `DrawChar` (27),
+  `EraseRect` (24) and `CopyBits` (21); TextEdit, menu and control traps are
+  likewise cold. These are modal editor, dialog, and redraw paths the title
+  screen does not enter; the fifteen `Debugger` sites are guard stubs and should
+  never fire. In the other direction, `SetZone` and `GetZone` have two sites each
+  but 526 and 264 calls, and `TickCount` (61 sites) covers 8,754 calls; these are
+  the allocator and event loop, not evidence of missing code. `MoveTo` has 189
+  sites but only 18 were executed (192 calls); `Random` has 242 sites but 131
+  calls from 13 PCs, and `QDExtensions` 224 sites but 110 calls from 70 PCs.
+  Most call sites in the drawing and utility code belong to screens the demo did
+  not reach.
+
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.
   Task 16 should scan each code range for an epilogue (`UNLK;RTS` or `RTS`)
@@ -569,3 +628,14 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   (traps, constants, call relationships) agrees.
 
 ## Unknowns
+- Runtime trap `$A807 SndNewChannel` (1 dispatch, guest PC `$0031B67C`) is in
+  neither `reports/trap_census.tsv` (Ghidra) nor
+  `reports/trap_census_capstone.txt` (223 words / 2,845 sites). The sound path at
+  that PC is a code region both scanners failed to decode as code; inspect it in
+  Task 16 before relying on the disassembly around the Sound Manager calls.
+- Runtime trap `$A9F0 LoadSeg` (9 dispatches, PCs `$0045602A`-`$004567D2`) is
+  also absent from both censuses, but by construction: the vendored scanner
+  consumes `3F3C <seg> A9F0` jump-table entries as load stubs
+  (`tools/vendor/scan_traps.py`), and the runtime PCs are in the segment-loader
+  range rather than the app's CODE resources. This is not evidence of missing
+  game code, but the loader itself remains outside the census.

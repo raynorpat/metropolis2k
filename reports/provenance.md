@@ -11,6 +11,14 @@
 |---|---|---|---|
 | Ghidra | 12.1.2 | `D:\ghidra` | Carries the local `patches/mactrap.patch` (MacTrap language); see `patches/README.md` |
 | capstone | 5.0.6 | Python 3.13 site-packages (`pip install capstone==5.0.6`) | None; imported by the vendored macrecomp scanner and `tools/trap_census.py` |
+| Systemless | `v0.131.0` (`systemless 0.131.0`) | `tools\bin\systemless\systemless.exe` (git-ignored) | None |
+
+Systemless asset: `systemless-x86_64-pc-windows-msvc-v0.131.0.zip`, 13,606,979
+bytes, SHA-256 `4C27CADDAC30D79F62B934D6ABAB000D7ED726E3E60133D3E20699392B894037`,
+downloaded from
+`https://github.com/benletchford/systemless/releases/download/v0.131.0/systemless-x86_64-pc-windows-msvc-v0.131.0.zip`
+and matching the release's `.sha256` sidecar. Extracted with `7z`; the unpacked
+`systemless.exe` is 33,181,184 bytes.
 
 ## Vendored sources
 
