@@ -17,3 +17,6 @@ SC2KDEMO.zip
 # Test fixtures are synthetic and safe to commit even when named like archives
 # or Mac side-cars; the negation must come after the archive patterns above.
 !tests/fixtures/**
+# Keep interpreter caches inside the fixture exception out of the repository.
+tests/fixtures/__pycache__/
+tests/fixtures/*.pyc
