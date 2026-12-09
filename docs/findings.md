@@ -468,6 +468,96 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   runs-to-EOF rule rather than the true text length, making its `differs`
   classification partly an index artifact. Evidence: `reports/text_mapping.tsv`,
   `reports/shared_strings.tsv`, `tools/dosdat.py`, `tools/xref.py`.
+- Resource-type survey (2026-12-09). The single `APPL` fork holds **448 resources
+  in 35 types** totalling **2,444,585 declared data bytes**. The resource fork is
+  2,455,071 bytes; the 10,486-byte difference is the 256-byte header/reserved
+  area, 1,792 bytes of per-resource length words and 8,438 bytes of resource-map
+  and name tables. `reports/resource_types.tsv` is the full per-type table,
+  sorted by `total_size`, and `python tools/rsrc_survey.py` regenerates it byte
+  for byte (LF, trailing newline). Of the 35 types, 30 are documented Mac types
+  and 5 are custom; the custom types hold 11 resources and 997,999 bytes:
+
+  | custom type | count | total_size | IDs |
+  | --- | ---: | ---: | --- |
+  | `SPRT` | 3 | 777,032 | 128-130 (`ShapeData`) |
+  | `DATA` | 5 | 205,725 | 0, 1000-1003 |
+  | `STRS` | 1 | 12,554 | 0 |
+  | `ZERO` | 1 | 2,650 | 0 |
+  | `SCDD` | 1 | 38 | 0 (`Owner resource`) |
+
+  The `CODE` row is 14 resources, IDs 0-9 and 12-15, and the `TEXT` row is 167
+  resources (IDs 128-4446), every one with a `TXT####` counterpart in
+  `reports/text_mapping.tsv`; the 168th mapping row is the DOS-only `TXT1317`.
+  Standard types here include the segment-loader `CREL`/`DREL`, the QuickTime
+  music types `MIDI`/`SONG`/`INST`, the MIDI synthesiser driver `MDRV`
+  ("MIDI Synth 3.26 7/15/93", not game data), the ResEdit templates `TMPL` 128
+  (`INST`) and 129 (`SONG`), and the icon/colour-table families. The survey is
+  offline and standard-library only. Evidence: `reports/resources.json`,
+  `reports/resource_types.tsv`, `tools/rsrc_survey.py`.
+- Custom-type mapping against the DOS build (2026-12-09). These are hypotheses
+  unless stated otherwise; no Mac payload is byte-equal to a DOS asset.
+
+  | Mac type | DOS candidate | Evidence | confidence |
+  | --- | --- | --- | --- |
+  | `SPRT` | `LARGE.HED`+`LARGE.DAT`, `SMALL.HED`+`SMALL.DAT`, `OTHER.HED`+`OTHER.DAT` | Same sprite-bank role and format. Each Mac `SPRT` starts with a 16-bit shape count (471, 857, 50 for IDs 129, 128, 130) followed by 10-byte records `(shape id:2, data offset:4, width:2, height:2)`; the first data offset equals `2 + 10*count` for 128 and 129 (`0x217c`, `0x1268`). Each DOS `HED` is 12,000 B = 1,500 x 8-byte offset records paired with a DAT pixel blob, and the size ranking agrees: Mac 512,176 > 215,252 > 49,604 and DOS `LARGE.DAT` 475,565 > `SMALL.DAT` 186,174 > `OTHER.DAT` 45,629. Counts, record width (10 vs 8) and bytes differ, and only one incidental 10-byte run is shared, so this is a role/format pairing, not equality. Evidence: `work/rsrc/app/SPRT_*.bin`, `work/dos_files/LARGE.HED`, `SMALL.HED`, `OTHER.HED`, `reports/dos_dat_index.tsv`, `reports/shared_strings.tsv` | medium |
+  | `STRS` | `SC2000.EXE` message pool | Same messages. 294 of the 397 exact DOS/Mac printable-run matches occur in `STRS_0.bin` (247 rows have `STRS_0.bin` as their first holder), including `Reticulating Splines` and `Citizens Demand Police`. `STRS` is Pascal-string packed (first string `Version266.b100`), whereas the DOS copies are NUL-terminated runs in the EXE, so the match is content equality, not file equality. Evidence: `reports/shared_strings.tsv`, `reports/common_strings.txt`, bytes of `work/dos/SC2000.EXE` | high |
+  | `DATA` | none (partial `SC2000.EXE`) | Mac-only container. The start-up loader gets `ZERO` 0 at `0x11010a` and `DATA` 0 at `0x110118` and copies words from `DATA`; `0x17005c`, `0x170076` and `0x170090` load `DATA` 1000-1002, and `0x1703f0` loads `DATA` 1003. `DATA 1003` is a 182,297-byte tokenised newspaper-text database (3,297 printable runs, e.g. `-A spokesperson for the *`); `DATA 0` holds error/message tables. 118 exact runs from `DATA 0` and 12 token words from `DATA 1003` also occur in the DOS executable, but no DOS file carries either table. Evidence: `work/ghidra/sc2k_68k.bin` at the cited addresses, bytes of `work/rsrc/app/DATA_*.bin`, `reports/shared_strings.tsv` | unknown |
+  | `ZERO` | none | Mac start-up data, not a DOS asset: 2,650 bytes, 84% zero bytes, loaded beside `DATA` 0 by the same `0x11010a`/`0x110118` loader. The type name and use fit an initialised/zero data segment. Evidence: `work/rsrc/app/ZERO_0.bin`, `work/ghidra/sc2k_68k.bin` | unknown |
+  | `SCDD` | none | 38-byte Pascal owner/copyright string `SimCity2000™ .05 - © 1993 Maxis Inc.`; application metadata. Evidence: `work/rsrc/app/SCDD_0_Owner resource.bin` | unknown |
+
+- City-file reference (2026-12-09). `DEMOCITY.SC2` is byte-identical to the Mac
+  archive's `Demo City` (both 67,436 bytes, SHA-256
+  `3701AFD5DAFF72C77C772F23C328DF8533B667E1D34A8223790B43A5AD4DA6A2`), so the
+  documented `.sc2` layout in the OpenCity2k/SC2k-docs specification
+  (`https://github.com/OpenCity2k/SC2k-docs/blob/master/sc2%20file%20spec.md`)
+  is the authoritative reference for the Mac city parser. The file is an IFF
+  `FORM` of `SCDH`: the length field is `0x00010764` (67,428 = file size - 8),
+  and the 20 top-level chunks start at `0xc` and end at EOF (`0x1076c`):
+
+  | chunk | offset | stored bytes | uncompressed |
+  | --- | ---: | ---: | ---: |
+  | `MISC` | `0xc` | 2,935 | 4,800 |
+  | `ALTM` | `0xb8b` | 32,768 | 32,768 |
+  | `XTER` | `0x8b93` | 8,854 | 16,384 |
+  | `XBLD` | `0xae31` | 5,166 | 16,384 |
+  | `XZON` | `0xc267` | 1,297 | 16,384 |
+  | `XUND` | `0xc780` | 1,062 | 16,384 |
+  | `XTXT` | `0xcbae` | 363 | 16,384 |
+  | `XLAB` | `0xcd21` | 5,990 | 6,400 |
+  | `XMIC` | `0xe48f` | 1,143 | 1,200 |
+  | `XTHG` | `0xe90e` | 428 | 480 |
+  | `XBIT` | `0xeac2` | 2,249 | 16,384 |
+  | `XTRF` | `0xf393` | 399 | 4,096 |
+  | `XPLT` | `0xf52a` | 610 | 4,096 |
+  | `XVAL` | `0xf794` | 517 | 4,096 |
+  | `XCRM` | `0xf9a1` | 215 | 4,096 |
+  | `XPLC` | `0xfa80` | 158 | 1,024 |
+  | `XFIR` | `0xfb26` | 136 | 1,024 |
+  | `XPOP` | `0xfbb6` | 155 | 1,024 |
+  | `XROG` | `0xfc59` | 154 | 1,024 |
+  | `XGRP` | `0xfcfb` | 2,665 | 3,328 |
+
+  The offsets and stored sizes are the compressed spans; `uncompressed` is after
+  RLE decoding. Every chunk except `ALTM` (and the absent optional `CNAM`) is
+  RLE-compressed: a first byte in 1-127 is a literal count, 129-255 repeats the
+  next byte `value - 127` times (0 and 128 do not occur). Decoding all 20 chunks
+  reproduces exactly the specification lengths above (for example `MISC`
+  `81 00 02 01 22` -> `00 00 01 22`), so a Mac parser must decode rather than
+  treat the stored spans as fixed-size arrays. `MISC` is at `0xc` and `XGRP` at
+  `0xfcfb`, exactly the DOS reader's accept-list order (`MISC` through `XGRP` in
+  the observation above), and `CNAM` is absent. The scenario-only `PICT`, `TMPL`,
+  `TEXT` and `SCEN` chunk names in the specification are unrelated to the Mac
+  resource types of the same names and do not occur in this city. Evidence:
+  `work/dos/DEMOCITY.SC2`, `work/extracted/SimCity 2000 Demo Folder/Demo City`,
+  `python tools/rsrc_survey.py city`, `reports/mac_extracted_manifest.tsv`,
+  `reports/dos_extracted_manifest.tsv`.
+- Optional resource conversion deferred (Task 14 Step 2). Nothing was downloaded
+  or installed, so the survey stays offline and reproducible. The plan's optional
+  step is to fetch a Windows build of resource_dasm from
+  `https://github.com/fuzziqersoftware/resource_dasm/releases` into
+  `tools/bin/` (git-ignored), convert `PICT`/`snd ` to PNG/WAV under `work/`, and
+  compare them with the DOS art and audio. That remains a deferred convenience,
+  not evidence used above.
 
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.
