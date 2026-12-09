@@ -6,9 +6,11 @@
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.lang.Register;
+import ghidra.program.model.listing.Function;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Seed68k extends GhidraScript {
@@ -18,6 +20,8 @@ public class Seed68k extends GhidraScript {
         long a5 = 0;
         long lo = Long.MAX_VALUE;
         long hi = Long.MIN_VALUE;
+        long slotLo = Long.MAX_VALUE;
+        long slotHi = Long.MIN_VALUE;
         for (String line : lines) {
             String[] field = line.split("\t");
             if (field[0].equals("a5")) {
@@ -25,11 +29,19 @@ public class Seed68k extends GhidraScript {
             } else if (field[0].equals("range")) {
                 lo = Math.min(lo, Long.decode(field[1]));
                 hi = Math.max(hi, Long.decode(field[2]));
+            } else if (field[0].equals("entry")) {
+                long slot = Long.decode(field[1]);
+                slotLo = Math.min(slotLo, slot);
+                slotHi = Math.max(slotHi, slot + 7);
             }
         }
+        // A post-script runs after the first analysis, so cover the whole image: targets
+        // that analysis resolved before A5 was known are re-examined with it in scope.
         Register register = currentProgram.getProgramContext().getRegister("A5");
-        currentProgram.getProgramContext().setValue(register, toAddr(lo), toAddr(hi), BigInteger.valueOf(a5));
+        currentProgram.getProgramContext().setValue(register, currentProgram.getMinAddress(),
+                currentProgram.getMaxAddress(), BigInteger.valueOf(a5));
 
+        int before = currentProgram.getFunctionManager().getFunctionCount();
         int created = 0;
         int unresolved = 0;
         for (String line : lines) {
@@ -41,6 +53,7 @@ public class Seed68k extends GhidraScript {
             disassemble(slot);
             Address jmp = toAddr(Long.decode(field[2]));
             disassemble(jmp);
+            currentProgram.getProgramContext().setValue(register, jmp, jmp, BigInteger.valueOf(a5));
             if (getFunctionAt(jmp) == null && createFunction(jmp, null) != null) {
                 created++;
             }
@@ -50,12 +63,32 @@ public class Seed68k extends GhidraScript {
             }
             Address target = toAddr(Long.decode(field[3]));
             disassemble(target);
+            currentProgram.getProgramContext().setValue(register, target, target, BigInteger.valueOf(a5));
             if (getFunctionAt(target) == null && createFunction(target, null) != null) {
                 created++;
             }
         }
         analyzeAll(currentProgram);
+
+        // The image encodes jump-table calls as absolute offsets (0x92..0x81a), so the
+        // first analysis made functions there; they are not code. Keep only the code
+        // range and the loaded jump-table slots.
+        List<Function> outside = new ArrayList<>();
+        for (Function function : currentProgram.getFunctionManager().getFunctions(true)) {
+            long entry = function.getEntryPoint().getOffset();
+            if ((entry < lo || entry > hi) && (entry < slotLo || entry > slotHi)) {
+                outside.add(function);
+            }
+        }
+        int removed = 0;
+        for (Function function : outside) {
+            if (currentProgram.getFunctionManager().removeFunction(function.getEntryPoint())) {
+                removed++;
+            }
+        }
         println("Seed68k: A5=" + Long.toHexString(a5) + " over " + Long.toHexString(lo) + ".." + Long.toHexString(hi)
-                + ", functions created: " + created + ", entries without a loaded segment: " + unresolved);
+                + ", functions before: " + before + ", created: " + created + ", removed: " + removed
+                + ", final: " + currentProgram.getFunctionManager().getFunctionCount()
+                + ", entries without a loaded segment: " + unresolved);
     }
 }

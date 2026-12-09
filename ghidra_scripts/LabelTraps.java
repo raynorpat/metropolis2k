@@ -44,7 +44,19 @@ public class LabelTraps extends GhidraScript {
             }
             long value = digits.group(1) != null ? Long.parseLong(digits.group(2), 16) : Long.parseLong(digits.group(2));
             long word = 0xA000 | value;
-            String name = traps.getOrDefault(String.format("0x%04X", canonical(word)), String.format("trap_%04X", word));
+            // Try the raw word first: the table keys OS traps by their flagged word
+            // (0xA11E NewPtr), so the canonical form can miss. Fall back to canonical,
+            // then to the flagged variant.
+            String name = traps.get(String.format("0x%04X", word));
+            if (name == null) {
+                name = traps.get(String.format("0x%04X", canonical(word)));
+            }
+            if (name == null) {
+                name = traps.get(String.format("0x%04X", word | 0x0800));
+            }
+            if (name == null) {
+                name = String.format("trap_%04X", word);
+            }
             names.put(word, name);
             setEOLComment(insn.getAddress(), name);
             // The decompiler emits pre-comments into the exported C, but not end-of-line comments.
