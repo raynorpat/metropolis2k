@@ -36,9 +36,11 @@ by `tools/systemless_run.py`, and `reports/runtime_segments.tsv` by
 `sc295dmo.zip` is the user's own copy of the SimCity 2000 for Windows 95
 interactive demo, kept outside the repository in
 `C:\Users\raynorpat\Downloads\`. The archive holds an InstallShield 3 installer
-(Win16 `SETUP.EXE`, payload `DATA.Z`). `unshield 0.2.0` extracts the payload into
-the git-ignored `work/win95/` directory with
-`unshield extract DATA.Z work/win95`. Extracted sizes match the design spec:
+(Win16 `SETUP.EXE`, payload `DATA.Z`). The installer members (including
+`DATA.Z`) are unpacked from `sc295dmo.zip` into `work/win95-installer/`, then
+`unshield 0.2.0` extracts the payload to the git-ignored `work/win95/` directory
+(47 files) with `unshield extract work/win95-installer/DATA.Z work/win95`.
+Extracted sizes match the design spec:
 
 | File | Size | Notes |
 |---|---|---|
