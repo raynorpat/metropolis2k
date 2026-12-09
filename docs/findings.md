@@ -811,7 +811,7 @@ CODE 4 (files) and 3 in CODE 6/12 (drawing).
 | `0012010a` | `UI_SetGameMenu` | `0x1202fa` `SetGameM` | `GetMenuHandle`/`EnableItem`/`DisableItem`/`DrawMenuBar`; called from menu handler and disaster start |
 | `00120cee` | `UI_HandleCursor` | `0x120db2` `HandleRe` | `GetMouse`/`LocalToGlobal`/`FindWindow` plus modifier keys and `UI_SetGameCursor` |
 | `00120f96` | `UI_WaitForPress` | `0x120ff8` `WaitForP` | `GetNextEvent`/`StillDown`/`FlushEvents` loop |
-| `00121000` | `UI_SetGameFont` | `0x12101e` `SetFont` | `GetFNum`/`TextFont`/`TextSize` |
+| `00121000` | `UI_SetFont` | `0x12101e` `SetFont` | `GetFNum`/`TextFont`/`TextSize` |
 | `00121026` | `UI_YesNoDialog` | `0x1211ee` `YesNoDia` | `NewCWindow` + `UI_DrawButton` + modal event loop |
 | `001211f6` | `UI_AboutDialog` | `0x1213b2` `AboutDia` | `GetPicture`/`DrawPicture` + `TENew`/`TESetText`/`DisposeWindow` |
 | `001216b6` | `UI_HelpDialog` | `0x121816` `HelpDial` | `NewCWindow`/`GetResource` + TextEdit + event loop |
@@ -823,16 +823,22 @@ CODE 4 (files) and 3 in CODE 6/12 (drawing).
 | `00132af6` | `Sim_MakeWater` | `0x132c4a` `MakeWate` | 128x128 water-level loop + tile counts |
 | `00132c52` | `Sim_RaiseSeaLevel` | `0x132c92` `RaiseSea` | increments sea level, calls `Sim_MakeWater` and redraw |
 | `00180afc` | `Sim_PutBuilding` | `0x180ce6` `PutBuild` | `Random` + building/occupancy bits + tile placement |
-| `001d4276` | `Tile_AddZone` | `0x1d440c` `AddZone` | deducts funds, fills rect with zone id, dirties tiles |
+| `001d4276` | `Tile_AddZone` | `0x1d440c` `AddZone` | checks funds `DAT_0000efd4` against cost `DAT_0000c1f6`, then fills the zone rect |
 | `001507b6` | `Tile_AddTree` | `0x150890` `AddTree` | `Random`/Shift + tree tile placement |
 | `00150cee` | `Tile_AddBuilding` | `0x150ecc` `AddBuild` | funds and size-table checks + building placement |
-| `00153ade` | `Tile_Demolish` | `0x154f88` `Demolish` | tile teardown, dirty rects and counter updates |
+| `00153ade` | `Tile_Demolish` | `0x154f88` `Demolish` | clears `DAT_0000ed68`/`f548`/`f54c` footprint words, including 2x2, and schedules dirty rects |
 | `00142f38` | `File_Init` | `0x142f6c` `initFile` | `NewPtr` 0x12c0 + file-system init |
-| `00142f94` | `File_LoadGame` | `0x142fea` `LoadGame` | calls `File_LoadCity`; failure shows HelpDialog and quits |
-| `00143a9a` | `File_ReadMiscInfo` | `0x144440` `MiscRead` | chunk reader 0x143744 with `0x4d49` (`MI`) + menu/status fields |
+| `00142f94` | `File_LoadGame` | `0x142fea` `LoadGame` | calls `File_LoadCity`; failure shows HelpDialog and quits; direct caller `0x13463c` via thunk `0x104a2` |
+| `00143a9a` | `File_ReadMiscInfo` | `0x144440` `MiscRead` | chunk reader `0x143744` with `0x4D495343` (`MISC`); decompiler displays truncated `0x4d49` |
 | `00162ac2` | `UI_FrameRect` | `0x162b08` `GFrameRe` | `UI_DrawBevelBar` + `InsetRect` + bevel helper |
 | `00162f22` | `Sim_NewThing` | `0x16300c` `NewThing` | free-slot scan + thing record + dirty tile |
 | `001c0004` | `UI_DrawHouses` | `0x1c00f2` `DrawHous` | `FillRect` + zoom-dependent draw routines |
+
+Batch-3 apply result: `ApplyLedger` reported `applied=50 missing=0`;
+`ExportDecomp` exported 873 functions with 16 failures. Ghidra thunk aliases
+mean a ledger name can appear on both the function and its jump-table thunk in
+`index.tsv` (for example `0001036a` and `00162a94`); that is an alias, not a
+name collision.
 
 Rejections and deferrals:
 - `SaveDial` at `0x1216ae` maps to `0x1216a6`, whose body is an empty `return;`;
@@ -843,10 +849,12 @@ Rejections and deferrals:
   calls an unnamed thunk; no sound/MIDI trap appears.
 - `GDrawSin` at `0x162e04` (function `0x162d10`) is a bevel variant already
   deprioritised in the batch-2 worklist; it remains unnamed.
-- `StartHur` at `0x121e0a` was not named: the code at `0x121bca` dispatches to
-  the riot, fire and mass-disaster starters by `DAT_0000d444`, so the slot text
-  is not a pure hurricane starter. A later pass can name it `Sim_StartDisaster`
-  once the disaster codes are mapped.
+- `StartHur` at `0x121e0a` is the hurricane sweep at `0x121bca`, not the
+  dispatcher: it runs four-direction 128x128 map sweeps and calls `0x123f42`
+  (which calls `Tile_Demolish`) and thunk `0x151274`. The dispatcher is
+  `0x121936` (slot `Emergenc`), which reads `DAT_0000d444`/`DAT_0000fe12` and
+  calls `0x122778`, `0x1224ae` and `0x122222` by disaster code. Batch 4 names
+  the two functions; the earlier rationale was wrong.
 - Duplicate texts (`renderSh`, `StartFir`, `AverageU`, `CalcTile`, the `Add*`
   families, etc.) were excluded as the worklist requires; they need per-instance
   code evidence.
@@ -856,6 +864,54 @@ constructors plus `UI_FrameRect`; the edit layer has `Tile_AddZone`,
 `Tile_AddTree`, `Tile_AddBuilding` and `Tile_Demolish`; the file layer has
 `File_Init`, `File_LoadCity`/`File_LoadGame` and `File_ReadMiscInfo`; and the
 two empty save functions confirm the demo cannot write a city.
+
+### Batch 4: gap targets and twenty-five more names
+
+The ledger is now 75 rows (73 confirmed, 2 hypothesis). Batch 4 added 25 names,
+all confirmed, starting with the review's gap targets and then filling the
+under-covered simulation, tile, file and drawing modules.
+
+| address | name | slot | evidence |
+|---|---|---|---|
+| `00121936` | `Sim_StartDisaster` | `0x121ba2` `Emergenc` | reads `DAT_0000d444`/`DAT_0000fe12` and calls `0x122778`/`0x1224ae`/`0x122222` by disaster code. |
+| `00121bca` | `Sim_StartHurricane` | `0x121e0a` `StartHur` | four 128x128 sweeps call `Sim_DamageTile` `0x123f42` and thunk `0x151274`; created by `ApplyLedger` from an inferred prologue. |
+| `00143744` | `File_ReadChunk` | `0x1438c0` `CompGame` | shared chunk reader called by `File_LoadCity` and `File_ReadMiscInfo` with `0x4D495343` (`MISC`); decompilation still fails (380 bytes). |
+| `00123f42` | `Sim_DamageTile` | `0x123fde` `Disaster` | reads the tile/building id, calls `Tile_Demolish`, and records the strongest hit in `DAT_00009f14`/`DAT_0000a066`. |
+| `00132c9a` | `Sim_LowerSeaLevel` | `0x132cda` `LowerSea` | decrements `DAT_0000fdfc`, calls `Sim_MakeWater` and redraws. |
+| `0013463c` | `UI_LoadGameDialog` | `0x1347c4` `StartDia` | `NewCWindow` + four `UI_DrawButton`; button 0 calls `File_LoadGame`, button 3 calls `0x1347cc`, other branch `0x1347dc`. |
+| `00144c74` | `File_BootUpGame` | `0x144cb2` `BootUpGa` | calls `File_LoadCity`; failure shows HelpDialog and quits. |
+| `00132ce2` | `Sim_MakeStream` | `0x132e4a` `MakeStre` | random-walk water path, `Random` + `0x132e52`. |
+| `00133a3a` | `Sim_SmoothTerrain` | `0x133b32` `SmoothTe` | two 128x128 passes averaging each tile with four neighbours. |
+| `00133b3a` | `Sim_MakeCoast` | `0x133c04` `MakeCoas` | random water line across the map via `0x1d6798`. |
+| `00133c0c` | `Sim_MakeRiver` | `0x133d0e` `MakeRive` | random-walk three-tile channel down the map. |
+| `00180e52` | `Sim_GrowBuilding` | `0x181438` `GrowBuil` | calls `Sim_PutBuilding` with growth/abandoned variants. |
+| `00181440` | `Sim_AbandonBuilding` | `0x181616` `AbandonB` | chooses abandoned variants and calls `Sim_PutBuilding` for 1x1/2x2/large footprints. |
+| `00150898` | `Tile_AddTrees` | `0x1509e6` `AddTrees` | 20 random tree placements with bounds/occupancy checks. |
+| `00150f06` | `Tile_MakeBuilding` | `0x15126c` `MakeBuil` | footprint validation, tile placement and invalid-placement dialog. |
+| `001519ba` | `Tile_PlaceTile` | `0x151c0c` `PlaceTil` | maintains the per-type tile counters in `DAT_0000f0a6`. |
+| `0015500a` | `Tile_FindCorners` | `0x155262` `FindCorn` | aligns a footprint origin against the corner words in `f544`/`f548`/`f54c`. |
+| `001d0912` | `Tile_AddBridge` | `0x1d0ed6` `AddBridg` | bridge-band checks and placement; shared by the AddRoadB/AddRailB/AddWireB wrappers. |
+| `001d5f84` | `Tile_AddTunnel` | `0x1d6330` `AddTunne` | terrain/structure checks, then tile placement and dirtying. |
+| `001630c4` | `Sim_UpdateThings` | `0x163286` `SimThing` | loops the thing table and dispatches to the per-type updaters. |
+| `001632b0` | `Sim_DrawThing` | `0x1635b2` `DrawThin` | switches on thing type and calls the sprite renderers. |
+| `00163dac` | `Sim_DirtyThing` | `0x164090` `DirtyThi` | projects the thing rectangle and unions it into the dirty region. |
+| `001c0e7c` | `UI_DrawUnderground` | `0x1c13a2` `DrawUnde` | underground-layer tile projections and sprite helpers. |
+| `001c3694` | `UI_ZoomMap` | `0x1c376a` `ZoomMap` | toggles the zoom flag, resizes/repositions the map window. |
+| `001c3772` | `UI_ShowSmallMap` | `0x1c37fe` `ShowSmal` | moves, sizes and shows the small-map window. |
+
+Batch-4 apply result: `ApplyLedger` reported `applied=75 missing=0`;
+`ExportDecomp` exported **874** functions with 16 failures. The export count is
+one higher than batch 3 because `0x121bca` was an unlisted function created by
+the ledger; `0x143744` remains a decompiler failure. Ledger names are unique
+and none starts with `FUN_`, `thunk_FUN_`, `LAB_` or `DAT_`. The thunk-alias
+note from batch 3 still applies: a name can appear on both the function and its
+jump-table thunk in `index.tsv`; that is not a collision.
+
+Module gaps after batch 4: the event/disaster path, terrain generation,
+tile-editing, bridge/tunnel placement, thing update/draw and the map zoom layer
+are now mapped. Remaining gaps are the second `CompGame` function at
+`0x1438c8`, the AddRoadB/AddRailB/AddWireB wrappers, the sound layer, and the
+still-empty save paths.
 
 ## Inferences
 - The epilogue name slot is a whole-binary convention, not only CODE 4. The
