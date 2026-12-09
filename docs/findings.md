@@ -619,6 +619,33 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   calls from 13 PCs, and `QDExtensions` 224 sites but 110 calls from 70 PCs.
   Most call sites in the drawing and utility code belong to screens the demo did
   not reach.
+- Runtime addresses are not flat-image addresses. `work/ghidra/sc2k_68k.bin` is a
+  synthetic dump (`0x100000 + n*0x10000`, A5 at `0x10000`), not a memory map, and
+  each Systemless run loads the CODE segments at different bases. Recover a base
+  by matching `(trap word, PC-2)` against static `(word, segment offset)`; the
+  offsets include the 4-byte CODE header, so a Ghidra address is
+  `0x100000 + id*0x10000 + offset`. `tools/systemless_segments.py` performs the
+  recovery and writes `reports/runtime_segments.tsv`. For this run the seven hot
+  segments are CODE 15 `0x208398`, CODE 2 `0x20BBF4`, CODE 9 `0x214D98`, CODE 6
+  `0x2E349C`, CODE 1 `0x49E1C0`, CODE 7 `0x5EB98C` and CODE 12 `0x2183F0`; they
+  explain 17,038 of 17,220 dispatches; every dispatch whose PC falls in these
+  seven ranges is accounted for, so the review's 17,039 appears to be a
+  one-dispatch counting difference. The remaining 182 are outside the ranges:
+  system trap stubs (`$31xxxx`), the segment loader (`$45xxxx`), and code in
+  segments not mapped here (`$57xxxx`, `$5E6xxxx`). A fresh run may use different
+  bases; recover them again rather than reusing these numbers.
+- Runtime segment priorities (`reports/runtime_segments.tsv`). Start with CODE 2,
+  the event loop: TickCount (2,897), SystemTask (2,896) and GetNextEvent (2,895)
+  dominate its 8,753 dispatches. Then take CODE 6, title-screen/window drawing:
+  TickCount (5,850), RGBForeColor (184) and MoveTo (149) in 6,823 dispatches.
+  CODE 9 is the allocator (SetZone 526, GetZone 264; 846 dispatches) and CODE 15 a
+  startup/drawing utility (QDExtensions 60, MoveTo 43, NewPtr 38; 391 dispatches).
+  CODE 1 is resource loading (65), CODE 7 is Random-driven utility (140, of which
+  131 are Random), and CODE 12 is window/menu bookkeeping (20). `cold_traps` is
+  per segment: a word can be cold in one segment and hot in another (for example
+  `Random` in CODE 2 versus CODE 7). Deprioritise FP68K (240 sites, mostly in
+  CODE 8 and CODE 12, with 26 in CODE 7), TextEdit, menu and control paths until
+  a screen that exercises them is reached.
 
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.
@@ -628,11 +655,17 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   (traps, constants, call relationships) agrees.
 
 ## Unknowns
-- Runtime trap `$A807 SndNewChannel` (1 dispatch, guest PC `$0031B67C`) is in
-  neither `reports/trap_census.tsv` (Ghidra) nor
-  `reports/trap_census_capstone.txt` (223 words / 2,845 sites). The sound path at
-  that PC is a code region both scanners failed to decode as code; inspect it in
-  Task 16 before relying on the disassembly around the Sound Manager calls.
+- Runtime trap `$A807 SndNewChannel` (1 dispatch, guest PC `$0031B67C`) is absent
+  from every extracted resource: a byte search of all 448 files finds `A8 07`
+  only inside a 4-byte operand in the MIDI driver
+  (`MDRV_11_MIDI Synth 3.26 7_15_93.bin`), never as an instruction. It is also
+  absent from both static censuses. Its PC lies in the runtime trap-stub/patch
+  region `0x31B53C`-`0x31F086` (23 distinct PCs, 121 dispatches); the best-fitting
+  CODE segment explains only 2 of those 23, and the region holds single two-byte
+  A-line instructions (`A04A`, `A064`, `A029`, `A055`, `A746`, `A800`, `A807`),
+  i.e. emulator trap-table machinery, not compiled code. Do not inspect "the
+  disassembly around the Sound Manager calls" at this address. The static sound
+  entry to study is `SoundDispatch` (`0xA800`, seven sites, four executed).
 - Runtime trap `$A9F0 LoadSeg` (9 dispatches, PCs `$0045602A`-`$004567D2`) is
   also absent from both censuses, but by construction: the vendored scanner
   consumes `3F3C <seg> A9F0` jump-table entries as load stubs

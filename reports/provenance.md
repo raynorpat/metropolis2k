@@ -18,7 +18,9 @@ bytes, SHA-256 `4C27CADDAC30D79F62B934D6ABAB000D7ED726E3E60133D3E20699392B894037
 downloaded from
 `https://github.com/benletchford/systemless/releases/download/v0.131.0/systemless-x86_64-pc-windows-msvc-v0.131.0.zip`
 and matching the release's `.sha256` sidecar. Extracted with `7z`; the unpacked
-`systemless.exe` is 33,181,184 bytes.
+`systemless.exe` is 33,181,184 bytes. `reports/systemless_run.txt` is generated
+by `tools/systemless_run.py`, and `reports/runtime_segments.tsv` by
+`tools/systemless_segments.py`.
 
 ## Vendored sources
 
