@@ -56,28 +56,86 @@ report or address it came from.
   `(routine_off, $3F3C, segment, $A9F0)`. Evidence: `work/rsrc/app/CODE_0.bin`
   (2,064 bytes, header `00 00 08 20 00 00 70 6e 00 00 08 00 00 00 00 20`),
   `reports/segments.json`, `reports/segments.tsv`.
+- Loaded jump-table slots are 8 bytes: `[segment:2][4E F9:2][target:4]`. Callers
+  that jump through the table (`JSR $42(A5)`) land on the `4E F9` at slot+2,
+  while code that only wants the target address (`MOVEA.L $6C(A5),A0`) reads the
+  long at slot+4. The image writes exactly that form: entry 4 at slot `0x10040`
+  is `00 01 4E F9 00 11 02 D8`, `0x10042` is `4E F9`, and entry 9's target
+  `0x110496` is the long at `0x1006C`. All 256 slots conform. Evidence:
+  `reports/segments.json` (`slot_addr`, `jmp_addr`, `loaded`),
+  `reports/segments.tsv`, byte checks on `work/ghidra/sc2k_68k.bin`.
+- `CurrentA5`. The app loads A5 from the low-memory global `CurrentA5` at
+  `0x904`, so the image stores `0x00010000` there. Globals below A5
+  (`0x8F92..0xFFFF`) remain zero BSS placeholders (the app's initialised copy is
+  not in CODE 0), and the jump table starts at `A5+0x20` and runs `0x800` bytes.
+  Evidence: `reports/segments.json` (`current_a5_addr`), bytes at `0x904` in
+  `work/ghidra/sc2k_68k.bin`.
 - Routine offset bias is +4. A jump-table `routine_off` is relative to the
   segment's code start, 4 bytes past the resource base (the segment header), not
   to the resource base itself. Evidence: CODE 1 entry 0 has `routine_off 0x0c`;
   at resource offset `0x0c` the bytes are `00 00 01 5a` (not an instruction
   boundary), while at `0x0c + 4 = 0x10` they are `42 78 0a 4a` (`CLR.W $0A4A`),
-  a real routine start. Census over all 256 entries: bias 4 yields 235 `4E56`
-  LINK plus 1 `48E7` MOVEM prologue starts (236/256, 92%); bias 0 yields 1
-  `60xx` BRA and 255 non-prologues. The 20 remaining bias-4 entries start with
-  other valid code, mostly leaf routines such as `20 2F 00 04`
-  (`MOVE.L 4(A7),D0`) or `42 78 ...` (`CLR.W ...`), not random data. The first
-  12 entries are mostly leaf routines (only 2 of 12 start with LINK), so the
-  whole-census count, not the first-twelve sample, is the evidence. A direct
-  boundary check agrees: entry 1 targets CODE 1 + `0x290` + 4 = `0x294`, which sits
-  immediately after an `4E 75` RTS at `0x292`, while bias 0 would land on
-  `20 80 4E 75` (`MOVE.L D0,(A0); RTS`) mid-routine. Evidence:
+  a real routine start; entry 1 lands at `0x294`, immediately after the `4E 75`
+  RTS at `0x292`. Census over all 256 entries: 235 `4E56` LINK plus 1 `48E7`
+  MOVEM prologue starts (236/256, 92%); bias 0 yields 1 `60xx` BRA and 255
+  non-prologues. The plan's `entries[:12]` sample contains two LINK starts; the
+  first thirteen entries (0-12) contain three, and the corrected count below
+  covers all 256. The 20 non-prologue targets are enumerated below; they are
+  leaf or hand-written routines, not random data. An independent cross-check
+  finds 23/256 targets immediately preceded by an `4E 75` RTS; that is a general
+  sanity signal over every entry, not a spot-check of one target. Evidence:
   `reports/segments.json` targets read from `work/ghidra/sc2k_68k.bin`.
+
+The 20 targets that do not begin with `4E56` or `48E7`:
+
+| entry | CODE | routine_off | target | first bytes |
+| ---: | ---: | ---: | ---: | --- |
+| 0 | 1 | 0x000c | 0x110010 | `42 78 0a 4a` |
+| 1 | 1 | 0x0290 | 0x110294 | `20 5f 32 18` |
+| 2 | 1 | 0x02a4 | 0x1102a8 | `20 5f 32 18` |
+| 3 | 1 | 0x02b8 | 0x1102bc | `20 5f 32 18` |
+| 4 | 1 | 0x02d4 | 0x1102d8 | `20 2f 00 04` |
+| 5 | 1 | 0x030a | 0x11030e | `20 2f 00 04` |
+| 6 | 1 | 0x032a | 0x11032e | `20 2f 00 04` |
+| 7 | 1 | 0x034c | 0x110350 | `20 2f 00 04` |
+| 8 | 1 | 0x036c | 0x110370 | `20 2f 00 04` |
+| 9 | 1 | 0x0492 | 0x110496 | `22 6d 00 68` |
+| 26 | 9 | 0x0000 | 0x190004 | `4a 78 02 8e` |
+| 27 | 9 | 0x0378 | 0x19037c | `22 5f 20 5f` |
+| 28 | 9 | 0x0386 | 0x19038a | `22 5f 20 5f` |
+| 29 | 9 | 0x0394 | 0x190398 | `22 5f 20 5f` |
+| 32 | 9 | 0x03f8 | 0x1903fc | `51 c1 60 02` |
+| 33 | 9 | 0x03fc | 0x190400 | `50 c1 4e 56` |
+| 36 | 9 | 0x04c4 | 0x1904c8 | `20 6f 00 04` |
+| 37 | 9 | 0x04f0 | 0x1904f4 | `20 6f 00 04` |
+| 222 | 13 | 0x680e | 0x1d6812 | `70 00 30 39` |
+| 223 | 13 | 0x68d6 | 0x1d68da | `70 00 30 39` |
+
 - Flat image. 13 CODE segments (IDs 1-9 and 12-15, not the contiguous 0-13
-  range) are placed at `0x100000 + id * 0x10000`; each jump-table stub is
-  rewritten as `4E F9 <target>` (`JMP` absolute long) at A5+offset; the image is
-  `0x1f1c88` bytes and holds 963 ASCII runs of 6 or more characters. All 256
-  jump-table entries resolve to an existing segment (zero `no such segment`).
-  Evidence: builder summary and `reports/segments.json`.
+  range) are placed at `0x100000 + id * 0x10000`; the image is `0x1f1c88` bytes.
+  It holds 963 ASCII runs of 6 or more characters (`reports/strings.json`, with
+  `length` per entry) and 6 four-character token hits (`reports/tokens.json`).
+  All 256 loaded slots hold `[segment][4E F9][target]` and every target resolves
+  to an existing segment. Evidence: builder summary and `reports/segments.json`.
+- Strings versus tokens. Four-character chunk IDs are below `MIN_STRING = 6`, so
+  `reports/strings.json` cannot see them. `reports/tokens.json` records every
+  occurrence of `FORM SCDH CNAM XTER ALTM PICT TMPL SCEN` with address, segment,
+  offset and the up-to-4 bytes before the token, which separates a string
+  pointer from an instruction immediate. Only 6 hits exist, all in CODE 4 and
+  all immediates; `CNAM`, `PICT`, `TMPL` and `SCEN` do not occur in the CODE
+  segments at all:
+
+| token | address | context | reading |
+| --- | ---: | --- | --- |
+| `ALTM` | 0x143058 | `f1 48 2f 3c` | `MOVE.L #ALTM,-(SP)` |
+| `XTER` | 0x14307c | `f7 48 2f 3c` | `MOVE.L #XTER,-(SP)` |
+| `FORM` | 0x1435aa | `ff fc 2d 7c` | `MOVE.L #FORM,-(SP)` |
+| `SCDH` | 0x143602 | `ff fc 2d 7c` | `MOVE.L #SCDH,-(SP)` |
+| `FORM` | 0x1436b2 | `00 88 0c ae` | `CMPI.L #FORM,(A6)` |
+| `SCDH` | 0x14371c | `60 1c 0c ae` | `CMPI.L #SCDH,(A6)` |
+
+The `FORM` at `0x1435aa` is the instruction immediate `2D 7C` + `FORM`, not a
+string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
 
 ## Inferences
 
