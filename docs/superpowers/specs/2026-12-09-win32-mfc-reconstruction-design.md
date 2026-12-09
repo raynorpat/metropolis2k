@@ -16,12 +16,12 @@ Reconstruct the SimCity 2000 for Windows 95 interactive demo as readable, builda
 | Extractor | `unshield` 0.2.0 (Rust crate), `unshield extract DATA.Z <dir>` |
 | Game executable | `simdemo.exe`, 1,203,712 bytes, SHA-256 `4AA2E3A2C11CEA2CEB0A2475042623BDCDDBBC631D4FC874BF51FADB4FD58FF0` |
 | Format | PE32, i386, GUI, image base `0x400000`, linker 2.55 |
-| Framework | Static MFC (`CSimcityDoc`, `CSimcityView`, `Afx*` RTTI, `SIMVW.CPP` strings) |
+| Framework | Static MFC 3.x (`CSimcityDoc`, `CSimcityView`, `Afx*` `CRuntimeClass` metadata, `SIMVW.CPP` strings) |
 | Imports | `KERNEL32`, `USER32`, `GDI32`, `WINMM`, `COMCTL32`, `comdlg32`, `ADVAPI32`, `SHELL32`, `WINSPOOL` |
-| Extra binary | `D2HTOOLS.DLL`, Win16 NE helper; not needed for M0 |
+| Extra binary | `D2HTOOLS.DLL`, Win16 NE Doc-To-Help WinHelp extension (for `.HLP` files; not imported by `simdemo.exe` and not needed) |
 | Data files | `LARGE.DAT` 681,180; `SMALLMED.DAT` 246,572; `SPECIAL.DAT` 50,376; `TEXT_USA.DAT` 42,974; `TEXT_USA.IDX` 1,352; `DEMOCITY.SC2` 67,514; BMP/MID/WAV assets |
 
-`DEMOCITY.SC2` in this build is 67,514 bytes and starts with a `CNAM` chunk; the Mac/DOS demo city is 67,436 bytes without `CNAM`, so the Win32 loader must follow the Win95 `.sc2` layout rather than assume the Mac copy.
+`DEMOCITY.SC2` in this build is 67,514 bytes and starts with a `CNAM` chunk; the Mac/DOS demo city is 67,436 bytes without `CNAM`, so the Win32 loader must accept optional `CNAM` and be validated against the Win95 `.sc2` file rather than assume the Mac/DOS copy. Record `sc295dmo.zip`, `simdemo.exe`, and `unshield` 0.2.0 in `reports/provenance.md`.
 
 ## Milestones
 
@@ -39,19 +39,19 @@ Full parity is the program goal; each milestone gets its own implementation plan
 
 In scope:
 
-- CMake project generating a Visual Studio solution for **Win32 x86** with **static MFC** (`/MT`), matching the original's static linkage and 32-bit target.
-- MFC SDI application: `CSimcityApp`, `CMainFrame`, `CSimcityDoc`, `CSimcityView`, with message maps and startup matching the original's window/menu creation.
-- Resource extraction from `simdemo.exe` `.rsrc` into a project `.rc` preserving menu, dialog, string-table, icon, cursor, bitmap and accelerator IDs. The custom resource type 240 is preserved as-is.
-- Data loaders:
-  - `CityFile`: `FORM`/`SCDH` container, `CNAM`/`MISC` and chunk iteration with the documented RLE scheme; exposes a city model with map dimensions and tile arrays.
-  - `SpriteBank`: `LARGE.DAT`, `SMALLMED.DAT`, `SPECIAL.DAT`; sprite index plus pixel data and palette (`PAL_MSTR.BMP`).
+- CMake project generating a Visual Studio solution for **Win32 x86** with **static MFC** (`CMAKE_MFC_FLAG=1`, `/MT` Release / `/MTd` Debug) and **MBCS (`_MBCS`)** character set, matching the original's static linkage, 32-bit target, and Win95 ANSI string model.
+- MFC document/view shell: `CSimcityApp`, `CMainFrame`, `CSimcityDoc`, `CSimcityView`, with message maps and startup matching the original's window/menu creation (confirm SDI `CFrameWnd` vs MDI `CMDIFrameWnd` from `simdemo.exe` `CRuntimeClass` metadata).
+- Resource extraction pipeline: a build/configure-time tool extracts menu, dialog, string-table, icon, cursor, bitmap, accelerator, and custom type-240 resources from the caller-supplied `simdemo.exe` `.rsrc` into a git-ignored generated directory, preserving original IDs. Only the extractor script and clean-room `resource.h` IDs are committed—never extracted copyrighted art or strings.
+- Data loaders (pure C++, no MFC dependency):
+  - `CityFile`: big-endian `FORM`/`SCDH` container, optional raw `CNAM` (32 B), raw `ALTM` (32,768 B, 128×128 `uint16_t`), and RLE-decoded chunks (`MISC`, `XTER`, `XBLD`, `XZON`, `XBIT`, etc.); exposes a validated city model with map dimensions and tile arrays.
+  - `SpriteBank`: Win95 self-contained `LARGE.DAT`, `SMALLMED.DAT`, `SPECIAL.DAT` (embedded index + encoded 8-bit sprites, format verified against `simdemo.exe`) and 256-color palette (`PAL_MSTR.BMP`).
   - `TextBank`: `TEXT_USA.DAT`/`TEXT_USA.IDX` lookup by id.
-- Rendering: GDI DIB sections, 8-bit palettized blit, terrain and building tile drawing for the loaded city, view scrolling and zoom state sufficient to display the demo map.
-- Basic input and menus: mouse/keyboard plumbing, File/Quit path, window sizing and repaint.
-- Error handling: missing or corrupt data files produce a clear message box and a clean exit; no silent partial loads.
-- Tests: unit tests for the city container, RLE decode, sprite index, text lookup; a build smoke test; a launch smoke test that loads `DEMOCITY.SC2` and renders at least one frame.
+- Rendering (Win32 GDI, no MFC dependency): top-down 8-bit palettized `CreateDIBSection` + `BitBlt`, isometric back-to-front painter's-order terrain (`ALTM`/`XTER`) and building (`XBLD`) tile drawing for the loaded city, plus viewport scrolling/panning and zoom sufficient to display the demo map.
+- Basic input and menus: mouse/keyboard plumbing, startup load of `DEMOCITY.SC2`, `File -> Exit` (Quit) path, window sizing and repaint.
+- Error handling: `data/` loaders return structured error results; the MFC shell surfaces missing or corrupt data files in a clear message box and exits cleanly, with no silent partial loads.
+- Tests: headless plain-C++ unit and golden tests for the city container, RLE decode, sprite index/decode, text lookup, and offscreen DIB frame render; a build smoke test; and a launch smoke test for `simcity2000.exe`.
 
-Out of scope for M0: simulation tick, tools, budget/disaster dialogs, newspaper, audio, scenario logic, and the Win16 `D2HTOOLS.DLL` path.
+Out of scope for M0: simulation tick, tools, budget/disaster dialogs, newspaper, audio, scenario logic, map rotation, underground view, palette animation, data overlays, `File -> Save`, and the Win16 `D2HTOOLS.DLL` WinHelp extension.
 
 ## Architecture
 
@@ -64,32 +64,33 @@ simcity2000/
   ui/         Menu and command handlers, status bar
   sim/        City model types shared by M0 and M1
   tests/      loader and format tests
-  resources/  extracted .rc and icons/bitmaps
+  resources/  clean-room resource.h and extractor script; generated .rc and icons/bitmaps live in build/ (git-ignored)
   data_files/ original demo data copied at build time (git-ignored)
 ```
 
-Each unit has one responsibility and a narrow interface: `CityFile` returns a validated city model, `SpriteBank` returns indexed sprites, `MapRenderer` draws a model through a DIB, and the MFC view owns the window and input. `sim/` holds plain data structures so M0 and M1 share one city model.
+Each unit has one responsibility and a narrow interface: `CityFile` returns a validated city model (or structured error), `SpriteBank` returns indexed sprites, `MapRenderer` draws a model through a Win32 GDI DIB, and the MFC view owns the window, message boxes, and input. `sim/`, `data/`, and `render/` stay free of MFC dependencies so M0 and M1 share one city model and tests run headless without MFC UI initialization.
 
 ## Data flow
 
-1. `CSimcityApp::InitInstance` creates the main frame, document template and view.
-2. The document opens `DEMOCITY.SC2` through `CityFile`, which validates `FORM`/`SCDH`, reads `CNAM`, then iterates chunks and decodes the RLE spans into tile arrays.
-3. The view asks `SpriteBank` for the tile sprites and `MapRenderer` draws them into a DIB using the palette, then blits to the window.
-4. Menu commands route through the frame to document/view methods; M0 implements open/quit and repaint.
+1. `CSimcityApp::InitInstance` creates the main frame, document template and view, and triggers loading `DEMOCITY.SC2`.
+2. The document opens `DEMOCITY.SC2` through `CityFile`, which validates big-endian `FORM`/`SCDH`, reads optional raw `CNAM`, then iterates chunks (raw `ALTM` and RLE-decoded tile/state chunks) into the city model.
+3. The view asks `SpriteBank` for the tile sprites and `MapRenderer` draws them in isometric back-to-front order into a top-down 8-bit DIB using `PAL_MSTR.BMP`, then blits to the window with `BitBlt`.
+4. Menu commands route through the frame to document/view methods; M0 implements startup load, repaint, and `File -> Exit` (Quit).
 
 ## Build
 
-- CMake 3.25+, Visual Studio 18 generator, `-A Win32`.
-- MFC static libraries from the installed ATL/MFC component; `UseOfMfc=Static`.
-- Output `simcity2000.exe` in `build/bin`, with `data_files/` beside it.
-- Game data is never committed; a CMake step copies the extracted demo files from a caller-supplied directory.
+- CMake 3.25+, Visual Studio generator (e.g. `-G "Visual Studio 18 2026"`), `-A Win32`.
+- Prerequisite: Visual Studio "C++ MFC for latest build tools (x86 & x64)" component installed.
+- Static MFC via `set(CMAKE_MFC_FLAG 1)`, `CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"`, and MBCS (`_MBCS`, `CharacterSet=MultiByte`).
+- Output `simcity2000.exe` in `build/bin/<Config>/`, with a post-build step copying `data_files/` to `$<TARGET_FILE_DIR:simcity2000>/data_files` (so both Debug and Release runs find assets).
+- Game data and extracted `.rsrc` assets are never committed; a CMake configure/build step takes a caller-supplied directory (`-DSC2K_DEMO_DIR=<dir>`) to extract resources from `simdemo.exe` into `build/generated_rsrc/` and copy demo data files. Update `.gitignore` for `sc295dmo.zip`, `build/`, and `simcity2000/data_files/`.
 
 ## Reconstruction workflow
 
-The binary is the specification. M0 starts a Ghidra PE project for `simdemo.exe` and applies the same discipline as the Mac track:
+The binary is the specification. M0 starts a Ghidra PE project for `simdemo.exe` under git-ignored `work/ghidra/` and applies the same discipline as the Mac track:
 
-- import the PE, let RTTI analysis recover `CSimcity*`/`Afx*` class relationships, and record class and function boundaries in `reports/win32_functions.tsv`;
-- name a function only when a second signal agrees (RTTI/class membership, imports, resource IDs, string references, call relationships);
+- import the PE32 i386 binary, recover `CSimcity*`/`Afx*` class hierarchies and message routing from MFC 3.x `CRuntimeClass` structs (`m_lpszClassName`, `m_pBaseClass`, `GetRuntimeClass`) and `AFX_MSGMAP` tables (linker 2.55 / VC++ 2.x predates MSVC C++ RTTI), and record class and function boundaries in `reports/win32_functions.tsv`;
+- name a function only when a second signal agrees (`CRuntimeClass`/class membership, message map entries, imports, resource IDs, string references, call relationships);
 - port one function at a time into the matching C++ class, with a test for data-format code and a compile check for UI code;
 - keep a ledger row per function with evidence, status and the C++ symbol it maps to.
 
@@ -97,13 +98,14 @@ Functions that cannot be attributed stay out of M0 rather than being guessed.
 
 ## Testing
 
-- A plain C++ test executable with no third-party dependency, run through CTest, covering `CityFile` chunk parsing, RLE edge cases, sprite index bounds, and text lookup.
-- Golden tests using `DEMOCITY.SC2` and the three sprite banks: expected chunk count, city dimensions, first tile values, first sprite dimensions.
-- A headless launch test that constructs the document, loads the city, and renders one frame to an offscreen DIB.
-- Manual side-by-side check against the original `simdemo.exe` for the M0 screens.
+- A plain C++ test executable (no third-party dependency, no MFC UI dependency), run through CTest, covering `CityFile` chunk parsing (with and without `CNAM`), RLE edge cases, sprite index/decode bounds, and text lookup.
+- Golden tests using `DEMOCITY.SC2`, `TEXT_USA.DAT`/`TEXT_USA.IDX`, `PAL_MSTR.BMP`, and the three sprite banks: expected chunk count, city dimensions, first tile values, first sprite dimensions, and sample text IDs.
+- A headless render test in the plain C++ suite that loads `DEMOCITY.SC2` via `CityFile` and renders one frame through `MapRenderer` into an offscreen 8-bit `Dib`, verifying non-empty output.
+- A launch smoke test for `simcity2000.exe` (bounded launch/exit or `--smoke-test` path) verifying MFC startup and `DEMOCITY.SC2` load, plus a manual side-by-side check against the original `simdemo.exe` for the M0 screens.
 
 ## Error handling
 
+- `data/` loaders return structured error codes and messages (never call `AfxMessageBox` directly, so headless tests never block on modal dialogs); the MFC `app/` layer displays the message box and exits cleanly.
 - Missing data file: message box naming the file, then exit.
 - Invalid container or chunk: message box with the chunk id and offset, then exit.
 - Truncated sprite or text file: fail the load rather than render partial data.
@@ -111,16 +113,16 @@ Functions that cannot be attributed stay out of M0 rather than being guessed.
 
 ## Risks
 
-- Static MFC code inflates the binary; class recovery relies on RTTI strings and the `CSimcity*`/`Afx*` names. Functions that cannot be attributed stay out of M0.
-- The Win95 `.sc2` variant differs from the Mac/DOS demo city (`CNAM`, different size); the loader must be validated against this file, not the Mac one.
-- The original `D2HTOOLS.DLL` is Win16; if M0 rendering depends on it, that path needs separate treatment. M0 targets GDI only.
+- Static MFC 3.x code inflates the binary, and VC++ 2.x predates standard C++ RTTI; class recovery must trace MFC `CRuntimeClass` and `AFX_MSGMAP` tables rather than relying on Ghidra's C++ RTTI analyzer alone. Functions that cannot be attributed stay out of M0.
+- The Win95 `.sc2` variant differs from the Mac/DOS demo city (`CNAM` present, different size); the loader must be validated against the Win95 file while still accepting `CNAM`-less cities.
+- Extracting `.rsrc` from `simdemo.exe` must produce a clean `.rc` that compiles under modern `rc.exe` (e.g. custom type-240 resources and legacy Win95 dialog styles) without committing copyrighted assets.
 - Full parity is a long program; M0 is deliberately a runnable slice, not a feature-complete game.
 
 ## Acceptance criteria for M0
 
-1. `cmake --build` produces `simcity2000.exe` on Win32 x86 with static MFC.
+1. `cmake --build` produces `simcity2000.exe` on Win32 x86 with static MFC and MBCS.
 2. Launching the exe opens the MFC frame and menu bar.
-3. The app loads `DEMOCITY.SC2` and renders the demo city map.
-4. Menus open; File/Quit exits cleanly.
-5. Unit and golden tests pass.
-6. No original game data is committed to the repository.
+3. The app loads `DEMOCITY.SC2` and renders the isometric demo city map.
+4. Menus open; `File -> Exit` (Quit) exits cleanly.
+5. Unit, golden, headless render, and launch smoke tests pass.
+6. No original game data or extracted copyrighted resources are committed to the repository.
