@@ -162,6 +162,69 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `reports/trap_census_capstone.txt`, byte scans of
   `work/rsrc/app/CODE_8.bin` and `work/rsrc/app/CODE_7.bin`.
 
+- Task 8 import and decompilation. The image was imported at base 0 with
+  `68000:BE:32:MacTrap` / `-cspec default` and the three post-scripts ran in one
+  headless pass (639 s wall clock). The script log lines were:
+  `Seed68k: A5=10000 over 110000..1f1c87, functions created: 138, entries without a loaded segment: 0`;
+  `LabelTraps: 221 distinct traps, 2760 call sites`;
+  `ExportDecomp: 841 functions exported, 14 failed`. A follow-up probe of the
+  saved program reports 855 non-external functions, i.e. 841 exported plus the
+  14 the decompiler refused; there are no external functions. 285 of the 841
+  exported C files contain at least one named trap pre-comment and 286 contain
+  a `macTrapWord(` call; 2631 trap comments survive decompilation out of 2760
+  census sites. Examples: `work/decomp/sc2k_68k.bin/00120642.c` carries
+  `/* QDExtensions */`, `/* SetPort */` and `/* MoveControl */`, and
+  `00120302.c` carries `/* GetNextEvent */`. The decompiled C exists only under
+  `work/decomp/` (git-ignored) and is not committed. Evidence:
+  `work/ghidra/task8_analyze.log`, `work/decomp/sc2k_68k.bin/index.tsv`.
+- 224 exported "functions" below 0x110000 are phantoms. The lowest 224 exported
+  entries are at `0x92..0x81a`, spaced eight bytes apart, in the zero-filled A5
+  area. The image is zero there (`00 00` decodes as the no-op `ori.b #0,D0`), so
+  every one of them decompiles to the routine at `0x110010` by fall-through
+  through the zero span: `00000092.c` and `00110010.c` are the same C modulo
+  symbol names, and all 224 files contain the `macTrapWord` calls of that
+  routine but none of its trap comments. Inference: A5-relative calls
+  (`JSR d16(A5)`) are resolved as absolute offsets because the decompiler still
+  prints `unaff_A5`; the offsets `0x92..0x81a` lie inside the A5 jump table, so
+  the analyser created functions at the offsets instead of at `A5 + offset`.
+  These are not routines; the 615 exports at or above 0x110000 are the real
+  code-segment functions. The remaining two low exports (`0x10072`, `0x1008a`)
+  are real jump-table stubs, named `thunk_FUN_001907ac` and
+  `thunk_FUN_0019229e`. Evidence: probe of the saved program (bytes at 0x92 are
+  zero; function body 0x92..0x99; `FUN_00000092(0xce58)` called from
+  `FUN_001f0290`), `index.tsv`.
+- Ghidra trap census (word-keyed) versus Capstone. Ghidra finds 221 distinct
+  words over 2760 sites; Capstone finds 223 over 2845. The word-keyed delta is
+  therefore -2 words and -85 sites, and every non-zero per-word delta is
+  negative: no trap word appears only in Ghidra, while two appear only in
+  Capstone, `0xA88F` (1 site) and `0xAA7E` (2 sites, the known
+  `3F FD AA 7E` operand false positives). The largest per-word deficit is
+  `0xA861 Random` at 47 sites (289 Capstone, 242 Ghidra); all other words differ
+  by 6 or fewer. The deficit is concentrated in CODE 2 (-48 sites); CODE 1, 8,
+  14 and 15 match exactly, and the remaining segments are 1-13 sites short
+  (CODE 3 -9, CODE 4 -13, CODE 5 -2, CODE 6 -1, CODE 7 -2, CODE 9 -5,
+  CODE 12 -2, CODE 13 -3). Interpretation: Capstone's scanner walks every byte
+  linearly, so it counts `A8 61` byte pairs that Ghidra never decodes because
+  analysis leaves that range undefined or as data; Ghidra counts only real
+  `atrapm` instructions in the listing. CODE 8 matching exactly (227/227) shows
+  the SANE-heavy segment is fully decoded, and the absent `0xAA7E` confirms the
+  scanner's operand-swallowing limit documented above. The word key avoids the
+  duplicate-name trap: `0xA060` and `0xA660` both print `FSDispatch` but are
+  counted separately. Evidence: `reports/trap_census.tsv`,
+  `reports/trap_census_capstone.json`, per-segment counts from the saved
+  program.
+- Ten trap words keep a `trap_XXXX` fallback name although `traps.json` has a
+  name for the same raw word. `canonical()` clears flag bits 8-9 for words below
+  `0xA800`, so e.g. `0xA11E` (NewPtr) is looked up as `0xA01E`, which the
+  vendored table does not contain; the table keys these OS traps by the flagged
+  word. The ten words, 80 sites in total, are `0xA11A` GetZone (2), `0xA11E`
+  NewPtr (49), `0xA122` NewHandle (4), `0xA146` GetTrapAddress (3), `0xA198`
+  HWPriv (2), `0xA1AD` Gestalt (1), `0xA31E` NewPtrClear (8), `0xA346`
+  GetOSTrapAddress (4), `0xA51E` NewPtrSys (1) and `0xA746` GetToolTrapAddress
+  (6). The census is word-keyed, so counts and the Capstone comparison are
+  unaffected; only the printed names are. Evidence: `tools/vendor/traps.json`
+  raw keys for those ten words, `reports/trap_census.tsv`.
+
 ## Inferences
 
 ## Unknowns
