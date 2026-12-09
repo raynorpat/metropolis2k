@@ -1,0 +1,2112 @@
+{
+  "a5": 65536,
+  "globals_low": 36754,
+  "above_a5": 2080,
+  "below_a5": 28782,
+  "jump_table_off": 32,
+  "segments": {
+    "1": {
+      "base": 1114112,
+      "size": 1214
+    },
+    "2": {
+      "base": 1179648,
+      "size": 26274
+    },
+    "3": {
+      "base": 1245184,
+      "size": 21738
+    },
+    "4": {
+      "base": 1310720,
+      "size": 23562
+    },
+    "5": {
+      "base": 1376256,
+      "size": 29350
+    },
+    "6": {
+      "base": 1441792,
+      "size": 25126
+    },
+    "7": {
+      "base": 1507328,
+      "size": 10736
+    },
+    "8": {
+      "base": 1572864,
+      "size": 17828
+    },
+    "9": {
+      "base": 1638400,
+      "size": 13910
+    },
+    "12": {
+      "base": 1835008,
+      "size": 31876
+    },
+    "13": {
+      "base": 1900544,
+      "size": 27082
+    },
+    "14": {
+      "base": 1966080,
+      "size": 15864
+    },
+    "15": {
+      "base": 2031616,
+      "size": 7304
+    }
+  },
+  "entries": [
+    {
+      "index": 0,
+      "a5_offset": 32,
+      "segment": 1,
+      "routine_off": 12,
+      "stub_addr": 65568,
+      "target": 1114128
+    },
+    {
+      "index": 1,
+      "a5_offset": 40,
+      "segment": 1,
+      "routine_off": 656,
+      "stub_addr": 65576,
+      "target": 1114772
+    },
+    {
+      "index": 2,
+      "a5_offset": 48,
+      "segment": 1,
+      "routine_off": 676,
+      "stub_addr": 65584,
+      "target": 1114792
+    },
+    {
+      "index": 3,
+      "a5_offset": 56,
+      "segment": 1,
+      "routine_off": 696,
+      "stub_addr": 65592,
+      "target": 1114812
+    },
+    {
+      "index": 4,
+      "a5_offset": 64,
+      "segment": 1,
+      "routine_off": 724,
+      "stub_addr": 65600,
+      "target": 1114840
+    },
+    {
+      "index": 5,
+      "a5_offset": 72,
+      "segment": 1,
+      "routine_off": 778,
+      "stub_addr": 65608,
+      "target": 1114894
+    },
+    {
+      "index": 6,
+      "a5_offset": 80,
+      "segment": 1,
+      "routine_off": 810,
+      "stub_addr": 65616,
+      "target": 1114926
+    },
+    {
+      "index": 7,
+      "a5_offset": 88,
+      "segment": 1,
+      "routine_off": 844,
+      "stub_addr": 65624,
+      "target": 1114960
+    },
+    {
+      "index": 8,
+      "a5_offset": 96,
+      "segment": 1,
+      "routine_off": 876,
+      "stub_addr": 65632,
+      "target": 1114992
+    },
+    {
+      "index": 9,
+      "a5_offset": 104,
+      "segment": 1,
+      "routine_off": 1170,
+      "stub_addr": 65640,
+      "target": 1115286
+    },
+    {
+      "index": 10,
+      "a5_offset": 112,
+      "segment": 9,
+      "routine_off": 1960,
+      "stub_addr": 65648,
+      "target": 1640364
+    },
+    {
+      "index": 11,
+      "a5_offset": 120,
+      "segment": 9,
+      "routine_off": 13606,
+      "stub_addr": 65656,
+      "target": 1652010
+    },
+    {
+      "index": 12,
+      "a5_offset": 128,
+      "segment": 9,
+      "routine_off": 8468,
+      "stub_addr": 65664,
+      "target": 1646872
+    },
+    {
+      "index": 13,
+      "a5_offset": 136,
+      "segment": 9,
+      "routine_off": 8858,
+      "stub_addr": 65672,
+      "target": 1647262
+    },
+    {
+      "index": 14,
+      "a5_offset": 144,
+      "segment": 9,
+      "routine_off": 10258,
+      "stub_addr": 65680,
+      "target": 1648662
+    },
+    {
+      "index": 15,
+      "a5_offset": 152,
+      "segment": 9,
+      "routine_off": 11496,
+      "stub_addr": 65688,
+      "target": 1649900
+    },
+    {
+      "index": 16,
+      "a5_offset": 160,
+      "segment": 9,
+      "routine_off": 11974,
+      "stub_addr": 65696,
+      "target": 1650378
+    },
+    {
+      "index": 17,
+      "a5_offset": 168,
+      "segment": 9,
+      "routine_off": 12610,
+      "stub_addr": 65704,
+      "target": 1651014
+    },
+    {
+      "index": 18,
+      "a5_offset": 176,
+      "segment": 9,
+      "routine_off": 12414,
+      "stub_addr": 65712,
+      "target": 1650818
+    },
+    {
+      "index": 19,
+      "a5_offset": 184,
+      "segment": 9,
+      "routine_off": 12478,
+      "stub_addr": 65720,
+      "target": 1650882
+    },
+    {
+      "index": 20,
+      "a5_offset": 192,
+      "segment": 9,
+      "routine_off": 12940,
+      "stub_addr": 65728,
+      "target": 1651344
+    },
+    {
+      "index": 21,
+      "a5_offset": 200,
+      "segment": 9,
+      "routine_off": 5180,
+      "stub_addr": 65736,
+      "target": 1643584
+    },
+    {
+      "index": 22,
+      "a5_offset": 208,
+      "segment": 9,
+      "routine_off": 5834,
+      "stub_addr": 65744,
+      "target": 1644238
+    },
+    {
+      "index": 23,
+      "a5_offset": 216,
+      "segment": 9,
+      "routine_off": 6328,
+      "stub_addr": 65752,
+      "target": 1644732
+    },
+    {
+      "index": 24,
+      "a5_offset": 224,
+      "segment": 9,
+      "routine_off": 6396,
+      "stub_addr": 65760,
+      "target": 1644800
+    },
+    {
+      "index": 25,
+      "a5_offset": 232,
+      "segment": 9,
+      "routine_off": 6448,
+      "stub_addr": 65768,
+      "target": 1644852
+    },
+    {
+      "index": 26,
+      "a5_offset": 240,
+      "segment": 9,
+      "routine_off": 0,
+      "stub_addr": 65776,
+      "target": 1638404
+    },
+    {
+      "index": 27,
+      "a5_offset": 248,
+      "segment": 9,
+      "routine_off": 888,
+      "stub_addr": 65784,
+      "target": 1639292
+    },
+    {
+      "index": 28,
+      "a5_offset": 256,
+      "segment": 9,
+      "routine_off": 902,
+      "stub_addr": 65792,
+      "target": 1639306
+    },
+    {
+      "index": 29,
+      "a5_offset": 264,
+      "segment": 9,
+      "routine_off": 916,
+      "stub_addr": 65800,
+      "target": 1639320
+    },
+    {
+      "index": 30,
+      "a5_offset": 272,
+      "segment": 9,
+      "routine_off": 926,
+      "stub_addr": 65808,
+      "target": 1639330
+    },
+    {
+      "index": 31,
+      "a5_offset": 280,
+      "segment": 9,
+      "routine_off": 990,
+      "stub_addr": 65816,
+      "target": 1639394
+    },
+    {
+      "index": 32,
+      "a5_offset": 288,
+      "segment": 9,
+      "routine_off": 1016,
+      "stub_addr": 65824,
+      "target": 1639420
+    },
+    {
+      "index": 33,
+      "a5_offset": 296,
+      "segment": 9,
+      "routine_off": 1020,
+      "stub_addr": 65832,
+      "target": 1639424
+    },
+    {
+      "index": 34,
+      "a5_offset": 304,
+      "segment": 9,
+      "routine_off": 1088,
+      "stub_addr": 65840,
+      "target": 1639492
+    },
+    {
+      "index": 35,
+      "a5_offset": 312,
+      "segment": 9,
+      "routine_off": 1122,
+      "stub_addr": 65848,
+      "target": 1639526
+    },
+    {
+      "index": 36,
+      "a5_offset": 320,
+      "segment": 9,
+      "routine_off": 1220,
+      "stub_addr": 65856,
+      "target": 1639624
+    },
+    {
+      "index": 37,
+      "a5_offset": 328,
+      "segment": 9,
+      "routine_off": 1264,
+      "stub_addr": 65864,
+      "target": 1639668
+    },
+    {
+      "index": 38,
+      "a5_offset": 336,
+      "segment": 9,
+      "routine_off": 1286,
+      "stub_addr": 65872,
+      "target": 1639690
+    },
+    {
+      "index": 39,
+      "a5_offset": 344,
+      "segment": 2,
+      "routine_off": 0,
+      "stub_addr": 65880,
+      "target": 1179652
+    },
+    {
+      "index": 40,
+      "a5_offset": 352,
+      "segment": 2,
+      "routine_off": 208,
+      "stub_addr": 65888,
+      "target": 1179860
+    },
+    {
+      "index": 41,
+      "a5_offset": 360,
+      "segment": 2,
+      "routine_off": 262,
+      "stub_addr": 65896,
+      "target": 1179914
+    },
+    {
+      "index": 42,
+      "a5_offset": 368,
+      "segment": 2,
+      "routine_off": 766,
+      "stub_addr": 65904,
+      "target": 1180418
+    },
+    {
+      "index": 43,
+      "a5_offset": 376,
+      "segment": 2,
+      "routine_off": 1908,
+      "stub_addr": 65912,
+      "target": 1181560
+    },
+    {
+      "index": 44,
+      "a5_offset": 384,
+      "segment": 2,
+      "routine_off": 1942,
+      "stub_addr": 65920,
+      "target": 1181594
+    },
+    {
+      "index": 45,
+      "a5_offset": 392,
+      "segment": 2,
+      "routine_off": 1978,
+      "stub_addr": 65928,
+      "target": 1181630
+    },
+    {
+      "index": 46,
+      "a5_offset": 400,
+      "segment": 2,
+      "routine_off": 2014,
+      "stub_addr": 65936,
+      "target": 1181666
+    },
+    {
+      "index": 47,
+      "a5_offset": 408,
+      "segment": 2,
+      "routine_off": 3678,
+      "stub_addr": 65944,
+      "target": 1183330
+    },
+    {
+      "index": 48,
+      "a5_offset": 416,
+      "segment": 2,
+      "routine_off": 3204,
+      "stub_addr": 65952,
+      "target": 1182856
+    },
+    {
+      "index": 49,
+      "a5_offset": 424,
+      "segment": 2,
+      "routine_off": 2620,
+      "stub_addr": 65960,
+      "target": 1182272
+    },
+    {
+      "index": 50,
+      "a5_offset": 432,
+      "segment": 2,
+      "routine_off": 15378,
+      "stub_addr": 65968,
+      "target": 1195030
+    },
+    {
+      "index": 51,
+      "a5_offset": 440,
+      "segment": 2,
+      "routine_off": 14996,
+      "stub_addr": 65976,
+      "target": 1194648
+    },
+    {
+      "index": 52,
+      "a5_offset": 448,
+      "segment": 2,
+      "routine_off": 17570,
+      "stub_addr": 65984,
+      "target": 1197222
+    },
+    {
+      "index": 53,
+      "a5_offset": 456,
+      "segment": 2,
+      "routine_off": 17672,
+      "stub_addr": 65992,
+      "target": 1197324
+    },
+    {
+      "index": 54,
+      "a5_offset": 464,
+      "segment": 2,
+      "routine_off": 17774,
+      "stub_addr": 66000,
+      "target": 1197426
+    },
+    {
+      "index": 55,
+      "a5_offset": 472,
+      "segment": 2,
+      "routine_off": 17956,
+      "stub_addr": 66008,
+      "target": 1197608
+    },
+    {
+      "index": 56,
+      "a5_offset": 480,
+      "segment": 2,
+      "routine_off": 21018,
+      "stub_addr": 66016,
+      "target": 1200670
+    },
+    {
+      "index": 57,
+      "a5_offset": 488,
+      "segment": 2,
+      "routine_off": 24082,
+      "stub_addr": 66024,
+      "target": 1203734
+    },
+    {
+      "index": 58,
+      "a5_offset": 496,
+      "segment": 2,
+      "routine_off": 25030,
+      "stub_addr": 66032,
+      "target": 1204682
+    },
+    {
+      "index": 59,
+      "a5_offset": 504,
+      "segment": 2,
+      "routine_off": 24406,
+      "stub_addr": 66040,
+      "target": 1204058
+    },
+    {
+      "index": 60,
+      "a5_offset": 512,
+      "segment": 2,
+      "routine_off": 25548,
+      "stub_addr": 66048,
+      "target": 1205200
+    },
+    {
+      "index": 61,
+      "a5_offset": 520,
+      "segment": 2,
+      "routine_off": 25630,
+      "stub_addr": 66056,
+      "target": 1205282
+    },
+    {
+      "index": 62,
+      "a5_offset": 528,
+      "segment": 2,
+      "routine_off": 25124,
+      "stub_addr": 66064,
+      "target": 1204776
+    },
+    {
+      "index": 63,
+      "a5_offset": 536,
+      "segment": 2,
+      "routine_off": 25220,
+      "stub_addr": 66072,
+      "target": 1204872
+    },
+    {
+      "index": 64,
+      "a5_offset": 544,
+      "segment": 2,
+      "routine_off": 24732,
+      "stub_addr": 66080,
+      "target": 1204384
+    },
+    {
+      "index": 65,
+      "a5_offset": 552,
+      "segment": 2,
+      "routine_off": 25302,
+      "stub_addr": 66088,
+      "target": 1204954
+    },
+    {
+      "index": 66,
+      "a5_offset": 560,
+      "segment": 2,
+      "routine_off": 25384,
+      "stub_addr": 66096,
+      "target": 1205036
+    },
+    {
+      "index": 67,
+      "a5_offset": 568,
+      "segment": 2,
+      "routine_off": 25466,
+      "stub_addr": 66104,
+      "target": 1205118
+    },
+    {
+      "index": 68,
+      "a5_offset": 576,
+      "segment": 2,
+      "routine_off": 26058,
+      "stub_addr": 66112,
+      "target": 1205710
+    },
+    {
+      "index": 69,
+      "a5_offset": 584,
+      "segment": 2,
+      "routine_off": 25712,
+      "stub_addr": 66120,
+      "target": 1205364
+    },
+    {
+      "index": 70,
+      "a5_offset": 592,
+      "segment": 2,
+      "routine_off": 25870,
+      "stub_addr": 66128,
+      "target": 1205522
+    },
+    {
+      "index": 71,
+      "a5_offset": 600,
+      "segment": 2,
+      "routine_off": 5326,
+      "stub_addr": 66136,
+      "target": 1184978
+    },
+    {
+      "index": 72,
+      "a5_offset": 608,
+      "segment": 2,
+      "routine_off": 5810,
+      "stub_addr": 66144,
+      "target": 1185462
+    },
+    {
+      "index": 73,
+      "a5_offset": 616,
+      "segment": 2,
+      "routine_off": 3740,
+      "stub_addr": 66152,
+      "target": 1183392
+    },
+    {
+      "index": 74,
+      "a5_offset": 624,
+      "segment": 2,
+      "routine_off": 3858,
+      "stub_addr": 66160,
+      "target": 1183510
+    },
+    {
+      "index": 75,
+      "a5_offset": 632,
+      "segment": 2,
+      "routine_off": 3986,
+      "stub_addr": 66168,
+      "target": 1183638
+    },
+    {
+      "index": 76,
+      "a5_offset": 640,
+      "segment": 2,
+      "routine_off": 4092,
+      "stub_addr": 66176,
+      "target": 1183744
+    },
+    {
+      "index": 77,
+      "a5_offset": 648,
+      "segment": 2,
+      "routine_off": 4130,
+      "stub_addr": 66184,
+      "target": 1183782
+    },
+    {
+      "index": 78,
+      "a5_offset": 656,
+      "segment": 2,
+      "routine_off": 5046,
+      "stub_addr": 66192,
+      "target": 1184698
+    },
+    {
+      "index": 79,
+      "a5_offset": 664,
+      "segment": 2,
+      "routine_off": 5368,
+      "stub_addr": 66200,
+      "target": 1185020
+    },
+    {
+      "index": 80,
+      "a5_offset": 672,
+      "segment": 2,
+      "routine_off": 6170,
+      "stub_addr": 66208,
+      "target": 1185822
+    },
+    {
+      "index": 81,
+      "a5_offset": 680,
+      "segment": 5,
+      "routine_off": 15066,
+      "stub_addr": 66216,
+      "target": 1391326
+    },
+    {
+      "index": 82,
+      "a5_offset": 688,
+      "segment": 5,
+      "routine_off": 20486,
+      "stub_addr": 66224,
+      "target": 1396746
+    },
+    {
+      "index": 83,
+      "a5_offset": 696,
+      "segment": 5,
+      "routine_off": 26784,
+      "stub_addr": 66232,
+      "target": 1403044
+    },
+    {
+      "index": 84,
+      "a5_offset": 704,
+      "segment": 5,
+      "routine_off": 26392,
+      "stub_addr": 66240,
+      "target": 1402652
+    },
+    {
+      "index": 85,
+      "a5_offset": 712,
+      "segment": 5,
+      "routine_off": 24504,
+      "stub_addr": 66248,
+      "target": 1400764
+    },
+    {
+      "index": 86,
+      "a5_offset": 720,
+      "segment": 5,
+      "routine_off": 24944,
+      "stub_addr": 66256,
+      "target": 1401204
+    },
+    {
+      "index": 87,
+      "a5_offset": 728,
+      "segment": 5,
+      "routine_off": 7450,
+      "stub_addr": 66264,
+      "target": 1383710
+    },
+    {
+      "index": 88,
+      "a5_offset": 736,
+      "segment": 5,
+      "routine_off": 14136,
+      "stub_addr": 66272,
+      "target": 1390396
+    },
+    {
+      "index": 89,
+      "a5_offset": 744,
+      "segment": 5,
+      "routine_off": 14894,
+      "stub_addr": 66280,
+      "target": 1391154
+    },
+    {
+      "index": 90,
+      "a5_offset": 752,
+      "segment": 5,
+      "routine_off": 14648,
+      "stub_addr": 66288,
+      "target": 1390908
+    },
+    {
+      "index": 91,
+      "a5_offset": 760,
+      "segment": 5,
+      "routine_off": 13900,
+      "stub_addr": 66296,
+      "target": 1390160
+    },
+    {
+      "index": 92,
+      "a5_offset": 768,
+      "segment": 5,
+      "routine_off": 13930,
+      "stub_addr": 66304,
+      "target": 1390190
+    },
+    {
+      "index": 93,
+      "a5_offset": 776,
+      "segment": 5,
+      "routine_off": 13960,
+      "stub_addr": 66312,
+      "target": 1390220
+    },
+    {
+      "index": 94,
+      "a5_offset": 784,
+      "segment": 5,
+      "routine_off": 13988,
+      "stub_addr": 66320,
+      "target": 1390248
+    },
+    {
+      "index": 95,
+      "a5_offset": 792,
+      "segment": 5,
+      "routine_off": 14018,
+      "stub_addr": 66328,
+      "target": 1390278
+    },
+    {
+      "index": 96,
+      "a5_offset": 800,
+      "segment": 5,
+      "routine_off": 14048,
+      "stub_addr": 66336,
+      "target": 1390308
+    },
+    {
+      "index": 97,
+      "a5_offset": 808,
+      "segment": 5,
+      "routine_off": 14078,
+      "stub_addr": 66344,
+      "target": 1390338
+    },
+    {
+      "index": 98,
+      "a5_offset": 816,
+      "segment": 5,
+      "routine_off": 14106,
+      "stub_addr": 66352,
+      "target": 1390366
+    },
+    {
+      "index": 99,
+      "a5_offset": 824,
+      "segment": 5,
+      "routine_off": 11438,
+      "stub_addr": 66360,
+      "target": 1387698
+    },
+    {
+      "index": 100,
+      "a5_offset": 832,
+      "segment": 5,
+      "routine_off": 4720,
+      "stub_addr": 66368,
+      "target": 1380980
+    },
+    {
+      "index": 101,
+      "a5_offset": 840,
+      "segment": 5,
+      "routine_off": 6472,
+      "stub_addr": 66376,
+      "target": 1382732
+    },
+    {
+      "index": 102,
+      "a5_offset": 848,
+      "segment": 5,
+      "routine_off": 6582,
+      "stub_addr": 66384,
+      "target": 1382842
+    },
+    {
+      "index": 103,
+      "a5_offset": 856,
+      "segment": 5,
+      "routine_off": 7300,
+      "stub_addr": 66392,
+      "target": 1383560
+    },
+    {
+      "index": 104,
+      "a5_offset": 864,
+      "segment": 5,
+      "routine_off": 3842,
+      "stub_addr": 66400,
+      "target": 1380102
+    },
+    {
+      "index": 105,
+      "a5_offset": 872,
+      "segment": 6,
+      "routine_off": 10896,
+      "stub_addr": 66408,
+      "target": 1452692
+    },
+    {
+      "index": 106,
+      "a5_offset": 880,
+      "segment": 6,
+      "routine_off": 11784,
+      "stub_addr": 66416,
+      "target": 1453580
+    },
+    {
+      "index": 107,
+      "a5_offset": 888,
+      "segment": 6,
+      "routine_off": 10942,
+      "stub_addr": 66424,
+      "target": 1452738
+    },
+    {
+      "index": 108,
+      "a5_offset": 896,
+      "segment": 6,
+      "routine_off": 11308,
+      "stub_addr": 66432,
+      "target": 1453104
+    },
+    {
+      "index": 109,
+      "a5_offset": 904,
+      "segment": 6,
+      "routine_off": 11532,
+      "stub_addr": 66440,
+      "target": 1453328
+    },
+    {
+      "index": 110,
+      "a5_offset": 912,
+      "segment": 6,
+      "routine_off": 11020,
+      "stub_addr": 66448,
+      "target": 1452816
+    },
+    {
+      "index": 111,
+      "a5_offset": 920,
+      "segment": 6,
+      "routine_off": 11164,
+      "stub_addr": 66456,
+      "target": 1452960
+    },
+    {
+      "index": 112,
+      "a5_offset": 928,
+      "segment": 6,
+      "routine_off": 12062,
+      "stub_addr": 66464,
+      "target": 1453858
+    },
+    {
+      "index": 113,
+      "a5_offset": 936,
+      "segment": 6,
+      "routine_off": 12480,
+      "stub_addr": 66472,
+      "target": 1454276
+    },
+    {
+      "index": 114,
+      "a5_offset": 944,
+      "segment": 6,
+      "routine_off": 12972,
+      "stub_addr": 66480,
+      "target": 1454768
+    },
+    {
+      "index": 115,
+      "a5_offset": 952,
+      "segment": 6,
+      "routine_off": 15784,
+      "stub_addr": 66488,
+      "target": 1457580
+    },
+    {
+      "index": 116,
+      "a5_offset": 960,
+      "segment": 6,
+      "routine_off": 12422,
+      "stub_addr": 66496,
+      "target": 1454218
+    },
+    {
+      "index": 117,
+      "a5_offset": 968,
+      "segment": 6,
+      "routine_off": 16826,
+      "stub_addr": 66504,
+      "target": 1458622
+    },
+    {
+      "index": 118,
+      "a5_offset": 976,
+      "segment": 6,
+      "routine_off": 17668,
+      "stub_addr": 66512,
+      "target": 1459464
+    },
+    {
+      "index": 119,
+      "a5_offset": 984,
+      "segment": 6,
+      "routine_off": 17980,
+      "stub_addr": 66520,
+      "target": 1459776
+    },
+    {
+      "index": 120,
+      "a5_offset": 992,
+      "segment": 6,
+      "routine_off": 17996,
+      "stub_addr": 66528,
+      "target": 1459792
+    },
+    {
+      "index": 121,
+      "a5_offset": 1000,
+      "segment": 6,
+      "routine_off": 18218,
+      "stub_addr": 66536,
+      "target": 1460014
+    },
+    {
+      "index": 122,
+      "a5_offset": 1008,
+      "segment": 6,
+      "routine_off": 12304,
+      "stub_addr": 66544,
+      "target": 1454100
+    },
+    {
+      "index": 123,
+      "a5_offset": 1016,
+      "segment": 6,
+      "routine_off": 660,
+      "stub_addr": 66552,
+      "target": 1442456
+    },
+    {
+      "index": 124,
+      "a5_offset": 1024,
+      "segment": 6,
+      "routine_off": 820,
+      "stub_addr": 66560,
+      "target": 1442616
+    },
+    {
+      "index": 125,
+      "a5_offset": 1032,
+      "segment": 6,
+      "routine_off": 868,
+      "stub_addr": 66568,
+      "target": 1442664
+    },
+    {
+      "index": 126,
+      "a5_offset": 1040,
+      "segment": 6,
+      "routine_off": 1598,
+      "stub_addr": 66576,
+      "target": 1443394
+    },
+    {
+      "index": 127,
+      "a5_offset": 1048,
+      "segment": 6,
+      "routine_off": 2028,
+      "stub_addr": 66584,
+      "target": 1443824
+    },
+    {
+      "index": 128,
+      "a5_offset": 1056,
+      "segment": 6,
+      "routine_off": 3714,
+      "stub_addr": 66592,
+      "target": 1445510
+    },
+    {
+      "index": 129,
+      "a5_offset": 1064,
+      "segment": 6,
+      "routine_off": 5144,
+      "stub_addr": 66600,
+      "target": 1446940
+    },
+    {
+      "index": 130,
+      "a5_offset": 1072,
+      "segment": 6,
+      "routine_off": 5626,
+      "stub_addr": 66608,
+      "target": 1447422
+    },
+    {
+      "index": 131,
+      "a5_offset": 1080,
+      "segment": 6,
+      "routine_off": 8448,
+      "stub_addr": 66616,
+      "target": 1450244
+    },
+    {
+      "index": 132,
+      "a5_offset": 1088,
+      "segment": 6,
+      "routine_off": 7998,
+      "stub_addr": 66624,
+      "target": 1449794
+    },
+    {
+      "index": 133,
+      "a5_offset": 1096,
+      "segment": 6,
+      "routine_off": 9742,
+      "stub_addr": 66632,
+      "target": 1451538
+    },
+    {
+      "index": 134,
+      "a5_offset": 1104,
+      "segment": 6,
+      "routine_off": 0,
+      "stub_addr": 66640,
+      "target": 1441796
+    },
+    {
+      "index": 135,
+      "a5_offset": 1112,
+      "segment": 6,
+      "routine_off": 214,
+      "stub_addr": 66648,
+      "target": 1442010
+    },
+    {
+      "index": 136,
+      "a5_offset": 1120,
+      "segment": 6,
+      "routine_off": 530,
+      "stub_addr": 66656,
+      "target": 1442326
+    },
+    {
+      "index": 137,
+      "a5_offset": 1128,
+      "segment": 3,
+      "routine_off": 9716,
+      "stub_addr": 66664,
+      "target": 1254904
+    },
+    {
+      "index": 138,
+      "a5_offset": 1136,
+      "segment": 3,
+      "routine_off": 11342,
+      "stub_addr": 66672,
+      "target": 1256530
+    },
+    {
+      "index": 139,
+      "a5_offset": 1144,
+      "segment": 3,
+      "routine_off": 11414,
+      "stub_addr": 66680,
+      "target": 1256602
+    },
+    {
+      "index": 140,
+      "a5_offset": 1152,
+      "segment": 3,
+      "routine_off": 13898,
+      "stub_addr": 66688,
+      "target": 1259086
+    },
+    {
+      "index": 141,
+      "a5_offset": 1160,
+      "segment": 3,
+      "routine_off": 11854,
+      "stub_addr": 66696,
+      "target": 1257042
+    },
+    {
+      "index": 142,
+      "a5_offset": 1168,
+      "segment": 3,
+      "routine_off": 11486,
+      "stub_addr": 66704,
+      "target": 1256674
+    },
+    {
+      "index": 143,
+      "a5_offset": 1176,
+      "segment": 3,
+      "routine_off": 13184,
+      "stub_addr": 66712,
+      "target": 1258372
+    },
+    {
+      "index": 144,
+      "a5_offset": 1184,
+      "segment": 3,
+      "routine_off": 17976,
+      "stub_addr": 66720,
+      "target": 1263164
+    },
+    {
+      "index": 145,
+      "a5_offset": 1192,
+      "segment": 3,
+      "routine_off": 18392,
+      "stub_addr": 66728,
+      "target": 1263580
+    },
+    {
+      "index": 146,
+      "a5_offset": 1200,
+      "segment": 3,
+      "routine_off": 19862,
+      "stub_addr": 66736,
+      "target": 1265050
+    },
+    {
+      "index": 147,
+      "a5_offset": 1208,
+      "segment": 3,
+      "routine_off": 20084,
+      "stub_addr": 66744,
+      "target": 1265272
+    },
+    {
+      "index": 148,
+      "a5_offset": 1216,
+      "segment": 3,
+      "routine_off": 20120,
+      "stub_addr": 66752,
+      "target": 1265308
+    },
+    {
+      "index": 149,
+      "a5_offset": 1224,
+      "segment": 3,
+      "routine_off": 20160,
+      "stub_addr": 66760,
+      "target": 1265348
+    },
+    {
+      "index": 150,
+      "a5_offset": 1232,
+      "segment": 3,
+      "routine_off": 20198,
+      "stub_addr": 66768,
+      "target": 1265386
+    },
+    {
+      "index": 151,
+      "a5_offset": 1240,
+      "segment": 3,
+      "routine_off": 20240,
+      "stub_addr": 66776,
+      "target": 1265428
+    },
+    {
+      "index": 152,
+      "a5_offset": 1248,
+      "segment": 3,
+      "routine_off": 20668,
+      "stub_addr": 66784,
+      "target": 1265856
+    },
+    {
+      "index": 153,
+      "a5_offset": 1256,
+      "segment": 3,
+      "routine_off": 20784,
+      "stub_addr": 66792,
+      "target": 1265972
+    },
+    {
+      "index": 154,
+      "a5_offset": 1264,
+      "segment": 3,
+      "routine_off": 20920,
+      "stub_addr": 66800,
+      "target": 1266108
+    },
+    {
+      "index": 155,
+      "a5_offset": 1272,
+      "segment": 3,
+      "routine_off": 21250,
+      "stub_addr": 66808,
+      "target": 1266438
+    },
+    {
+      "index": 156,
+      "a5_offset": 1280,
+      "segment": 3,
+      "routine_off": 21292,
+      "stub_addr": 66816,
+      "target": 1266480
+    },
+    {
+      "index": 157,
+      "a5_offset": 1288,
+      "segment": 3,
+      "routine_off": 15766,
+      "stub_addr": 66824,
+      "target": 1260954
+    },
+    {
+      "index": 158,
+      "a5_offset": 1296,
+      "segment": 3,
+      "routine_off": 476,
+      "stub_addr": 66832,
+      "target": 1245664
+    },
+    {
+      "index": 159,
+      "a5_offset": 1304,
+      "segment": 3,
+      "routine_off": 1146,
+      "stub_addr": 66840,
+      "target": 1246334
+    },
+    {
+      "index": 160,
+      "a5_offset": 1312,
+      "segment": 3,
+      "routine_off": 2982,
+      "stub_addr": 66848,
+      "target": 1248170
+    },
+    {
+      "index": 161,
+      "a5_offset": 1320,
+      "segment": 3,
+      "routine_off": 2462,
+      "stub_addr": 66856,
+      "target": 1247650
+    },
+    {
+      "index": 162,
+      "a5_offset": 1328,
+      "segment": 3,
+      "routine_off": 384,
+      "stub_addr": 66864,
+      "target": 1245572
+    },
+    {
+      "index": 163,
+      "a5_offset": 1336,
+      "segment": 3,
+      "routine_off": 4788,
+      "stub_addr": 66872,
+      "target": 1249976
+    },
+    {
+      "index": 164,
+      "a5_offset": 1344,
+      "segment": 3,
+      "routine_off": 8196,
+      "stub_addr": 66880,
+      "target": 1253384
+    },
+    {
+      "index": 165,
+      "a5_offset": 1352,
+      "segment": 3,
+      "routine_off": 8432,
+      "stub_addr": 66888,
+      "target": 1253620
+    },
+    {
+      "index": 166,
+      "a5_offset": 1360,
+      "segment": 3,
+      "routine_off": 8806,
+      "stub_addr": 66896,
+      "target": 1253994
+    },
+    {
+      "index": 167,
+      "a5_offset": 1368,
+      "segment": 3,
+      "routine_off": 9180,
+      "stub_addr": 66904,
+      "target": 1254368
+    },
+    {
+      "index": 168,
+      "a5_offset": 1376,
+      "segment": 12,
+      "routine_off": 25434,
+      "stub_addr": 66912,
+      "target": 1860446
+    },
+    {
+      "index": 169,
+      "a5_offset": 1384,
+      "segment": 12,
+      "routine_off": 24764,
+      "stub_addr": 66920,
+      "target": 1859776
+    },
+    {
+      "index": 170,
+      "a5_offset": 1392,
+      "segment": 12,
+      "routine_off": 24840,
+      "stub_addr": 66928,
+      "target": 1859852
+    },
+    {
+      "index": 171,
+      "a5_offset": 1400,
+      "segment": 12,
+      "routine_off": 25138,
+      "stub_addr": 66936,
+      "target": 1860150
+    },
+    {
+      "index": 172,
+      "a5_offset": 1408,
+      "segment": 12,
+      "routine_off": 25362,
+      "stub_addr": 66944,
+      "target": 1860374
+    },
+    {
+      "index": 173,
+      "a5_offset": 1416,
+      "segment": 12,
+      "routine_off": 26138,
+      "stub_addr": 66952,
+      "target": 1861150
+    },
+    {
+      "index": 174,
+      "a5_offset": 1424,
+      "segment": 12,
+      "routine_off": 31246,
+      "stub_addr": 66960,
+      "target": 1866258
+    },
+    {
+      "index": 175,
+      "a5_offset": 1432,
+      "segment": 12,
+      "routine_off": 31366,
+      "stub_addr": 66968,
+      "target": 1866378
+    },
+    {
+      "index": 176,
+      "a5_offset": 1440,
+      "segment": 12,
+      "routine_off": 31500,
+      "stub_addr": 66976,
+      "target": 1866512
+    },
+    {
+      "index": 177,
+      "a5_offset": 1448,
+      "segment": 12,
+      "routine_off": 31640,
+      "stub_addr": 66984,
+      "target": 1866652
+    },
+    {
+      "index": 178,
+      "a5_offset": 1456,
+      "segment": 12,
+      "routine_off": 31828,
+      "stub_addr": 66992,
+      "target": 1866840
+    },
+    {
+      "index": 179,
+      "a5_offset": 1464,
+      "segment": 12,
+      "routine_off": 13500,
+      "stub_addr": 67000,
+      "target": 1848512
+    },
+    {
+      "index": 180,
+      "a5_offset": 1472,
+      "segment": 12,
+      "routine_off": 13968,
+      "stub_addr": 67008,
+      "target": 1848980
+    },
+    {
+      "index": 181,
+      "a5_offset": 1480,
+      "segment": 12,
+      "routine_off": 14190,
+      "stub_addr": 67016,
+      "target": 1849202
+    },
+    {
+      "index": 182,
+      "a5_offset": 1488,
+      "segment": 12,
+      "routine_off": 14338,
+      "stub_addr": 67024,
+      "target": 1849350
+    },
+    {
+      "index": 183,
+      "a5_offset": 1496,
+      "segment": 12,
+      "routine_off": 14394,
+      "stub_addr": 67032,
+      "target": 1849406
+    },
+    {
+      "index": 184,
+      "a5_offset": 1504,
+      "segment": 12,
+      "routine_off": 14450,
+      "stub_addr": 67040,
+      "target": 1849462
+    },
+    {
+      "index": 185,
+      "a5_offset": 1512,
+      "segment": 12,
+      "routine_off": 14506,
+      "stub_addr": 67048,
+      "target": 1849518
+    },
+    {
+      "index": 186,
+      "a5_offset": 1520,
+      "segment": 12,
+      "routine_off": 20018,
+      "stub_addr": 67056,
+      "target": 1855030
+    },
+    {
+      "index": 187,
+      "a5_offset": 1528,
+      "segment": 12,
+      "routine_off": 14562,
+      "stub_addr": 67064,
+      "target": 1849574
+    },
+    {
+      "index": 188,
+      "a5_offset": 1536,
+      "segment": 12,
+      "routine_off": 15564,
+      "stub_addr": 67072,
+      "target": 1850576
+    },
+    {
+      "index": 189,
+      "a5_offset": 1544,
+      "segment": 12,
+      "routine_off": 16112,
+      "stub_addr": 67080,
+      "target": 1851124
+    },
+    {
+      "index": 190,
+      "a5_offset": 1552,
+      "segment": 12,
+      "routine_off": 17992,
+      "stub_addr": 67088,
+      "target": 1853004
+    },
+    {
+      "index": 191,
+      "a5_offset": 1560,
+      "segment": 12,
+      "routine_off": 17378,
+      "stub_addr": 67096,
+      "target": 1852390
+    },
+    {
+      "index": 192,
+      "a5_offset": 1568,
+      "segment": 12,
+      "routine_off": 0,
+      "stub_addr": 67104,
+      "target": 1835012
+    },
+    {
+      "index": 193,
+      "a5_offset": 1576,
+      "segment": 12,
+      "routine_off": 246,
+      "stub_addr": 67112,
+      "target": 1835258
+    },
+    {
+      "index": 194,
+      "a5_offset": 1584,
+      "segment": 12,
+      "routine_off": 620,
+      "stub_addr": 67120,
+      "target": 1835632
+    },
+    {
+      "index": 195,
+      "a5_offset": 1592,
+      "segment": 12,
+      "routine_off": 948,
+      "stub_addr": 67128,
+      "target": 1835960
+    },
+    {
+      "index": 196,
+      "a5_offset": 1600,
+      "segment": 12,
+      "routine_off": 2598,
+      "stub_addr": 67136,
+      "target": 1837610
+    },
+    {
+      "index": 197,
+      "a5_offset": 1608,
+      "segment": 12,
+      "routine_off": 1298,
+      "stub_addr": 67144,
+      "target": 1836310
+    },
+    {
+      "index": 198,
+      "a5_offset": 1616,
+      "segment": 13,
+      "routine_off": 7844,
+      "stub_addr": 67152,
+      "target": 1908392
+    },
+    {
+      "index": 199,
+      "a5_offset": 1624,
+      "segment": 13,
+      "routine_off": 12286,
+      "stub_addr": 67160,
+      "target": 1912834
+    },
+    {
+      "index": 200,
+      "a5_offset": 1632,
+      "segment": 13,
+      "routine_off": 17010,
+      "stub_addr": 67168,
+      "target": 1917558
+    },
+    {
+      "index": 201,
+      "a5_offset": 1640,
+      "segment": 13,
+      "routine_off": 18482,
+      "stub_addr": 67176,
+      "target": 1919030
+    },
+    {
+      "index": 202,
+      "a5_offset": 1648,
+      "segment": 13,
+      "routine_off": 17424,
+      "stub_addr": 67184,
+      "target": 1917972
+    },
+    {
+      "index": 203,
+      "a5_offset": 1656,
+      "segment": 13,
+      "routine_off": 17944,
+      "stub_addr": 67192,
+      "target": 1918492
+    },
+    {
+      "index": 204,
+      "a5_offset": 1664,
+      "segment": 13,
+      "routine_off": 18884,
+      "stub_addr": 67200,
+      "target": 1919432
+    },
+    {
+      "index": 205,
+      "a5_offset": 1672,
+      "segment": 13,
+      "routine_off": 19128,
+      "stub_addr": 67208,
+      "target": 1919676
+    },
+    {
+      "index": 206,
+      "a5_offset": 1680,
+      "segment": 13,
+      "routine_off": 24448,
+      "stub_addr": 67216,
+      "target": 1924996
+    },
+    {
+      "index": 207,
+      "a5_offset": 1688,
+      "segment": 13,
+      "routine_off": 19372,
+      "stub_addr": 67224,
+      "target": 1919920
+    },
+    {
+      "index": 208,
+      "a5_offset": 1696,
+      "segment": 13,
+      "routine_off": 20086,
+      "stub_addr": 67232,
+      "target": 1920634
+    },
+    {
+      "index": 209,
+      "a5_offset": 1704,
+      "segment": 13,
+      "routine_off": 21422,
+      "stub_addr": 67240,
+      "target": 1921970
+    },
+    {
+      "index": 210,
+      "a5_offset": 1712,
+      "segment": 13,
+      "routine_off": 15408,
+      "stub_addr": 67248,
+      "target": 1915956
+    },
+    {
+      "index": 211,
+      "a5_offset": 1720,
+      "segment": 13,
+      "routine_off": 16008,
+      "stub_addr": 67256,
+      "target": 1916556
+    },
+    {
+      "index": 212,
+      "a5_offset": 1728,
+      "segment": 13,
+      "routine_off": 15744,
+      "stub_addr": 67264,
+      "target": 1916292
+    },
+    {
+      "index": 213,
+      "a5_offset": 1736,
+      "segment": 13,
+      "routine_off": 15986,
+      "stub_addr": 67272,
+      "target": 1916534
+    },
+    {
+      "index": 214,
+      "a5_offset": 1744,
+      "segment": 13,
+      "routine_off": 21834,
+      "stub_addr": 67280,
+      "target": 1922382
+    },
+    {
+      "index": 215,
+      "a5_offset": 1752,
+      "segment": 13,
+      "routine_off": 22594,
+      "stub_addr": 67288,
+      "target": 1923142
+    },
+    {
+      "index": 216,
+      "a5_offset": 1760,
+      "segment": 13,
+      "routine_off": 23444,
+      "stub_addr": 67296,
+      "target": 1923992
+    },
+    {
+      "index": 217,
+      "a5_offset": 1768,
+      "segment": 13,
+      "routine_off": 25606,
+      "stub_addr": 67304,
+      "target": 1926154
+    },
+    {
+      "index": 218,
+      "a5_offset": 1776,
+      "segment": 13,
+      "routine_off": 26034,
+      "stub_addr": 67312,
+      "target": 1926582
+    },
+    {
+      "index": 219,
+      "a5_offset": 1784,
+      "segment": 13,
+      "routine_off": 26492,
+      "stub_addr": 67320,
+      "target": 1927040
+    },
+    {
+      "index": 220,
+      "a5_offset": 1792,
+      "segment": 13,
+      "routine_off": 26516,
+      "stub_addr": 67328,
+      "target": 1927064
+    },
+    {
+      "index": 221,
+      "a5_offset": 1800,
+      "segment": 13,
+      "routine_off": 26614,
+      "stub_addr": 67336,
+      "target": 1927162
+    },
+    {
+      "index": 222,
+      "a5_offset": 1808,
+      "segment": 13,
+      "routine_off": 26638,
+      "stub_addr": 67344,
+      "target": 1927186
+    },
+    {
+      "index": 223,
+      "a5_offset": 1816,
+      "segment": 13,
+      "routine_off": 26838,
+      "stub_addr": 67352,
+      "target": 1927386
+    },
+    {
+      "index": 224,
+      "a5_offset": 1824,
+      "segment": 14,
+      "routine_off": 0,
+      "stub_addr": 67360,
+      "target": 1966084
+    },
+    {
+      "index": 225,
+      "a5_offset": 1832,
+      "segment": 14,
+      "routine_off": 1228,
+      "stub_addr": 67368,
+      "target": 1967312
+    },
+    {
+      "index": 226,
+      "a5_offset": 1840,
+      "segment": 14,
+      "routine_off": 3114,
+      "stub_addr": 67376,
+      "target": 1969198
+    },
+    {
+      "index": 227,
+      "a5_offset": 1848,
+      "segment": 14,
+      "routine_off": 4372,
+      "stub_addr": 67384,
+      "target": 1970456
+    },
+    {
+      "index": 228,
+      "a5_offset": 1856,
+      "segment": 14,
+      "routine_off": 4416,
+      "stub_addr": 67392,
+      "target": 1970500
+    },
+    {
+      "index": 229,
+      "a5_offset": 1864,
+      "segment": 14,
+      "routine_off": 4482,
+      "stub_addr": 67400,
+      "target": 1970566
+    },
+    {
+      "index": 230,
+      "a5_offset": 1872,
+      "segment": 14,
+      "routine_off": 4538,
+      "stub_addr": 67408,
+      "target": 1970622
+    },
+    {
+      "index": 231,
+      "a5_offset": 1880,
+      "segment": 14,
+      "routine_off": 4642,
+      "stub_addr": 67416,
+      "target": 1970726
+    },
+    {
+      "index": 232,
+      "a5_offset": 1888,
+      "segment": 14,
+      "routine_off": 12542,
+      "stub_addr": 67424,
+      "target": 1978626
+    },
+    {
+      "index": 233,
+      "a5_offset": 1896,
+      "segment": 14,
+      "routine_off": 12716,
+      "stub_addr": 67432,
+      "target": 1978800
+    },
+    {
+      "index": 234,
+      "a5_offset": 1904,
+      "segment": 4,
+      "routine_off": 12084,
+      "stub_addr": 67440,
+      "target": 1322808
+    },
+    {
+      "index": 235,
+      "a5_offset": 1912,
+      "segment": 4,
+      "routine_off": 19638,
+      "stub_addr": 67448,
+      "target": 1330362
+    },
+    {
+      "index": 236,
+      "a5_offset": 1920,
+      "segment": 4,
+      "routine_off": 12176,
+      "stub_addr": 67456,
+      "target": 1322900
+    },
+    {
+      "index": 237,
+      "a5_offset": 1928,
+      "segment": 4,
+      "routine_off": 12144,
+      "stub_addr": 67464,
+      "target": 1322868
+    },
+    {
+      "index": 238,
+      "a5_offset": 1936,
+      "segment": 4,
+      "routine_off": 19568,
+      "stub_addr": 67472,
+      "target": 1330292
+    },
+    {
+      "index": 239,
+      "a5_offset": 1944,
+      "segment": 4,
+      "routine_off": 0,
+      "stub_addr": 67480,
+      "target": 1310724
+    },
+    {
+      "index": 240,
+      "a5_offset": 1952,
+      "segment": 4,
+      "routine_off": 4114,
+      "stub_addr": 67488,
+      "target": 1314838
+    },
+    {
+      "index": 241,
+      "a5_offset": 1960,
+      "segment": 4,
+      "routine_off": 11980,
+      "stub_addr": 67496,
+      "target": 1322704
+    },
+    {
+      "index": 242,
+      "a5_offset": 1968,
+      "segment": 15,
+      "routine_off": 0,
+      "stub_addr": 67504,
+      "target": 2031620
+    },
+    {
+      "index": 243,
+      "a5_offset": 1976,
+      "segment": 15,
+      "routine_off": 426,
+      "stub_addr": 67512,
+      "target": 2032046
+    },
+    {
+      "index": 244,
+      "a5_offset": 1984,
+      "segment": 7,
+      "routine_off": 9364,
+      "stub_addr": 67520,
+      "target": 1516696
+    },
+    {
+      "index": 245,
+      "a5_offset": 1992,
+      "segment": 7,
+      "routine_off": 0,
+      "stub_addr": 67528,
+      "target": 1507332
+    },
+    {
+      "index": 246,
+      "a5_offset": 2000,
+      "segment": 7,
+      "routine_off": 914,
+      "stub_addr": 67536,
+      "target": 1508246
+    },
+    {
+      "index": 247,
+      "a5_offset": 2008,
+      "segment": 7,
+      "routine_off": 1682,
+      "stub_addr": 67544,
+      "target": 1509014
+    },
+    {
+      "index": 248,
+      "a5_offset": 2016,
+      "segment": 7,
+      "routine_off": 1896,
+      "stub_addr": 67552,
+      "target": 1509228
+    },
+    {
+      "index": 249,
+      "a5_offset": 2024,
+      "segment": 7,
+      "routine_off": 186,
+      "stub_addr": 67560,
+      "target": 1507518
+    },
+    {
+      "index": 250,
+      "a5_offset": 2032,
+      "segment": 8,
+      "routine_off": 8824,
+      "stub_addr": 67568,
+      "target": 1581692
+    },
+    {
+      "index": 251,
+      "a5_offset": 2040,
+      "segment": 8,
+      "routine_off": 11416,
+      "stub_addr": 67576,
+      "target": 1584284
+    },
+    {
+      "index": 252,
+      "a5_offset": 2048,
+      "segment": 8,
+      "routine_off": 16422,
+      "stub_addr": 67584,
+      "target": 1589290
+    },
+    {
+      "index": 253,
+      "a5_offset": 2056,
+      "segment": 8,
+      "routine_off": 0,
+      "stub_addr": 67592,
+      "target": 1572868
+    },
+    {
+      "index": 254,
+      "a5_offset": 2064,
+      "segment": 8,
+      "routine_off": 2808,
+      "stub_addr": 67600,
+      "target": 1575676
+    },
+    {
+      "index": 255,
+      "a5_offset": 2072,
+      "segment": 8,
+      "routine_off": 5180,
+      "stub_addr": 67608,
+      "target": 1578048
+    }
+  ],
+  "strings": 963
+}

@@ -47,6 +47,37 @@ report or address it came from.
   `cfrg` resource. Task 4's `reports/resources.json` inventory is the authoritative
   record. Evidence: direct parse of `SimCity2000™ Interactive Demo.rsrc`
   (2,455,071-byte resource fork) on 2026-12-08.
+- `CODE 0` header and jump table. The 16-byte header is four big-endian longs:
+  above-A5 size `0x820`, below-A5 size `0x706e`, jump-table length `0x800`,
+  jump-table A5 offset `0x20`. The table body starts at resource offset 16, so
+  entry *i* lives at resource offset `16 + 8*i` and maps to A5+`0x20 + 8*i`: the
+  header is not part of the A5 area, and the fourth long is an A5 offset rather
+  than a resource offset. The table holds 256 entries, all shaped
+  `(routine_off, $3F3C, segment, $A9F0)`. Evidence: `work/rsrc/app/CODE_0.bin`
+  (2,064 bytes, header `00 00 08 20 00 00 70 6e 00 00 08 00 00 00 00 20`),
+  `reports/segments.json`, `reports/segments.tsv`.
+- Routine offset bias is +4. A jump-table `routine_off` is relative to the
+  segment's code start, 4 bytes past the resource base (the segment header), not
+  to the resource base itself. Evidence: CODE 1 entry 0 has `routine_off 0x0c`;
+  at resource offset `0x0c` the bytes are `00 00 01 5a` (not an instruction
+  boundary), while at `0x0c + 4 = 0x10` they are `42 78 0a 4a` (`CLR.W $0A4A`),
+  a real routine start. Census over all 256 entries: bias 4 yields 235 `4E56`
+  LINK plus 1 `48E7` MOVEM prologue starts (236/256, 92%); bias 0 yields 1
+  `60xx` BRA and 255 non-prologues. The 20 remaining bias-4 entries start with
+  other valid code, mostly leaf routines such as `20 2F 00 04`
+  (`MOVE.L 4(A7),D0`) or `42 78 ...` (`CLR.W ...`), not random data. The first
+  12 entries are mostly leaf routines (only 2 of 12 start with LINK), so the
+  whole-census count, not the first-twelve sample, is the evidence. A direct
+  boundary check agrees: entry 1 targets CODE 1 + `0x290` + 4 = `0x294`, which sits
+  immediately after an `4E 75` RTS at `0x292`, while bias 0 would land on
+  `20 80 4E 75` (`MOVE.L D0,(A0); RTS`) mid-routine. Evidence:
+  `reports/segments.json` targets read from `work/ghidra/sc2k_68k.bin`.
+- Flat image. 13 CODE segments (IDs 1-9 and 12-15, not the contiguous 0-13
+  range) are placed at `0x100000 + id * 0x10000`; each jump-table stub is
+  rewritten as `4E F9 <target>` (`JMP` absolute long) at A5+offset; the image is
+  `0x1f1c88` bytes and holds 963 ASCII runs of 6 or more characters. All 256
+  jump-table entries resolve to an existing segment (zero `no such segment`).
+  Evidence: builder summary and `reports/segments.json`.
 
 ## Inferences
 

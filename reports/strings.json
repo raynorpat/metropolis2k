@@ -1,0 +1,4817 @@
+[
+  {
+    "addr": 1114204,
+    "text": "/<CODE?",
+    "segment": 1
+  },
+  {
+    "addr": 1114242,
+    "text": "/<CREL?",
+    "segment": 1
+  },
+  {
+    "addr": 1114310,
+    "text": "/<CODE? ",
+    "segment": 1
+  },
+  {
+    "addr": 1114342,
+    "text": "/<STRSBg",
+    "segment": 1
+  },
+  {
+    "addr": 1114378,
+    "text": "/<ZEROBg",
+    "segment": 1
+  },
+  {
+    "addr": 1114392,
+    "text": "/<DATABg",
+    "segment": 1
+  },
+  {
+    "addr": 1114402,
+    "text": " W P\"x",
+    "segment": 1
+  },
+  {
+    "addr": 1114438,
+    "text": "/<DRELBg",
+    "segment": 1
+  },
+  {
+    "addr": 1115098,
+    "text": "B@H@Nu",
+    "segment": 1
+  },
+  {
+    "addr": 1179708,
+    "text": "gtkrU@g@jl",
+    "segment": 2
+  },
+  {
+    "addr": 1179848,
+    "text": "N^Numain    NV",
+    "segment": 2
+  },
+  {
+    "addr": 1179902,
+    "text": "N^NuQuit    NV",
+    "segment": 2
+  },
+  {
+    "addr": 1180406,
+    "text": "N^NuSetGameMNV",
+    "segment": 2
+  },
+  {
+    "addr": 1180731,
+    "text": "v(_N^Nuproccess",
+    "segment": 2
+  },
+  {
+    "addr": 1181127,
+    "text": "|Nq`T/.",
+    "segment": 2
+  },
+  {
+    "addr": 1181164,
+    "text": "`2B'/.",
+    "segment": 2
+  },
+  {
+    "addr": 1181220,
+    "text": "N^NuMouseEve",
+    "segment": 2
+  },
+  {
+    "addr": 1181548,
+    "text": "N^NuhouseWinNV",
+    "segment": 2
+  },
+  {
+    "addr": 1181582,
+    "text": "N^NuisCmdDowNV",
+    "segment": 2
+  },
+  {
+    "addr": 1181618,
+    "text": "N^NuisShiftDNV",
+    "segment": 2
+  },
+  {
+    "addr": 1181654,
+    "text": "N^NuisOptionNV",
+    "segment": 2
+  },
+  {
+    "addr": 1181752,
+    "text": "N^NuisKeyPreNV",
+    "segment": 2
+  },
+  {
+    "addr": 1181918,
+    "text": "j>`./<",
+    "segment": 2
+  },
+  {
+    "addr": 1182260,
+    "text": "N^NuKeyEventNV",
+    "segment": 2
+  },
+  {
+    "addr": 1182844,
+    "text": "N^NuMaintainNV",
+    "segment": 2
+  },
+  {
+    "addr": 1182946,
+    "text": "N^NuKillCursNV",
+    "segment": 2
+  },
+  {
+    "addr": 1183016,
+    "text": "kdW@j``",
+    "segment": 2
+  },
+  {
+    "addr": 1183150,
+    "text": "N^NuHandleReNV",
+    "segment": 2
+  },
+  {
+    "addr": 1183192,
+    "text": "lxJFmt",
+    "segment": 2
+  },
+  {
+    "addr": 1183202,
+    "text": "lnJEmj",
+    "segment": 2
+  },
+  {
+    "addr": 1183318,
+    "text": "N^NuInvertZoNV",
+    "segment": 2
+  },
+  {
+    "addr": 1183380,
+    "text": "N^NuSetGameCNV",
+    "segment": 2
+  },
+  {
+    "addr": 1183498,
+    "text": "N^NuGameErroNV",
+    "segment": 2
+  },
+  {
+    "addr": 1183626,
+    "text": "N^NuCenterWiNV",
+    "segment": 2
+  },
+  {
+    "addr": 1183732,
+    "text": "N^NuWaitForPNV",
+    "segment": 2
+  },
+  {
+    "addr": 1183770,
+    "text": "N^NuSetFont NV",
+    "segment": 2
+  },
+  {
+    "addr": 1184138,
+    "text": "^GBg/4T",
+    "segment": 2
+  },
+  {
+    "addr": 1184234,
+    "text": "N^NuYesNoDiaNV",
+    "segment": 2
+  },
+  {
+    "addr": 1184486,
+    "text": "/<TEXT?<",
+    "segment": 2
+  },
+  {
+    "addr": 1184558,
+    "text": " R\"R0(",
+    "segment": 2
+  },
+  {
+    "addr": 1184686,
+    "text": "N^NuAboutDiaNV",
+    "segment": 2
+  },
+  {
+    "addr": 1184900,
+    "text": "^GBg/4T",
+    "segment": 2
+  },
+  {
+    "addr": 1184966,
+    "text": "N^NuMessageDNV",
+    "segment": 2
+  },
+  {
+    "addr": 1185008,
+    "text": "N^NuSorryDemNV",
+    "segment": 2
+  },
+  {
+    "addr": 1185296,
+    "text": "^GBg/4D",
+    "segment": 2
+  },
+  {
+    "addr": 1185434,
+    "text": "N^NuPictureDNV",
+    "segment": 2
+  },
+  {
+    "addr": 1185450,
+    "text": "N^NuSaveDialNV",
+    "segment": 2
+  },
+  {
+    "addr": 1185578,
+    "text": "/<TEXT?.",
+    "segment": 2
+  },
+  {
+    "addr": 1185810,
+    "text": "N^NuHelpDialNV",
+    "segment": 2
+  },
+  {
+    "addr": 1185904,
+    "text": "`hB'/.",
+    "segment": 2
+  },
+  {
+    "addr": 1186007,
+    "text": "XRGB'Htv",
+    "segment": 2
+  },
+  {
+    "addr": 1186090,
+    "text": "N^NuDialogBuNV",
+    "segment": 2
+  },
+  {
+    "addr": 1186142,
+    "text": "g4k2W@g",
+    "segment": 2
+  },
+  {
+    "addr": 1186718,
+    "text": "N^NuEmergenc",
+    "segment": 2
+  },
+  {
+    "addr": 1187334,
+    "text": "N^NuStartHurNV",
+    "segment": 2
+  },
+  {
+    "addr": 1187430,
+    "text": "l&JCm\"",
+    "segment": 2
+  },
+  {
+    "addr": 1187514,
+    "text": "N^NuStartManNV",
+    "segment": 2
+  },
+  {
+    "addr": 1187674,
+    "text": "N^NuStartMajNV",
+    "segment": 2
+  },
+  {
+    "addr": 1187813,
+    "text": "&JDo.0",
+    "segment": 2
+  },
+  {
+    "addr": 1188138,
+    "text": "N^NuStartFloNV",
+    "segment": 2
+  },
+  {
+    "addr": 1188250,
+    "text": "ljJCmf",
+    "segment": 2
+  },
+  {
+    "addr": 1188374,
+    "text": "N^NuStartFirNV",
+    "segment": 2
+  },
+  {
+    "addr": 1188516,
+    "text": "N^NuStartMasNV",
+    "segment": 2
+  },
+  {
+    "addr": 1188806,
+    "text": "l8JDm4",
+    "segment": 2
+  },
+  {
+    "addr": 1188942,
+    "text": "N^NuStartVolNV",
+    "segment": 2
+  },
+  {
+    "addr": 1189026,
+    "text": "N^NuStartCloNV",
+    "segment": 2
+  },
+  {
+    "addr": 1189358,
+    "text": "N^NuStartRioNV",
+    "segment": 2
+  },
+  {
+    "addr": 1189740,
+    "text": "N^NuStartCraNV",
+    "segment": 2
+  },
+  {
+    "addr": 1189984,
+    "text": "N^NuStartFirNV",
+    "segment": 2
+  },
+  {
+    "addr": 1190396,
+    "text": "N^NuStartQuaNV",
+    "segment": 2
+  },
+  {
+    "addr": 1190826,
+    "text": "QFQEJFl",
+    "segment": 2
+  },
+  {
+    "addr": 1190860,
+    "text": "N^NuStartMonNV",
+    "segment": 2
+  },
+  {
+    "addr": 1191288,
+    "text": "N^NuStartTorNV",
+    "segment": 2
+  },
+  {
+    "addr": 1191591,
+    "text": "_gzB'0.",
+    "segment": 2
+  },
+  {
+    "addr": 1191834,
+    "text": "N^NuStartMelNV",
+    "segment": 2
+  },
+  {
+    "addr": 1191961,
+    "text": "_XE`|0F",
+    "segment": 2
+  },
+  {
+    "addr": 1192089,
+    "text": "FSEJEo",
+    "segment": 2
+  },
+  {
+    "addr": 1192124,
+    "text": "N^NuStartMicNV",
+    "segment": 2
+  },
+  {
+    "addr": 1192244,
+    "text": "T@g4jF`",
+    "segment": 2
+  },
+  {
+    "addr": 1192590,
+    "text": "kRW@g>jLR@j&`",
+    "segment": 2
+  },
+  {
+    "addr": 1192676,
+    "text": "JGoN0F",
+    "segment": 2
+  },
+  {
+    "addr": 1193098,
+    "text": "kRW@g>jLR@j&`",
+    "segment": 2
+  },
+  {
+    "addr": 1193733,
+    "text": "GJ@mt0.",
+    "segment": 2
+  },
+  {
+    "addr": 1193771,
+    "text": "FJ@mN0.",
+    "segment": 2
+  },
+  {
+    "addr": 1194096,
+    "text": "R@jN`&0F",
+    "segment": 2
+  },
+  {
+    "addr": 1194316,
+    "text": "kRW@g>jLR@j&`",
+    "segment": 2
+  },
+  {
+    "addr": 1194422,
+    "text": "kRW@g>jLR@j&`",
+    "segment": 2
+  },
+  {
+    "addr": 1194636,
+    "text": "N^NuCASpreadNV",
+    "segment": 2
+  },
+  {
+    "addr": 1194842,
+    "text": "`:W@g&j4`",
+    "segment": 2
+  },
+  {
+    "addr": 1195018,
+    "text": "N^NuDrawFireNV",
+    "segment": 2
+  },
+  {
+    "addr": 1195224,
+    "text": "N^NuPlaceFirNV",
+    "segment": 2
+  },
+  {
+    "addr": 1195396,
+    "text": "N^NuPlaceFloNV",
+    "segment": 2
+  },
+  {
+    "addr": 1195528,
+    "text": "N^NuPlaceRioNV",
+    "segment": 2
+  },
+  {
+    "addr": 1195660,
+    "text": "N^NuPlaceCloNV",
+    "segment": 2
+  },
+  {
+    "addr": 1195696,
+    "text": "l&JFm\"",
+    "segment": 2
+  },
+  {
+    "addr": 1195740,
+    "text": "N^NuKillFireNV",
+    "segment": 2
+  },
+  {
+    "addr": 1195776,
+    "text": "l0JFm,",
+    "segment": 2
+  },
+  {
+    "addr": 1195830,
+    "text": "N^NuKillRiotNV",
+    "segment": 2
+  },
+  {
+    "addr": 1195994,
+    "text": "N^NuDisasterNV",
+    "segment": 2
+  },
+  {
+    "addr": 1196129,
+    "text": "FNqJ@g",
+    "segment": 2
+  },
+  {
+    "addr": 1196866,
+    "text": "gPkNU@g&jHJ9",
+    "segment": 2
+  },
+  {
+    "addr": 1197028,
+    "text": "N^NuMenuEven",
+    "segment": 2
+  },
+  {
+    "addr": 1197194,
+    "text": "N^NuDelayedM",
+    "segment": 2
+  },
+  {
+    "addr": 1197312,
+    "text": "N^NuDisableMNV",
+    "segment": 2
+  },
+  {
+    "addr": 1197414,
+    "text": "N^NuEnableMeNV",
+    "segment": 2
+  },
+  {
+    "addr": 1197596,
+    "text": "N^NuMakePapeNV",
+    "segment": 2
+  },
+  {
+    "addr": 1199036,
+    "text": "N^NuRotateHoNV",
+    "segment": 2
+  },
+  {
+    "addr": 1199868,
+    "text": "N^NuRotateDaNV",
+    "segment": 2
+  },
+  {
+    "addr": 1200658,
+    "text": "N^NuRotateObNV",
+    "segment": 2
+  },
+  {
+    "addr": 1202100,
+    "text": "N^NuRotateHoNV",
+    "segment": 2
+  },
+  {
+    "addr": 1202932,
+    "text": "N^NuRotateDaNV",
+    "segment": 2
+  },
+  {
+    "addr": 1203722,
+    "text": "N^NuRotateObNV",
+    "segment": 2
+  },
+  {
+    "addr": 1203886,
+    "text": "Nq`v y",
+    "segment": 2
+  },
+  {
+    "addr": 1203906,
+    "text": "Nq`b y",
+    "segment": 2
+  },
+  {
+    "addr": 1203926,
+    "text": "Nq`N y",
+    "segment": 2
+  },
+  {
+    "addr": 1203945,
+    "text": "DNq`: y",
+    "segment": 2
+  },
+  {
+    "addr": 1203966,
+    "text": "Nq`& y",
+    "segment": 2
+  },
+  {
+    "addr": 1204026,
+    "text": "N^NuGameUpda",
+    "segment": 2
+  },
+  {
+    "addr": 1204241,
+    "text": " f6 T h",
+    "segment": 2
+  },
+  {
+    "addr": 1204372,
+    "text": "N^NuhouseUpdNV",
+    "segment": 2
+  },
+  {
+    "addr": 1204670,
+    "text": "N^NumapUpdatNV",
+    "segment": 2
+  },
+  {
+    "addr": 1204764,
+    "text": "N^NuhouseWinNV",
+    "segment": 2
+  },
+  {
+    "addr": 1204860,
+    "text": "N^NutoolUpdaNV",
+    "segment": 2
+  },
+  {
+    "addr": 1204942,
+    "text": "N^NuterUpdatNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205024,
+    "text": "N^NupopUpdatNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205106,
+    "text": "N^NuindUpdatNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205188,
+    "text": "N^NugraphUpdNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205270,
+    "text": "N^NuneighborNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205352,
+    "text": "N^NustatusUpNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205440,
+    "text": "k$W@j `",
+    "segment": 2
+  },
+  {
+    "addr": 1205510,
+    "text": "N^NuHiliteZoNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205698,
+    "text": "N^NuDisableTNV",
+    "segment": 2
+  },
+  {
+    "addr": 1205910,
+    "text": "N^NuTerrainB",
+    "segment": 2
+  },
+  {
+    "addr": 1245560,
+    "text": "N^NuInitLabeNV",
+    "segment": 3
+  },
+  {
+    "addr": 1245652,
+    "text": "N^NuKillLabeNV",
+    "segment": 3
+  },
+  {
+    "addr": 1245836,
+    "text": "0E2Fr3",
+    "segment": 3
+  },
+  {
+    "addr": 1245880,
+    "text": "N^NuMakeMicrNV",
+    "segment": 3
+  },
+  {
+    "addr": 1246012,
+    "text": "g B'/.",
+    "segment": 3
+  },
+  {
+    "addr": 1246322,
+    "text": "N^NuGetTextDNV",
+    "segment": 3
+  },
+  {
+    "addr": 1247022,
+    "text": "g0 R h",
+    "segment": 3
+  },
+  {
+    "addr": 1247090,
+    "text": "N^NuMicroDiaNV",
+    "segment": 3
+  },
+  {
+    "addr": 1247432,
+    "text": "JEgp0E ",
+    "segment": 3
+  },
+  {
+    "addr": 1247558,
+    "text": "N^NuDrawMicr",
+    "segment": 3
+  },
+  {
+    "addr": 1248106,
+    "text": "N^NuLabelDiaNV",
+    "segment": 3
+  },
+  {
+    "addr": 1248158,
+    "text": "N^NuGetNewLaNV",
+    "segment": 3
+  },
+  {
+    "addr": 1248812,
+    "text": "N^NuDrawLabeNV",
+    "segment": 3
+  },
+  {
+    "addr": 1249848,
+    "text": "N^NuInitMicr",
+    "segment": 3
+  },
+  {
+    "addr": 1250800,
+    "text": "H@T@ y",
+    "segment": 3
+  },
+  {
+    "addr": 1253092,
+    "text": "N^NuSimMicro",
+    "segment": 3
+  },
+  {
+    "addr": 1253270,
+    "text": "N^NuGetMaxEmNV",
+    "segment": 3
+  },
+  {
+    "addr": 1253372,
+    "text": "N^NuFindMicrNV",
+    "segment": 3
+  },
+  {
+    "addr": 1253608,
+    "text": "N^NuStartDisNV",
+    "segment": 3
+  },
+  {
+    "addr": 1253818,
+    "text": "lpJDml",
+    "segment": 3
+  },
+  {
+    "addr": 1253982,
+    "text": "N^NuDispatchNV",
+    "segment": 3
+  },
+  {
+    "addr": 1254192,
+    "text": "lpJDml",
+    "segment": 3
+  },
+  {
+    "addr": 1254356,
+    "text": "N^NuDispatchNV",
+    "segment": 3
+  },
+  {
+    "addr": 1254552,
+    "text": "lpJDml",
+    "segment": 3
+  },
+  {
+    "addr": 1254716,
+    "text": "N^NuDispatchNV",
+    "segment": 3
+  },
+  {
+    "addr": 1254748,
+    "text": "JFm40F/",
+    "segment": 3
+  },
+  {
+    "addr": 1254892,
+    "text": "N^NuDrawGYLiNV",
+    "segment": 3
+  },
+  {
+    "addr": 1255024,
+    "text": "&_ S-h",
+    "segment": 3
+  },
+  {
+    "addr": 1256170,
+    "text": "N^NuGenerateNV",
+    "segment": 3
+  },
+  {
+    "addr": 1256518,
+    "text": "N^NuMakeWateNV",
+    "segment": 3
+  },
+  {
+    "addr": 1256590,
+    "text": "N^NuRaiseSeaNV",
+    "segment": 3
+  },
+  {
+    "addr": 1256662,
+    "text": "N^NuLowerSeaNV",
+    "segment": 3
+  },
+  {
+    "addr": 1257030,
+    "text": "N^NuMakeStreNV",
+    "segment": 3
+  },
+  {
+    "addr": 1257762,
+    "text": "JFo*JGo&p",
+    "segment": 3
+  },
+  {
+    "addr": 1257910,
+    "text": "l*JGo&p",
+    "segment": 3
+  },
+  {
+    "addr": 1258022,
+    "text": "N^NuPlaceWatNV",
+    "segment": 3
+  },
+  {
+    "addr": 1258082,
+    "text": "N^NuCheckTerNV",
+    "segment": 3
+  },
+  {
+    "addr": 1258164,
+    "text": "l*JDm&",
+    "segment": 3
+  },
+  {
+    "addr": 1258306,
+    "text": "l(JDm$",
+    "segment": 3
+  },
+  {
+    "addr": 1258360,
+    "text": "N^NuCheckTilNV",
+    "segment": 3
+  },
+  {
+    "addr": 1259074,
+    "text": "N^NuSetTerraNV",
+    "segment": 3
+  },
+  {
+    "addr": 1259168,
+    "text": "N^NuSetCoolTNV",
+    "segment": 3
+  },
+  {
+    "addr": 1259435,
+    "text": "_\\@Z@?",
+    "segment": 3
+  },
+  {
+    "addr": 1259476,
+    "text": "N^NuAddPlantNV",
+    "segment": 3
+  },
+  {
+    "addr": 1259618,
+    "text": "N^NuFractalMNV",
+    "segment": 3
+  },
+  {
+    "addr": 1259970,
+    "text": "N^NuDoFracLeNV",
+    "segment": 3
+  },
+  {
+    "addr": 1260078,
+    "text": "N^NuGetMap  NV",
+    "segment": 3
+  },
+  {
+    "addr": 1260334,
+    "text": "N^NuSmoothTeNV",
+    "segment": 3
+  },
+  {
+    "addr": 1260439,
+    "text": "ERG`60F",
+    "segment": 3
+  },
+  {
+    "addr": 1260544,
+    "text": "N^NuMakeCoasNV",
+    "segment": 3
+  },
+  {
+    "addr": 1260796,
+    "text": "xzSFJFl",
+    "segment": 3
+  },
+  {
+    "addr": 1260810,
+    "text": "N^NuMakeRiveNV",
+    "segment": 3
+  },
+  {
+    "addr": 1260942,
+    "text": "N^NuSmoothSeNV",
+    "segment": 3
+  },
+  {
+    "addr": 1261434,
+    "text": "JEf00F",
+    "segment": 3
+  },
+  {
+    "addr": 1261894,
+    "text": "JCgHHn",
+    "segment": 3
+  },
+  {
+    "addr": 1262088,
+    "text": "JCf.0F",
+    "segment": 3
+  },
+  {
+    "addr": 1262688,
+    "text": "N^NuQuery   NV",
+    "segment": 3
+  },
+  {
+    "addr": 1263152,
+    "text": "N^NuDoCityAnNV",
+    "segment": 3
+  },
+  {
+    "addr": 1263414,
+    "text": "krW@g`jlR@j:`",
+    "segment": 3
+  },
+  {
+    "addr": 1263552,
+    "text": "N^NuStartDiaNV",
+    "segment": 3
+  },
+  {
+    "addr": 1263568,
+    "text": "N^NuScenarioNV",
+    "segment": 3
+  },
+  {
+    "addr": 1263636,
+    "text": "N^NuNewGame NV",
+    "segment": 3
+  },
+  {
+    "addr": 1263740,
+    "text": "N^NuPrepareMNV",
+    "segment": 3
+  },
+  {
+    "addr": 1264448,
+    "text": "/<STR#?<",
+    "segment": 3
+  },
+  {
+    "addr": 1265038,
+    "text": "N^NuPrepareDNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265122,
+    "text": "JCgr:,",
+    "segment": 3
+  },
+  {
+    "addr": 1265260,
+    "text": "N^NuDrawValvNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265296,
+    "text": "N^NuDrawNumbNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265336,
+    "text": "N^NuNumberWiNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265374,
+    "text": "N^NuDrawDollNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265416,
+    "text": "N^NuDollarWiNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265588,
+    "text": "N^NuCashToStNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265668,
+    "text": "N^NuDrawBalaNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265744,
+    "text": "N^NuBalanceWNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265844,
+    "text": "N^NuDrawUBudNV",
+    "segment": 3
+  },
+  {
+    "addr": 1265960,
+    "text": "N^NuDrawBudgNV",
+    "segment": 3
+  },
+  {
+    "addr": 1266022,
+    "text": "o$Bg?<",
+    "segment": 3
+  },
+  {
+    "addr": 1266058,
+    "text": "`\"Bg?<",
+    "segment": 3
+  },
+  {
+    "addr": 1266096,
+    "text": "N^NuBudgNumWNV",
+    "segment": 3
+  },
+  {
+    "addr": 1266426,
+    "text": "N^NuDrawCostNV",
+    "segment": 3
+  },
+  {
+    "addr": 1266468,
+    "text": "N^NuEraseCosNV",
+    "segment": 3
+  },
+  {
+    "addr": 1266910,
+    "text": "N^NuDateCash",
+    "segment": 3
+  },
+  {
+    "addr": 1310949,
+    "text": "E(_Bg/<",
+    "segment": 4
+  },
+  {
+    "addr": 1311806,
+    "text": "N^NuBudgetDiNV",
+    "segment": 4
+  },
+  {
+    "addr": 1312227,
+    "text": " NqB'N",
+    "segment": 4
+  },
+  {
+    "addr": 1312278,
+    "text": "N^NuBudgetBu",
+    "segment": 4
+  },
+  {
+    "addr": 1312568,
+    "text": "(_ T-h",
+    "segment": 4
+  },
+  {
+    "addr": 1314826,
+    "text": "N^NuDrawBudgNV",
+    "segment": 4
+  },
+  {
+    "addr": 1315736,
+    "text": "N^NuBudgetCaNV",
+    "segment": 4
+  },
+  {
+    "addr": 1315838,
+    "text": "&_ S-h",
+    "segment": 4
+  },
+  {
+    "addr": 1316437,
+    "text": "FR@Y@l",
+    "segment": 4
+  },
+  {
+    "addr": 1317250,
+    "text": "`Rpd\"9",
+    "segment": 4
+  },
+  {
+    "addr": 1317360,
+    "text": "N^NuBudgetAd",
+    "segment": 4
+  },
+  {
+    "addr": 1317460,
+    "text": "(_N^NuDrawAdviNV",
+    "segment": 4
+  },
+  {
+    "addr": 1318234,
+    "text": "N^NuFinanceBNV",
+    "segment": 4
+  },
+  {
+    "addr": 1318816,
+    "text": "N^NuPFHbook NV",
+    "segment": 4
+  },
+  {
+    "addr": 1319835,
+    "text": "lW@g.j",
+    "segment": 4
+  },
+  {
+    "addr": 1319926,
+    "text": "N^NuSchoolBoNV",
+    "segment": 4
+  },
+  {
+    "addr": 1320555,
+    "text": "j 0tpL.",
+    "segment": 4
+  },
+  {
+    "addr": 1321126,
+    "text": "N^NuTaxBook NV",
+    "segment": 4
+  },
+  {
+    "addr": 1322092,
+    "text": "N^NuTransitB",
+    "segment": 4
+  },
+  {
+    "addr": 1322378,
+    "text": "N^NuIssueBonNV",
+    "segment": 4
+  },
+  {
+    "addr": 1322692,
+    "text": "N^NuRepayBonNV",
+    "segment": 4
+  },
+  {
+    "addr": 1322796,
+    "text": "N^NuIndFinanNV",
+    "segment": 4
+  },
+  {
+    "addr": 1322856,
+    "text": "N^NuinitFileNV",
+    "segment": 4
+  },
+  {
+    "addr": 1322872,
+    "text": "N^NuSaveAsGaNV",
+    "segment": 4
+  },
+  {
+    "addr": 1322888,
+    "text": "N^NuDoSave  NV",
+    "segment": 4
+  },
+  {
+    "addr": 1322982,
+    "text": "N^NuLoadGameNV",
+    "segment": 4
+  },
+  {
+    "addr": 1323093,
+    "text": "H/<ALTM?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323129,
+    "text": "H/<XTER?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323165,
+    "text": "H/<XBLD?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323201,
+    "text": "H/<XZON?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323237,
+    "text": "H/<XUND?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323273,
+    "text": "H/<XTXT?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323309,
+    "text": "H/<XLAB?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323345,
+    "text": "L/<XMIC?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323381,
+    "text": "P/<XTHG?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323417,
+    "text": "h/<XBIT?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323453,
+    "text": "h/<XTRF?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323489,
+    "text": "h/<XPLT?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323525,
+    "text": "h/<XVAL?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323561,
+    "text": "h/<XCRM?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323597,
+    "text": "h/<XPLC?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323634,
+    "text": "/<XFIR?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323669,
+    "text": "h/<XPOP?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323706,
+    "text": "/<XROG?.",
+    "segment": 4
+  },
+  {
+    "addr": 1323741,
+    "text": "n/<XGRP?.",
+    "segment": 4
+  },
+  {
+    "addr": 1324060,
+    "text": "N^NuDoLoad  NV",
+    "segment": 4
+  },
+  {
+    "addr": 1324076,
+    "text": "N^NuLoadScenNV",
+    "segment": 4
+  },
+  {
+    "addr": 1324188,
+    "text": "`&Bg?.",
+    "segment": 4
+  },
+  {
+    "addr": 1324228,
+    "text": "N^NuGameReadNV",
+    "segment": 4
+  },
+  {
+    "addr": 1324342,
+    "text": "`2Bg?.",
+    "segment": 4
+  },
+  {
+    "addr": 1324394,
+    "text": "N^NuGameWritNV",
+    "segment": 4
+  },
+  {
+    "addr": 1324456,
+    "text": "-|FORM",
+    "segment": 4
+  },
+  {
+    "addr": 1324544,
+    "text": "-|SCDH",
+    "segment": 4
+  },
+  {
+    "addr": 1324590,
+    "text": "N^NuWriteHeaNV",
+    "segment": 4
+  },
+  {
+    "addr": 1324856,
+    "text": "N^NuReadHeadNV",
+    "segment": 4
+  },
+  {
+    "addr": 1325244,
+    "text": "N^NuCompGameNV",
+    "segment": 4
+  },
+  {
+    "addr": 1325710,
+    "text": "N^NuCompGameNV",
+    "segment": 4
+  },
+  {
+    "addr": 1325735,
+    "text": "D/<MISC?.",
+    "segment": 4
+  },
+  {
+    "addr": 1326681,
+    "text": ".` 0F ",
+    "segment": 4
+  },
+  {
+    "addr": 1328188,
+    "text": "N^NuMiscReadNV",
+    "segment": 4
+  },
+  {
+    "addr": 1330257,
+    "text": "D/<MISC?.",
+    "segment": 4
+  },
+  {
+    "addr": 1330280,
+    "text": "N^NuMiscWritNV",
+    "segment": 4
+  },
+  {
+    "addr": 1330350,
+    "text": "N^NuBootUpGaNV",
+    "segment": 4
+  },
+  {
+    "addr": 1330366,
+    "text": "N^NuSaveGameNV",
+    "segment": 4
+  },
+  {
+    "addr": 1330382,
+    "text": "N^NuDoOldLoaNV",
+    "segment": 4
+  },
+  {
+    "addr": 1330527,
+    "text": "_\\@V@?",
+    "segment": 4
+  },
+  {
+    "addr": 1331339,
+    "text": "dl 0EA",
+    "segment": 4
+  },
+  {
+    "addr": 1332510,
+    "text": "N^NuAddOldTi",
+    "segment": 4
+  },
+  {
+    "addr": 1332632,
+    "text": "J@g\"k W@j",
+    "segment": 4
+  },
+  {
+    "addr": 1332690,
+    "text": "N^NuFillOutMNV",
+    "segment": 4
+  },
+  {
+    "addr": 1332784,
+    "text": "N^NuAddMapWaNV",
+    "segment": 4
+  },
+  {
+    "addr": 1333038,
+    "text": "JEf\"0F",
+    "segment": 4
+  },
+  {
+    "addr": 1333970,
+    "text": "N^NuSmoothMa",
+    "segment": 4
+  },
+  {
+    "addr": 1334270,
+    "text": "N^NuOldLoadD",
+    "segment": 4
+  },
+  {
+    "addr": 1376516,
+    "text": "kFU@jB`\"Bg?",
+    "segment": 5
+  },
+  {
+    "addr": 1376642,
+    "text": "k0U@g j*`",
+    "segment": 5
+  },
+  {
+    "addr": 1376862,
+    "text": "k0W@j,`",
+    "segment": 5
+  },
+  {
+    "addr": 1377034,
+    "text": "ljB'?9",
+    "segment": 5
+  },
+  {
+    "addr": 1377172,
+    "text": "kfW@g>j",
+    "segment": 5
+  },
+  {
+    "addr": 1377186,
+    "text": "U@jV`@?",
+    "segment": 5
+  },
+  {
+    "addr": 1377340,
+    "text": "U@jt`d?",
+    "segment": 5
+  },
+  {
+    "addr": 1377850,
+    "text": "kBW@g2j<R@j",
+    "segment": 5
+  },
+  {
+    "addr": 1378182,
+    "text": "N^NuWallWand",
+    "segment": 5
+  },
+  {
+    "addr": 1378401,
+    "text": "_\\@Z@?",
+    "segment": 5
+  },
+  {
+    "addr": 1378444,
+    "text": "N^NuAddTree NV",
+    "segment": 5
+  },
+  {
+    "addr": 1378745,
+    "text": "_\\@Z@?",
+    "segment": 5
+  },
+  {
+    "addr": 1378786,
+    "text": "N^NuAddTreesNV",
+    "segment": 5
+  },
+  {
+    "addr": 1378872,
+    "text": "N^NuDropWateNV",
+    "segment": 5
+  },
+  {
+    "addr": 1379216,
+    "text": "N^NuScaleIn NV",
+    "segment": 5
+  },
+  {
+    "addr": 1379554,
+    "text": "N^NuScaleOutNV",
+    "segment": 5
+  },
+  {
+    "addr": 1380040,
+    "text": "N^NuAddBuild",
+    "segment": 5
+  },
+  {
+    "addr": 1380716,
+    "text": "JEf\"0F",
+    "segment": 5
+  },
+  {
+    "addr": 1380968,
+    "text": "N^NuMakeBuilNV",
+    "segment": 5
+  },
+  {
+    "addr": 1381059,
+    "text": "\"N^NuCenterTiNV",
+    "segment": 5
+  },
+  {
+    "addr": 1381544,
+    "text": "N^NuAddHydroNV",
+    "segment": 5
+  },
+  {
+    "addr": 1381820,
+    "text": "JGo.0F",
+    "segment": 5
+  },
+  {
+    "addr": 1382258,
+    "text": "N^NuAddOnramNV",
+    "segment": 5
+  },
+  {
+    "addr": 1382720,
+    "text": "N^NuAddJunctNV",
+    "segment": 5
+  },
+  {
+    "addr": 1382830,
+    "text": "N^NuAddCityBNV",
+    "segment": 5
+  },
+  {
+    "addr": 1382908,
+    "text": "_@g.0F",
+    "segment": 5
+  },
+  {
+    "addr": 1383432,
+    "text": "N^NuPlaceTil",
+    "segment": 5
+  },
+  {
+    "addr": 1383698,
+    "text": "N^NuPlaceUndNV",
+    "segment": 5
+  },
+  {
+    "addr": 1384142,
+    "text": "N^NuGameCont",
+    "segment": 5
+  },
+  {
+    "addr": 1384327,
+    "text": ",NqJ0q",
+    "segment": 5
+  },
+  {
+    "addr": 1384969,
+    "text": "<Nq`TN",
+    "segment": 5
+  },
+  {
+    "addr": 1385090,
+    "text": "N^NuterConte",
+    "segment": 5
+  },
+  {
+    "addr": 1387377,
+    "text": "\"`RJGgN",
+    "segment": 5
+  },
+  {
+    "addr": 1387466,
+    "text": "N^NutoolCont",
+    "segment": 5
+  },
+  {
+    "addr": 1387686,
+    "text": "N^NuToggleUnNV",
+    "segment": 5
+  },
+  {
+    "addr": 1387894,
+    "text": "N^NuTryBackgNV",
+    "segment": 5
+  },
+  {
+    "addr": 1388606,
+    "text": "N^NumapConteNV",
+    "segment": 5
+  },
+  {
+    "addr": 1388790,
+    "text": "N^NupopConteNV",
+    "segment": 5
+  },
+  {
+    "addr": 1389069,
+    "text": "^f|B'/.",
+    "segment": 5
+  },
+  {
+    "addr": 1389114,
+    "text": "lP`F<.",
+    "segment": 5
+  },
+  {
+    "addr": 1389200,
+    "text": "N^NuindConteNV",
+    "segment": 5
+  },
+  {
+    "addr": 1389426,
+    "text": "N^NugraphConNV",
+    "segment": 5
+  },
+  {
+    "addr": 1389585,
+    "text": "ERERFx",
+    "segment": 5
+  },
+  {
+    "addr": 1389766,
+    "text": "N^NustatusCoNV",
+    "segment": 5
+  },
+  {
+    "addr": 1389818,
+    "text": "T@g*j>R@j",
+    "segment": 5
+  },
+  {
+    "addr": 1389996,
+    "text": "T@g(j:R@j",
+    "segment": 5
+  },
+  {
+    "addr": 1390146,
+    "text": "(_N^NuhouseWinNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390178,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390208,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390236,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390266,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390296,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390326,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390354,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390384,
+    "text": "N^NuScrollAcNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390476,
+    "text": "k0U@g j*`",
+    "segment": 5
+  },
+  {
+    "addr": 1390747,
+    "text": "2JGgPA",
+    "segment": 5
+  },
+  {
+    "addr": 1390842,
+    "text": "N^NuScrollThNV",
+    "segment": 5
+  },
+  {
+    "addr": 1390896,
+    "text": "N^NuRoundWorNV",
+    "segment": 5
+  },
+  {
+    "addr": 1391016,
+    "text": "N^NuResetVieNV",
+    "segment": 5
+  },
+  {
+    "addr": 1391142,
+    "text": "N^NuThumbTheNV",
+    "segment": 5
+  },
+  {
+    "addr": 1391170,
+    "text": "k<U@g(j6`",
+    "segment": 5
+  },
+  {
+    "addr": 1391314,
+    "text": "N^NuResetThuNV",
+    "segment": 5
+  },
+  {
+    "addr": 1394918,
+    "text": "`4U@j0`$=|",
+    "segment": 5
+  },
+  {
+    "addr": 1396612,
+    "text": "N^NuDemolishNV",
+    "segment": 5
+  },
+  {
+    "addr": 1396734,
+    "text": "N^NuDirtyCloNV",
+    "segment": 5
+  },
+  {
+    "addr": 1397342,
+    "text": "N^NuFindCornNV",
+    "segment": 5
+  },
+  {
+    "addr": 1397649,
+    "text": "\"`xBg?",
+    "segment": 5
+  },
+  {
+    "addr": 1397798,
+    "text": "N^NuTerrainE",
+    "segment": 5
+  },
+  {
+    "addr": 1398042,
+    "text": "lPJGmL",
+    "segment": 5
+  },
+  {
+    "addr": 1398366,
+    "text": "N^NuLevelDirNV",
+    "segment": 5
+  },
+  {
+    "addr": 1398600,
+    "text": "kjW@gBj",
+    "segment": 5
+  },
+  {
+    "addr": 1398614,
+    "text": "U@jZ`D?",
+    "segment": 5
+  },
+  {
+    "addr": 1399054,
+    "text": "N^NuDirtToolNV",
+    "segment": 5
+  },
+  {
+    "addr": 1399146,
+    "text": "N^NuPayLevelNV",
+    "segment": 5
+  },
+  {
+    "addr": 1399610,
+    "text": "H@J@f<?<",
+    "segment": 5
+  },
+  {
+    "addr": 1399764,
+    "text": "JGo 0F",
+    "segment": 5
+  },
+  {
+    "addr": 1399920,
+    "text": "JFo,JGo(p",
+    "segment": 5
+  },
+  {
+    "addr": 1400074,
+    "text": "l,JGo(p",
+    "segment": 5
+  },
+  {
+    "addr": 1400150,
+    "text": "N^NuDozerDemNV",
+    "segment": 5
+  },
+  {
+    "addr": 1400302,
+    "text": "J@gZ0E",
+    "segment": 5
+  },
+  {
+    "addr": 1400428,
+    "text": "N^NuAverageDNV",
+    "segment": 5
+  },
+  {
+    "addr": 1400550,
+    "text": "ltJEmp",
+    "segment": 5
+  },
+  {
+    "addr": 1400574,
+    "text": "J@gN0E",
+    "segment": 5
+  },
+  {
+    "addr": 1400688,
+    "text": "N^NuAverageUNV",
+    "segment": 5
+  },
+  {
+    "addr": 1400752,
+    "text": "N^NuAddDirt NV",
+    "segment": 5
+  },
+  {
+    "addr": 1400988,
+    "text": "JGo,0F",
+    "segment": 5
+  },
+  {
+    "addr": 1401192,
+    "text": "N^NuLegalRaiNV",
+    "segment": 5
+  },
+  {
+    "addr": 1401304,
+    "text": "JGo\"0F",
+    "segment": 5
+  },
+  {
+    "addr": 1401570,
+    "text": "N^NuRaiseDirNV",
+    "segment": 5
+  },
+  {
+    "addr": 1401890,
+    "text": "l*JDm&",
+    "segment": 5
+  },
+  {
+    "addr": 1401992,
+    "text": "lzJDmv",
+    "segment": 5
+  },
+  {
+    "addr": 1402194,
+    "text": "N^NuSubDirt NV",
+    "segment": 5
+  },
+  {
+    "addr": 1402438,
+    "text": "N^NuUpDownDiNV",
+    "segment": 5
+  },
+  {
+    "addr": 1402640,
+    "text": "N^NuMoveDirtNV",
+    "segment": 5
+  },
+  {
+    "addr": 1402724,
+    "text": "kJU@g0jD`",
+    "segment": 5
+  },
+  {
+    "addr": 1402840,
+    "text": "N^NuPointToTNV",
+    "segment": 5
+  },
+  {
+    "addr": 1402924,
+    "text": "kDU@g,j>`",
+    "segment": 5
+  },
+  {
+    "addr": 1402952,
+    "text": "`(TDVC?",
+    "segment": 5
+  },
+  {
+    "addr": 1403032,
+    "text": "N^NuPointToLNV",
+    "segment": 5
+  },
+  {
+    "addr": 1403076,
+    "text": "kZU@g<jT`",
+    "segment": 5
+  },
+  {
+    "addr": 1403196,
+    "text": "N^NuTileToPoNV",
+    "segment": 5
+  },
+  {
+    "addr": 1403334,
+    "text": "N^NuCanISinkNV",
+    "segment": 5
+  },
+  {
+    "addr": 1403472,
+    "text": "N^NuCanIGrowNV",
+    "segment": 5
+  },
+  {
+    "addr": 1403560,
+    "text": "N^NuAverageNNV",
+    "segment": 5
+  },
+  {
+    "addr": 1403660,
+    "text": "N^NuAverageUNV",
+    "segment": 5
+  },
+  {
+    "addr": 1403918,
+    "text": "N^NuAverageANV",
+    "segment": 5
+  },
+  {
+    "addr": 1404188,
+    "text": "N^NuAverageUNV",
+    "segment": 5
+  },
+  {
+    "addr": 1404454,
+    "text": "N^NuCalcTileNV",
+    "segment": 5
+  },
+  {
+    "addr": 1404720,
+    "text": "N^NuCalcTileNV",
+    "segment": 5
+  },
+  {
+    "addr": 1404986,
+    "text": "N^NuCalcTileNV",
+    "segment": 5
+  },
+  {
+    "addr": 1405104,
+    "text": "N^NuGetViablNV",
+    "segment": 5
+  },
+  {
+    "addr": 1405426,
+    "text": "N^NuCheckMyGNV",
+    "segment": 5
+  },
+  {
+    "addr": 1405480,
+    "text": "N^NuGetEndPoNV",
+    "segment": 5
+  },
+  {
+    "addr": 1405594,
+    "text": "N^NuCalcDir ",
+    "segment": 5
+  },
+  {
+    "addr": 1441998,
+    "text": "N^NucolorAniNV",
+    "segment": 6
+  },
+  {
+    "addr": 1442314,
+    "text": "N^NucolorAniNV",
+    "segment": 6
+  },
+  {
+    "addr": 1442444,
+    "text": "N^NucolorAniNV",
+    "segment": 6
+  },
+  {
+    "addr": 1442604,
+    "text": "N^NuGameSongNV",
+    "segment": 6
+  },
+  {
+    "addr": 1442652,
+    "text": "N^NuGameSounNV",
+    "segment": 6
+  },
+  {
+    "addr": 1442812,
+    "text": "RFBg0.",
+    "segment": 6
+  },
+  {
+    "addr": 1443116,
+    "text": "`2B'0.",
+    "segment": 6
+  },
+  {
+    "addr": 1443382,
+    "text": "N^NuStringMeNV",
+    "segment": 6
+  },
+  {
+    "addr": 1443812,
+    "text": "N^NuPictMenuNV",
+    "segment": 6
+  },
+  {
+    "addr": 1444513,
+    "text": "Z`XRG09",
+    "segment": 6
+  },
+  {
+    "addr": 1444670,
+    "text": "N^NuPowerDiaNV",
+    "segment": 6
+  },
+  {
+    "addr": 1445314,
+    "text": "JGgL/<",
+    "segment": 6
+  },
+  {
+    "addr": 1445498,
+    "text": "N^NuDrawPoweNV",
+    "segment": 6
+  },
+  {
+    "addr": 1446037,
+    "text": "Z`XRG09",
+    "segment": 6
+  },
+  {
+    "addr": 1446184,
+    "text": "N^NuArcoDialNV",
+    "segment": 6
+  },
+  {
+    "addr": 1446928,
+    "text": "N^NuDrawArcoNV",
+    "segment": 6
+  },
+  {
+    "addr": 1447246,
+    "text": "`fB'/.",
+    "segment": 6
+  },
+  {
+    "addr": 1447410,
+    "text": "N^NuDisplayGNV",
+    "segment": 6
+  },
+  {
+    "addr": 1448402,
+    "text": "`@B'/.",
+    "segment": 6
+  },
+  {
+    "addr": 1448658,
+    "text": "N^NuOrdinancNV",
+    "segment": 6
+  },
+  {
+    "addr": 1449131,
+    "text": "\\pKL@h",
+    "segment": 6
+  },
+  {
+    "addr": 1449782,
+    "text": "N^NuDrawOrdiNV",
+    "segment": 6
+  },
+  {
+    "addr": 1450192,
+    "text": "N^NuOrdinanc",
+    "segment": 6
+  },
+  {
+    "addr": 1451091,
+    "text": "2g&`.#",
+    "segment": 6
+  },
+  {
+    "addr": 1451526,
+    "text": "N^NuStartupDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1451630,
+    "text": "`rB'/0u",
+    "segment": 6
+  },
+  {
+    "addr": 1452680,
+    "text": "N^NuStadiumDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1452726,
+    "text": "N^NuGFillRecNV",
+    "segment": 6
+  },
+  {
+    "addr": 1452804,
+    "text": "N^NuGFrameReNV",
+    "segment": 6
+  },
+  {
+    "addr": 1452948,
+    "text": "N^NuGDrawButNV",
+    "segment": 6
+  },
+  {
+    "addr": 1453092,
+    "text": "N^NuGDrawButNV",
+    "segment": 6
+  },
+  {
+    "addr": 1453314,
+    "text": "(_N^NuGDrawBarNV",
+    "segment": 6
+  },
+  {
+    "addr": 1453568,
+    "text": "N^NuGDrawSinNV",
+    "segment": 6
+  },
+  {
+    "addr": 1453846,
+    "text": "N^NuGInvertRNV",
+    "segment": 6
+  },
+  {
+    "addr": 1454088,
+    "text": "N^NuNewThingNV",
+    "segment": 6
+  },
+  {
+    "addr": 1454206,
+    "text": "N^NuKillThinNV",
+    "segment": 6
+  },
+  {
+    "addr": 1454264,
+    "text": "N^NuGetNewSlNV",
+    "segment": 6
+  },
+  {
+    "addr": 1454722,
+    "text": "N^NuSimThing",
+    "segment": 6
+  },
+  {
+    "addr": 1455534,
+    "text": "N^NuDrawThin",
+    "segment": 6
+  },
+  {
+    "addr": 1455794,
+    "text": "N^NuDrawPoliNV",
+    "segment": 6
+  },
+  {
+    "addr": 1456244,
+    "text": "N^NuDrawTraiNV",
+    "segment": 6
+  },
+  {
+    "addr": 1456312,
+    "text": "N^NuGetRandDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1456386,
+    "text": "N^NuTurnTo  NV",
+    "segment": 6
+  },
+  {
+    "addr": 1456484,
+    "text": "N^NuGetSmootNV",
+    "segment": 6
+  },
+  {
+    "addr": 1456588,
+    "text": "N^NuGetDestDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1456740,
+    "text": "N^NuGetDestDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1456808,
+    "text": "N^NuGetDestDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1457568,
+    "text": "N^NuMoveObjeNV",
+    "segment": 6
+  },
+  {
+    "addr": 1458316,
+    "text": "N^NuDirtyThiNV",
+    "segment": 6
+  },
+  {
+    "addr": 1458332,
+    "text": "N^NuDrawMonsNV",
+    "segment": 6
+  },
+  {
+    "addr": 1458348,
+    "text": "N^NuDSMon   NV",
+    "segment": 6
+  },
+  {
+    "addr": 1458610,
+    "text": "N^NuDrawTornNV",
+    "segment": 6
+  },
+  {
+    "addr": 1459452,
+    "text": "N^NuMakeNewPNV",
+    "segment": 6
+  },
+  {
+    "addr": 1459764,
+    "text": "N^NuMakeNewCNV",
+    "segment": 6
+  },
+  {
+    "addr": 1459780,
+    "text": "N^NuMakeNewSNV",
+    "segment": 6
+  },
+  {
+    "addr": 1459796,
+    "text": "N^NuMakeNewHNV",
+    "segment": 6
+  },
+  {
+    "addr": 1460002,
+    "text": "N^NuMakeExplNV",
+    "segment": 6
+  },
+  {
+    "addr": 1460078,
+    "text": "N^NuMakeTraiNV",
+    "segment": 6
+  },
+  {
+    "addr": 1460842,
+    "text": "N^NuMakeNewTNV",
+    "segment": 6
+  },
+  {
+    "addr": 1462284,
+    "text": "N^NuSimPlane",
+    "segment": 6
+  },
+  {
+    "addr": 1463424,
+    "text": "N^NuSimCopteNV",
+    "segment": 6
+  },
+  {
+    "addr": 1463464,
+    "text": "llJFmh",
+    "segment": 6
+  },
+  {
+    "addr": 1463578,
+    "text": "N^NuShootCopNV",
+    "segment": 6
+  },
+  {
+    "addr": 1463806,
+    "text": "N^NuSimExploNV",
+    "segment": 6
+  },
+  {
+    "addr": 1463822,
+    "text": "N^NuSimMonstNV",
+    "segment": 6
+  },
+  {
+    "addr": 1464040,
+    "text": "N^NuSimTornaNV",
+    "segment": 6
+  },
+  {
+    "addr": 1464056,
+    "text": "N^NuSimHero NV",
+    "segment": 6
+  },
+  {
+    "addr": 1464072,
+    "text": "N^NuSimFireTNV",
+    "segment": 6
+  },
+  {
+    "addr": 1464088,
+    "text": "N^NuSimPolicNV",
+    "segment": 6
+  },
+  {
+    "addr": 1464262,
+    "text": "kvW@gVjpR@j4`",
+    "segment": 6
+  },
+  {
+    "addr": 1464276,
+    "text": "JCof0D",
+    "segment": 6
+  },
+  {
+    "addr": 1464323,
+    "text": "0`8JDo4p",
+    "segment": 6
+  },
+  {
+    "addr": 1465398,
+    "text": "N^NuSimTrainNV",
+    "segment": 6
+  },
+  {
+    "addr": 1465668,
+    "text": "N^NuIsValidTNV",
+    "segment": 6
+  },
+  {
+    "addr": 1465964,
+    "text": "N^NuSwapTraiNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466352,
+    "text": "N^NuFlipTraiNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466464,
+    "text": "lBJCm>",
+    "segment": 6
+  },
+  {
+    "addr": 1466548,
+    "text": "N^NuGetRailDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466794,
+    "text": "N^NuGetRoadDNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466810,
+    "text": "N^NuSimBoat NV",
+    "segment": 6
+  },
+  {
+    "addr": 1466826,
+    "text": "N^NuBoatMoveNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466842,
+    "text": "N^NuCheckBoaNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466858,
+    "text": "N^NuSimShip NV",
+    "segment": 6
+  },
+  {
+    "addr": 1466874,
+    "text": "N^NuCheckShiNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466890,
+    "text": "N^NuCanShipGNV",
+    "segment": 6
+  },
+  {
+    "addr": 1466906,
+    "text": "N^NuShipMove",
+    "segment": 6
+  },
+  {
+    "addr": 1507420,
+    "text": "/<DATA?<",
+    "segment": 7
+  },
+  {
+    "addr": 1507446,
+    "text": "/<DATA?<",
+    "segment": 7
+  },
+  {
+    "addr": 1507472,
+    "text": "/<DATA?<",
+    "segment": 7
+  },
+  {
+    "addr": 1507506,
+    "text": "N^NuinitPapeNV",
+    "segment": 7
+  },
+  {
+    "addr": 1508192,
+    "text": "N^NuNewPaperNV",
+    "segment": 7
+  },
+  {
+    "addr": 1508234,
+    "text": "N^NuSwapByteNV",
+    "segment": 7
+  },
+  {
+    "addr": 1508336,
+    "text": "/<DATA?<",
+    "segment": 7
+  },
+  {
+    "addr": 1508808,
+    "text": "`4B'/.",
+    "segment": 7
+  },
+  {
+    "addr": 1508898,
+    "text": "`,B' y",
+    "segment": 7
+  },
+  {
+    "addr": 1509002,
+    "text": "N^NuPaperDiaNV",
+    "segment": 7
+  },
+  {
+    "addr": 1509216,
+    "text": "N^NuGameNewsNV",
+    "segment": 7
+  },
+  {
+    "addr": 1509296,
+    "text": "N^NuAgeStoriNV",
+    "segment": 7
+  },
+  {
+    "addr": 1510096,
+    "text": "N^NuTellStorNV",
+    "segment": 7
+  },
+  {
+    "addr": 1510294,
+    "text": "N^NuMakeHeadNV",
+    "segment": 7
+  },
+  {
+    "addr": 1510390,
+    "text": "N^NuMakeStorNV",
+    "segment": 7
+  },
+  {
+    "addr": 1511648,
+    "text": "N^NuRandStorNV",
+    "segment": 7
+  },
+  {
+    "addr": 1514612,
+    "text": "N^NuDrawPapeNV",
+    "segment": 7
+  },
+  {
+    "addr": 1514742,
+    "text": "HD`<Hn",
+    "segment": 7
+  },
+  {
+    "addr": 1514916,
+    "text": "N^NuPaperFuzNV",
+    "segment": 7
+  },
+  {
+    "addr": 1515050,
+    "text": "N^NuPaperStoNV",
+    "segment": 7
+  },
+  {
+    "addr": 1515240,
+    "text": "N^NuStoryLinNV",
+    "segment": 7
+  },
+  {
+    "addr": 1515304,
+    "text": "kFU@g0j@`",
+    "segment": 7
+  },
+  {
+    "addr": 1515388,
+    "text": "N^NuPaperLinNV",
+    "segment": 7
+  },
+  {
+    "addr": 1515484,
+    "text": "N^NuPaperSplNV",
+    "segment": 7
+  },
+  {
+    "addr": 1516410,
+    "text": "N^NuSpinOpen?",
+    "segment": 7
+  },
+  {
+    "addr": 1516684,
+    "text": "N^NuWeatherLNV",
+    "segment": 7
+  },
+  {
+    "addr": 1517652,
+    "text": "N^NuSimProblNV",
+    "segment": 7
+  },
+  {
+    "addr": 1518052,
+    "text": "N^NuVoteSurv",
+    "segment": 7
+  },
+  {
+    "addr": 1573242,
+    "text": "JDoTJ01",
+    "segment": 8
+  },
+  {
+    "addr": 1575463,
+    "text": "<XG0G ",
+    "segment": 8
+  },
+  {
+    "addr": 1575498,
+    "text": "N^NumapScan NV",
+    "segment": 8
+  },
+  {
+    "addr": 1575664,
+    "text": "N^NuHasPowerNV",
+    "segment": 8
+  },
+  {
+    "addr": 1576162,
+    "text": "N^NuPutBuildNV",
+    "segment": 8
+  },
+  {
+    "addr": 1576518,
+    "text": "N^NuPutChurcNV",
+    "segment": 8
+  },
+  {
+    "addr": 1577504,
+    "text": "f>JDo:",
+    "segment": 8
+  },
+  {
+    "addr": 1578036,
+    "text": "N^NuGrowBuilNV",
+    "segment": 8
+  },
+  {
+    "addr": 1578514,
+    "text": "N^NuAbandonBNV",
+    "segment": 8
+  },
+  {
+    "addr": 1578589,
+    "text": "@g,`6z",
+    "segment": 8
+  },
+  {
+    "addr": 1578758,
+    "text": "N^NuBreakBuiNV",
+    "segment": 8
+  },
+  {
+    "addr": 1578996,
+    "text": "N^NuZoneBiteNV",
+    "segment": 8
+  },
+  {
+    "addr": 1581374,
+    "text": "N^NuAddStruc",
+    "segment": 8
+  },
+  {
+    "addr": 1581680,
+    "text": "N^NuBreakStrNV",
+    "segment": 8
+  },
+  {
+    "addr": 1582825,
+    "text": "jgH-p}",
+    "segment": 8
+  },
+  {
+    "addr": 1583272,
+    "text": "T@g4jB` U@jl`ZBg",
+    "segment": 8
+  },
+  {
+    "addr": 1584254,
+    "text": "N^NusimMonth",
+    "segment": 8
+  },
+  {
+    "addr": 1584896,
+    "text": "H@U@dzBg",
+    "segment": 8
+  },
+  {
+    "addr": 1585036,
+    "text": "H@J@f>p-",
+    "segment": 8
+  },
+  {
+    "addr": 1585938,
+    "text": "`Pp2r,L.",
+    "segment": 8
+  },
+  {
+    "addr": 1589096,
+    "text": "N^NusimEcon ?",
+    "segment": 8
+  },
+  {
+    "addr": 1589221,
+    "text": "fffffff?",
+    "segment": 8
+  },
+  {
+    "addr": 1589231,
+    "text": "fffffff?",
+    "segment": 8
+  },
+  {
+    "addr": 1589241,
+    "text": "fffffff?",
+    "segment": 8
+  },
+  {
+    "addr": 1589251,
+    "text": "fffffffD",
+    "segment": 8
+  },
+  {
+    "addr": 1589566,
+    "text": "N^NuInventio",
+    "segment": 8
+  },
+  {
+    "addr": 1590566,
+    "text": "N^NuCalcCity",
+    "segment": 8
+  },
+  {
+    "addr": 1638467,
+    "text": "@S@BXQ",
+    "segment": 9
+  },
+  {
+    "addr": 1638729,
+    "text": "0!|ERIK",
+    "segment": 9
+  },
+  {
+    "addr": 1638753,
+    "text": "z I\"_\\O>",
+    "segment": 9
+  },
+  {
+    "addr": 1639481,
+    "text": "(N^\"_O",
+    "segment": 9
+  },
+  {
+    "addr": 1639694,
+    "text": "YO/<STR#?.",
+    "segment": 9
+  },
+  {
+    "addr": 1639716,
+    "text": "g\" @ P0",
+    "segment": 9
+  },
+  {
+    "addr": 1639751,
+    "text": ".N^ _P",
+    "segment": 9
+  },
+  {
+    "addr": 1639833,
+    "text": "OPENWD",
+    "segment": 9
+  },
+  {
+    "addr": 1639870,
+    "text": "N^ _TON",
+    "segment": 9
+  },
+  {
+    "addr": 1639879,
+    "text": "CLOSEWD",
+    "segment": 9
+  },
+  {
+    "addr": 1639895,
+    "text": "jN^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1640034,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1640122,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1640210,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1640276,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1640322,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1640360,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1640828,
+    "text": "/<ICN#?.",
+    "segment": 9
+  },
+  {
+    "addr": 1640889,
+    "text": "dBg/<MPLR/.",
+    "segment": 9
+  },
+  {
+    "addr": 1640956,
+    "text": "-|inpt",
+    "segment": 9
+  },
+  {
+    "addr": 1641023,
+    "text": ".Bg/<MPLR?<",
+    "segment": 9
+  },
+  {
+    "addr": 1641068,
+    "text": "gzB'Hx",
+    "segment": 9
+  },
+  {
+    "addr": 1641088,
+    "text": "-|outp",
+    "segment": 9
+  },
+  {
+    "addr": 1641151,
+    "text": ".Bg/<MPLR?<",
+    "segment": 9
+  },
+  {
+    "addr": 1641216,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1641278,
+    "text": "/<MPLR <",
+    "segment": 9
+  },
+  {
+    "addr": 1641335,
+    "text": "8N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1641356,
+    "text": "Bg/<a/uxHm",
+    "segment": 9
+  },
+  {
+    "addr": 1641432,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1641484,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1641564,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1641580,
+    "text": "/<Jnth?.",
+    "segment": 9
+  },
+  {
+    "addr": 1641612,
+    "text": "/<MDRV?.",
+    "segment": 9
+  },
+  {
+    "addr": 1641692,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1641766,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1641798,
+    "text": "/<SONG?.",
+    "segment": 9
+  },
+  {
+    "addr": 1641834,
+    "text": "/<cmid?.",
+    "segment": 9
+  },
+  {
+    "addr": 1641858,
+    "text": "/<MIDI?.",
+    "segment": 9
+  },
+  {
+    "addr": 1641882,
+    "text": "/<Midi?.",
+    "segment": 9
+  },
+  {
+    "addr": 1641990,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1642032,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1642064,
+    "text": "/<SONG?.",
+    "segment": 9
+  },
+  {
+    "addr": 1642100,
+    "text": "/<cmid?.",
+    "segment": 9
+  },
+  {
+    "addr": 1642124,
+    "text": "/<MIDI?.",
+    "segment": 9
+  },
+  {
+    "addr": 1642148,
+    "text": "/<Midi?.",
+    "segment": 9
+  },
+  {
+    "addr": 1642328,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1642404,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1642486,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1642576,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1642602,
+    "text": "J_f40.",
+    "segment": 9
+  },
+  {
+    "addr": 1642662,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1642786,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643080,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643190,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643270,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643328,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643372,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643416,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643460,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643510,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643560,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643580,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1643619,
+    "text": "&j$X@g",
+    "segment": 9
+  },
+  {
+    "addr": 1643701,
+    "text": "tj$V@g",
+    "segment": 9
+  },
+  {
+    "addr": 1644233,
+    "text": "-N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1644796,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1644848,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1644940,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645198,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645298,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645312,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645346,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645380,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645442,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645492,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645645,
+    "text": "|N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645842,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645950,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1645980,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646008,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646218,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646352,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646415,
+    "text": "D(@`,B'p&",
+    "segment": 9
+  },
+  {
+    "addr": 1646470,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646670,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646736,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646770,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646868,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1646914,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1647202,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1647258,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1647766,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1647779,
+    "text": "VN^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1647793,
+    "text": "ZN^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1647896,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1647934,
+    "text": "/<csnd?",
+    "segment": 9
+  },
+  {
+    "addr": 1648006,
+    "text": "/<snd ?",
+    "segment": 9
+  },
+  {
+    "addr": 1648090,
+    "text": "g(k&U@g",
+    "segment": 9
+  },
+  {
+    "addr": 1648284,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648380,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648414,
+    "text": "JGoBp&",
+    "segment": 9
+  },
+  {
+    "addr": 1648492,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648548,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648590,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648650,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648658,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648690,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648705,
+    "text": "0N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648798,
+    "text": "!|\"_\"Q",
+    "segment": 9
+  },
+  {
+    "addr": 1648926,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1648964,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649170,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649252,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649336,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649448,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649500,
+    "text": "/<csnd n",
+    "segment": 9
+  },
+  {
+    "addr": 1649530,
+    "text": "/<snd  n",
+    "segment": 9
+  },
+  {
+    "addr": 1649620,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649660,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649700,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649730,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649770,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649783,
+    "text": "HN^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649834,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1649894,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650008,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650066,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650112,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650226,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650374,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650550,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650692,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650814,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650878,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1650944,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651008,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651094,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651160,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651240,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651305,
+    "text": "^N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651340,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651394,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651432,
+    "text": "(_N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651554,
+    "text": "gdBg n",
+    "segment": 9
+  },
+  {
+    "addr": 1651572,
+    "text": "/<ERIKHm",
+    "segment": 9
+  },
+  {
+    "addr": 1651594,
+    "text": "fjBg n",
+    "segment": 9
+  },
+  {
+    "addr": 1651640,
+    "text": "`<Bg?-",
+    "segment": 9
+  },
+  {
+    "addr": 1651726,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651774,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1651872,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1652006,
+    "text": "N^NuNV",
+    "segment": 9
+  },
+  {
+    "addr": 1652186,
+    "text": "N^Nu`lSSoundMusicSys ",
+    "segment": 9
+  },
+  {
+    "addr": 1652208,
+    "text": " Copyright 1989-1993 by HALESTORM, Incorporated, All Rights Reserved",
+    "segment": 9
+  },
+  {
+    "addr": 1652277,
+    "text": "Licensed to Maxis, Inc",
+    "segment": 9
+  },
+  {
+    "addr": 1835158,
+    "text": "Nq`8J9",
+    "segment": 12
+  },
+  {
+    "addr": 1835174,
+    "text": "Nq`(Jy",
+    "segment": 12
+  },
+  {
+    "addr": 1835220,
+    "text": "bBNqBy",
+    "segment": 12
+  },
+  {
+    "addr": 1835246,
+    "text": "N^NuDrawHousNV",
+    "segment": 12
+  },
+  {
+    "addr": 1835497,
+    "text": "8Nq`8J9",
+    "segment": 12
+  },
+  {
+    "addr": 1835514,
+    "text": "Nq`(Jy",
+    "segment": 12
+  },
+  {
+    "addr": 1835620,
+    "text": "N^NuUpdateHoNV",
+    "segment": 12
+  },
+  {
+    "addr": 1835840,
+    "text": "Nq`8J9",
+    "segment": 12
+  },
+  {
+    "addr": 1835855,
+    "text": "jNq`(Jy",
+    "segment": 12
+  },
+  {
+    "addr": 1835948,
+    "text": "N^NuUpdateHoNV",
+    "segment": 12
+  },
+  {
+    "addr": 1836206,
+    "text": "Nq`(Jy",
+    "segment": 12
+  },
+  {
+    "addr": 1836298,
+    "text": "N^NuUpdateHoNV",
+    "segment": 12
+  },
+  {
+    "addr": 1837292,
+    "text": "N^NuDirtyTilNV",
+    "segment": 12
+  },
+  {
+    "addr": 1837346,
+    "text": "N^NuSetDisplNV",
+    "segment": 12
+  },
+  {
+    "addr": 1837598,
+    "text": "N^NuInvertShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1837996,
+    "text": "N^NuInvertTeNV",
+    "segment": 12
+  },
+  {
+    "addr": 1838356,
+    "text": "N^NuDrawAllUNV",
+    "segment": 12
+  },
+  {
+    "addr": 1838512,
+    "text": "JDf\"Rn",
+    "segment": 12
+  },
+  {
+    "addr": 1838704,
+    "text": "N^NuDrawAllCNV",
+    "segment": 12
+  },
+  {
+    "addr": 1840030,
+    "text": "N^NuDrawUndeNV",
+    "segment": 12
+  },
+  {
+    "addr": 1840886,
+    "text": "N^NuDrawColo",
+    "segment": 12
+  },
+  {
+    "addr": 1841180,
+    "text": "N^NuDrawAllLNV",
+    "segment": 12
+  },
+  {
+    "addr": 1841440,
+    "text": "l>JDm:",
+    "segment": 12
+  },
+  {
+    "addr": 1841530,
+    "text": "N^NuDrawAllLNV",
+    "segment": 12
+  },
+  {
+    "addr": 1841790,
+    "text": "l>JDm:",
+    "segment": 12
+  },
+  {
+    "addr": 1841880,
+    "text": "N^NuDrawAllSNV",
+    "segment": 12
+  },
+  {
+    "addr": 1842228,
+    "text": "JDf^JCf\"0F",
+    "segment": 12
+  },
+  {
+    "addr": 1842354,
+    "text": "JCf\"0F",
+    "segment": 12
+  },
+  {
+    "addr": 1844012,
+    "text": "N^NuDrawLargNV",
+    "segment": 12
+  },
+  {
+    "addr": 1844282,
+    "text": "N^NuDrawAllSNV",
+    "segment": 12
+  },
+  {
+    "addr": 1844626,
+    "text": "JDf^JCf\"0F",
+    "segment": 12
+  },
+  {
+    "addr": 1844752,
+    "text": "JCf\"0F",
+    "segment": 12
+  },
+  {
+    "addr": 1846408,
+    "text": "N^NuDrawSmalNV",
+    "segment": 12
+  },
+  {
+    "addr": 1846546,
+    "text": "RESDPG",
+    "segment": 12
+  },
+  {
+    "addr": 1846656,
+    "text": "RESDPG",
+    "segment": 12
+  },
+  {
+    "addr": 1846672,
+    "text": "N^NuDrawAllTNV",
+    "segment": 12
+  },
+  {
+    "addr": 1847026,
+    "text": "JDfXJFf\"0G",
+    "segment": 12
+  },
+  {
+    "addr": 1847146,
+    "text": "JFf\"0G",
+    "segment": 12
+  },
+  {
+    "addr": 1848500,
+    "text": "N^NuDrawTinyNV",
+    "segment": 12
+  },
+  {
+    "addr": 1848626,
+    "text": "(_ T-h",
+    "segment": 12
+  },
+  {
+    "addr": 1848968,
+    "text": "N^NuDrawToolNV",
+    "segment": 12
+  },
+  {
+    "addr": 1849190,
+    "text": "N^NuZoomMap NV",
+    "segment": 12
+  },
+  {
+    "addr": 1849338,
+    "text": "N^NuShowSmalNV",
+    "segment": 12
+  },
+  {
+    "addr": 1849394,
+    "text": "N^NuShowPop NV",
+    "segment": 12
+  },
+  {
+    "addr": 1849450,
+    "text": "N^NuShowInd NV",
+    "segment": 12
+  },
+  {
+    "addr": 1849506,
+    "text": "N^NuShowGrapNV",
+    "segment": 12
+  },
+  {
+    "addr": 1849562,
+    "text": "N^NuShowNeigNV",
+    "segment": 12
+  },
+  {
+    "addr": 1850250,
+    "text": "`ZBg?<",
+    "segment": 12
+  },
+  {
+    "addr": 1850432,
+    "text": "`ZBg/<",
+    "segment": 12
+  },
+  {
+    "addr": 1850564,
+    "text": "N^NuDrawPop NV",
+    "segment": 12
+  },
+  {
+    "addr": 1851112,
+    "text": "N^NuDrawInd NV",
+    "segment": 12
+  },
+  {
+    "addr": 1851340,
+    "text": "HFBg/0e",
+    "segment": 12
+  },
+  {
+    "addr": 1851484,
+    "text": "gHpd0G\"",
+    "segment": 12
+  },
+  {
+    "addr": 1851666,
+    "text": "gLpd0G\"",
+    "segment": 12
+  },
+  {
+    "addr": 1851831,
+    "text": "^`t*0u",
+    "segment": 12
+  },
+  {
+    "addr": 1852378,
+    "text": "N^NuDrawGrapNV",
+    "segment": 12
+  },
+  {
+    "addr": 1852854,
+    "text": "&_ S-h",
+    "segment": 12
+  },
+  {
+    "addr": 1852992,
+    "text": "N^NuDrawStatNV",
+    "segment": 12
+  },
+  {
+    "addr": 1853364,
+    "text": "? / / ?",
+    "segment": 12
+  },
+  {
+    "addr": 1853730,
+    "text": "N^NuDrawNeig",
+    "segment": 12
+  },
+  {
+    "addr": 1853910,
+    "text": "N^NuDrawCityNV",
+    "segment": 12
+  },
+  {
+    "addr": 1854200,
+    "text": "N^NuDrawNeig",
+    "segment": 12
+  },
+  {
+    "addr": 1854588,
+    "text": "N^NuDrawDoub?",
+    "segment": 12
+  },
+  {
+    "addr": 1855004,
+    "text": "N^NuDoubleWi?",
+    "segment": 12
+  },
+  {
+    "addr": 1855114,
+    "text": " P(P y",
+    "segment": 12
+  },
+  {
+    "addr": 1855814,
+    "text": "N^NuDrawMap ",
+    "segment": 12
+  },
+  {
+    "addr": 1856258,
+    "text": "N^NuDrawDiamNV",
+    "segment": 12
+  },
+  {
+    "addr": 1856422,
+    "text": "N^NumdTerraiNV",
+    "segment": 12
+  },
+  {
+    "addr": 1856638,
+    "text": "N^NumdZones NV",
+    "segment": 12
+  },
+  {
+    "addr": 1856916,
+    "text": "N^NumdRoads NV",
+    "segment": 12
+  },
+  {
+    "addr": 1857154,
+    "text": "N^NumdRails NV",
+    "segment": 12
+  },
+  {
+    "addr": 1857508,
+    "text": "N^NumdTraffiNV",
+    "segment": 12
+  },
+  {
+    "addr": 1857786,
+    "text": "N^NumdPower NV",
+    "segment": 12
+  },
+  {
+    "addr": 1858040,
+    "text": "N^NumdSewer NV",
+    "segment": 12
+  },
+  {
+    "addr": 1858258,
+    "text": "N^NumdPopulaNV",
+    "segment": 12
+  },
+  {
+    "addr": 1858486,
+    "text": "N^NumdGrowthNV",
+    "segment": 12
+  },
+  {
+    "addr": 1858704,
+    "text": "N^NumdCrime NV",
+    "segment": 12
+  },
+  {
+    "addr": 1858922,
+    "text": "N^NumdPoliceNV",
+    "segment": 12
+  },
+  {
+    "addr": 1859140,
+    "text": "N^NumdPollutNV",
+    "segment": 12
+  },
+  {
+    "addr": 1859358,
+    "text": "N^NumdValue NV",
+    "segment": 12
+  },
+  {
+    "addr": 1859576,
+    "text": "N^NumdFire  NV",
+    "segment": 12
+  },
+  {
+    "addr": 1859764,
+    "text": "N^NumdSpeciaNV",
+    "segment": 12
+  },
+  {
+    "addr": 1859840,
+    "text": "N^NuinitShapNV",
+    "segment": 12
+  },
+  {
+    "addr": 1859878,
+    "text": "/<SPRT0",
+    "segment": 12
+  },
+  {
+    "addr": 1860034,
+    "text": "N^NuloadShapNV",
+    "segment": 12
+  },
+  {
+    "addr": 1860138,
+    "text": "N^NuunloadShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1860180,
+    "text": "`(B'/.",
+    "segment": 12
+  },
+  {
+    "addr": 1860360,
+    "text": "(_N^NustartShaNV",
+    "segment": 12
+  },
+  {
+    "addr": 1860434,
+    "text": "N^NuendShapeNV",
+    "segment": 12
+  },
+  {
+    "addr": 1860830,
+    "text": "N^NudrawShapNV",
+    "segment": 12
+  },
+  {
+    "addr": 1861138,
+    "text": "N^NudrawMaskNV",
+    "segment": 12
+  },
+  {
+    "addr": 1861446,
+    "text": "N^NudrawShadNV",
+    "segment": 12
+  },
+  {
+    "addr": 1861752,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1862340,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1862996,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1863818,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1863982,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1864314,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1864464,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1864780,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1864926,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1865236,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1865406,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1865746,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1865912,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1866246,
+    "text": "N^NurenderShNV",
+    "segment": 12
+  },
+  {
+    "addr": 1866366,
+    "text": "N^NuappSelecNV",
+    "segment": 12
+  },
+  {
+    "addr": 1866500,
+    "text": "N^NuappDragWNV",
+    "segment": 12
+  },
+  {
+    "addr": 1866640,
+    "text": "N^NuappGrowWNV",
+    "segment": 12
+  },
+  {
+    "addr": 1866667,
+    "text": "vNq$@ ",
+    "segment": 12
+  },
+  {
+    "addr": 1866772,
+    "text": "N^NuappZoomWNV",
+    "segment": 12
+  },
+  {
+    "addr": 1866828,
+    "text": "N^NuLastWindNV",
+    "segment": 12
+  },
+  {
+    "addr": 1866870,
+    "text": "(_N^NuappFront",
+    "segment": 12
+  },
+  {
+    "addr": 1900576,
+    "text": "N^NuAddRoadBNV",
+    "segment": 13
+  },
+  {
+    "addr": 1900616,
+    "text": "N^NuAddRailBNV",
+    "segment": 13
+  },
+  {
+    "addr": 1900656,
+    "text": "N^NuAddWireBNV",
+    "segment": 13
+  },
+  {
+    "addr": 1900706,
+    "text": "N^NuEngineerNV",
+    "segment": 13
+  },
+  {
+    "addr": 1901239,
+    "text": "fBg/0u",
+    "segment": 13
+  },
+  {
+    "addr": 1902744,
+    "text": "N^NuBridgeDi",
+    "segment": 13
+  },
+  {
+    "addr": 1902854,
+    "text": "N^NuBridgeTiNV",
+    "segment": 13
+  },
+  {
+    "addr": 1903106,
+    "text": "`jRGJCm",
+    "segment": 13
+  },
+  {
+    "addr": 1903484,
+    "text": "k2[@j.V@j",
+    "segment": 13
+  },
+  {
+    "addr": 1903968,
+    "text": "H@T@=@",
+    "segment": 13
+  },
+  {
+    "addr": 1904280,
+    "text": "k2[@j.V@j",
+    "segment": 13
+  },
+  {
+    "addr": 1904338,
+    "text": "N^NuAddBridgNV",
+    "segment": 13
+  },
+  {
+    "addr": 1906428,
+    "text": "N^NuAddHiwayNV",
+    "segment": 13
+  },
+  {
+    "addr": 1906848,
+    "text": "N^NuFatLineSNV",
+    "segment": 13
+  },
+  {
+    "addr": 1907074,
+    "text": "N^NuFatInverNV",
+    "segment": 13
+  },
+  {
+    "addr": 1907246,
+    "text": "N^NuFatBeginNV",
+    "segment": 13
+  },
+  {
+    "addr": 1908380,
+    "text": "N^NuFatStepTNV",
+    "segment": 13
+  },
+  {
+    "addr": 1908988,
+    "text": "N^NuAddHiwayNV",
+    "segment": 13
+  },
+  {
+    "addr": 1909480,
+    "text": "N^NuAddHiwayNV",
+    "segment": 13
+  },
+  {
+    "addr": 1910544,
+    "text": "N^NuConnectHNV",
+    "segment": 13
+  },
+  {
+    "addr": 1912570,
+    "text": "N^NuPutHiwayNV",
+    "segment": 13
+  },
+  {
+    "addr": 1912656,
+    "text": "j&`l?<",
+    "segment": 13
+  },
+  {
+    "addr": 1912822,
+    "text": "N^NuPutCrossNV",
+    "segment": 13
+  },
+  {
+    "addr": 1913203,
+    "text": "ET@`,p",
+    "segment": 13
+  },
+  {
+    "addr": 1913256,
+    "text": "N^NuGetHiwayNV",
+    "segment": 13
+  },
+  {
+    "addr": 1913452,
+    "text": "N^NuFatAltitNV",
+    "segment": 13
+  },
+  {
+    "addr": 1914092,
+    "text": "JCfp0F",
+    "segment": 13
+  },
+  {
+    "addr": 1914466,
+    "text": "N^NuFatTerraNV",
+    "segment": 13
+  },
+  {
+    "addr": 1914888,
+    "text": "N^NuAreaSeleNV",
+    "segment": 13
+  },
+  {
+    "addr": 1915214,
+    "text": "gRB'/.",
+    "segment": 13
+  },
+  {
+    "addr": 1915340,
+    "text": "N^NuInvertArNV",
+    "segment": 13
+  },
+  {
+    "addr": 1915746,
+    "text": "N^NuLineSeleNV",
+    "segment": 13
+  },
+  {
+    "addr": 1915944,
+    "text": "N^NuInvertLiNV",
+    "segment": 13
+  },
+  {
+    "addr": 1916280,
+    "text": "N^NuBeginTraNV",
+    "segment": 13
+  },
+  {
+    "addr": 1916522,
+    "text": "N^NuTraceEdiNV",
+    "segment": 13
+  },
+  {
+    "addr": 1916544,
+    "text": "N^NuEndTraceNV",
+    "segment": 13
+  },
+  {
+    "addr": 1917546,
+    "text": "N^NuStepTracNV",
+    "segment": 13
+  },
+  {
+    "addr": 1917960,
+    "text": "N^NuAddZone NV",
+    "segment": 13
+  },
+  {
+    "addr": 1918277,
+    "text": "Ff`JEg",
+    "segment": 13
+  },
+  {
+    "addr": 1918412,
+    "text": "l8JDm4",
+    "segment": 13
+  },
+  {
+    "addr": 1918480,
+    "text": "N^NuAddRoadsNV",
+    "segment": 13
+  },
+  {
+    "addr": 1918815,
+    "text": "Ff`JEg",
+    "segment": 13
+  },
+  {
+    "addr": 1918950,
+    "text": "l8JDm4",
+    "segment": 13
+  },
+  {
+    "addr": 1919018,
+    "text": "N^NuAddRailsNV",
+    "segment": 13
+  },
+  {
+    "addr": 1919352,
+    "text": "l8JDm4",
+    "segment": 13
+  },
+  {
+    "addr": 1919420,
+    "text": "N^NuAddWiresNV",
+    "segment": 13
+  },
+  {
+    "addr": 1919664,
+    "text": "N^NuAddPipesNV",
+    "segment": 13
+  },
+  {
+    "addr": 1919908,
+    "text": "N^NuAddSubwaNV",
+    "segment": 13
+  },
+  {
+    "addr": 1920270,
+    "text": "N^NuAddWiresNV",
+    "segment": 13
+  },
+  {
+    "addr": 1920386,
+    "text": "JGo(0F",
+    "segment": 13
+  },
+  {
+    "addr": 1920474,
+    "text": "TDJFo0p",
+    "segment": 13
+  },
+  {
+    "addr": 1920622,
+    "text": "N^NuConnectWNV",
+    "segment": 13
+  },
+  {
+    "addr": 1921042,
+    "text": "N^NuAddRoadsNV",
+    "segment": 13
+  },
+  {
+    "addr": 1921958,
+    "text": "N^NuConnectRNV",
+    "segment": 13
+  },
+  {
+    "addr": 1922370,
+    "text": "N^NuAddRailsNV",
+    "segment": 13
+  },
+  {
+    "addr": 1923130,
+    "text": "N^NuConnectRNV",
+    "segment": 13
+  },
+  {
+    "addr": 1923390,
+    "text": "N^NuAddPipesNV",
+    "segment": 13
+  },
+  {
+    "addr": 1923520,
+    "text": "JGoZ0F",
+    "segment": 13
+  },
+  {
+    "addr": 1923708,
+    "text": "TDJFonp",
+    "segment": 13
+  },
+  {
+    "addr": 1923980,
+    "text": "N^NuConnectPNV",
+    "segment": 13
+  },
+  {
+    "addr": 1924246,
+    "text": "N^NuAddSubwaNV",
+    "segment": 13
+  },
+  {
+    "addr": 1924376,
+    "text": "JGoz0F",
+    "segment": 13
+  },
+  {
+    "addr": 1924984,
+    "text": "N^NuConnectSNV",
+    "segment": 13
+  },
+  {
+    "addr": 1925932,
+    "text": "N^NuAddTunneNV",
+    "segment": 13
+  },
+  {
+    "addr": 1926022,
+    "text": "N^NuGetBestDNV",
+    "segment": 13
+  },
+  {
+    "addr": 1926142,
+    "text": "N^NuNextBestNV",
+    "segment": 13
+  },
+  {
+    "addr": 1926170,
+    "text": "JGo\\0F",
+    "segment": 13
+  },
+  {
+    "addr": 1926570,
+    "text": "N^NuReconnecNV",
+    "segment": 13
+  },
+  {
+    "addr": 1926598,
+    "text": "JGoB0F",
+    "segment": 13
+  },
+  {
+    "addr": 1926894,
+    "text": "N^NuReconnecNV",
+    "segment": 13
+  },
+  {
+    "addr": 1927011,
+    "text": "~N^NuNuNV",
+    "segment": 13
+  },
+  {
+    "addr": 1927028,
+    "text": "N^NuGetRRandNV",
+    "segment": 13
+  },
+  {
+    "addr": 1927052,
+    "text": "N^NuSetRRandH",
+    "segment": 13
+  },
+  {
+    "addr": 1927132,
+    "text": "B@H@NuNuNV",
+    "segment": 13
+  },
+  {
+    "addr": 1927150,
+    "text": "N^NuGetSRandNV",
+    "segment": 13
+  },
+  {
+    "addr": 1927174,
+    "text": "N^NuSetSRandp",
+    "segment": 13
+  },
+  {
+    "addr": 1927212,
+    "text": "B@H@Nup",
+    "segment": 13
+  },
+  {
+    "addr": 1927440,
+    "text": "NuNuNV",
+    "segment": 13
+  },
+  {
+    "addr": 1927490,
+    "text": "N^NuSGIRand NV",
+    "segment": 13
+  },
+  {
+    "addr": 1927548,
+    "text": "N^NuSGRand  NV",
+    "segment": 13
+  },
+  {
+    "addr": 1927614,
+    "text": "N^NuSGSRand ",
+    "segment": 13
+  },
+  {
+    "addr": 1966266,
+    "text": "N^NuOperatePNV",
+    "segment": 14
+  },
+  {
+    "addr": 1967280,
+    "text": "N^NuPowerGri",
+    "segment": 14
+  },
+  {
+    "addr": 1967858,
+    "text": "N^NuOperateSNV",
+    "segment": 14
+  },
+  {
+    "addr": 1968116,
+    "text": "`DJGm>",
+    "segment": 14
+  },
+  {
+    "addr": 1968134,
+    "text": "`&JFm ",
+    "segment": 14
+  },
+  {
+    "addr": 1968230,
+    "text": "`DJGm>",
+    "segment": 14
+  },
+  {
+    "addr": 1968248,
+    "text": "`&JFm ",
+    "segment": 14
+  },
+  {
+    "addr": 1968804,
+    "text": "g:`d]@g4`^0.",
+    "segment": 14
+  },
+  {
+    "addr": 1969186,
+    "text": "N^NuSewerGriNV",
+    "segment": 14
+  },
+  {
+    "addr": 1970390,
+    "text": "N^NuSimulate",
+    "segment": 14
+  },
+  {
+    "addr": 1970488,
+    "text": "N^NuInitStacNV",
+    "segment": 14
+  },
+  {
+    "addr": 1970553,
+    "text": "fN^NuStackPusNV",
+    "segment": 14
+  },
+  {
+    "addr": 1970609,
+    "text": "fN^NuQueuePopNV",
+    "segment": 14
+  },
+  {
+    "addr": 1970669,
+    "text": "`N^NuStackPopNV",
+    "segment": 14
+  },
+  {
+    "addr": 1970713,
+    "text": "`N^NuStackPeeNV",
+    "segment": 14
+  },
+  {
+    "addr": 1970750,
+    "text": "N^NuStackSizNV",
+    "segment": 14
+  },
+  {
+    "addr": 1971512,
+    "text": "H@J@fF~",
+    "segment": 14
+  },
+  {
+    "addr": 1971520,
+    "text": "`<|3` p",
+    "segment": 14
+  },
+  {
+    "addr": 1971592,
+    "text": "N^NuCityCensNV",
+    "segment": 14
+  },
+  {
+    "addr": 1971990,
+    "text": "[@fNHn",
+    "segment": 14
+  },
+  {
+    "addr": 1972272,
+    "text": "[@fNHn",
+    "segment": 14
+  },
+  {
+    "addr": 1972514,
+    "text": "fLBg?.",
+    "segment": 14
+  },
+  {
+    "addr": 1973936,
+    "text": "N^NuAddMilitNV",
+    "segment": 14
+  },
+  {
+    "addr": 1974232,
+    "text": "N^NuMilitaryNV",
+    "segment": 14
+  },
+  {
+    "addr": 1976365,
+    "text": "\"RF0F ",
+    "segment": 14
+  },
+  {
+    "addr": 1976387,
+    "text": ",RE0E.",
+    "segment": 14
+  },
+  {
+    "addr": 1977263,
+    "text": "hBP`X0F",
+    "segment": 14
+  },
+  {
+    "addr": 1977377,
+    "text": "tRE0E.",
+    "segment": 14
+  },
+  {
+    "addr": 1977598,
+    "text": "N^NuStatusScNV",
+    "segment": 14
+  },
+  {
+    "addr": 1977630,
+    "text": "JGmHJFmD",
+    "segment": 14
+  },
+  {
+    "addr": 1977710,
+    "text": "N^NuAddQMap NV",
+    "segment": 14
+  },
+  {
+    "addr": 1978614,
+    "text": "N^NuAddQRegiNV",
+    "segment": 14
+  },
+  {
+    "addr": 1978672,
+    "text": "lbJFm^",
+    "segment": 14
+  },
+  {
+    "addr": 1978788,
+    "text": "N^NuFindRoadNV",
+    "segment": 14
+  },
+  {
+    "addr": 1981436,
+    "text": "fNSGJGo4Hn",
+    "segment": 14
+  },
+  {
+    "addr": 1981506,
+    "text": "JGf|<.",
+    "segment": 14
+  },
+  {
+    "addr": 1981808,
+    "text": "N^NuTrafficT",
+    "segment": 14
+  },
+  {
+    "addr": 1981932,
+    "text": "N^NuTrafficT",
+    "segment": 14
+  },
+  {
+    "addr": 2031630,
+    "text": "NqBg?<",
+    "segment": 15
+  },
+  {
+    "addr": 2031648,
+    "text": "J_fRJ.",
+    "segment": 15
+  },
+  {
+    "addr": 2031661,
+    "text": "*(_ T h",
+    "segment": 15
+  },
+  {
+    "addr": 2031687,
+    "text": "Tg,Bg/",
+    "segment": 15
+  },
+  {
+    "addr": 2031918,
+    "text": "kJW@g8jDR@j\"`",
+    "segment": 15
+  },
+  {
+    "addr": 2032032,
+    "text": "(_N^NuinitialiNV",
+    "segment": 15
+  },
+  {
+    "addr": 2032104,
+    "text": "N^Nucloseup NV",
+    "segment": 15
+  },
+  {
+    "addr": 2032142,
+    "text": "N^NuinitToolNV",
+    "segment": 15
+  },
+  {
+    "addr": 2032216,
+    "text": "N^NuPrepareCNV",
+    "segment": 15
+  },
+  {
+    "addr": 2032249,
+    "text": "I/<DRVR",
+    "segment": 15
+  },
+  {
+    "addr": 2032259,
+    "text": "7N^NuPrepareMNV",
+    "segment": 15
+  },
+  {
+    "addr": 2032354,
+    "text": "N^NuPrepareSNV",
+    "segment": 15
+  },
+  {
+    "addr": 2032531,
+    "text": "R(_N^NuPrepareCNV",
+    "segment": 15
+  },
+  {
+    "addr": 2032629,
+    "text": "ZN^NuPrepareWNV",
+    "segment": 15
+  },
+  {
+    "addr": 2033764,
+    "text": "N^NuinitHousNV",
+    "segment": 15
+  },
+  {
+    "addr": 2034016,
+    "text": "N^NuDrawMaxiNV",
+    "segment": 15
+  },
+  {
+    "addr": 2034068,
+    "text": "N^NuBlackOutNV",
+    "segment": 15
+  },
+  {
+    "addr": 2034142,
+    "text": "(_ T-h",
+    "segment": 15
+  },
+  {
+    "addr": 2034218,
+    "text": "(_N^NuinitToolNV",
+    "segment": 15
+  },
+  {
+    "addr": 2034454,
+    "text": "N^NuinitStatNV",
+    "segment": 15
+  },
+  {
+    "addr": 2034528,
+    "text": "(_ T-h",
+    "segment": 15
+  },
+  {
+    "addr": 2034642,
+    "text": "(_N^NuinitTerWNV",
+    "segment": 15
+  },
+  {
+    "addr": 2034744,
+    "text": "N^NufixToolBNV",
+    "segment": 15
+  },
+  {
+    "addr": 2035304,
+    "text": "(_N^NuinitMapWNV",
+    "segment": 15
+  },
+  {
+    "addr": 2035978,
+    "text": "N^NuinitPopWNV",
+    "segment": 15
+  },
+  {
+    "addr": 2036590,
+    "text": "N^NuinitIndWNV",
+    "segment": 15
+  },
+  {
+    "addr": 2037080,
+    "text": "`JB'/0u",
+    "segment": 15
+  },
+  {
+    "addr": 2037196,
+    "text": "N^NuinitGrapNV",
+    "segment": 15
+  },
+  {
+    "addr": 2037392,
+    "text": "N^NuinitNeigNV",
+    "segment": 15
+  },
+  {
+    "addr": 2038620,
+    "text": "N^NuPrepareANV",
+    "segment": 15
+  },
+  {
+    "addr": 2038826,
+    "text": "^GBg/6T",
+    "segment": 15
+  },
+  {
+    "addr": 2038908,
+    "text": "N^NuNoColorQ",
+    "segment": 15
+  }
+]
