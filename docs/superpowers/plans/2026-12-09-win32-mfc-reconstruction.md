@@ -69,13 +69,13 @@ Task 1: Provenance, .gitignore & demo extraction
 **Description:** Import `work/win95/simdemo.exe` into a headless Ghidra project under `work/ghidra/`, run PE32 x86 analysis, and write a Ghidra script to locate MFC 3.x `CRuntimeClass` structs and `AFX_MSGMAP` tables. Record confirmed class hierarchy (including SDI `CFrameWnd` vs MDI `CMDIFrameWnd`), entry points (`CSimcityApp::InitInstance`, `CSimcityDoc`, `CSimcityView`), and loader/renderer candidate addresses in `reports/win32_functions.tsv`.
 
 **Acceptance criteria:**
-- [ ] Ghidra project created under `work/ghidra/` (git-ignored) for `simdemo.exe` at image base `0x400000`.
-- [ ] `reports/win32_functions.tsv` exists with columns (`address`, `name`, `class`, `status`, `evidence`, `cpp_symbol`) and documents `CSimcityApp`, `CMainFrame`, `CSimcityDoc`, `CSimcityView`, plus confirmed base classes (`CFrameWnd` vs `CMDIFrameWnd`).
-- [ ] Initial function addresses identified for `.sc2` loading, `.DAT` sprite loading, `TEXT_USA` loading, and main map paint/blit routines.
+- [x] Ghidra project created under `work/ghidra/` (git-ignored) for `simdemo.exe` at image base `0x400000`.
+- [x] `reports/win32_functions.tsv` exists with columns (`address`, `name`, `class`, `status`, `evidence`, `cpp_symbol`) and documents `CSimcityApp`, `CMainFrame`, `CSimcityDoc`, `CSimcityView`, plus confirmed base classes (`CFrameWnd` vs `CMDIFrameWnd`).
+- [x] Initial function addresses identified for `.sc2` loading, `.DAT` sprite loading, `TEXT_USA` loading, and main map paint/blit routines.
 
 **Verification:**
-- [ ] Headless Ghidra script runs cleanly and reproduces `reports/win32_functions.tsv`.
-- [ ] Manual spot-check: every `confirmed` row cites at least two agreeing signals (`CRuntimeClass`, `AFX_MSGMAP`, imports, strings, or resource IDs).
+- [x] Headless Ghidra script runs cleanly and reproduces `reports/win32_functions.tsv`.
+- [x] Manual spot-check: every `confirmed` row cites at least two agreeing signals (`CRuntimeClass`, `AFX_MSGMAP`, imports, strings, or resource IDs).
 
 **Dependencies:** Task 1  
 **Files likely touched:** `ghidra_scripts/SurveyWin32Mfc.java`, `reports/win32_functions.tsv`, `docs/findings.md`  

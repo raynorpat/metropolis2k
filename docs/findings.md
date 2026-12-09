@@ -1039,3 +1039,147 @@ image.
   (`tools/vendor/scan_traps.py`), and the runtime PCs are in the segment-loader
   range rather than the app's CODE resources. This is not evidence of missing
   game code, but the loader itself remains outside the census.
+
+## Win32 MFC survey (2026-12-09, Task 2)
+
+All addresses below are virtual addresses in the preferred image base
+`0x400000`. The survey is reproducible with
+`ghidra_scripts/SurveyWin32Mfc.java`; its output is
+`reports/win32_functions.tsv`.
+
+### Observations
+
+- Project and import. `analyzeHeadless` imported `work/win95/simdemo.exe` as
+  `PeLoader` / `x86:LE:32:default:windows` into
+  `work/ghidra/win32/SimcityWin32` at base `0x400000`; analysis took 98 s. The
+  image is PE32 i386 GUI with sections `.text` `0x401000`, `.rdata` `0x4BB000`,
+  `.data` `0x4CE000`, `.idata` `0x4D7000`, `.rsrc` `0x4DB000`, `.reloc`
+  `0x526000`. The entry point is CRT `mainCRTStartup` at `0x47C01B`, which calls
+  `WinMain` `FUN_00493E40`.
+- `CRuntimeClass` layout. The 24-byte release layout from the plan fits all 77
+  detected records exactly: `+0x00` name pointer, `+0x04` object size, `+0x08`
+  schema (`0` or `0xFFFF`), `+0x0C` create-object pointer (0 or `.text`),
+  `+0x10` base-class pointer, `+0x14` next-class pointer. `m_pNextClass` is 0 in
+  every record; the apparent seventh field at `+0x18` is the first field of the
+  next adjacent record (for example `CSimcityDoc` at `0x4CE568` is immediately
+  followed by `CSimGraphData` at `0x4CE580`). No 28-byte variant is needed.
+- Class hierarchy (confirmed by name pointer + base pointer + object size):
+
+  | CRuntimeClass | class | base |
+  |---|---|---|
+  | `0x4CE010` | `CMainFrame` | `CMDIFrameWnd` (`0x4D2AC0`) |
+  | `0x4CE568` | `CSimcityDoc` | `CDocument` (`0x4D3168`) |
+  | `0x4CE580` | `CSimGraphData` | `CDocument` |
+  | `0x4CE6D8` | `CSimcityView` | `CView` (`0x4D2A48`), not `CScrollView` |
+  | `0x4CE8B8` | `CEngine` | `CDocument` |
+  | `0x4CEEC0` | `CMyToolBar` | `CControlBar` |
+  | `0x4D27D8` | `CGameDialog` | `CDialog` |
+  | `0x4D2820` | `CMyMDIChildWnd` | `CMDIChildWnd` (`0x4D2AD8`) |
+  | `0x4D2AC0` | `CMDIFrameWnd` | `CFrameWnd` (`0x4D2A30`) |
+  | `0x4D2A30` | `CFrameWnd` | `CWnd` |
+  | `0x4D2A48` | `CView` | `CWnd` |
+  | `0x4D3168` | `CDocument` | `CCmdTarget` (`0x4D2BF0`) |
+  | `0x4D2BF0` | `CCmdTarget` | `CObject` (`0x4D2B28`) |
+  | `0x4D34F0` | `CWinApp` | `CWinThread` (`0x4D3518`) |
+
+  The survey found 77 class records in total, including the MFC library classes
+  (`CObject`, `CCmdTarget`, `CWnd`, `CDC`, `CFile`, exception classes and the
+  Win95 common-control wrappers).
+- SDI versus MDI: **MDI is confirmed.** `CMainFrame` bases `CMDIFrameWnd`, and
+  `CSimcityApp::InitInstance` at `0x476077` constructs two `CMultiDocTemplate`
+  objects (`FUN_004986AA`) with the class triple `CSimcityDoc` /
+  `CMyMDIChildWnd` / `CSimcityView` and resource IDs 3 and `0x4D`, registers
+  both, then creates the main frame through the `CWnd` vtable (`LoadFrame`-like
+  call with flags `0xCF8000`), `ShowWindow`, `UpdateWindow`, and
+  `DragAcceptFiles`. `CMyMDIChildWnd` itself bases `CMDIChildWnd`.
+- App object and `InitInstance`. The `CWinApp`-derived object is the global at
+  `0x4B6A70` (BSS). Static init at `0x47606B` loads that address into `ECX` and
+  jumps to the constructor `CSimcityApp::CSimcityApp` at `0x475B4C`; the
+  constructor writes vtable `0x4C68F8` (reference from `0x475C06`). `AfxWinMain`
+  (`FUN_00493E40`) reads the app pointer from `DAT_004B8800` and calls vtable
+  slot `+0x30`; the slot resolves through thunk `0x401672` to `0x476077`.
+  There is no `CRuntimeClass` record or name string for the app class, so the
+  name `CSimcityApp` is inferred from the two sibling classes, not read from the
+  binary.
+- Message maps. `AFX_MSGMAP` is 8 bytes and `AFX_MSGMAP_ENTRY` is 24 bytes, as
+  specified. `GetRuntimeClass` and `GetMessageMap` are adjacent
+  `MOV EAX,imm32; RET` stubs, which makes the class-to-map correlation
+  mechanical. Confirmed maps: `CMainFrame` `0x4BB000` (32 entries),
+  `CSimcityDoc` `0x4BB798` (53), `CSimcityView` `0x4BC210` (95),
+  `CMyMDIChildWnd` `0x4C5C48` (2). The survey detected 64 maps in total. The
+  `CSimcityView` map uses `nCode = 0xFFFFFFFF` on its `ON_COMMAND`-style
+  entries, so a scanner must not reject that sentinel.
+- Loaders.
+  - `.sc2`: `FUN_00427284` (`CityFile::Open` candidate) opens the path through
+    the MFC `CFile` wrapper (`0x491301` -> `CreateFileA` `IAT 0x4D7A60`) and
+    calls `FUN_004273D9`, which reads 4-byte chunk IDs and lengths and compares
+    them with `CNAM` (`0x4CF1F4`), `ALTM` (`0x4CF28C`), `XTER` (`0x4CF284`) and
+    the other map chunks. `FUN_00427F9B` reads the file header and compares it
+    with `FORM` (`0x4CF10C`) and `SCDH` (`0x4CF104`). `FUN_00426A53` references
+    `democity.sc2` (`0x4CF1E4`) and the `PATHS`/`CITIES` path components and
+    calls `FUN_00427284`; its membership in `CSimcityDoc` is not proven, so the
+    ledger marks it `hypothesis`.
+  - `.DAT`: `FUN_004297EE` selects the `large.dat` / `smallmed.dat` /
+    `special.dat` CString at `0x4B2D60 + 0xC*bank`, opens it through `CFile`,
+    reads a 16-bit sprite count then `count * 10` bytes of records, and builds
+    the index at `0x4CF2D0` plus the decoded record table at `0x4B3DB8`.
+  - `TEXT_USA`: `FUN_004248BA` references `TEXT_` (`0x4CF138`), `DATA_`
+    (`0x4CF148`) and `PATHS` (`0x4CE3A8`), opens the `.DAT`/`.IDX` pair and
+    scans 8-byte index records for a requested text ID. `FUN_004785A5` reads the
+    `LOCALIZE`/`LANGUAGE` setting and defaults it to `USA` (`0x4D29F4`); the
+    exact suffix construction and text-ID semantics are left for Task 7.
+- Rendering.
+  - `CSimcityView::OnDraw` at `0x40ADB6` is the view vtable slot `+0x9C`
+    (vtable `0x4BCD18`), calls the CDib blit helper `0x466C74`, and then
+    `PatBlt` for the remaining area. `CSimcityView` bases `CView`, not
+    `CScrollView`.
+  - `MapRenderer::DrawMap` candidate `FUN_00429D26` walks the two 128x128 map
+    planes `XTER` (`0x4B2DF0`) and `XBLD` (`0x4B50F0`), decodes sprites from
+    the `0x4B3DB8` table, and calls the sprite/terrain helpers. The C++ name is
+    reconstructed; the role is inferred from the map planes and the render
+    loops.
+  - `CDib` methods confirmed by imports and body: `InitPalette` `0x464C83`
+    (`CreatePalette`, `GetDeviceCaps`), `Create` `0x46545B`
+    (`CreateDIBSection`, `GetPaletteEntries`, 8-bpp top-down `BITMAPINFO`),
+    `Create(BITMAPINFO*)` `0x465302`, `Blit` `0x466CAE` and `BlitFull`
+    `0x466E06` (`BitBlt`, palette selection), and `LoadBMP` `0x465921`
+    (`_lopen`/`_lread`/`_llseek`).
+- Tooling. The script reports 77 `CRuntimeClass` records, 64 `AFX_MSGMAP`
+  records and 228 `MOV EAX,imm32; RET` stubs. It re-validates every landmark
+  function against at least two signals and downgrades the row to `hypothesis`
+  when a check fails; the current run has three hypothesis rows:
+  `CSimcityApp` (class name not in the binary), `CSimcityDoc::LoadDemoCity`
+  (class membership not proven) and `MapRenderer::DrawMap` (reconstructed
+  name).
+
+### Inferences
+
+- M0 should scaffold `CMainFrame` as `CMDIFrameWnd`, not `CFrameWnd`, and use
+  two `CMultiDocTemplate` instances with `CSimcityDoc` / `CMyMDIChildWnd` /
+  `CSimcityView`, matching the original resource IDs 3 and `0x4D`.
+- `CSimcityView` is a plain `CView`; the MDI child frame
+  (`CMyMDIChildWnd`) is separate. Scroll/zoom state is therefore manual in the
+  view, not inherited from `CScrollView`.
+- The Win95 city parser is the same big-endian `FORM`/`SCDH` walker used by the
+  Mac/DOS parser, with the added `CNAM` branch; `DEMOCITY.SC2` in this build is
+  67,514 bytes and starts with `CNAM`.
+- `CDib` is the rendering seam to port: 8-bit top-down DIB, palette from the
+  application palette object, `BitBlt` SRCCOPY, and a separate `PatBlt` fill for
+  the area outside the map.
+
+### Unknowns
+
+- The literal class name `CSimcityApp` is absent from the binary; no
+  `CRuntimeClass` or printable name string exists for it. The object, vtable and
+  `InitInstance` are proven, but the name remains an inference.
+- `FUN_00426A53` (the `democity.sc2` startup load) is not in any confirmed
+  class vtable; do not assign it to `CSimcityDoc` until a call site or message
+  map proves the membership.
+- `MapRenderer::DrawMap` and the `CDib` method names are clean-room C++ names,
+  not binary symbols; only their addresses and behavior are proven.
+- `PAL_MSTR` / `PAL_MAC` / `PAL_LOAD` do not occur as literal strings. Palette
+  loading probably goes through `CDib::LoadBMP` with a path assembled at
+  runtime, or through the `.rsrc` palette resource; Task 4/6 must confirm it.
+- `nCode = 0xFFFFFFFF` in `AFX_MSGMAP_ENTRY` is accepted as a sentinel but its
+  exact MFC 3.x meaning was not investigated.
+
