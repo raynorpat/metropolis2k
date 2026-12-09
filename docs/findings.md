@@ -798,6 +798,65 @@ or rejected candidates. Duplicate texts (`renderSh`, `StartFir`, `AverageU`,
 `CalcTile`, and the rest) are distinct functions: use traps, constants and
 callers to separate them, never the text alone.
 
+### Batch 3: another twenty-five names
+
+The ledger is now 50 rows. This batch named 25 functions, all `confirmed` with a
+slot plus an independent code signal; no `low` or duplicate-text row was used.
+Distribution: 8 in CODE 2 (event/menu/dialog), 4 in CODE 15 (start-up/windows),
+4 in CODE 3/8/13 (terrain/simulation/tiles), 3 in CODE 5 (tile editing), 3 in
+CODE 4 (files) and 3 in CODE 6/12 (drawing).
+
+| address | name | slot | independent signal |
+|---|---|---|---|
+| `0012010a` | `UI_SetGameMenu` | `0x1202fa` `SetGameM` | `GetMenuHandle`/`EnableItem`/`DisableItem`/`DrawMenuBar`; called from menu handler and disaster start |
+| `00120cee` | `UI_HandleCursor` | `0x120db2` `HandleRe` | `GetMouse`/`LocalToGlobal`/`FindWindow` plus modifier keys and `UI_SetGameCursor` |
+| `00120f96` | `UI_WaitForPress` | `0x120ff8` `WaitForP` | `GetNextEvent`/`StillDown`/`FlushEvents` loop |
+| `00121000` | `UI_SetGameFont` | `0x12101e` `SetFont` | `GetFNum`/`TextFont`/`TextSize` |
+| `00121026` | `UI_YesNoDialog` | `0x1211ee` `YesNoDia` | `NewCWindow` + `UI_DrawButton` + modal event loop |
+| `001211f6` | `UI_AboutDialog` | `0x1213b2` `AboutDia` | `GetPicture`/`DrawPicture` + `TENew`/`TESetText`/`DisposeWindow` |
+| `001216b6` | `UI_HelpDialog` | `0x121816` `HelpDial` | `NewCWindow`/`GetResource` + TextEdit + event loop |
+| `00123fe6` | `UI_HandleMenuSelection` | `0x1243e8` `MenuEven` | `GetMenuItemText`/`CheckItem`/`HiliteMenu`/`OpenDeskAcc` |
+| `001f0004` | `Init_Application` | `0x1f01a6` `initiali` | `Init_Toolbox` + `MaxApplZone`/`MoreMasters`/`SetApplLimit`/`GetMainDevice` + init chain |
+| `001f096c` | `UI_BlackOutScreen` | `0x1f0998` `BlackOut` | `SetPort` + `FillRect` |
+| `001f0b22` | `Init_TerrainWindow` | `0x1f0bd8` `initTerW` | `GetNewCWindow`/`GetPicture`/`SizeWindow` |
+| `001f0c44` | `Init_MapWindow` | `0x1f0e6e` `initMapW` | `GetNewCWindow`/`DrawPicture` + `UI_InvertRect` |
+| `00132af6` | `Sim_MakeWater` | `0x132c4a` `MakeWate` | 128x128 water-level loop + tile counts |
+| `00132c52` | `Sim_RaiseSeaLevel` | `0x132c92` `RaiseSea` | increments sea level, calls `Sim_MakeWater` and redraw |
+| `00180afc` | `Sim_PutBuilding` | `0x180ce6` `PutBuild` | `Random` + building/occupancy bits + tile placement |
+| `001d4276` | `Tile_AddZone` | `0x1d440c` `AddZone` | deducts funds, fills rect with zone id, dirties tiles |
+| `001507b6` | `Tile_AddTree` | `0x150890` `AddTree` | `Random`/Shift + tree tile placement |
+| `00150cee` | `Tile_AddBuilding` | `0x150ecc` `AddBuild` | funds and size-table checks + building placement |
+| `00153ade` | `Tile_Demolish` | `0x154f88` `Demolish` | tile teardown, dirty rects and counter updates |
+| `00142f38` | `File_Init` | `0x142f6c` `initFile` | `NewPtr` 0x12c0 + file-system init |
+| `00142f94` | `File_LoadGame` | `0x142fea` `LoadGame` | calls `File_LoadCity`; failure shows HelpDialog and quits |
+| `00143a9a` | `File_ReadMiscInfo` | `0x144440` `MiscRead` | chunk reader 0x143744 with `0x4d49` (`MI`) + menu/status fields |
+| `00162ac2` | `UI_FrameRect` | `0x162b08` `GFrameRe` | `UI_DrawBevelBar` + `InsetRect` + bevel helper |
+| `00162f22` | `Sim_NewThing` | `0x16300c` `NewThing` | free-slot scan + thing record + dirty tile |
+| `001c0004` | `UI_DrawHouses` | `0x1c00f2` `DrawHous` | `FillRect` + zoom-dependent draw routines |
+
+Rejections and deferrals:
+- `SaveDial` at `0x1216ae` maps to `0x1216a6`, whose body is an empty `return;`;
+  there is no save dialog to name.
+- `SaveGame` at `0x144cc2` maps to `0x144cba`, also an empty `return;`. Together
+  with `File_LoadGame` this supports the observation that the demo is read-only.
+- `GameSong` at `0x160330` maps to `0x160298`, which only gates on `FreeMem` and
+  calls an unnamed thunk; no sound/MIDI trap appears.
+- `GDrawSin` at `0x162e04` (function `0x162d10`) is a bevel variant already
+  deprioritised in the batch-2 worklist; it remains unnamed.
+- `StartHur` at `0x121e0a` was not named: the code at `0x121bca` dispatches to
+  the riot, fire and mass-disaster starters by `DAT_0000d444`, so the slot text
+  is not a pure hurricane starter. A later pass can name it `Sim_StartDisaster`
+  once the disaster codes are mapped.
+- Duplicate texts (`renderSh`, `StartFir`, `AverageU`, `CalcTile`, the `Add*`
+  families, etc.) were excluded as the worklist requires; they need per-instance
+  code evidence.
+
+Structure worth Task 17 noting: the dialog layer now has About, Help and YesNo
+constructors plus `UI_FrameRect`; the edit layer has `Tile_AddZone`,
+`Tile_AddTree`, `Tile_AddBuilding` and `Tile_Demolish`; the file layer has
+`File_Init`, `File_LoadCity`/`File_LoadGame` and `File_ReadMiscInfo`; and the
+two empty save functions confirm the demo cannot write a city.
+
 ## Inferences
 - The epilogue name slot is a whole-binary convention, not only CODE 4. The
   decode-driven scanner (`tools/name_slots.py`, `reports/name_slots.tsv`) finds
