@@ -1,0 +1,3216 @@
+[
+  {
+    "name": "Demo City",
+    "data_fork_size": 67436,
+    "resource_fork_size": 0,
+    "type": null,
+    "creator": null,
+    "resources": []
+  },
+  {
+    "name": "Icon_",
+    "data_fork_size": 0,
+    "resource_fork_size": 2670,
+    "type": "\u0000\u0000\u0000\u0000",
+    "creator": "\u0000\u0000\u0000\u0000",
+    "resources": [
+      {
+        "type": "ICN#",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "icl8",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 1024
+      },
+      {
+        "type": "icl4",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 512
+      },
+      {
+        "type": "ics#",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 64
+      },
+      {
+        "type": "ics8",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ics4",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 128
+      }
+    ],
+    "flags": 16384
+  },
+  {
+    "name": "ReadMe!",
+    "data_fork_size": 245,
+    "resource_fork_size": 0,
+    "type": null,
+    "creator": null,
+    "resources": []
+  },
+  {
+    "name": "SimCity2000\u2122 Interactive Demo",
+    "data_fork_size": 0,
+    "resource_fork_size": 2455071,
+    "type": "APPL",
+    "creator": "SCDD",
+    "resources": [
+      {
+        "type": "STRS",
+        "id": 0,
+        "name": null,
+        "attrs": 28,
+        "size": 12554
+      },
+      {
+        "type": "DATA",
+        "id": 0,
+        "name": null,
+        "attrs": 40,
+        "size": 14428
+      },
+      {
+        "type": "DATA",
+        "id": 1000,
+        "name": "Group Start",
+        "attrs": 0,
+        "size": 500
+      },
+      {
+        "type": "DATA",
+        "id": 1001,
+        "name": "Group Count",
+        "attrs": 0,
+        "size": 500
+      },
+      {
+        "type": "DATA",
+        "id": 1002,
+        "name": "Token Pointer",
+        "attrs": 0,
+        "size": 8000
+      },
+      {
+        "type": "DATA",
+        "id": 1003,
+        "name": "Token Data",
+        "attrs": 0,
+        "size": 182297
+      },
+      {
+        "type": "ZERO",
+        "id": 0,
+        "name": null,
+        "attrs": 8,
+        "size": 2650
+      },
+      {
+        "type": "DREL",
+        "id": 0,
+        "name": null,
+        "attrs": 40,
+        "size": 1194
+      },
+      {
+        "type": "CODE",
+        "id": 2,
+        "name": null,
+        "attrs": 56,
+        "size": 26274
+      },
+      {
+        "type": "CODE",
+        "id": 5,
+        "name": null,
+        "attrs": 56,
+        "size": 29350
+      },
+      {
+        "type": "CODE",
+        "id": 6,
+        "name": null,
+        "attrs": 56,
+        "size": 25126
+      },
+      {
+        "type": "CODE",
+        "id": 3,
+        "name": null,
+        "attrs": 56,
+        "size": 21738
+      },
+      {
+        "type": "CODE",
+        "id": 9,
+        "name": null,
+        "attrs": 56,
+        "size": 13910
+      },
+      {
+        "type": "CODE",
+        "id": 12,
+        "name": null,
+        "attrs": 56,
+        "size": 31876
+      },
+      {
+        "type": "CODE",
+        "id": 13,
+        "name": null,
+        "attrs": 56,
+        "size": 27082
+      },
+      {
+        "type": "CODE",
+        "id": 14,
+        "name": null,
+        "attrs": 56,
+        "size": 15864
+      },
+      {
+        "type": "CODE",
+        "id": 4,
+        "name": null,
+        "attrs": 56,
+        "size": 23562
+      },
+      {
+        "type": "CODE",
+        "id": 15,
+        "name": null,
+        "attrs": 56,
+        "size": 7304
+      },
+      {
+        "type": "CODE",
+        "id": 7,
+        "name": null,
+        "attrs": 56,
+        "size": 10736
+      },
+      {
+        "type": "CODE",
+        "id": 8,
+        "name": null,
+        "attrs": 56,
+        "size": 17828
+      },
+      {
+        "type": "CODE",
+        "id": 1,
+        "name": null,
+        "attrs": 28,
+        "size": 1214
+      },
+      {
+        "type": "CODE",
+        "id": 0,
+        "name": null,
+        "attrs": 40,
+        "size": 2064
+      },
+      {
+        "type": "CREL",
+        "id": 2,
+        "name": null,
+        "attrs": 40,
+        "size": 2420
+      },
+      {
+        "type": "CREL",
+        "id": 5,
+        "name": null,
+        "attrs": 40,
+        "size": 2674
+      },
+      {
+        "type": "CREL",
+        "id": 6,
+        "name": null,
+        "attrs": 40,
+        "size": 2148
+      },
+      {
+        "type": "CREL",
+        "id": 3,
+        "name": null,
+        "attrs": 40,
+        "size": 1970
+      },
+      {
+        "type": "CREL",
+        "id": 12,
+        "name": null,
+        "attrs": 40,
+        "size": 2300
+      },
+      {
+        "type": "CREL",
+        "id": 13,
+        "name": null,
+        "attrs": 40,
+        "size": 2044
+      },
+      {
+        "type": "CREL",
+        "id": 14,
+        "name": null,
+        "attrs": 40,
+        "size": 1164
+      },
+      {
+        "type": "CREL",
+        "id": 4,
+        "name": null,
+        "attrs": 40,
+        "size": 2690
+      },
+      {
+        "type": "CREL",
+        "id": 15,
+        "name": null,
+        "attrs": 40,
+        "size": 908
+      },
+      {
+        "type": "CREL",
+        "id": 7,
+        "name": null,
+        "attrs": 40,
+        "size": 654
+      },
+      {
+        "type": "CREL",
+        "id": 8,
+        "name": null,
+        "attrs": 40,
+        "size": 1314
+      },
+      {
+        "type": "SIZE",
+        "id": -1,
+        "name": null,
+        "attrs": 0,
+        "size": 10
+      },
+      {
+        "type": "SCDD",
+        "id": 0,
+        "name": "Owner resource",
+        "attrs": 0,
+        "size": 38
+      },
+      {
+        "type": "MENU",
+        "id": 1005,
+        "name": "Windows",
+        "attrs": 0,
+        "size": 121
+      },
+      {
+        "type": "MENU",
+        "id": 1004,
+        "name": "Disasters",
+        "attrs": 0,
+        "size": 121
+      },
+      {
+        "type": "MENU",
+        "id": 1003,
+        "name": "Options",
+        "attrs": 0,
+        "size": 81
+      },
+      {
+        "type": "MENU",
+        "id": 1001,
+        "name": "File",
+        "attrs": 0,
+        "size": 137
+      },
+      {
+        "type": "MENU",
+        "id": 1002,
+        "name": "Speed",
+        "attrs": 0,
+        "size": 64
+      },
+      {
+        "type": "MENU",
+        "id": 1000,
+        "name": "Apple",
+        "attrs": 0,
+        "size": 47
+      },
+      {
+        "type": "MENU",
+        "id": 255,
+        "name": "Date",
+        "attrs": 0,
+        "size": 65
+      },
+      {
+        "type": "MENU",
+        "id": 254,
+        "name": "Date",
+        "attrs": 0,
+        "size": 82
+      },
+      {
+        "type": "MENU",
+        "id": 1006,
+        "name": "Paper",
+        "attrs": 0,
+        "size": 61
+      },
+      {
+        "type": "icl4",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 512
+      },
+      {
+        "type": "icl4",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 512
+      },
+      {
+        "type": "icl4",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 512
+      },
+      {
+        "type": "icl4",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 512
+      },
+      {
+        "type": "icl8",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 1024
+      },
+      {
+        "type": "icl8",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 1024
+      },
+      {
+        "type": "icl8",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 1024
+      },
+      {
+        "type": "icl8",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 1024
+      },
+      {
+        "type": "ICN#",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ICN#",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ICN#",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ICN#",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ics#",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 64
+      },
+      {
+        "type": "ics#",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 64
+      },
+      {
+        "type": "ics#",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 64
+      },
+      {
+        "type": "ics#",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 64
+      },
+      {
+        "type": "ics4",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 128
+      },
+      {
+        "type": "ics4",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 128
+      },
+      {
+        "type": "ics4",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 128
+      },
+      {
+        "type": "ics4",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 128
+      },
+      {
+        "type": "ics8",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ics8",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ics8",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "ics8",
+        "id": -16455,
+        "name": null,
+        "attrs": 0,
+        "size": 256
+      },
+      {
+        "type": "SPRT",
+        "id": 130,
+        "name": "ShapeData",
+        "attrs": 32,
+        "size": 49604
+      },
+      {
+        "type": "SPRT",
+        "id": 128,
+        "name": "ShapeData",
+        "attrs": 32,
+        "size": 215252
+      },
+      {
+        "type": "SPRT",
+        "id": 129,
+        "name": "ShapeData",
+        "attrs": 32,
+        "size": 512176
+      },
+      {
+        "type": "vers",
+        "id": 1,
+        "name": null,
+        "attrs": 0,
+        "size": 24
+      },
+      {
+        "type": "vers",
+        "id": 2,
+        "name": null,
+        "attrs": 0,
+        "size": 8
+      },
+      {
+        "type": "PICT",
+        "id": 128,
+        "name": null,
+        "attrs": 32,
+        "size": 4028
+      },
+      {
+        "type": "PICT",
+        "id": 129,
+        "name": null,
+        "attrs": 32,
+        "size": 5104
+      },
+      {
+        "type": "PICT",
+        "id": 513,
+        "name": null,
+        "attrs": 32,
+        "size": 3836
+      },
+      {
+        "type": "PICT",
+        "id": 514,
+        "name": null,
+        "attrs": 32,
+        "size": 6866
+      },
+      {
+        "type": "PICT",
+        "id": 522,
+        "name": null,
+        "attrs": 32,
+        "size": 11398
+      },
+      {
+        "type": "PICT",
+        "id": 503,
+        "name": null,
+        "attrs": 32,
+        "size": 3034
+      },
+      {
+        "type": "PICT",
+        "id": 505,
+        "name": null,
+        "attrs": 32,
+        "size": 3776
+      },
+      {
+        "type": "PICT",
+        "id": 506,
+        "name": null,
+        "attrs": 32,
+        "size": 6286
+      },
+      {
+        "type": "PICT",
+        "id": 500,
+        "name": null,
+        "attrs": 32,
+        "size": 14986
+      },
+      {
+        "type": "PICT",
+        "id": 300,
+        "name": null,
+        "attrs": 0,
+        "size": 2366
+      },
+      {
+        "type": "PICT",
+        "id": 301,
+        "name": null,
+        "attrs": 0,
+        "size": 2536
+      },
+      {
+        "type": "PICT",
+        "id": 302,
+        "name": null,
+        "attrs": 0,
+        "size": 2460
+      },
+      {
+        "type": "PICT",
+        "id": 303,
+        "name": null,
+        "attrs": 0,
+        "size": 2392
+      },
+      {
+        "type": "PICT",
+        "id": 507,
+        "name": null,
+        "attrs": 32,
+        "size": 8204
+      },
+      {
+        "type": "PICT",
+        "id": 519,
+        "name": null,
+        "attrs": 32,
+        "size": 4486
+      },
+      {
+        "type": "PICT",
+        "id": 605,
+        "name": null,
+        "attrs": 32,
+        "size": 7044
+      },
+      {
+        "type": "PICT",
+        "id": 601,
+        "name": null,
+        "attrs": 32,
+        "size": 7146
+      },
+      {
+        "type": "PICT",
+        "id": 600,
+        "name": null,
+        "attrs": 32,
+        "size": 6980
+      },
+      {
+        "type": "PICT",
+        "id": 603,
+        "name": null,
+        "attrs": 32,
+        "size": 6710
+      },
+      {
+        "type": "PICT",
+        "id": 606,
+        "name": null,
+        "attrs": 32,
+        "size": 7010
+      },
+      {
+        "type": "PICT",
+        "id": 602,
+        "name": null,
+        "attrs": 32,
+        "size": 6628
+      },
+      {
+        "type": "PICT",
+        "id": 411,
+        "name": null,
+        "attrs": 32,
+        "size": 10738
+      },
+      {
+        "type": "PICT",
+        "id": 410,
+        "name": null,
+        "attrs": 32,
+        "size": 10342
+      },
+      {
+        "type": "PICT",
+        "id": 409,
+        "name": null,
+        "attrs": 32,
+        "size": 8722
+      },
+      {
+        "type": "PICT",
+        "id": 408,
+        "name": null,
+        "attrs": 32,
+        "size": 13752
+      },
+      {
+        "type": "PICT",
+        "id": 407,
+        "name": null,
+        "attrs": 32,
+        "size": 16388
+      },
+      {
+        "type": "PICT",
+        "id": 406,
+        "name": null,
+        "attrs": 32,
+        "size": 10656
+      },
+      {
+        "type": "PICT",
+        "id": 405,
+        "name": null,
+        "attrs": 32,
+        "size": 14346
+      },
+      {
+        "type": "PICT",
+        "id": 404,
+        "name": null,
+        "attrs": 32,
+        "size": 12718
+      },
+      {
+        "type": "PICT",
+        "id": 403,
+        "name": null,
+        "attrs": 32,
+        "size": 15392
+      },
+      {
+        "type": "PICT",
+        "id": 402,
+        "name": null,
+        "attrs": 32,
+        "size": 10468
+      },
+      {
+        "type": "PICT",
+        "id": 401,
+        "name": null,
+        "attrs": 32,
+        "size": 16842
+      },
+      {
+        "type": "PICT",
+        "id": 400,
+        "name": null,
+        "attrs": 32,
+        "size": 12538
+      },
+      {
+        "type": "PICT",
+        "id": 200,
+        "name": "n0",
+        "attrs": 32,
+        "size": 4074
+      },
+      {
+        "type": "PICT",
+        "id": 204,
+        "name": "n4",
+        "attrs": 32,
+        "size": 5276
+      },
+      {
+        "type": "PICT",
+        "id": 203,
+        "name": "n3",
+        "attrs": 32,
+        "size": 4546
+      },
+      {
+        "type": "PICT",
+        "id": 205,
+        "name": "n5",
+        "attrs": 32,
+        "size": 6382
+      },
+      {
+        "type": "PICT",
+        "id": 202,
+        "name": "n2",
+        "attrs": 32,
+        "size": 4180
+      },
+      {
+        "type": "PICT",
+        "id": 201,
+        "name": "n1",
+        "attrs": 32,
+        "size": 3950
+      },
+      {
+        "type": "PICT",
+        "id": 311,
+        "name": null,
+        "attrs": 32,
+        "size": 2632
+      },
+      {
+        "type": "PICT",
+        "id": 310,
+        "name": null,
+        "attrs": 32,
+        "size": 2632
+      },
+      {
+        "type": "PICT",
+        "id": 309,
+        "name": null,
+        "attrs": 32,
+        "size": 2634
+      },
+      {
+        "type": "PICT",
+        "id": 308,
+        "name": null,
+        "attrs": 32,
+        "size": 2634
+      },
+      {
+        "type": "PICT",
+        "id": 307,
+        "name": null,
+        "attrs": 32,
+        "size": 2634
+      },
+      {
+        "type": "PICT",
+        "id": 306,
+        "name": null,
+        "attrs": 32,
+        "size": 2634
+      },
+      {
+        "type": "PICT",
+        "id": 305,
+        "name": null,
+        "attrs": 32,
+        "size": 2638
+      },
+      {
+        "type": "PICT",
+        "id": 304,
+        "name": null,
+        "attrs": 32,
+        "size": 2636
+      },
+      {
+        "type": "PICT",
+        "id": 131,
+        "name": null,
+        "attrs": 32,
+        "size": 8210
+      },
+      {
+        "type": "PICT",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 181564
+      },
+      {
+        "type": "PICT",
+        "id": 132,
+        "name": null,
+        "attrs": 0,
+        "size": 30606
+      },
+      {
+        "type": "PICT",
+        "id": 604,
+        "name": null,
+        "attrs": 0,
+        "size": 6864
+      },
+      {
+        "type": "PICT",
+        "id": 607,
+        "name": null,
+        "attrs": 0,
+        "size": 7014
+      },
+      {
+        "type": "PICT",
+        "id": 709,
+        "name": null,
+        "attrs": 32,
+        "size": 2576
+      },
+      {
+        "type": "PICT",
+        "id": 710,
+        "name": null,
+        "attrs": 32,
+        "size": 2536
+      },
+      {
+        "type": "PICT",
+        "id": 711,
+        "name": null,
+        "attrs": 32,
+        "size": 2512
+      },
+      {
+        "type": "PICT",
+        "id": 702,
+        "name": null,
+        "attrs": 32,
+        "size": 2520
+      },
+      {
+        "type": "PICT",
+        "id": 701,
+        "name": null,
+        "attrs": 32,
+        "size": 2472
+      },
+      {
+        "type": "PICT",
+        "id": 700,
+        "name": null,
+        "attrs": 32,
+        "size": 2520
+      },
+      {
+        "type": "PICT",
+        "id": 705,
+        "name": null,
+        "attrs": 32,
+        "size": 2452
+      },
+      {
+        "type": "PICT",
+        "id": 704,
+        "name": null,
+        "attrs": 32,
+        "size": 2492
+      },
+      {
+        "type": "PICT",
+        "id": 703,
+        "name": null,
+        "attrs": 32,
+        "size": 2480
+      },
+      {
+        "type": "PICT",
+        "id": 708,
+        "name": null,
+        "attrs": 32,
+        "size": 2520
+      },
+      {
+        "type": "PICT",
+        "id": 706,
+        "name": null,
+        "attrs": 32,
+        "size": 2540
+      },
+      {
+        "type": "PICT",
+        "id": 707,
+        "name": null,
+        "attrs": 32,
+        "size": 2486
+      },
+      {
+        "type": "PICT",
+        "id": 712,
+        "name": null,
+        "attrs": 0,
+        "size": 2448
+      },
+      {
+        "type": "SONG",
+        "id": 10000,
+        "name": "BackGrnd",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10001,
+        "name": "BigCity",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10002,
+        "name": "Blade",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10003,
+        "name": "BladeRun",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10004,
+        "name": "JackHamr",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10005,
+        "name": "MetrBldz",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10006,
+        "name": "Mexi",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10007,
+        "name": "MoodyCit",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10008,
+        "name": "MoogyCit",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10009,
+        "name": "PinkPant",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10010,
+        "name": "Rasta",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10011,
+        "name": "RastaMin",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10012,
+        "name": "SimCitAy",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10013,
+        "name": "SimGoodN",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10014,
+        "name": "Simo1",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10016,
+        "name": "MetrBldz",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "SONG",
+        "id": 10015,
+        "name": "SoftBlad",
+        "attrs": 0,
+        "size": 86
+      },
+      {
+        "type": "MIDI",
+        "id": 10000,
+        "name": "BACKGRND.MID",
+        "attrs": 32,
+        "size": 3727
+      },
+      {
+        "type": "MIDI",
+        "id": 10001,
+        "name": "BIGCITY.MID",
+        "attrs": 32,
+        "size": 6344
+      },
+      {
+        "type": "MIDI",
+        "id": 10002,
+        "name": "BLADE.MID",
+        "attrs": 32,
+        "size": 635
+      },
+      {
+        "type": "MIDI",
+        "id": 10003,
+        "name": "BLADERUN.MID",
+        "attrs": 32,
+        "size": 2274
+      },
+      {
+        "type": "MIDI",
+        "id": 10004,
+        "name": "JACKHAMR.MID",
+        "attrs": 32,
+        "size": 6509
+      },
+      {
+        "type": "MIDI",
+        "id": 10005,
+        "name": "METRBLDZ.MID",
+        "attrs": 32,
+        "size": 987
+      },
+      {
+        "type": "MIDI",
+        "id": 10006,
+        "name": "MEXI.MID",
+        "attrs": 32,
+        "size": 1721
+      },
+      {
+        "type": "MIDI",
+        "id": 10007,
+        "name": "MOODYCIT.MID",
+        "attrs": 32,
+        "size": 7338
+      },
+      {
+        "type": "MIDI",
+        "id": 10008,
+        "name": "MOOGYCIT.MID",
+        "attrs": 32,
+        "size": 11091
+      },
+      {
+        "type": "MIDI",
+        "id": 10009,
+        "name": "PINKPANT.MID",
+        "attrs": 32,
+        "size": 1356
+      },
+      {
+        "type": "MIDI",
+        "id": 10010,
+        "name": "RASTA.MID",
+        "attrs": 32,
+        "size": 1613
+      },
+      {
+        "type": "MIDI",
+        "id": 10011,
+        "name": "RASTAMIN.MID",
+        "attrs": 32,
+        "size": 6655
+      },
+      {
+        "type": "MIDI",
+        "id": 10012,
+        "name": "SIMCITAY.MID",
+        "attrs": 32,
+        "size": 5384
+      },
+      {
+        "type": "MIDI",
+        "id": 10013,
+        "name": "SIMGOODN.MID",
+        "attrs": 32,
+        "size": 2801
+      },
+      {
+        "type": "MIDI",
+        "id": 10014,
+        "name": "SIMO1.MID",
+        "attrs": 32,
+        "size": 1957
+      },
+      {
+        "type": "MIDI",
+        "id": 10017,
+        "name": "METRPOWR.MID",
+        "attrs": 32,
+        "size": 2109
+      },
+      {
+        "type": "MIDI",
+        "id": 10016,
+        "name": "METRBLDZ.MID",
+        "attrs": 32,
+        "size": 3994
+      },
+      {
+        "type": "MIDI",
+        "id": 10015,
+        "name": "SOFTBLAD.MID",
+        "attrs": 32,
+        "size": 593
+      },
+      {
+        "type": "snd ",
+        "id": 500,
+        "name": "BullDoze",
+        "attrs": 0,
+        "size": 5487
+      },
+      {
+        "type": "snd ",
+        "id": 501,
+        "name": "Error",
+        "attrs": 0,
+        "size": 1707
+      },
+      {
+        "type": "snd ",
+        "id": 504,
+        "name": "Explode",
+        "attrs": 0,
+        "size": 12777
+      },
+      {
+        "type": "snd ",
+        "id": 505,
+        "name": "Click",
+        "attrs": 0,
+        "size": 2440
+      },
+      {
+        "type": "snd ",
+        "id": 507,
+        "name": "Looping Fire",
+        "attrs": 0,
+        "size": 18384
+      },
+      {
+        "type": "snd ",
+        "id": 508,
+        "name": "Dozer",
+        "attrs": 0,
+        "size": 8426
+      },
+      {
+        "type": "snd ",
+        "id": 509,
+        "name": "FireTruck",
+        "attrs": 0,
+        "size": 16831
+      },
+      {
+        "type": "snd ",
+        "id": 10000,
+        "name": "Clear",
+        "attrs": 0,
+        "size": 283
+      },
+      {
+        "type": "snd ",
+        "id": 10001,
+        "name": "01KICK",
+        "attrs": 0,
+        "size": 2534
+      },
+      {
+        "type": "snd ",
+        "id": 10002,
+        "name": "02SNARE",
+        "attrs": 0,
+        "size": 5273
+      },
+      {
+        "type": "snd ",
+        "id": 10003,
+        "name": "03CONGA",
+        "attrs": 0,
+        "size": 1161
+      },
+      {
+        "type": "snd ",
+        "id": 10004,
+        "name": "09MARIMBA",
+        "attrs": 0,
+        "size": 7016
+      },
+      {
+        "type": "snd ",
+        "id": 10005,
+        "name": "05CYMBAL",
+        "attrs": 0,
+        "size": 6670
+      },
+      {
+        "type": "snd ",
+        "id": 10006,
+        "name": "06DECAY",
+        "attrs": 0,
+        "size": 12196
+      },
+      {
+        "type": "snd ",
+        "id": 10011,
+        "name": "11OILED",
+        "attrs": 0,
+        "size": 8094
+      },
+      {
+        "type": "snd ",
+        "id": 10012,
+        "name": "12INDUST",
+        "attrs": 0,
+        "size": 22314
+      },
+      {
+        "type": "snd ",
+        "id": 10013,
+        "name": "13ORGAN",
+        "attrs": 0,
+        "size": 9250
+      },
+      {
+        "type": "snd ",
+        "id": 10015,
+        "name": "15HAMR",
+        "attrs": 0,
+        "size": 6406
+      },
+      {
+        "type": "snd ",
+        "id": 10016,
+        "name": "16FEAR",
+        "attrs": 0,
+        "size": 20969
+      },
+      {
+        "type": "snd ",
+        "id": 10010,
+        "name": "10SYMPH",
+        "attrs": 0,
+        "size": 32113
+      },
+      {
+        "type": "snd ",
+        "id": 10009,
+        "name": "09LBRITE3a",
+        "attrs": 0,
+        "size": 22810
+      },
+      {
+        "type": "snd ",
+        "id": 10007,
+        "name": "07BASS",
+        "attrs": 0,
+        "size": 28740
+      },
+      {
+        "type": "snd ",
+        "id": 10008,
+        "name": "08EPIANO3a",
+        "attrs": 0,
+        "size": 18392
+      },
+      {
+        "type": "snd ",
+        "id": 10014,
+        "name": "14FLUTE",
+        "attrs": 0,
+        "size": 14018
+      },
+      {
+        "type": "snd ",
+        "id": 510,
+        "name": "COPTER",
+        "attrs": 0,
+        "size": 13312
+      },
+      {
+        "type": "snd ",
+        "id": 512,
+        "name": "BOOS",
+        "attrs": 0,
+        "size": 15457
+      },
+      {
+        "type": "snd ",
+        "id": 513,
+        "name": "CHEERS",
+        "attrs": 0,
+        "size": 12414
+      },
+      {
+        "type": "snd ",
+        "id": 511,
+        "name": "FLOOD",
+        "attrs": 0,
+        "size": 9800
+      },
+      {
+        "type": "snd ",
+        "id": 506,
+        "name": "POLICE",
+        "attrs": 0,
+        "size": 11933
+      },
+      {
+        "type": "snd ",
+        "id": 503,
+        "name": "PLOP",
+        "attrs": 0,
+        "size": 1460
+      },
+      {
+        "type": "snd ",
+        "id": 502,
+        "name": "WIND",
+        "attrs": 0,
+        "size": 16943
+      },
+      {
+        "type": "snd ",
+        "id": 514,
+        "name": "ZZap",
+        "attrs": 0,
+        "size": 10442
+      },
+      {
+        "type": "snd ",
+        "id": 515,
+        "name": "MAYDAY5.VOC",
+        "attrs": 0,
+        "size": 3519
+      },
+      {
+        "type": "snd ",
+        "id": 516,
+        "name": "IMHIT.VOC",
+        "attrs": 0,
+        "size": 8625
+      },
+      {
+        "type": "snd ",
+        "id": 517,
+        "name": "SHIP3.VOC",
+        "attrs": 0,
+        "size": 13886
+      },
+      {
+        "type": "snd ",
+        "id": 519,
+        "name": "Land",
+        "attrs": 0,
+        "size": 14532
+      },
+      {
+        "type": "snd ",
+        "id": 518,
+        "name": "Takeoff",
+        "attrs": 0,
+        "size": 13567
+      },
+      {
+        "type": "INST",
+        "id": 1,
+        "name": "Kick",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 2,
+        "name": "Snare",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 3,
+        "name": "Conga",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 4,
+        "name": "Marimba",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 5,
+        "name": "Cymbal",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 6,
+        "name": "Decay",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 7,
+        "name": "Bass",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 9,
+        "name": "Horn",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 11,
+        "name": "Oiled",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 12,
+        "name": "Industrial",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 13,
+        "name": "Organ",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 14,
+        "name": "Flute",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 16,
+        "name": "Fear",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 10,
+        "name": "Symph",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 15,
+        "name": "Hammer2",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 8,
+        "name": "Piano",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "INST",
+        "id": 25,
+        "name": "Hammer3",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "MDRV",
+        "id": 11,
+        "name": "MIDI Synth 3.26 7/15/93",
+        "attrs": 0,
+        "size": 12264
+      },
+      {
+        "type": "TMPL",
+        "id": 129,
+        "name": "SONG",
+        "attrs": 32,
+        "size": 1145
+      },
+      {
+        "type": "TMPL",
+        "id": 128,
+        "name": "INST",
+        "attrs": 32,
+        "size": 1038
+      },
+      {
+        "type": "pltt",
+        "id": 131,
+        "name": "Default Palette",
+        "attrs": 0,
+        "size": 4112
+      },
+      {
+        "type": "pltt",
+        "id": 0,
+        "name": "Deette",
+        "attrs": 0,
+        "size": 4112
+      },
+      {
+        "type": "pltt",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 272
+      },
+      {
+        "type": "CURS",
+        "id": 1000,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1001,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1003,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1007,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1006,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1005,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1004,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1008,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1009,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1010,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1016,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1011,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1012,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1013,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1015,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1014,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1017,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1018,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1019,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1020,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1021,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1022,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1023,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1024,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1025,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1027,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1026,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1002,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1028,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "CURS",
+        "id": 1029,
+        "name": null,
+        "attrs": 0,
+        "size": 68
+      },
+      {
+        "type": "BNDL",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 44
+      },
+      {
+        "type": "FREF",
+        "id": 129,
+        "name": null,
+        "attrs": 0,
+        "size": 7
+      },
+      {
+        "type": "FREF",
+        "id": 128,
+        "name": null,
+        "attrs": 0,
+        "size": 7
+      },
+      {
+        "type": "FREF",
+        "id": 130,
+        "name": null,
+        "attrs": 0,
+        "size": 7
+      },
+      {
+        "type": "MDEF",
+        "id": 128,
+        "name": "callbackMDEF",
+        "attrs": 0,
+        "size": 18
+      },
+      {
+        "type": "WDEF",
+        "id": 128,
+        "name": "QMiniWindWDEF",
+        "attrs": 32,
+        "size": 2338
+      },
+      {
+        "type": "clut",
+        "id": 128,
+        "name": "Empty Clut",
+        "attrs": 0,
+        "size": 8
+      },
+      {
+        "type": "clut",
+        "id": 500,
+        "name": "Animated Clut",
+        "attrs": 0,
+        "size": 400
+      },
+      {
+        "type": "clut",
+        "id": 501,
+        "name": "Slow animated clut",
+        "attrs": 0,
+        "size": 136
+      },
+      {
+        "type": "STR#",
+        "id": 1000,
+        "name": "City Names",
+        "attrs": 32,
+        "size": 340
+      },
+      {
+        "type": "STR#",
+        "id": 1001,
+        "name": "Industry Names",
+        "attrs": 32,
+        "size": 132
+      },
+      {
+        "type": "STR#",
+        "id": 2000,
+        "name": "Tile Query Strings",
+        "attrs": 32,
+        "size": 2127
+      },
+      {
+        "type": "STR#",
+        "id": 2100,
+        "name": "Query Zone types",
+        "attrs": 32,
+        "size": 202
+      },
+      {
+        "type": "STR#",
+        "id": 2200,
+        "name": "Query low-high",
+        "attrs": 32,
+        "size": 33
+      },
+      {
+        "type": "WIND",
+        "id": 128,
+        "name": "Tool Windoid",
+        "attrs": 0,
+        "size": 29
+      },
+      {
+        "type": "WIND",
+        "id": 129,
+        "name": "Grow Windoid",
+        "attrs": 0,
+        "size": 22
+      },
+      {
+        "type": "WIND",
+        "id": 130,
+        "name": "Standard Windoid",
+        "attrs": 0,
+        "size": 29
+      },
+      {
+        "type": "MBAR",
+        "id": 1000,
+        "name": null,
+        "attrs": 0,
+        "size": 16
+      },
+      {
+        "type": "TEXT",
+        "id": 4444,
+        "name": "End Demo",
+        "attrs": 32,
+        "size": 276
+      },
+      {
+        "type": "TEXT",
+        "id": 4445,
+        "name": null,
+        "attrs": 32,
+        "size": 203
+      },
+      {
+        "type": "TEXT",
+        "id": 4446,
+        "name": "Welcome to demo",
+        "attrs": 32,
+        "size": 364
+      },
+      {
+        "type": "TEXT",
+        "id": 500,
+        "name": "EditHelp",
+        "attrs": 32,
+        "size": 163
+      },
+      {
+        "type": "TEXT",
+        "id": 1000,
+        "name": "Coal",
+        "attrs": 32,
+        "size": 207
+      },
+      {
+        "type": "TEXT",
+        "id": 1001,
+        "name": "Hydro",
+        "attrs": 32,
+        "size": 149
+      },
+      {
+        "type": "TEXT",
+        "id": 1002,
+        "name": "Oil",
+        "attrs": 32,
+        "size": 119
+      },
+      {
+        "type": "TEXT",
+        "id": 1003,
+        "name": "Gas",
+        "attrs": 32,
+        "size": 145
+      },
+      {
+        "type": "TEXT",
+        "id": 1004,
+        "name": "Nuclear",
+        "attrs": 32,
+        "size": 139
+      },
+      {
+        "type": "TEXT",
+        "id": 1005,
+        "name": "Wind",
+        "attrs": 32,
+        "size": 105
+      },
+      {
+        "type": "TEXT",
+        "id": 1006,
+        "name": "Solar",
+        "attrs": 32,
+        "size": 131
+      },
+      {
+        "type": "TEXT",
+        "id": 1007,
+        "name": "Microwave",
+        "attrs": 32,
+        "size": 224
+      },
+      {
+        "type": "TEXT",
+        "id": 1008,
+        "name": "Fusion",
+        "attrs": 32,
+        "size": 145
+      },
+      {
+        "type": "TEXT",
+        "id": 1009,
+        "name": "Plymouth Arco",
+        "attrs": 32,
+        "size": 494
+      },
+      {
+        "type": "TEXT",
+        "id": 1010,
+        "name": "Forest Arco",
+        "attrs": 32,
+        "size": 532
+      },
+      {
+        "type": "TEXT",
+        "id": 1011,
+        "name": "Darco",
+        "attrs": 32,
+        "size": 592
+      },
+      {
+        "type": "TEXT",
+        "id": 1012,
+        "name": "Launch Arco",
+        "attrs": 32,
+        "size": 771
+      },
+      {
+        "type": "TEXT",
+        "id": 1100,
+        "name": "dozer",
+        "attrs": 32,
+        "size": 438
+      },
+      {
+        "type": "TEXT",
+        "id": 1101,
+        "name": "trees",
+        "attrs": 32,
+        "size": 226
+      },
+      {
+        "type": "TEXT",
+        "id": 1102,
+        "name": "Dispatch",
+        "attrs": 32,
+        "size": 507
+      },
+      {
+        "type": "TEXT",
+        "id": 1103,
+        "name": "power",
+        "attrs": 32,
+        "size": 461
+      },
+      {
+        "type": "TEXT",
+        "id": 1104,
+        "name": "water",
+        "attrs": 32,
+        "size": 627
+      },
+      {
+        "type": "TEXT",
+        "id": 1105,
+        "name": "Kudos",
+        "attrs": 32,
+        "size": 349
+      },
+      {
+        "type": "TEXT",
+        "id": 1106,
+        "name": "roads",
+        "attrs": 32,
+        "size": 733
+      },
+      {
+        "type": "TEXT",
+        "id": 1107,
+        "name": "rail",
+        "attrs": 32,
+        "size": 580
+      },
+      {
+        "type": "TEXT",
+        "id": 1108,
+        "name": "ports",
+        "attrs": 32,
+        "size": 303
+      },
+      {
+        "type": "TEXT",
+        "id": 1109,
+        "name": "res",
+        "attrs": 32,
+        "size": 239
+      },
+      {
+        "type": "TEXT",
+        "id": 1110,
+        "name": "com",
+        "attrs": 32,
+        "size": 253
+      },
+      {
+        "type": "TEXT",
+        "id": 1111,
+        "name": "ind",
+        "attrs": 32,
+        "size": 201
+      },
+      {
+        "type": "TEXT",
+        "id": 1112,
+        "name": "education",
+        "attrs": 32,
+        "size": 972
+      },
+      {
+        "type": "TEXT",
+        "id": 1113,
+        "name": "safety",
+        "attrs": 32,
+        "size": 484
+      },
+      {
+        "type": "TEXT",
+        "id": 1114,
+        "name": "recreation",
+        "attrs": 32,
+        "size": 496
+      },
+      {
+        "type": "TEXT",
+        "id": 1115,
+        "name": "sign",
+        "attrs": 32,
+        "size": 536
+      },
+      {
+        "type": "TEXT",
+        "id": 1116,
+        "name": "query",
+        "attrs": 32,
+        "size": 307
+      },
+      {
+        "type": "TEXT",
+        "id": 1117,
+        "name": "center",
+        "attrs": 32,
+        "size": 268
+      },
+      {
+        "type": "TEXT",
+        "id": 1118,
+        "name": "zoomout",
+        "attrs": 32,
+        "size": 196
+      },
+      {
+        "type": "TEXT",
+        "id": 1119,
+        "name": "zoomin",
+        "attrs": 32,
+        "size": 196
+      },
+      {
+        "type": "TEXT",
+        "id": 1120,
+        "name": "demand",
+        "attrs": 32,
+        "size": 263
+      },
+      {
+        "type": "TEXT",
+        "id": 1121,
+        "name": "rot.left",
+        "attrs": 32,
+        "size": 141
+      },
+      {
+        "type": "TEXT",
+        "id": 1122,
+        "name": "rot.right",
+        "attrs": 32,
+        "size": 125
+      },
+      {
+        "type": "TEXT",
+        "id": 1123,
+        "name": "map",
+        "attrs": 32,
+        "size": 411
+      },
+      {
+        "type": "TEXT",
+        "id": 1124,
+        "name": "population",
+        "attrs": 32,
+        "size": 447
+      },
+      {
+        "type": "TEXT",
+        "id": 1125,
+        "name": "Neighbors",
+        "attrs": 32,
+        "size": 416
+      },
+      {
+        "type": "TEXT",
+        "id": 1126,
+        "name": "Graphs",
+        "attrs": 32,
+        "size": 399
+      },
+      {
+        "type": "TEXT",
+        "id": 1127,
+        "name": "industry",
+        "attrs": 32,
+        "size": 413
+      },
+      {
+        "type": "TEXT",
+        "id": 1128,
+        "name": "Council",
+        "attrs": 32,
+        "size": 160
+      },
+      {
+        "type": "TEXT",
+        "id": 1129,
+        "name": "build layer",
+        "attrs": 32,
+        "size": 310
+      },
+      {
+        "type": "TEXT",
+        "id": 1130,
+        "name": "Sign layer",
+        "attrs": 32,
+        "size": 105
+      },
+      {
+        "type": "TEXT",
+        "id": 1131,
+        "name": "road-tree layer",
+        "attrs": 32,
+        "size": 135
+      },
+      {
+        "type": "TEXT",
+        "id": 1132,
+        "name": "zoning layer",
+        "attrs": 32,
+        "size": 211
+      },
+      {
+        "type": "TEXT",
+        "id": 1133,
+        "name": "underground layer",
+        "attrs": 32,
+        "size": 201
+      },
+      {
+        "type": "TEXT",
+        "id": 1200,
+        "name": "coast",
+        "attrs": 32,
+        "size": 77
+      },
+      {
+        "type": "TEXT",
+        "id": 1201,
+        "name": "river",
+        "attrs": 32,
+        "size": 73
+      },
+      {
+        "type": "TEXT",
+        "id": 1202,
+        "name": "mountains",
+        "attrs": 32,
+        "size": 77
+      },
+      {
+        "type": "TEXT",
+        "id": 1203,
+        "name": "water",
+        "attrs": 32,
+        "size": 165
+      },
+      {
+        "type": "TEXT",
+        "id": 1204,
+        "name": "trees",
+        "attrs": 32,
+        "size": 82
+      },
+      {
+        "type": "TEXT",
+        "id": 1205,
+        "name": "Make map",
+        "attrs": 32,
+        "size": 134
+      },
+      {
+        "type": "TEXT",
+        "id": 1206,
+        "name": "raise tool",
+        "attrs": 32,
+        "size": 99
+      },
+      {
+        "type": "TEXT",
+        "id": 1207,
+        "name": "lower tool",
+        "attrs": 32,
+        "size": 101
+      },
+      {
+        "type": "TEXT",
+        "id": 1208,
+        "name": "up down",
+        "attrs": 32,
+        "size": 180
+      },
+      {
+        "type": "TEXT",
+        "id": 1209,
+        "name": "level",
+        "attrs": 32,
+        "size": 179
+      },
+      {
+        "type": "TEXT",
+        "id": 1210,
+        "name": "sea up",
+        "attrs": 32,
+        "size": 114
+      },
+      {
+        "type": "TEXT",
+        "id": 1211,
+        "name": "sea down",
+        "attrs": 32,
+        "size": 115
+      },
+      {
+        "type": "TEXT",
+        "id": 1212,
+        "name": "drop water",
+        "attrs": 32,
+        "size": 51
+      },
+      {
+        "type": "TEXT",
+        "id": 1213,
+        "name": "drop stream",
+        "attrs": 32,
+        "size": 128
+      },
+      {
+        "type": "TEXT",
+        "id": 1214,
+        "name": "drop tree",
+        "attrs": 32,
+        "size": 120
+      },
+      {
+        "type": "TEXT",
+        "id": 1215,
+        "name": "drop trees",
+        "attrs": 32,
+        "size": 134
+      },
+      {
+        "type": "TEXT",
+        "id": 1216,
+        "name": "zoom out",
+        "attrs": 32,
+        "size": 76
+      },
+      {
+        "type": "TEXT",
+        "id": 1217,
+        "name": "zoomin",
+        "attrs": 32,
+        "size": 74
+      },
+      {
+        "type": "TEXT",
+        "id": 1218,
+        "name": "rotate left",
+        "attrs": 32,
+        "size": 127
+      },
+      {
+        "type": "TEXT",
+        "id": 1219,
+        "name": "rotate right",
+        "attrs": 32,
+        "size": 111
+      },
+      {
+        "type": "TEXT",
+        "id": 1220,
+        "name": "center",
+        "attrs": 32,
+        "size": 327
+      },
+      {
+        "type": "TEXT",
+        "id": 1222,
+        "name": "done",
+        "attrs": 32,
+        "size": 190
+      },
+      {
+        "type": "TEXT",
+        "id": 1300,
+        "name": "Arrows",
+        "attrs": 32,
+        "size": 624
+      },
+      {
+        "type": "TEXT",
+        "id": 1301,
+        "name": "Book Symbol",
+        "attrs": 32,
+        "size": 411
+      },
+      {
+        "type": "TEXT",
+        "id": 1302,
+        "name": "Balloons",
+        "attrs": 32,
+        "size": 208
+      },
+      {
+        "type": "TEXT",
+        "id": 1303,
+        "name": "budget status",
+        "attrs": 32,
+        "size": 275
+      },
+      {
+        "type": "TEXT",
+        "id": 1304,
+        "name": "YTD & EST Totals",
+        "attrs": 32,
+        "size": 524
+      },
+      {
+        "type": "TEXT",
+        "id": 1305,
+        "name": "Total Funds",
+        "attrs": 32,
+        "size": 266
+      },
+      {
+        "type": "TEXT",
+        "id": 1306,
+        "name": "Percentages",
+        "attrs": 32,
+        "size": 716
+      },
+      {
+        "type": "TEXT",
+        "id": 1307,
+        "name": "Year To Date",
+        "attrs": 32,
+        "size": 574
+      },
+      {
+        "type": "TEXT",
+        "id": 1308,
+        "name": "Estimated",
+        "attrs": 32,
+        "size": 558
+      },
+      {
+        "type": "TEXT",
+        "id": 1309,
+        "name": "Zone Tax",
+        "attrs": 32,
+        "size": 521
+      },
+      {
+        "type": "TEXT",
+        "id": 1310,
+        "name": "Ordinances",
+        "attrs": 32,
+        "size": 488
+      },
+      {
+        "type": "TEXT",
+        "id": 1311,
+        "name": "Finance",
+        "attrs": 32,
+        "size": 366
+      },
+      {
+        "type": "TEXT",
+        "id": 1312,
+        "name": "Police",
+        "attrs": 32,
+        "size": 275
+      },
+      {
+        "type": "TEXT",
+        "id": 1313,
+        "name": "Fire",
+        "attrs": 32,
+        "size": 283
+      },
+      {
+        "type": "TEXT",
+        "id": 1314,
+        "name": "Health",
+        "attrs": 32,
+        "size": 308
+      },
+      {
+        "type": "TEXT",
+        "id": 1315,
+        "name": "Education",
+        "attrs": 32,
+        "size": 342
+      },
+      {
+        "type": "TEXT",
+        "id": 1316,
+        "name": "Transit",
+        "attrs": 32,
+        "size": 421
+      },
+      {
+        "type": "TEXT",
+        "id": 1400,
+        "name": "Map Button One",
+        "attrs": 32,
+        "size": 203
+      },
+      {
+        "type": "TEXT",
+        "id": 1401,
+        "name": null,
+        "attrs": 32,
+        "size": 246
+      },
+      {
+        "type": "TEXT",
+        "id": 1402,
+        "name": "Power Layer",
+        "attrs": 32,
+        "size": 107
+      },
+      {
+        "type": "TEXT",
+        "id": 1403,
+        "name": "Water Layer",
+        "attrs": 32,
+        "size": 123
+      },
+      {
+        "type": "TEXT",
+        "id": 1404,
+        "name": null,
+        "attrs": 32,
+        "size": 256
+      },
+      {
+        "type": "TEXT",
+        "id": 1405,
+        "name": null,
+        "attrs": 32,
+        "size": 267
+      },
+      {
+        "type": "TEXT",
+        "id": 1406,
+        "name": null,
+        "attrs": 32,
+        "size": 105
+      },
+      {
+        "type": "TEXT",
+        "id": 1407,
+        "name": "Land Value",
+        "attrs": 32,
+        "size": 193
+      },
+      {
+        "type": "TEXT",
+        "id": 1408,
+        "name": null,
+        "attrs": 32,
+        "size": 141
+      },
+      {
+        "type": "TEXT",
+        "id": 1409,
+        "name": "ColorTile",
+        "attrs": 32,
+        "size": 188
+      },
+      {
+        "type": "TEXT",
+        "id": 1410,
+        "name": "Map Region",
+        "attrs": 32,
+        "size": 346
+      },
+      {
+        "type": "TEXT",
+        "id": 1500,
+        "name": "1% Sales Tax",
+        "attrs": 32,
+        "size": 101
+      },
+      {
+        "type": "TEXT",
+        "id": 1501,
+        "name": "1% Income Tax",
+        "attrs": 32,
+        "size": 102
+      },
+      {
+        "type": "TEXT",
+        "id": 1502,
+        "name": "Legalized Gambling",
+        "attrs": 32,
+        "size": 199
+      },
+      {
+        "type": "TEXT",
+        "id": 1503,
+        "name": "Parking Fines",
+        "attrs": 32,
+        "size": 153
+      },
+      {
+        "type": "TEXT",
+        "id": 1504,
+        "name": "Volunteer Fire",
+        "attrs": 32,
+        "size": 144
+      },
+      {
+        "type": "TEXT",
+        "id": 1505,
+        "name": "Smoking Ban",
+        "attrs": 32,
+        "size": 179
+      },
+      {
+        "type": "TEXT",
+        "id": 1506,
+        "name": "Free Clinics",
+        "attrs": 32,
+        "size": 146
+      },
+      {
+        "type": "TEXT",
+        "id": 1507,
+        "name": "Junior Sports",
+        "attrs": 32,
+        "size": 130
+      },
+      {
+        "type": "TEXT",
+        "id": 1508,
+        "name": "Pro Reading",
+        "attrs": 32,
+        "size": 118
+      },
+      {
+        "type": "TEXT",
+        "id": 1509,
+        "name": "Anti Drug",
+        "attrs": 32,
+        "size": 78
+      },
+      {
+        "type": "TEXT",
+        "id": 1510,
+        "name": "CPR",
+        "attrs": 32,
+        "size": 88
+      },
+      {
+        "type": "TEXT",
+        "id": 1511,
+        "name": "Neighborhood Watch",
+        "attrs": 32,
+        "size": 132
+      },
+      {
+        "type": "TEXT",
+        "id": 1512,
+        "name": "Tourist Ads",
+        "attrs": 32,
+        "size": 111
+      },
+      {
+        "type": "TEXT",
+        "id": 1513,
+        "name": "Business Ads",
+        "attrs": 32,
+        "size": 124
+      },
+      {
+        "type": "TEXT",
+        "id": 1514,
+        "name": "City Beauty",
+        "attrs": 32,
+        "size": 113
+      },
+      {
+        "type": "TEXT",
+        "id": 1515,
+        "name": "Annual Carnival",
+        "attrs": 32,
+        "size": 100
+      },
+      {
+        "type": "TEXT",
+        "id": 1516,
+        "name": "Energy Conservation",
+        "attrs": 32,
+        "size": 151
+      },
+      {
+        "type": "TEXT",
+        "id": 1517,
+        "name": "Nuke Free",
+        "attrs": 32,
+        "size": 309
+      },
+      {
+        "type": "TEXT",
+        "id": 1518,
+        "name": "Shelters",
+        "attrs": 32,
+        "size": 124
+      },
+      {
+        "type": "TEXT",
+        "id": 1519,
+        "name": "Pollute Controls",
+        "attrs": 32,
+        "size": 139
+      },
+      {
+        "type": "TEXT",
+        "id": 1600,
+        "name": "1 Year",
+        "attrs": 32,
+        "size": 151
+      },
+      {
+        "type": "TEXT",
+        "id": 1601,
+        "name": "Decade",
+        "attrs": 32,
+        "size": 149
+      },
+      {
+        "type": "TEXT",
+        "id": 1602,
+        "name": "Century",
+        "attrs": 32,
+        "size": 152
+      },
+      {
+        "type": "TEXT",
+        "id": 1603,
+        "name": "City Size",
+        "attrs": 32,
+        "size": 199
+      },
+      {
+        "type": "TEXT",
+        "id": 1604,
+        "name": "Residents",
+        "attrs": 32,
+        "size": 114
+      },
+      {
+        "type": "TEXT",
+        "id": 1605,
+        "name": "Commerce",
+        "attrs": 32,
+        "size": 143
+      },
+      {
+        "type": "TEXT",
+        "id": 1606,
+        "name": "Industry",
+        "attrs": 32,
+        "size": 142
+      },
+      {
+        "type": "TEXT",
+        "id": 1607,
+        "name": "Traffic",
+        "attrs": 32,
+        "size": 81
+      },
+      {
+        "type": "TEXT",
+        "id": 1608,
+        "name": "Pollution",
+        "attrs": 32,
+        "size": 89
+      },
+      {
+        "type": "TEXT",
+        "id": 1609,
+        "name": "Land Value",
+        "attrs": 32,
+        "size": 103
+      },
+      {
+        "type": "TEXT",
+        "id": 1610,
+        "name": "Crime",
+        "attrs": 32,
+        "size": 112
+      },
+      {
+        "type": "TEXT",
+        "id": 1611,
+        "name": "Power%",
+        "attrs": 32,
+        "size": 134
+      },
+      {
+        "type": "TEXT",
+        "id": 1612,
+        "name": "Water%",
+        "attrs": 32,
+        "size": 145
+      },
+      {
+        "type": "TEXT",
+        "id": 1613,
+        "name": "Health",
+        "attrs": 32,
+        "size": 155
+      },
+      {
+        "type": "TEXT",
+        "id": 1614,
+        "name": "Education",
+        "attrs": 32,
+        "size": 154
+      },
+      {
+        "type": "TEXT",
+        "id": 1615,
+        "name": "Unemployment",
+        "attrs": 32,
+        "size": 91
+      },
+      {
+        "type": "TEXT",
+        "id": 1616,
+        "name": "GNP",
+        "attrs": 32,
+        "size": 124
+      },
+      {
+        "type": "TEXT",
+        "id": 1617,
+        "name": "Natl Pop",
+        "attrs": 32,
+        "size": 154
+      },
+      {
+        "type": "TEXT",
+        "id": 1618,
+        "name": "Fed Rate",
+        "attrs": 32,
+        "size": 281
+      },
+      {
+        "type": "TEXT",
+        "id": 1650,
+        "name": "age-dem",
+        "attrs": 32,
+        "size": 160
+      },
+      {
+        "type": "TEXT",
+        "id": 1651,
+        "name": "health-dem",
+        "attrs": 32,
+        "size": 152
+      },
+      {
+        "type": "TEXT",
+        "id": 1652,
+        "name": "education-dem",
+        "attrs": 32,
+        "size": 230
+      },
+      {
+        "type": "TEXT",
+        "id": 1660,
+        "name": "ratio-ind",
+        "attrs": 32,
+        "size": 214
+      },
+      {
+        "type": "TEXT",
+        "id": 1661,
+        "name": "tax-ind",
+        "attrs": 32,
+        "size": 502
+      },
+      {
+        "type": "TEXT",
+        "id": 1662,
+        "name": "demand-ind",
+        "attrs": 32,
+        "size": 337
+      },
+      {
+        "type": "TEXT",
+        "id": 1670,
+        "name": "steel",
+        "attrs": 32,
+        "size": 21
+      },
+      {
+        "type": "TEXT",
+        "id": 1671,
+        "name": "textiles",
+        "attrs": 32,
+        "size": 21
+      },
+      {
+        "type": "TEXT",
+        "id": 1672,
+        "name": "petrochem",
+        "attrs": 32,
+        "size": 27
+      },
+      {
+        "type": "TEXT",
+        "id": 1673,
+        "name": "food",
+        "attrs": 32,
+        "size": 18
+      },
+      {
+        "type": "TEXT",
+        "id": 1674,
+        "name": "construc",
+        "attrs": 32,
+        "size": 24
+      },
+      {
+        "type": "TEXT",
+        "id": 1675,
+        "name": "auto",
+        "attrs": 32,
+        "size": 22
+      },
+      {
+        "type": "TEXT",
+        "id": 1676,
+        "name": "aerospace",
+        "attrs": 32,
+        "size": 21
+      },
+      {
+        "type": "TEXT",
+        "id": 1677,
+        "name": "finance",
+        "attrs": 32,
+        "size": 19
+      },
+      {
+        "type": "TEXT",
+        "id": 1678,
+        "name": "media",
+        "attrs": 32,
+        "size": 17
+      },
+      {
+        "type": "TEXT",
+        "id": 1679,
+        "name": "electronics",
+        "attrs": 32,
+        "size": 23
+      },
+      {
+        "type": "TEXT",
+        "id": 1680,
+        "name": "tourism",
+        "attrs": 32,
+        "size": 19
+      },
+      {
+        "type": "TEXT",
+        "id": 1685,
+        "name": "Neighbor wind",
+        "attrs": 32,
+        "size": 326
+      },
+      {
+        "type": "TEXT",
+        "id": 1686,
+        "name": "Status wind",
+        "attrs": 32,
+        "size": 338
+      },
+      {
+        "type": "TEXT",
+        "id": 2000,
+        "name": "wire bridge",
+        "attrs": 32,
+        "size": 203
+      },
+      {
+        "type": "TEXT",
+        "id": 2001,
+        "name": "rail bridge",
+        "attrs": 32,
+        "size": 215
+      },
+      {
+        "type": "TEXT",
+        "id": 2002,
+        "name": "causeway bridge info",
+        "attrs": 32,
+        "size": 121
+      },
+      {
+        "type": "TEXT",
+        "id": 2003,
+        "name": "raising bridge info",
+        "attrs": 32,
+        "size": 137
+      },
+      {
+        "type": "TEXT",
+        "id": 2004,
+        "name": "suspension bridge info",
+        "attrs": 32,
+        "size": 98
+      },
+      {
+        "type": "TEXT",
+        "id": 2005,
+        "name": "hiway bridge",
+        "attrs": 32,
+        "size": 74
+      },
+      {
+        "type": "TEXT",
+        "id": 2006,
+        "name": "girder bridge",
+        "attrs": 32,
+        "size": 63
+      },
+      {
+        "type": "TEXT",
+        "id": 128,
+        "name": "Game Credits",
+        "attrs": 32,
+        "size": 1189
+      }
+    ],
+    "flags": 9472
+  }
+]
