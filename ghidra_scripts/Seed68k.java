@@ -5,7 +5,9 @@
 //   entry <slot> <jmp> <target> slot holds [segment][4E F9][target]; jmp is slot+2
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
+import ghidra.program.model.data.StringDataType;
 import ghidra.program.model.lang.Register;
+import ghidra.program.model.listing.Data;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.ReferenceIterator;
@@ -18,6 +20,16 @@ import java.util.List;
 import java.util.Set;
 
 public class Seed68k extends GhidraScript {
+    private static boolean isEntryPrologue(int word) {
+        return word == 0x4E56 || word == 0x48E7 || word == 0x2F0E
+                || word == 0x2F0F || word == 0x4E71 || word == 0x4E75;
+    }
+
+    private boolean startsWithUnlkRts(Address address) throws Exception {
+        byte[] bytes = getBytes(address, 4);
+        return (bytes[0] & 0xFF) == 0x4E && (bytes[1] & 0xFF) == 0x5E
+                && (bytes[2] & 0xFF) == 0x4E && (bytes[3] & 0xFF) == 0x75;
+    }
     @Override
     public void run() throws Exception {
         List<String> lines = Files.readAllLines(Paths.get(getScriptArgs()[0]));
@@ -88,9 +100,11 @@ public class Seed68k extends GhidraScript {
         }
 
         // Analysis can leave a direct call target under a string/data item (for
-        // example 0x123D90, whose LINK is covered by a "PlaceFloor" string). Seed
-        // those call targets too, clearing only the first four bytes.
-        Set<Address> callTargets = new HashSet<>();
+        // example 0x123D90, behind "PlaceFlo"). Seed only plausible entries; if
+        // the item starts with UNLK;RTS, clear the whole item, restore the
+        // epilogue and the 8-byte literal, and extend the previous function
+        // before creating the target.
+        Set<Address> found = new HashSet<>();
         ReferenceIterator refs = currentProgram.getReferenceManager().getReferenceIterator(toAddr(lo));
         while (refs.hasNext()) {
             Reference ref = refs.next();
@@ -102,22 +116,75 @@ public class Seed68k extends GhidraScript {
             if (off < lo || off > hi || getFunctionAt(to) != null) {
                 continue;
             }
-            callTargets.add(to);
+            found.add(to);
         }
+        List<Address> callTargets = new ArrayList<>(found);
+        callTargets.sort(null);
+        int seeded = 0;
+        int unseeded = 0;
+        List<Address> literals = new ArrayList<>();
         for (Address target : callTargets) {
-            if (getInstructionAt(target) == null) {
-                clearListing(target, target.add(3));
+            byte[] entry = getBytes(target, 2);
+            int prologue = ((entry[0] & 0xFF) << 8) | (entry[1] & 0xFF);
+            if (!isEntryPrologue(prologue)) {
+                unseeded++;
+                println("Seed68k: unseeded " + target + " (no entry prologue)");
+                continue;
+            }
+            Data item = getDataContaining(target);
+            if (item != null) {
+                Address itemStart = item.getAddress();
+                if (itemStart.compareTo(target) >= 0 || !startsWithUnlkRts(itemStart)) {
+                    unseeded++;
+                    println("Seed68k: unseeded " + target + " (data item " + itemStart
+                            + " has no UNLK/RTS epilogue)");
+                    continue;
+                }
+                Function previous = getFunctionContaining(itemStart);
+                if (previous == null) {
+                    previous = getFunctionBefore(itemStart);
+                    if (previous != null
+                            && !previous.getBody().getMaxAddress().equals(itemStart.subtract(1))) {
+                        previous = null;
+                    }
+                }
+                Address previousEntry = previous == null ? null : previous.getEntryPoint();
+                String previousName = previous == null ? null : previous.getName();
+                clearListing(itemStart, item.getMaxAddress());
+                disassemble(itemStart);
+                disassemble(itemStart.add(2));
+                Address literal = itemStart.add(4);
+                literals.add(literal);
+                if (getDataAt(literal) == null) {
+                    currentProgram.getListing().createData(literal, new StringDataType(), 8);
+                }
+                if (previousEntry != null) {
+                    currentProgram.getFunctionManager().removeFunction(previousEntry);
+                    if (createFunction(previousEntry, previousName) == null) {
+                        createFunction(previousEntry, null);
+                    }
+                }
             }
             disassemble(target);
             currentProgram.getProgramContext().setValue(register, target, target, BigInteger.valueOf(a5));
             if (getFunctionAt(target) == null && createFunction(target, null) != null) {
                 created++;
+                seeded++;
             }
         }
         analyzeAll(currentProgram);
+        for (Address literal : literals) {
+            Data literalData = getDataAt(literal);
+            if (literalData == null || literalData.getLength() != 8) {
+                if (literalData != null) {
+                    clearListing(literal, literal.add(literalData.getLength() - 1));
+                }
+                currentProgram.getListing().createData(literal, new StringDataType(), 8);
+            }
+        }
 
-        // Keep only the code range and the loaded jump-table slots. The builder
-        // relocates jump-table calls by A5, so this normally removes nothing; it
+        // Keep only the code range and the loaded jump-table slots. CREL
+        // relocates jump-table calls, so this normally removes nothing; it
         // guards against analysis inventing functions in the zero-filled A5 area.
         List<Function> outside = new ArrayList<>();
         for (Function function : currentProgram.getFunctionManager().getFunctions(true)) {
@@ -135,6 +202,7 @@ public class Seed68k extends GhidraScript {
         println("Seed68k: A5=" + Long.toHexString(a5) + " over " + Long.toHexString(lo) + ".." + Long.toHexString(hi)
                 + ", functions before: " + before + ", created: " + created + ", removed: " + removed
                 + ", final: " + currentProgram.getFunctionManager().getFunctionCount()
+                + ", seeded call targets: " + seeded + ", unseeded: " + unseeded
                 + ", entries without a loaded segment: " + unresolved);
     }
 }
