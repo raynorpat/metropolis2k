@@ -137,6 +137,17 @@ The 20 targets that do not begin with `4E56` or `48E7`:
 The `FORM` at `0x1435aa` is the instruction immediate `2D 7C` + `FORM`, not a
 string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
 
+- Trap census cross-check. The vendored Capstone scanner
+  (`tools/vendor/scan_traps.py`) independently finds 256 A5 jump-table entries,
+  matching Task 6 exactly, and reproduces its per-segment entry distribution. It
+  reports 223 distinct trap words over 2,845 sites (7.8% unique), below the 40%
+  "looks like data" threshold. CODE 8 is the exception: 227 trap sites over only
+  2 distinct words, the classic signature of embedded data misread as A-line
+  opcodes inside a code segment; because the overall ratio is healthy, this is a
+  per-segment caution for Task 8, not evidence of packing. One word, `$AA7E`
+  (2 sites), is unnamed in `traps.json` and stays unclassified. Evidence:
+  `reports/trap_census_capstone.json`, `reports/trap_census_capstone.txt`.
+
 ## Inferences
 
 ## Unknowns
