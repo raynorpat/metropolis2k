@@ -632,7 +632,7 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   seven ranges is accounted for, so the review's 17,039 appears to be a
   one-dispatch counting difference. The remaining 182 are outside the ranges:
   system trap stubs (`$31xxxx`), the segment loader (`$45xxxx`), and code in
-  segments not mapped here (`$57xxxx`, `$5E6xxxx`). A fresh run may use different
+  segments not mapped here (`$57xxxx`, `$5E6F80`/`$5E6F9E`). A fresh run may use different
   bases; recover them again rather than reusing these numbers.
 - Runtime segment priorities (`reports/runtime_segments.tsv`). Start with CODE 2,
   the event loop: TickCount (2,897), SystemTask (2,896) and GetNextEvent (2,895)
@@ -665,7 +665,8 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   A-line instructions (`A04A`, `A064`, `A029`, `A055`, `A746`, `A800`, `A807`),
   i.e. emulator trap-table machinery, not compiled code. Do not inspect "the
   disassembly around the Sound Manager calls" at this address. The static sound
-  entry to study is `SoundDispatch` (`0xA800`, seven sites, four executed).
+  entry to study is `SoundDispatch` (`0xA800`, seven sites, four dispatches
+  across three PCs).
 - Runtime trap `$A9F0 LoadSeg` (9 dispatches, PCs `$0045602A`-`$004567D2`) is
   also absent from both censuses, but by construction: the vendored scanner
   consumes `3F3C <seg> A9F0` jump-table entries as load stubs
