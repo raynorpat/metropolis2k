@@ -113,13 +113,14 @@ The 20 targets that do not begin with `4E56` or `48E7`:
 
 - Flat image. 13 CODE segments (IDs 1-9 and 12-15, not the contiguous 0-13
   range) are placed at `0x100000 + id * 0x10000`; the image is `0x1f1c88` bytes.
-  After A5 relocation its SHA-256 is
-  `47A5B9BC2B4D134407876D5007E92CCBEBB7EC59C8DC14C956DC1CD3E07957C0`;
-  `reports/segments.json` records `relocated_calls` (1,618 total, per segment)
-  and the `a5_relocation` rule. The rewrites change call operands only: the 963
-  ASCII runs and 6 token hits are unchanged. It holds 963 ASCII runs of 6 or
-  more characters (`reports/strings.json`, with `length` per entry) and 6
-  four-character token hits (`reports/tokens.json`). All 256 loaded slots hold
+  After CREL relocation its SHA-256 is
+  `A896EDE54659D87565B113E4D1DAA933473619990E7984F1062B0D10AF904DF5`;
+  `reports/segments.json` records `crel_entries` (10,143 words, per segment),
+  `crel_relocated` (9,905 A5), `crel_a4_entries` (238), `drel_present` and
+  `drel_entries` (597). Relocation changes operands only: the 963 ASCII runs and
+  6 token hits are unchanged. It holds 963 ASCII runs of 6 or more characters
+  (`reports/strings.json`, with `length` per entry) and 6 four-character token
+  hits (`reports/tokens.json`). All 256 loaded slots hold
   `[segment][4E F9][target]` and every target resolves to an existing segment.
   Evidence: builder summary and `reports/segments.json`.
 - Strings versus tokens. Four-character chunk IDs are below `MIN_STRING = 6`, so
@@ -167,47 +168,69 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   `reports/trap_census_capstone.txt`, byte scans of
   `work/rsrc/app/CODE_8.bin` and `work/rsrc/app/CODE_7.bin`.
 
-- Task 8 import and decompilation. The relocated image was imported at base 0
-  with `68000:BE:32:MacTrap` / `-cspec default` and the three post-scripts ran
-  in one headless pass (107 s wall clock). The script log lines were:
-  `Seed68k: A5=10000 over 110000..1f1c87, functions before: 485, created: 392, removed: 0, final: 885, entries without a loaded segment: 0`;
+- Task 8 import and decompilation. The CREL-relocated image was imported at base
+  0 with `68000:BE:32:MacTrap` / `-cspec default` and the three post-scripts ran
+  in one headless pass (94 s wall clock). The script log lines were:
+  `Seed68k: A5=10000 over 110000..1f1c87, functions before: 485, created: 404, removed: 0, final: 889, entries without a loaded segment: 0`;
   `LabelTraps: 221 distinct traps, 2760 call sites`;
-  `ExportDecomp: 869 functions exported, 16 failed`. The 485 is the function
+  `ExportDecomp: 873 functions exported, 16 failed`. The 485 is the function
   count at script start, after the first automatic analysis; a raw import has
-  none. Of the 885 functions, 869 exported and 16 the decompiler refused; there
-  are no external functions. 615 exports are code at or above 0x110000 and 254
+  none. Of the 889 functions, 873 exported and 16 the decompiler refused; there
+  are no external functions. 619 exports are code at or above 0x110000 and 254
   are loaded jump-table thunks; 14 of the failures are code and 2 are the stubs
-  at `0x100a2`/`0x1029a`, so the totals are 629 code functions (615 exported +
-  14 failed) and 256 stubs (254 exported + 2 failed). 285 of the 869 exported C
-  files contain at least one named trap pre-comment and 429 contain a
-  `macTrapWord(` call (some thunk exports reproduce the target body); 2631 trap
-  comments survive decompilation out of 2760 census sites. Examples:
-  `work/decomp/sc2k_68k.bin/00120642.c` (2682 B) carries `/* QDExtensions */`,
-  `/* SetPort */` and `/* MoveControl */`; `00120302.c` (4527 B) carries
-  `/* GetNextEvent */`; `0011042a.c` (1858 B) carries `/* NewPtr */` followed by
-  `/* GetTrapAddress */`. The decompiled C exists only under `work/decomp/`
-  (git-ignored) and is not committed. Evidence: `work/ghidra/task8_reloc2.log`,
-  `work/decomp/sc2k_68k.bin/index.tsv`.
-- A5 relocation replaced the phantom cleanup. The CODE resources encode calls to
-  jump-table entries as absolute offsets (`4E B9 00 00 00 92` for the stub at
-  A5+0x92); the Segment Loader adds A5 at load time. The builder decodes every
-  non-zero segment with Capstone 5.0.6 and rewrites `jsr`/`jmp` absolute operands
-  that equal a known `jmp_addr - A5` to `A5 + operand`: 1,618 instructions (233
-  distinct operands, `0x92..0x81a`) in CODE 2 (194), 3 (139), 4 (274), 5 (435),
-  6 (83), 7 (18), 8 (62), 12 (62), 13 (184), 14 (80) and 15 (87). One of the
-  1,618 (CODE 4 offset `0x1c72`) sits inside an inline data island that
-  Capstone's linear sweep decodes as one wider instruction; a resync retries the
-  six bytes standalone and accepts them only when Capstone decodes a single
-  jsr/jmp with a slot operand. The builder exits with `no A5 jump-table calls
-  relocated; the relocation rule no longer matches this binary` when the pattern
-  matches nothing. After relocation the first analysis creates no functions at
-  `0x92..0x81a`, so `Seed68k` removed 0. Calls now link through the loaded stubs:
-  `FUN_001f0290` changed from `func_0x00000092(0xce58)` to
-  `thunk_FUN_00192816(0xce58)`, and the resynced calls in `0014065e.c` changed
-  from `func_0x000004ca()` to `thunk_FUN_00134ec4()`. No `func_0x` target in
-  `0x20..0x820` remains. Evidence: `reports/segments.json` (`relocated_calls`,
-  `a5_relocation`), builder output, `task8_reloc2.log`,
-  `work/decomp/sc2k_68k.bin/001f0290.c`.
+  at `0x100a2`/`0x1029a`, so the totals are 633 code functions (619 exported +
+  14 failed) and 256 stubs (254 exported + 2 failed). All 16 failures are listed
+  in `reports/decomp_failures.tsv` (address, name, size, reason); every reason is
+  `Low-level Error: Cannot properly adjust input varnodes`. The failure count is
+  unchanged from the pre-CREL run (16 = 14 code + 2 stubs): none of the 14 code
+  failures disappeared, and the three hidden routines below were absent rather
+  than failing. 285 of the 873 exported C files contain at least one named trap
+  pre-comment and 429 contain a `macTrapWord(` call (some thunk exports
+  reproduce the target body); 2631 trap comments survive decompilation out of
+  2760 census sites. Examples: `work/decomp/sc2k_68k.bin/00120642.c` (2682 B)
+  carries `/* QDExtensions */`, `/* SetPort */` and `/* MoveControl */`;
+  `00120302.c` (4527 B) carries `/* GetNextEvent */`; `0011042a.c` (1858 B)
+  carries `/* NewPtr */` followed by `/* GetTrapAddress */`. The decompiled C
+  exists only under `work/decomp/` (git-ignored) and is not committed. Evidence:
+  `work/ghidra/task8_crel2.log`, `work/decomp/sc2k_68k.bin/index.tsv`,
+  `reports/decomp_failures.tsv`.
+- Three functions hidden under string data were seeded. Ghidra had created
+  16-byte string data at `0x123D84`, `0x123E8C` and `0x123EDC`
+  (`PlaceFloor`/`PlaceClo`/`KillFire`) that covered the `LINK` prologues at
+  `0x123D90`, `0x123E98` and `0x123EE8`. The routines are direct
+  `JSR 0x00123xxx` call targets, not jump-table entries. `Seed68k` now walks
+  call references in the code range, clears four bytes at a target that has no
+  instruction, disassembles it and creates the function. The three now exist and
+  export as `00123d90.c`, `00123e98.c` and `00123ee8.c`; 12 call targets were
+  seeded and 4 net new exports appeared (the three plus one more exposed call
+  target). Evidence: `task8_crel2.log`, `index.tsv`, reference probe of the
+  saved program (`UNCONDITIONAL_CALL` from `0x001233ea` etc.).
+- CREL is the authoritative relocation. The resource fork ships `CREL_2..8` and
+  `CREL_12..15` (10,143 entries) plus `DREL_0` (597 entries). The review's
+  4-byte-offset description does not hold: each entry is a **16-bit word**; bit
+  0 selects the base (0 = A5 world, 1 = A4 string pool), and `word & 0xFFFE` is
+  the even offset of the 32-bit slot. This matches the OpenUA CREL/DREL
+  documentation and the byte evidence. Validation across all 11 resources: every
+  offset+4 fits its CODE segment; 9,905 words are A5 (8,279 values `>=0xFF000000`
+  and 1,626 low values) and 238 are A4 (all low offsets `<=0x3108`). Of the
+  1,626 low A5 values, 1,618 are the jump-table call operands the old Capstone
+  heuristic found and 8 are CODE 5 slot pointers (`move.l #<slot>,-(sp)`); CREL
+  relocates all 9,905. The 238 A4 entries are counted but not applied because the
+  flat image has no A4 string pool; they are string-pool offsets, not
+  `DAT_ffff` values. `DREL_0`'s 597 words are all A4 and are not applied because
+  the `DATA_0`/`ZERO_0` A5 image is not part of the flat image (the application
+  is resource-fork-only, with no data fork); `drel_present` is true and
+  `drel_entries` is 597. Evidence: `reports/segments.json`,
+  `work/rsrc/app/CREL_*.bin`, builder validation.
+- Effect on pseudocode. Before CREL the exported C had 8,664 `DAT_ffff`
+  occurrences in 514 files (the review's 7,301 is the same population under a
+  narrower count); after CREL it has **0 in 0 files**. Examples:
+  `FUN_001f0290` changed from `DAT_ffffce56`/`DAT_ffffd449` to
+  `DAT_0000ce56`/`DAT_0000d449`, and `00120642.c` changed from
+  `_DAT_fffffd66`/`_DAT_fffff0b8` to `DAT_0000fd66`/`DAT_0000f0b8`. Calls still
+  link through the CREL-relocated stubs (`thunk_FUN_00192816` in
+  `001f0290.c`). The census is unchanged. Evidence:
+  `work/decomp/sc2k_68k.bin/001f0290.c`, `00120642.c`.
 - Ghidra trap census (word-keyed) versus Capstone. Ghidra finds 221 distinct
   words over 2760 sites; Capstone finds 223 over 2845. The word-keyed delta is
   therefore -2 words and -85 sites, and every non-zero per-word delta is
@@ -225,8 +248,8 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   the SANE-heavy segment is fully decoded, and the absent `0xAA7E` confirms the
   scanner's operand-swallowing limit documented above. The word key avoids the
   duplicate-name trap: `0xA060` and `0xA660` both print `FSDispatch` but are
-  counted separately. The totals are unchanged by the A5 relocation, which
-  changes call operands only, and by the cleanup, which removed 0. Evidence:
+  counted separately. The totals are unchanged by the CREL relocation, which
+  changes operands only, and by the cleanup, which removed 0. Evidence:
   `reports/trap_census.tsv`, `reports/trap_census_capstone.json`, per-segment
   counts from the saved program.
 - Flagged OS trap names. The old lookup canonicalised first, which mapped e.g.
