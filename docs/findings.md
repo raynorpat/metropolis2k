@@ -289,7 +289,7 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   names the function that just returned, not the next one. Verified mappings
   (entry -> slot text): `0x142ff2` -> `DoLoad`, `0x143438` -> `GameRead`,
   `0x1434d0` -> `GameWrit`, `0x143576` -> `WriteHea`, `0x14363a` -> `ReadHead`,
-  `0x143744` -> `CompGame` (the CODE 4 chunk reader). Slots are fixed at 8 bytes,
+  `0x143744` -> `CompGame` (slot text; the ledger names it `File_ReadChunk`). Slots are fixed at 8 bytes,
   so longer names are truncated (`GameWrit`, `WriteHea`, `ReadHead`) and short
   ones are space-padded (`DoLoad  `). Name-slot addresses (the `UNLK;RTS`
   epilogue is four bytes earlier): `0x143420`, `0x1434c8`, `0x14356e`,
@@ -835,7 +835,8 @@ CODE 4 (files) and 3 in CODE 6/12 (drawing).
 | `001c0004` | `UI_DrawHouses` | `0x1c00f2` `DrawHous` | `FillRect` + zoom-dependent draw routines |
 
 Batch-3 apply result: `ApplyLedger` reported `applied=50 missing=0`;
-`ExportDecomp` exported 873 functions with 16 failures. Ghidra thunk aliases
+`ExportDecomp` exported 873 functions with 16 failures at that point (874 after
+batch 4 created `0x121bca`). Ghidra thunk aliases
 mean a ledger name can appear on both the function and its jump-table thunk in
 `index.tsv` (for example `0001036a` and `00162a94`); that is an alias, not a
 name collision.
@@ -878,20 +879,20 @@ under-covered simulation, tile, file and drawing modules.
 | `00143744` | `File_ReadChunk` | `0x1438c0` `CompGame` | shared chunk reader called by `File_LoadCity` and `File_ReadMiscInfo` with `0x4D495343` (`MISC`); decompilation still fails (380 bytes). |
 | `00123f42` | `Sim_DamageTile` | `0x123fde` `Disaster` | reads the tile/building id, calls `Tile_Demolish`, and records the strongest hit in `DAT_00009f14`/`DAT_0000a066`. |
 | `00132c9a` | `Sim_LowerSeaLevel` | `0x132cda` `LowerSea` | decrements `DAT_0000fdfc`, calls `Sim_MakeWater` and redraws. |
-| `0013463c` | `UI_LoadGameDialog` | `0x1347c4` `StartDia` | `NewCWindow` + four `UI_DrawButton`; button 0 calls `File_LoadGame`, button 3 calls `0x1347cc`, other branch `0x1347dc`. |
+| `0013463c` | `UI_StartDialog` | `0x1347c4` `StartDia` | `NewCWindow` + four `UI_DrawButton`; button 0 calls `File_LoadGame`, button 3 calls `0x1347cc`, other branch `0x1347dc`. |
 | `00144c74` | `File_BootUpGame` | `0x144cb2` `BootUpGa` | calls `File_LoadCity`; failure shows HelpDialog and quits. |
 | `00132ce2` | `Sim_MakeStream` | `0x132e4a` `MakeStre` | random-walk water path, `Random` + `0x132e52`. |
-| `00133a3a` | `Sim_SmoothTerrain` | `0x133b32` `SmoothTe` | two 128x128 passes averaging each tile with four neighbours. |
+| `00133a3a` | `Sim_SmoothTerrain` | `0x133b32` `SmoothTe` | first pass copies `f148` to `e568`; second pass averages each tile with four neighbours. |
 | `00133b3a` | `Sim_MakeCoast` | `0x133c04` `MakeCoas` | random water line across the map via `0x1d6798`. |
-| `00133c0c` | `Sim_MakeRiver` | `0x133d0e` `MakeRive` | random-walk three-tile channel down the map. |
-| `00180e52` | `Sim_GrowBuilding` | `0x181438` `GrowBuil` | calls `Sim_PutBuilding` with growth/abandoned variants. |
+| `00133c0c` | `Sim_MakeRiver` | `0x133d0e` `MakeRive` | random-walk nine-tile channel (seven contiguous ±3 plus two at ±4) down the map. |
+| `00180e52` | `Sim_GrowBuilding` | `0x181438` `GrowBuil` | growth-only: calls `Sim_PutBuilding` with `…0003` growth variants. |
 | `00181440` | `Sim_AbandonBuilding` | `0x181616` `AbandonB` | chooses abandoned variants and calls `Sim_PutBuilding` for 1x1/2x2/large footprints. |
 | `00150898` | `Tile_AddTrees` | `0x1509e6` `AddTrees` | 20 random tree placements with bounds/occupancy checks. |
 | `00150f06` | `Tile_MakeBuilding` | `0x15126c` `MakeBuil` | footprint validation, tile placement and invalid-placement dialog. |
 | `001519ba` | `Tile_PlaceTile` | `0x151c0c` `PlaceTil` | maintains the per-type tile counters in `DAT_0000f0a6`. |
 | `0015500a` | `Tile_FindCorners` | `0x155262` `FindCorn` | aligns a footprint origin against the corner words in `f544`/`f548`/`f54c`. |
-| `001d0912` | `Tile_AddBridge` | `0x1d0ed6` `AddBridg` | bridge-band checks and placement; shared by the AddRoadB/AddRailB/AddWireB wrappers. |
-| `001d5f84` | `Tile_AddTunnel` | `0x1d6330` `AddTunne` | terrain/structure checks, then tile placement and dirtying. |
+| `001d0912` | `Tile_AddBridge` | `0x1d0ed6` `AddBridg` | bridge-band checks in `f748`/`f348` and placement; shared by the AddRoadB/AddRailB/AddWireB wrappers. |
+| `001d5f84` | `Tile_AddTunnel` | `0x1d6330` `AddTunne` | `f348`/`f948`/`f748`/`f148` terrain checks, then tile placement and dirtying. |
 | `001630c4` | `Sim_UpdateThings` | `0x163286` `SimThing` | loops the thing table and dispatches to the per-type updaters. |
 | `001632b0` | `Sim_DrawThing` | `0x1635b2` `DrawThin` | switches on thing type and calls the sprite renderers. |
 | `00163dac` | `Sim_DirtyThing` | `0x164090` `DirtyThi` | projects the thing rectangle and unions it into the dirty region. |
@@ -909,9 +910,11 @@ jump-table thunk in `index.tsv`; that is not a collision.
 
 Module gaps after batch 4: the event/disaster path, terrain generation,
 tile-editing, bridge/tunnel placement, thing update/draw and the map zoom layer
-are now mapped. Remaining gaps are the second `CompGame` function at
-`0x1438c8`, the AddRoadB/AddRailB/AddWireB wrappers, the sound layer, and the
-still-empty save paths.
+are now mapped. Known gaps for batch 5: `0x154f90` (`DirtyClo`, repeatedly
+called by `Tile_Demolish`), the three disaster starters `0x122778`/`0x1224ae`/
+`0x122222`, and the AddRoadB/AddRailB/AddWireB wrappers at `0x1d0004`/`0x1d002c`/
+`0x1d0054`. The second `CompGame` at `0x1438c8` and the empty save paths remain
+unresolved.
 
 ## Inferences
 - The epilogue name slot is a whole-binary convention, not only CODE 4. The
