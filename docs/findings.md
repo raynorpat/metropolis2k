@@ -686,12 +686,80 @@ and it adds an `InsetRect` step that `UI_DrawBevelBar` does not. `FUN_00162b10`/
 `FUN_00162ba0` (`GDrawBut`) draw a centred label and call `FUN_00162c30` first,
 so the bar drawing belongs to `UI_DrawBevelBar`.
 
+### Name-slot scanner and the next fifteen names
+
+`tools/name_slots.py` scans every `work/rsrc/app/CODE_<id>.bin` except CODE 0 for
+`4E 5E 4E 75` (`UNLK;RTS`) or `4E 75` (`RTS`). The slot starts four bytes after
+the epilogue start and is read as a fixed 8-byte field: that skips the epilogue
+itself, skips the two alignment bytes after a bare `RTS`, and stops before the
+next function's `4E 56` (`LINK A6`), which would otherwise read as `NV`. The text
+must be 4-12 bytes of letters, digits, underscore and space, with at least four
+alphanumerics, trailing spaces and NULs stripped.
+
+The mapping uses `work/decomp/sc2k_68k.bin/index.tsv` plus
+`reports/decomp_failures.tsv` as the function-entry list, with each range ending
+at the next entry. `reports/name_slots.tsv` records 529 candidates: 519 map to a
+function, 10 stay unmapped. A slot is rejected when another epilogue still
+follows before the next entry (so the hit is inside a body, not at the end) or
+when the slot overlaps the next entry. A prologue immediately after a complete
+slot adds an *inferred* entry, because a tiny stub can be absent from both index
+and failure list; this is how `0x1434d0` `GameWrit`, `0x143576` `WriteHea`
+and the second `0x1438c8` `CompGame` appear. Inferred entries are marked in the
+`note` column.
+
+False-positive risks, all observed or guarded:
+- A bare `RTS` inside another `UNLK;RTS` must not produce a second slot; the
+  scan is non-overlapping, so match at the `UNLK` wins.
+- An `RTS` followed by ordinary instruction bytes can look like text: CODE 1
+  offset `0x25c` yields `4E75 4E75 4E7A`, read as `NuNz`. It is unmapped because
+  later epilogues follow before the next entry.
+- A 16-byte string after a branch is not a name slot: CODE 9 offset `0x35da` is
+  `UNLK;RTS; BRA.S; "SSoundMusicSys "`, and the scanner rejects it because the
+  four-byte slot offset (`0x35de`) starts on the branch bytes (`60 6c`).
+- An 8-byte cap is deliberate: a 12-byte read of `main    ` would absorb the next
+  function's `LINK A6` (`4E 56` = `NV`).
+- The scan cannot prove that a hit is a name rather than a coincidental ASCII
+  run; every proposal still needs code evidence, as below.
+
+The 2026-12-09 apply run reported `applied=25 missing=0`; `ExportDecomp` then
+exported 873 functions (16 failed, unchanged). The 15 new names:
+
+| address | name | one-line evidence |
+|---|---|---|
+| `00120778` | `UI_IsCommandKeyDown` | `GetKeys` (`0x976`) tests keyMap[0] bit 7; slot `0x120792` `isCmdDow`. |
+| `0012079a` | `UI_IsShiftKeyDown` | `GetKeys` bit 0; slot `0x1207b6` `isShiftD`; called by `0x120cee`. |
+| `001207be` | `UI_IsOptionKeyDown` | `GetKeys` bit 2; slot `0x1207da` `isOption`; called by `0x120cee`. |
+| `001207e2` | `UI_IsKeyPressed` | `GetKeys` indexed bit test for the key-code argument; slot `0x12083c` `isKeyPre`; called by `0x120cee`. |
+| `00120e62` | `UI_SetGameCursor` | `SetCursor` (`0x851`) only on a changed id; slot `0x120e98` `SetGameC`; called by `0x120642`/`0x120cee`. |
+| `00120ea0` | `UI_ShowGameError` | Searches the `0x28`-entry table at `DAT_0000902a` and calls `UI_MessageDialog`; slot `0x120f0e` `GameErro`. |
+| `00120f16` | `UI_CenterWindow` | `MoveWindow` (`0x91b`) + `ShowWindow` (`0x915`) from screen/window rects; slot `0x120f8e` `CenterWi`; called by the four dialog constructors. |
+| `001213ba` | `UI_MessageDialog` | `NewCWindow` (`0xa45`) + `DrawString` (`0x884`) + `DisposeWindow` (`0x914`); slot `0x1214ca` `MessageD`; called by quit, key and error paths. |
+| `00162a94` | `UI_FillRect` | `GetForeColor`/`RGBForeColor`/`FillRect`; slot `0x162a8c` `GFillRec`; 8 CODE 6 dispatches. |
+| `00162b10` | `UI_DrawButton` | `UI_DrawBevelBar` + `StringWidth`/`MoveTo`/`DrawString`; slot `0x162b98` `GDrawBut`; 100 CODE 6 dispatches. |
+| `00162e0c` | `UI_InvertRect` | `QDExtensions` pixmap access and byte remap `0x24-b` for colours `0x89..0x9b`; slot `0x162e04` `GInvertR`; 99 CODE 6 dispatches. |
+| `0016308a` | `Sim_GetNewThingSlot` | Scans the stride-3 table at `DAT_0000fd50` for a zero byte; slot `0x163082` `GetNewSl`; called by the four `MakeNew*` functions. |
+| `00163880` | `Sim_GetRandomDirection` | `Random` (`0x861`) masked to 0..7; slot `0x1638bc` `GetRandD`; called by `SimPlane` `0x164a76`. |
+| `001f01f4` | `Init_Toolbox` | `InitGraf`/`InitFonts`/`InitWindows`/`InitCursor`/`InitMenus`/`InitDialogs`/`TEInit`; slot `0x1f0212` `initTool`. |
+| `001f0a38` | `Init_StatusWindow` | `NewCWindow` inside `QDExtensions` plus `UI_DrawBevelBar`; slot `0x1f0a30` `initStat`; called by `0x1f03a2`. |
+
+Rejected name-slot candidates where code disagreed:
+- `SaveDial` at `0x1216ae` maps to `0x1216a6`, but that body is empty (`return;`),
+  so the slot alone would invent a save dialog that is not there.
+- `SSoundMusicSys ` at CODE 9 `0x35da` is a 16-byte ASCII string after a
+  branch, not a name slot, and the scanner rejects it because the slot offset
+  starts on the branch bytes (`60 6c`).
+- `GameSong` at `0x160330` maps to `0x160298`, whose code only gates on `FreeMem`
+  and calls an unnamed thunk; no sound or MIDI trap appears, so it stays unnamed.
+- `GDrawSin` at slot `0x162e04` (function `0x162d10`) draws a similar bevel but
+  has only four dispatches per trap against 27 for `UI_DrawBevelBar`; it is left
+  unnamed, as discussed above.
+
 ## Inferences
-- The epilogue name slot is probably a whole-binary convention, not only CODE 4.
-  Task 16 should scan each code range for an epilogue (`UNLK;RTS` or `RTS`)
-  followed by 4-12 printable bytes and the next `LINK` prologue, and use a hit to
-  propose a name. Treat every proposed name as a `hypothesis` until code evidence
-  (traps, constants, call relationships) agrees.
+- The epilogue name slot is a whole-binary convention, not only CODE 4. The
+  implemented scanner (`tools/name_slots.py`, `reports/name_slots.tsv`) finds
+  529 candidates in every CODE resource except CODE 0; 519 map to a function.
+  Treat every proposed name as a `hypothesis` until code evidence (traps,
+  constants, call relationships) agrees.
 
 ## Unknowns
 - Runtime trap `$A807 SndNewChannel` (1 dispatch, guest PC `$0031B67C`) is absent
