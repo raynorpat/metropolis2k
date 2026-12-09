@@ -1,53 +1,73 @@
 #!/usr/bin/env python3
-"""Find 8-byte function name slots that follow a 68k epilogue.
+"""Find 8-byte function name slots after decoded 68k epilogues.
 
 Classic Mac compilers emit a short name after a function's final ``UNLK;RTS``
-(``4E 5E 4E 75``) or ``RTS`` (``4E 75``).  In this binary the slot is a fixed
-8-byte field starting 4 bytes after the epilogue start, which skips the
-epilogue itself and, for a bare ``RTS``, the two alignment bytes that follow
-it.  The field is space padded or NUL terminated.
+(``4E 5E 4E 75``) or ``RTS`` (``4E 75``).  This scanner uses Capstone's 68k
+decoder so only real instruction boundaries participate: an epilogue is a
+decoded ``unlk`` immediately followed by a decoded ``rts``, or a decoded ``rts``
+alone.  Slot bytes are then skipped rather than decoded, which keeps an embedded
+``4E 75`` in a name such as ``DrawNumb`` from becoming a second epilogue.
 
-The scanner maps a slot to the function whose body ends at that epilogue.  The
-function list is ``work/decomp/sc2k_68k.bin/index.tsv`` (exported functions)
-plus ``reports/decomp_failures.tsv`` (functions that were not exported), and a
-function's range runs to the next entry.  A slot is left ``unmapped`` when no
-entry covers it, when the slot overlaps the next entry, or when a ``LINK A6``
-prologue sits between the candidate entry and the epilogue: that is evidence
-of an unlisted function, so the epilogue is not the candidate's end.
+The slot starts four bytes after the epilogue start.  It is a fixed 8-byte
+prefix: the first 8 printable bytes after the epilogue, space padded.  Names
+longer than 8 characters are truncated by the compiler, so the report records
+the prefix, never a 9-12 byte reading.
+
+Ownership comes from the decoded prologues (``link a6`` / ``movem`` to the
+stack) and from the known entries in ``index.tsv`` and
+``decomp_failures.tsv``.  Each epilogue belongs to the nearest preceding
+function start; a slot with another epilogue before the next start is a
+mid-body false positive and stays unmapped.
 
 Output columns (tab separated):
-    slot_addr  function_entry  slot_text  segment  epilogue  mapped  note
+    slot_addr  function_entry  slot_text  segment  epilogue  mapped
+    entry_source  confidence  note
+
+``entry_source`` is ``index`` (a known Ghidra entry), ``inferred`` (a decoded
+prologue not in either list), or ``-`` for an unmapped candidate.  ``confidence``
+is ``high`` (index entry + unique slot), ``medium`` (inferred entry + unique
+slot), or ``low`` (unmapped, duplicate slot text, or a rejected candidate).
 """
 from __future__ import annotations
 
 import argparse
-import bisect
+import collections
 import re
 import sys
 from pathlib import Path
 
+import capstone
+
 CODE_BASE = 0x00100000
 CODE_SPACING = 0x00010000
 SLOT_BIAS = 4            # slot starts four bytes after the epilogue start
-SLOT_BYTES = 8           # fixed-width name field
+SLOT_BYTES = 8           # fixed 8-character prefix
 MIN_TEXT = 4
-MAX_TEXT = 12
 ALLOWED = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_ ")
-EPILOGUES = ((b"\x4e\x5e\x4e\x75", "unlk_rts"), (b"\x4e\x75", "rts"))
-HEADER = "slot_addr\tfunction_entry\tslot_text\tsegment\tepilogue\tmapped\tnote"
+HEADER = ("slot_addr\tfunction_entry\tslot_text\tsegment\tepilogue\tmapped\t"
+          "entry_source\tconfidence\tnote")
 CODE_NAME = re.compile(r"CODE_(\d+)\.bin$")
+COLUMNS = ("slot_addr", "function_entry", "slot_text", "segment", "epilogue",
+           "mapped", "entry_source", "confidence", "note")
 
 
-def slot_text(data: bytes, start: int) -> str | None:
-    """Decode a conservative name field or return None if it is not one."""
-    raw = data[start:start + SLOT_BYTES]
-    if len(raw) < MIN_TEXT:
+def make_decoder() -> capstone.Cs:
+    decoder = capstone.Cs(capstone.CS_ARCH_M68K,
+                          capstone.CS_MODE_BIG_ENDIAN | capstone.CS_MODE_M68K_000)
+    decoder.skipdata = True
+    decoder.detail = True
+    return decoder
+
+
+def slot_text(raw: bytes) -> str | None:
+    """Decode the fixed 8-byte prefix, or return None if it is not a name."""
+    if len(raw) < SLOT_BYTES:
         return None
-    nul = raw.find(b"\x00")
-    if nul >= 0:
-        raw = raw[:nul]
-    text = raw.decode("latin-1").rstrip(" ")
-    if not (MIN_TEXT <= len(text) <= MAX_TEXT):
+    field = raw[:SLOT_BYTES]
+    if not all(0x20 <= byte <= 0x7E for byte in field):
+        return None
+    text = field.decode("latin-1").rstrip(" ")
+    if not (MIN_TEXT <= len(text) <= SLOT_BYTES):
         return None
     if any(ch not in ALLOWED for ch in text):
         return None
@@ -57,12 +77,32 @@ def slot_text(data: bytes, start: int) -> str | None:
     return text
 
 
-def find_epilogues(data: bytes):
-    """Yield (offset, kind) for every non-overlapping epilogue match."""
-    pattern = b"|".join(re.escape(raw) for raw, _ in EPILOGUES)
-    kinds = {raw: kind for raw, kind in EPILOGUES}
-    for match in re.finditer(pattern, data):
-        yield match.start(), kinds[match.group()]
+def printable_prefix(raw: bytes) -> str:
+    """Printable bytes at the start of a rejected field, for the report."""
+    out = []
+    for byte in raw:
+        if 0x20 <= byte <= 0x7E:
+            out.append(chr(byte))
+        else:
+            break
+    return "".join(out).rstrip(" ")
+
+
+def is_link(insn) -> bool:
+    return insn.mnemonic.startswith("link") and "a6" in insn.op_str
+
+
+def is_prologue(insn) -> bool:
+    mnemonic = insn.mnemonic
+    operands = insn.op_str
+    if mnemonic.startswith("link") and "a6" in operands:
+        return True
+    return mnemonic.startswith("movem") and (
+        "-(a7)" in operands or "-(sp)" in operands)
+
+
+def decode_one(decoder, data: bytes, offset: int):
+    return next(decoder.disasm(data[offset:], offset), None)
 
 
 def load_function_entries(paths) -> list[tuple[int, str]]:
@@ -87,22 +127,91 @@ def load_function_entries(paths) -> list[tuple[int, str]]:
     return sorted(entries.items())
 
 
-def plausible_prologue(data: bytes, offset: int) -> bool:
-    """True when offset starts a 68k C prologue the seeder would recognise."""
-    return data[offset:offset + 2] in (
-        b"\x4e\x56",  # LINK A6
-        b"\x48\xe7",  # MOVEM.L ...,-(SP)
-        b"\x2f\x0e",  # MOVE.L A6,-(SP)
-        b"\x2f\x0f",  # MOVE.L A7,-(SP)
-    )
+def rejected_note(raw: bytes, overlap: bool) -> str:
+    if b"\x4e\x75" in raw or b"\x4e\x56" in raw:
+        return "instruction coincidence: field holds decoded RTS/LINK bytes"
+    if overlap:
+        return "slot overlaps a function entry"
+    if all(0x20 <= byte <= 0x7E for byte in raw):
+        return "not a name slot: printable string or branch bytes"
+    return "not a name slot: field is not printable"
 
 
-def collect_slots(code_dir: Path):
-    """Return (segment, base, data, epilogue offsets, slot candidates) per file."""
+def scan_segment(data: bytes, base: int, known_offsets: dict[int, str]):
+    """Return starts, slot rows and rejected candidates for one CODE segment."""
+    starts: dict[int, tuple[str, str | None]] = {
+        offset: ("index", name) for offset, name in known_offsets.items()
+    }
+    slots = []
+    rejected = []
+    epilogues = []
+    offset = 4
+    previous = None
+    decoder = make_decoder()
+    while offset < len(data):
+        restart = None
+        for insn in decoder.disasm(data[offset:], offset):
+            if insn.id == 0:
+                previous = None
+                continue
+            current = insn.address
+            if is_prologue(insn):
+                # A movem directly after link a6 is the same prologue sequence.
+                same = (insn.mnemonic.startswith("movem") and previous is not None
+                        and is_link(previous)
+                        and previous.address + previous.size == current)
+                if not same:
+                    starts.setdefault(current, ("inferred", None))
+            epilogue = None
+            if insn.mnemonic == "unlk":
+                nxt = decode_one(decoder, data, current + insn.size)
+                if (nxt is not None and nxt.id != 0 and nxt.mnemonic == "rts"
+                        and nxt.address == current + insn.size):
+                    epilogue = ("unlk_rts", current,
+                                current + insn.size + nxt.size)
+            elif insn.mnemonic == "rts":
+                epilogue = ("rts", current, current + insn.size)
+            if epilogue is not None:
+                kind, ep_start, ep_end = epilogue
+                slot_offset = ep_start + SLOT_BIAS
+                raw = data[slot_offset:slot_offset + SLOT_BYTES]
+                text = slot_text(raw)
+                overlap = any(slot_offset < address < slot_offset + SLOT_BYTES
+                              for address in known_offsets)
+                epilogues.append(ep_start)
+                if text is not None and not overlap:
+                    slots.append({"slot_offset": slot_offset, "kind": kind,
+                                  "text": text, "ep_start": ep_start,
+                                  "ep_end": ep_end})
+                    restart = slot_offset + SLOT_BYTES
+                    break
+                prefix = printable_prefix(raw)
+                if len(prefix) >= MIN_TEXT:
+                    rejected.append({
+                        "slot_offset": slot_offset,
+                        "kind": kind,
+                        "text": prefix,
+                        "ep_start": ep_start,
+                        "ep_end": ep_end,
+                        "note": rejected_note(raw, overlap),
+                    })
+                    restart = slot_offset + SLOT_BYTES
+                else:
+                    restart = ep_end
+                break
+            previous = insn
+        if restart is None:
+            break
+        offset = restart
+        previous = None
+    return starts, slots, rejected, epilogues
+
+
+def scan(code_dir: Path, index_paths) -> list[dict]:
+    known = dict(load_function_entries(index_paths))
     segments = []
-    paths = sorted(code_dir.glob("CODE_*.bin"),
-                   key=lambda p: int(CODE_NAME.search(p.name).group(1)))
-    for path in paths:
+    for path in sorted(code_dir.glob("CODE_*.bin"),
+                       key=lambda p: int(CODE_NAME.search(p.name).group(1))):
         match = CODE_NAME.search(path.name)
         if match is None:
             continue
@@ -111,105 +220,105 @@ def collect_slots(code_dir: Path):
             continue
         data = path.read_bytes()
         base = CODE_BASE + segment * CODE_SPACING
-        epilogues = list(find_epilogues(data))
-        candidates = []
-        for offset, kind in epilogues:
-            slot_offset = offset + SLOT_BIAS
-            text = slot_text(data, slot_offset)
-            if text is not None:
-                candidates.append((offset, slot_offset, kind, text))
-        segments.append((segment, base, data, epilogues, candidates))
-    return segments
+        known_offsets = {address - base: name for address, name in known.items()
+                         if base <= address < base + len(data)}
+        starts, slots, rejected, epilogues = scan_segment(data, base, known_offsets)
+        segments.append((segment, base, data, starts, slots, rejected, epilogues))
 
-
-def infer_entries(segments) -> dict[int, str | None]:
-    """Add function starts visible after a name slot even when index.tsv misses them.
-
-    ``index.tsv`` lists functions that decompiled and ``decomp_failures.tsv``
-    those that did not, but a tiny stub can be in neither.  Its structure is
-    still visible: a prologue immediately after a complete name slot.  Without
-    these entries the stub's own epilogue would be attributed to the preceding
-    listed function.
-    """
-    inferred: dict[int, str | None] = {}
-    for _segment, base, data, _epilogues, candidates in segments:
-        for _offset, slot_offset, _kind, _text in candidates:
-            entry_offset = slot_offset + SLOT_BYTES
-            if entry_offset + 2 <= len(data) and plausible_prologue(data, entry_offset):
-                inferred.setdefault(base + entry_offset, None)
-    return inferred
-
-
-def map_slot(epilogue_offset: int, slot_offset: int, data: bytes, base: int,
-             entries: dict[int, str | None], epilogue_offsets: list[int],
-             inferred: set[int]) -> tuple[int | None, str]:
-    """Return (function entry or None, note) for one epilogue/slot pair."""
-    addresses = sorted(entries)
-    epilogue_addr = base + epilogue_offset
-    slot_addr = base + slot_offset
-    index = bisect.bisect_right(addresses, epilogue_addr) - 1
-    if index < 0:
-        return None, "no function entry at or before the epilogue"
-    entry = addresses[index]
-    if entry < base or entry >= base + len(data):
-        return None, "no function entry in this segment before the epilogue"
-    next_index = index + 1
-    limit = addresses[next_index] if next_index < len(addresses) else base + len(data)
-    limit = min(limit, base + len(data))
-    next_offset = limit - base
-    if any(epilogue_offset < offset < next_offset for offset in epilogue_offsets):
-        return None, "another epilogue follows before the next function entry"
-    if slot_addr >= limit:
-        return None, "name slot lies past the next function entry"
-    if slot_offset + SLOT_BYTES > next_offset:
-        return None, "name slot overlaps the next function entry"
-    if entry in inferred:
-        return entry, "entry inferred from a prologue after the previous name slot"
-    return entry, ""
-
-
-def scan(code_dir: Path, index_paths) -> list[dict]:
-    known = load_function_entries(index_paths)
-    segments = collect_slots(code_dir)
-    inferred = infer_entries(segments)
-    entries: dict[int, str | None] = dict(known)
-    inferred_extra = {address: name for address, name in inferred.items()
-                      if address not in entries}
-    entries.update(inferred_extra)
-    inferred_set = set(inferred_extra)
     rows = []
-    for segment, base, data, epilogues, candidates in segments:
-        epilogue_offsets = [offset for offset, _kind in epilogues]
-        for offset, slot_offset, kind, text in candidates:
-            entry, note = map_slot(offset, slot_offset, data, base, entries,
-                                   epilogue_offsets, inferred_set)
-            slot_addr = base + slot_offset
-            if entry is None:
-                function_entry = "-"
-                mapped = "no"
+    for segment, base, data, starts, slots, rejected, epilogues in segments:
+        start_addresses = sorted(starts)
+        for slot in slots:
+            next_start = next((address for address in start_addresses
+                               if address > slot["ep_start"]), len(data))
+            slot["mid_body"] = any(
+                slot["ep_start"] < address < next_start for address in epilogues)
+        events = [(address, 0, "start", source, name)
+                  for address, (source, name) in starts.items()]
+        events += [(slot["ep_start"], 1, "slot", slot, None) for slot in slots]
+        events.sort(key=lambda event: (event[0], event[1]))
+        current = None
+        current_source = None
+        mapped = {}
+        for event in events:
+            if event[2] == "start":
+                current, current_source = event[0], event[3]
             else:
-                function_entry = f"{entry:08x}"
-                mapped = "yes"
+                slot = event[3]
+                mapped[slot["slot_offset"]] = (current, current_source)
+                if not slot["mid_body"]:
+                    current = None
+                    current_source = None
+        for slot in slots:
+            owner, source = mapped.get(slot["slot_offset"], (None, None))
+            mid_body = slot["mid_body"]
+            if owner is None:
+                rows.append({
+                    "slot_addr": f"{base + slot['slot_offset']:08x}",
+                    "function_entry": "-",
+                    "slot_text": slot["text"],
+                    "segment": str(segment),
+                    "epilogue": slot["kind"],
+                    "mapped": "no",
+                    "entry_source": "-",
+                    "confidence": "low",
+                    "note": "no decoded function start before epilogue",
+                })
+            elif mid_body:
+                rows.append({
+                    "slot_addr": f"{base + slot['slot_offset']:08x}",
+                    "function_entry": "-",
+                    "slot_text": slot["text"],
+                    "segment": str(segment),
+                    "epilogue": slot["kind"],
+                    "mapped": "no",
+                    "entry_source": "-",
+                    "confidence": "low",
+                    "note": "mid-body false epilogue: another epilogue follows",
+                })
+            else:
+                rows.append({
+                    "slot_addr": f"{base + slot['slot_offset']:08x}",
+                    "function_entry": f"{base + owner:08x}",
+                    "slot_text": slot["text"],
+                    "segment": str(segment),
+                    "epilogue": slot["kind"],
+                    "mapped": "yes",
+                    "entry_source": source,
+                    "confidence": "high" if source == "index" else "medium",
+                    "note": ("entry inferred from decoded prologue"
+                             if source == "inferred" else ""),
+                })
+        for item in rejected:
             rows.append({
-                "slot_addr": f"{slot_addr:08x}",
-                "function_entry": function_entry,
-                "slot_text": text,
+                "slot_addr": f"{base + item['slot_offset']:08x}",
+                "function_entry": "-",
+                "slot_text": item["text"],
                 "segment": str(segment),
-                "epilogue": kind,
-                "mapped": mapped,
-                "note": note,
+                "epilogue": item["kind"],
+                "mapped": "no",
+                "entry_source": "-",
+                "confidence": "low",
+                "note": item["note"],
             })
+
+    counts = collections.Counter(row["slot_text"] for row in rows
+                                 if row["mapped"] == "yes")
+    for row in rows:
+        if row["mapped"] != "yes":
+            continue
+        if counts[row["slot_text"]] > 1:
+            row["confidence"] = "low"
+            row["note"] = "; ".join(filter(None, [
+                row["note"], "duplicate slot text"]))
     rows.sort(key=lambda row: int(row["slot_addr"], 16))
-    return rows
+    return [{key: row[key] for key in COLUMNS} for row in rows]
 
 
 def write_tsv(path: Path, rows: list[dict]) -> None:
     lines = [HEADER]
     for row in rows:
-        lines.append("\t".join(
-            row[key] for key in
-            ("slot_addr", "function_entry", "slot_text", "segment", "epilogue", "mapped", "note")
-        ))
+        lines.append("\t".join(row[key] for key in COLUMNS))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
@@ -224,8 +333,10 @@ def main(argv=None) -> int:
     rows = scan(args.code_dir, [args.decomp / "index.tsv", args.failures])
     write_tsv(args.output, rows)
     mapped = sum(1 for row in rows if row["mapped"] == "yes")
-    print(f"wrote {len(rows)} name slots to {args.output} ({mapped} mapped, "
-          f"{len(rows) - mapped} unmapped)")
+    tiers = collections.Counter(row["confidence"] for row in rows)
+    print(f"wrote {len(rows)} name-slot candidates to {args.output} "
+          f"({mapped} mapped; high={tiers['high']}, medium={tiers['medium']}, "
+          f"low={tiers['low']})")
     return 0
 
 

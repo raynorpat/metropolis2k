@@ -1,530 +1,531 @@
-slot_addr	function_entry	slot_text	segment	epilogue	mapped	note
-00110260	-	NuNz	1	rts	no	another epilogue follows before the next function entry
-001200cc	00120004	main	2	unlk_rts	yes	
-00120102	001200d4	Quit	2	unlk_rts	yes	
-001202fa	0012010a	SetGameM	2	unlk_rts	yes	
-00120442	00120302	proccess	2	unlk_rts	yes	
-00120628	0012046a	MouseEve	2	unlk_rts	yes	
-00120770	00120642	houseWin	2	unlk_rts	yes	
-00120792	00120778	isCmdDow	2	unlk_rts	yes	
-001207b6	0012079a	isShiftD	2	unlk_rts	yes	
-001207da	001207be	isOption	2	unlk_rts	yes	
-0012083c	001207e2	isKeyPre	2	unlk_rts	yes	
-00120a38	00120844	KeyEvent	2	unlk_rts	yes	
-00120c80	00120a40	Maintain	2	unlk_rts	yes	
-00120ce6	00120c88	KillCurs	2	unlk_rts	yes	
-00120db2	00120cee	HandleRe	2	unlk_rts	yes	
-00120e5a	00120dba	InvertZo	2	unlk_rts	yes	
-00120e98	00120e62	SetGameC	2	unlk_rts	yes	
-00120f0e	00120ea0	GameErro	2	unlk_rts	yes	
-00120f8e	00120f16	CenterWi	2	unlk_rts	yes	
-00120ff8	00120f96	WaitForP	2	unlk_rts	yes	
-0012101e	00121000	SetFont	2	unlk_rts	yes	
-001211ee	00121026	YesNoDia	2	unlk_rts	yes	
-001213b2	001211f6	AboutDia	2	unlk_rts	yes	
-001214ca	001213ba	MessageD	2	unlk_rts	yes	
-001214f4	001214d2	SorryDem	2	unlk_rts	yes	
-0012169e	001214fc	PictureD	2	unlk_rts	yes	
-001216ae	001216a6	SaveDial	2	unlk_rts	yes	
-00121816	001216b6	HelpDial	2	unlk_rts	yes	
-0012192e	0012181e	DialogBu	2	unlk_rts	yes	
-00121ba2	-	Emergenc	2	unlk_rts	no	another epilogue follows before the next function entry
-00121e0a	00121936	StartHur	2	unlk_rts	yes	
-00121ebe	00121e12	StartMan	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00121f5e	00121ec6	StartMaj	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0012212e	00121f66	StartFlo	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0012221a	00122136	StartFir	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001222a8	00122222	StartMas	2	unlk_rts	yes	
-00122452	001222b0	StartVol	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001224a6	0012245a	StartClo	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001225f2	001224ae	StartRio	2	unlk_rts	yes	
-00122770	001225fa	StartCra	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00122864	00122778	StartFir	2	unlk_rts	yes	
-00122a00	0012286c	StartQua	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00122bd0	00122a08	StartMon	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00122d7c	00122bd8	StartTor	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00122f9e	00122d84	StartMel	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001230c0	00122fa6	StartMic	2	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00123a90	001230c8	CASpread	2	unlk_rts	yes	
-00123c0e	00123a98	DrawFire	2	unlk_rts	yes	
-00123cdc	00123c16	PlaceFir	2	unlk_rts	yes	
-00123d88	00123ce4	PlaceFlo	2	unlk_rts	yes	
-00123e0c	00123d90	PlaceRio	2	unlk_rts	yes	
-00123e90	00123e14	PlaceClo	2	unlk_rts	yes	
-00123ee0	00123e98	KillFire	2	unlk_rts	yes	
-00123f3a	00123ee8	KillRiot	2	unlk_rts	yes	
-00123fde	00123f42	Disaster	2	unlk_rts	yes	
-001243e8	00123fe6	MenuEven	2	unlk_rts	yes	
-0012448e	00124436	DelayedM	2	unlk_rts	yes	
-00124504	001244a6	DisableM	2	unlk_rts	yes	
-0012456a	0012450c	EnableMe	2	unlk_rts	yes	
-00124620	00124572	MakePape	2	unlk_rts	yes	
-00124bc0	00124628	RotateHo	2	unlk_rts	yes	
-00124f00	00124bc8	RotateDa	2	unlk_rts	yes	
-00125216	00124f08	RotateOb	2	unlk_rts	yes	
-001257b8	0012521e	RotateHo	2	unlk_rts	yes	
-00125af8	001257c0	RotateDa	2	unlk_rts	yes	
-00125e0e	00125b00	RotateOb	2	unlk_rts	yes	
-00125f3e	00125e16	GameUpda	2	unlk_rts	yes	
-00126098	00125f5a	houseUpd	2	unlk_rts	yes	
-001261c2	001260a0	mapUpdat	2	unlk_rts	yes	
-00126220	001261ca	houseWin	2	unlk_rts	yes	
-00126280	00126228	toolUpda	2	unlk_rts	yes	
-001262d2	00126288	terUpdat	2	unlk_rts	yes	
-00126324	001262da	popUpdat	2	unlk_rts	yes	
-00126376	0012632c	indUpdat	2	unlk_rts	yes	
-001263c8	0012637e	graphUpd	2	unlk_rts	yes	
-0012641a	001263d0	neighbor	2	unlk_rts	yes	
-0012646c	00126422	statusUp	2	unlk_rts	yes	
-0012650a	00126474	HiliteZo	2	unlk_rts	yes	
-001265c6	00126512	DisableT	2	unlk_rts	yes	
-0012669a	001265ce	TerrainB	2	unlk_rts	yes	
-0013017c	00130004	InitLabe	3	unlk_rts	yes	
-001301d8	00130184	KillLabe	3	unlk_rts	yes	
-001302bc	001301e0	MakeMicr	3	unlk_rts	yes	
-00130476	001302c4	GetTextD	3	unlk_rts	yes	
-00130776	0013047e	MicroDia	3	unlk_rts	yes	
-0013094a	0013077e	DrawMicr	3	unlk_rts	yes	
-00130b6e	001309a2	LabelDia	3	unlk_rts	yes	
-00130ba2	00130b76	GetNewLa	3	unlk_rts	yes	
-00130e30	00130baa	DrawLabe	3	unlk_rts	yes	
-0013123c	00130e38	InitMicr	3	unlk_rts	yes	
-00131ee8	001312b8	SimMicro	3	unlk_rts	yes	
-00131f9a	00131f64	GetMaxEm	3	unlk_rts	yes	
-00132000	00131fa2	FindMicr	3	unlk_rts	yes	
-001320ec	00132008	StartDis	3	unlk_rts	yes	
-00132262	001320f4	Dispatch	3	unlk_rts	yes	
-001323d8	0013226a	Dispatch	3	unlk_rts	yes	
-00132540	001323e0	Dispatch	3	unlk_rts	yes	
-001325f0	00132548	DrawGYLi	3	unlk_rts	yes	
-00132aee	001325f8	Generate	3	unlk_rts	yes	
-00132c4a	00132af6	MakeWate	3	unlk_rts	yes	
-00132c92	00132c52	RaiseSea	3	unlk_rts	yes	
-00132cda	00132c9a	LowerSea	3	unlk_rts	yes	
-00132e4a	00132ce2	MakeStre	3	unlk_rts	yes	
-0013322a	00132e52	PlaceWat	3	unlk_rts	yes	
-00133266	00133232	CheckTer	3	unlk_rts	yes	
-0013337c	0013326e	CheckTil	3	unlk_rts	yes	
-00133646	00133384	SetTerra	3	unlk_rts	yes	
-001336a4	0013364e	SetCoolT	3	unlk_rts	yes	
-001337d8	001336ac	AddPlant	3	unlk_rts	yes	
-00133866	001337e0	FractalM	3	unlk_rts	yes	
-001339c6	0013386e	DoFracLe	3	unlk_rts	yes	
-00133a32	001339ce	GetMap	3	unlk_rts	yes	
-00133b32	00133a3a	SmoothTe	3	unlk_rts	yes	
-00133c04	00133b3a	MakeCoas	3	unlk_rts	yes	
-00133d0e	00133c0c	MakeRive	3	unlk_rts	yes	
-00133d92	00133d16	SmoothSe	3	unlk_rts	yes	
-00134464	00133d9a	Query	3	unlk_rts	yes	
-00134634	0013446c	DoCityAn	3	unlk_rts	yes	
-001347c4	0013463c	StartDia	3	unlk_rts	yes	
-001347d4	001347cc	Scenario	3	unlk_rts	yes	
-00134818	001347dc	NewGame	3	unlk_rts	yes	
-00134880	00134820	PrepareM	3	unlk_rts	yes	
-00134d92	00134888	PrepareD	3	unlk_rts	yes	
-00134e70	00134d9a	DrawValv	3	unlk_rts	yes	
-00134e94	-	DrawNumb	3	unlk_rts	no	another epilogue follows before the next function entry
-00134ebc	-	NumberWi	3	unlk_rts	no	another epilogue follows before the next function entry
-00134ee2	00134ec4	DrawDoll	3	unlk_rts	yes	
-00134f0c	00134eea	DollarWi	3	unlk_rts	yes	
-00134fb8	00134f14	CashToSt	3	unlk_rts	yes	
-00135008	00134fc0	DrawBala	3	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00135054	00135010	BalanceW	3	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001350b8	0013505c	DrawUBud	3	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0013512c	001350c0	DrawBudg	3	unlk_rts	yes	
-001351b4	-	BudgNumW	3	unlk_rts	no	another epilogue follows before the next function entry
-001352fe	001351bc	DrawCost	3	unlk_rts	yes	
-00135328	00135306	EraseCos	3	unlk_rts	yes	
-001354e2	00135330	DateCash	3	unlk_rts	yes	
-00140442	00140004	BudgetDi	4	unlk_rts	yes	
-0014061a	0014044a	BudgetBu	4	unlk_rts	yes	
-0014100e	0014065e	DrawBudg	4	unlk_rts	yes	
-0014139c	00141016	BudgetCa	4	unlk_rts	yes	
-001419f4	001413a4	BudgetAd	4	unlk_rts	yes	
-00141a5a	00141a0c	DrawAdvi	4	unlk_rts	yes	
-00141d5e	00141a62	FinanceB	4	unlk_rts	yes	
-00141fa4	00141d66	PFHbook	4	unlk_rts	yes	
-001423fa	00141fac	SchoolBo	4	unlk_rts	yes	
-001428aa	00142402	TaxBook	4	unlk_rts	yes	
-00142c70	-	TransitB	4	unlk_rts	no	another epilogue follows before the next function entry
-00142d8e	001428b2	IssueBon	4	unlk_rts	yes	
-00142ec8	00142d96	RepayBon	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00142f30	00142ed0	IndFinan	4	unlk_rts	yes	
-00142f6c	00142f38	initFile	4	unlk_rts	yes	
-00142f7c	00142f74	SaveAsGa	4	unlk_rts	yes	
-00142f8c	00142f84	DoSave	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00142fea	00142f94	LoadGame	4	unlk_rts	yes	
-00143420	00142ff2	DoLoad	4	unlk_rts	yes	
-00143430	00143428	LoadScen	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001434c8	00143438	GameRead	4	unlk_rts	yes	
-0014356e	001434d0	GameWrit	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00143632	00143576	WriteHea	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0014373c	0014363a	ReadHead	4	unlk_rts	yes	
-001438c0	00143744	CompGame	4	unlk_rts	yes	
-00143a92	001438c8	CompGame	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00144440	00143a9a	MiscRead	4	unlk_rts	yes	
-00144c6c	00144448	MiscWrit	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00144cb2	00144c74	BootUpGa	4	unlk_rts	yes	
-00144cc2	00144cba	SaveGame	4	unlk_rts	yes	
-00144cd2	00144cca	DoOldLoa	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00145522	-	AddOldTi	4	unlk_rts	no	another epilogue follows before the next function entry
-001455d6	00144cda	FillOutM	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00145634	001455de	AddMapWa	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00145ad6	-	SmoothMa	4	unlk_rts	no	another epilogue follows before the next function entry
-00145c02	0014563c	OldLoadD	4	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0015078a	00150004	WallWand	5	unlk_rts	yes	
-00150890	001507b6	AddTree	5	unlk_rts	yes	
-001509e6	00150898	AddTrees	5	unlk_rts	yes	
-00150a3c	001509ee	DropWate	5	unlk_rts	yes	
-00150b94	00150a44	ScaleIn	5	unlk_rts	yes	
-00150ce6	00150b9c	ScaleOut	5	unlk_rts	yes	
-00150ecc	00150cee	AddBuild	5	unlk_rts	yes	
-0015126c	00150f06	MakeBuil	5	unlk_rts	yes	
-001512c8	00151274	CenterTi	5	unlk_rts	yes	
-001514ac	001512d0	AddHydro	5	unlk_rts	yes	
-00151776	001514b4	AddOnram	5	unlk_rts	yes	
-00151944	0015177e	AddJunct	5	unlk_rts	yes	
-001519b2	0015194c	AddCityB	5	unlk_rts	yes	
-00151c0c	001519ba	PlaceTil	5	unlk_rts	yes	
-00151d16	00151c88	PlaceUnd	5	unlk_rts	yes	
-00151ed2	00151d1e	GameCont	5	unlk_rts	yes	
-00152286	00151eee	terConte	5	unlk_rts	yes	
-00152bce	001522bc	toolCont	5	unlk_rts	yes	
-00152caa	00152c1c	ToggleUn	5	unlk_rts	yes	
-00152d7a	00152cb2	TryBackg	5	unlk_rts	yes	
-00153042	00152d82	mapConte	5	unlk_rts	yes	
-001530fa	0015304a	popConte	5	unlk_rts	yes	
-00153294	00153102	indConte	5	unlk_rts	yes	
-00153376	0015329c	graphCon	5	unlk_rts	yes	
-001534ca	0015337e	statusCo	5	unlk_rts	yes	
-00153648	001534d2	houseWin	5	unlk_rts	yes	
-00153666	00153650	ScrollAc	5	unlk_rts	yes	
-00153684	0015366e	ScrollAc	5	unlk_rts	yes	
-001536a0	0015368c	ScrollAc	5	unlk_rts	yes	
-001536be	001536a8	ScrollAc	5	unlk_rts	yes	
-001536dc	001536c6	ScrollAc	5	unlk_rts	yes	
-001536fa	001536e4	ScrollAc	5	unlk_rts	yes	
-00153716	00153702	ScrollAc	5	unlk_rts	yes	
-00153734	0015371e	ScrollAc	5	unlk_rts	yes	
-001538fe	0015373c	ScrollTh	5	unlk_rts	yes	
-00153934	00153906	RoundWor	5	unlk_rts	yes	
-001539ac	0015393c	ResetVie	5	unlk_rts	yes	
-00153a2a	001539b4	ThumbThe	5	unlk_rts	yes	
-00153ad6	00153a32	ResetThu	5	unlk_rts	yes	
-00154f88	00153ade	Demolish	5	unlk_rts	yes	
-00155002	00154f90	DirtyClo	5	unlk_rts	yes	
-00155262	0015500a	FindCorn	5	unlk_rts	yes	
-0015542a	0015526a	TerrainE	5	unlk_rts	yes	
-00155662	00155446	LevelDir	5	unlk_rts	yes	
-00155912	0015566a	DirtTool	5	unlk_rts	yes	
-0015596e	0015591a	PayLevel	5	unlk_rts	yes	
-00155d5a	00155976	DozerDem	5	unlk_rts	yes	
-00155e70	00155d62	AverageD	5	unlk_rts	yes	
-00155f74	00155e78	AverageU	5	unlk_rts	yes	
-00155fb4	00155f7c	AddDirt	5	unlk_rts	yes	
-0015616c	00155fbc	LegalRai	5	unlk_rts	yes	
-001562e6	00156174	RaiseDir	5	unlk_rts	yes	
-00156556	001562ee	SubDirt	5	unlk_rts	yes	
-0015664a	0015655e	UpDownDi	5	unlk_rts	yes	
-00156714	00156652	MoveDirt	5	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001567dc	0015671c	PointToT	5	unlk_rts	yes	
-0015689c	001567e4	PointToL	5	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00156940	001568a4	TileToPo	5	unlk_rts	yes	
-001569ca	00156948	CanISink	5	unlk_rts	yes	
-00156a54	001569d2	CanIGrow	5	unlk_rts	yes	
-00156aac	00156a5c	AverageN	5	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00156b10	00156ab4	AverageU	5	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00156c12	00156b18	AverageA	5	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00156d20	00156c1a	AverageU	5	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00156e2a	00156d28	CalcTile	5	unlk_rts	yes	
-00156f34	00156e32	CalcTile	5	unlk_rts	yes	
-0015703e	00156f3c	CalcTile	5	unlk_rts	yes	
-001570b4	00157046	GetViabl	5	unlk_rts	yes	
-001571f6	001570bc	CheckMyG	5	unlk_rts	yes	
-0015722c	001571fe	GetEndPo	5	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0015729e	00157234	CalcDir	5	unlk_rts	yes	
-001600d2	00160004	colorAni	6	unlk_rts	yes	
-0016020e	001600da	colorAni	6	unlk_rts	yes	
-00160290	00160216	colorAni	6	unlk_rts	yes	
-00160330	00160298	GameSong	6	unlk_rts	yes	
-00160360	00160338	GameSoun	6	unlk_rts	yes	
-0016063a	00160368	StringMe	6	unlk_rts	yes	
-001607e8	00160642	PictMenu	6	unlk_rts	yes	
-00160b42	001607f0	PowerDia	6	unlk_rts	yes	
-00160e7e	00160b4a	DrawPowe	6	unlk_rts	yes	
-0016112c	00160e86	ArcoDial	6	unlk_rts	yes	
-00161414	00161134	DrawArco	6	unlk_rts	yes	
-001615f6	0016141c	DisplayG	6	unlk_rts	yes	
-00161ad6	001615fe	Ordinanc	6	unlk_rts	yes	
-00161f3a	00161ade	DrawOrdi	6	unlk_rts	yes	
-001620d4	00161f42	Ordinanc	6	unlk_rts	yes	
-0016260a	00162104	StartupD	6	unlk_rts	yes	
-00162a8c	00162612	StadiumD	6	unlk_rts	yes	
-00162aba	00162a94	GFillRec	6	unlk_rts	yes	
-00162b08	00162ac2	GFrameRe	6	unlk_rts	yes	
-00162b98	00162b10	GDrawBut	6	unlk_rts	yes	
-00162c28	00162ba0	GDrawBut	6	unlk_rts	yes	
-00162d08	00162c30	GDrawBar	6	unlk_rts	yes	
-00162e04	00162d10	GDrawSin	6	unlk_rts	yes	
-00162f1a	00162e0c	GInvertR	6	unlk_rts	yes	
-0016300c	00162f22	NewThing	6	unlk_rts	yes	
-00163082	00163014	KillThin	6	unlk_rts	yes	
-001630bc	0016308a	GetNewSl	6	unlk_rts	yes	
-00163286	001630c4	SimThing	6	unlk_rts	yes	
-001635b2	001632b0	DrawThin	6	unlk_rts	yes	
-001636b6	001635dc	DrawPoli	6	unlk_rts	yes	
-00163878	001636be	DrawTrai	6	unlk_rts	yes	
-001638bc	00163880	GetRandD	6	unlk_rts	yes	
-00163906	001638c4	TurnTo	6	unlk_rts	yes	
-00163968	0016390e	GetSmoot	6	unlk_rts	yes	
-001639d0	00163970	GetDestD	6	unlk_rts	yes	
-00163a68	001639d8	GetDestD	6	unlk_rts	yes	
-00163aac	00163a70	GetDestD	6	unlk_rts	yes	
-00163da4	00163ab4	MoveObje	6	unlk_rts	yes	
-00164090	00163dac	DirtyThi	6	unlk_rts	yes	
-001640a0	00164098	DrawMons	6	unlk_rts	yes	
-001640b0	001640a8	DSMon	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001641b6	001640b8	DrawTorn	6	unlk_rts	yes	
-00164500	001641be	MakeNewP	6	unlk_rts	yes	
-00164638	00164508	MakeNewC	6	unlk_rts	yes	
-00164648	00164640	MakeNewS	6	unlk_rts	yes	
-00164658	00164650	MakeNewH	6	unlk_rts	yes	
-00164726	00164660	MakeExpl	6	unlk_rts	yes	
-00164772	0016472e	MakeTrai	6	unlk_rts	yes	
-00164a6e	0016477a	MakeNewT	6	unlk_rts	yes	
-00165010	00164a76	SimPlane	6	unlk_rts	yes	
-00165484	00165048	SimCopte	6	unlk_rts	yes	
-0016551e	0016548c	ShootCop	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-00165602	00165526	SimExplo	6	unlk_rts	yes	
-00165612	0016560a	SimMonst	6	unlk_rts	yes	
-001656ec	0016561a	SimTorna	6	unlk_rts	yes	
-001656fc	001656f4	SimHero	6	unlk_rts	yes	
-0016570c	00165704	SimFireT	6	unlk_rts	yes	
-0016571c	00165714	SimPolic	6	unlk_rts	yes	
-00165c3a	00165724	SimTrain	6	unlk_rts	yes	
-00165d48	00165c42	IsValidT	6	unlk_rts	yes	
-00165e70	00165d50	SwapTrai	6	unlk_rts	yes	
-00165ff4	00165e78	FlipTrai	6	unlk_rts	yes	
-001660b8	00165ffc	GetRailD	6	unlk_rts	yes	
-001661ae	001660c0	GetRoadD	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001661be	001661b6	SimBoat	6	unlk_rts	yes	
-001661ce	001661c6	BoatMove	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001661de	001661d6	CheckBoa	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001661ee	001661e6	SimShip	6	unlk_rts	yes	
-001661fe	001661f6	CheckShi	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0016620e	00166206	CanShipG	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-0016621e	00166216	ShipMove	6	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001700b6	00170004	initPape	7	unlk_rts	yes	
-00170364	001700be	NewPaper	7	unlk_rts	yes	
-0017038e	0017036c	SwapByte	7	unlk_rts	yes	
-0017068e	00170396	PaperDia	7	unlk_rts	yes	
-00170764	00170696	GameNews	7	unlk_rts	yes	
-001707b4	0017076c	AgeStori	7	unlk_rts	yes	
-00170ad4	001707bc	TellStor	7	unlk_rts	yes	
-00170b9a	00170adc	MakeHead	7	unlk_rts	yes	
-00170bfa	00170ba2	MakeStor	7	unlk_rts	yes	
-001710e4	00170c02	RandStor	7	unlk_rts	yes	
-00171c78	001710ec	DrawPape	7	unlk_rts	yes	
-00171da8	00171c80	PaperFuz	7	unlk_rts	yes	
-00171e2e	00171db0	PaperSto	7	unlk_rts	yes	
-00171eec	00171e36	StoryLin	7	unlk_rts	yes	
-00171f80	00171ef4	PaperLin	7	unlk_rts	yes	
-00171fe0	00171f88	PaperSpl	7	unlk_rts	yes	
-0017237e	00171fe8	SpinOpen	7	unlk_rts	yes	
-00172490	001723c2	WeatherL	7	unlk_rts	yes	
-00172858	00172498	SimProbl	7	unlk_rts	yes	
-001729e8	00172860	VoteSurv	7	unlk_rts	yes	
-00180a4e	00180004	mapScan	8	unlk_rts	yes	
-00180af4	00180a56	HasPower	8	unlk_rts	yes	
-00180ce6	00180afc	PutBuild	8	unlk_rts	yes	
-00180e4a	00180cee	PutChurc	8	unlk_rts	yes	
-00181438	00180e52	GrowBuil	8	unlk_rts	yes	
-00181616	00181440	AbandonB	8	unlk_rts	yes	
-0018170a	0018161e	BreakBui	8	unlk_rts	yes	
-001817f8	00181712	ZoneBite	8	unlk_rts	yes	
-00182142	00181800	AddStruc	8	unlk_rts	yes	
-00182274	00182184	BreakStr	8	unlk_rts	yes	
-00182c82	0018227c	simMonth	8	unlk_rts	yes	
-00183f6c	00182c9c	simEcon	8	unlk_rts	yes	
-00184142	-	Inventio	8	unlk_rts	no	another epilogue follows before the next function entry
-0018452a	0018402a	CalcCity	8	unlk_rts	yes	
-001c00f2	001c0004	DrawHous	12	unlk_rts	yes	
-001c0268	001c00fa	UpdateHo	12	unlk_rts	yes	
-001c03b0	001c0270	UpdateHo	12	unlk_rts	yes	
-001c050e	001c03b8	UpdateHo	12	unlk_rts	yes	
-001c08f0	001c0516	DirtyTil	12	unlk_rts	yes	
-001c0926	001c08f8	SetDispl	12	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001c0a22	001c092e	InvertSh	12	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001c0bb0	001c0a2a	InvertTe	12	unlk_rts	yes	
-001c0d18	001c0bb8	DrawAllU	12	unlk_rts	yes	
-001c0e74	001c0d20	DrawAllC	12	unlk_rts	yes	
-001c13a2	001c0e7c	DrawUnde	12	unlk_rts	yes	
-001c16fa	001c13aa	DrawColo	12	unlk_rts	yes	
-001c1820	001c171a	DrawAllL	12	unlk_rts	yes	
-001c197e	001c1828	DrawAllL	12	unlk_rts	yes	
-001c1adc	001c1986	DrawAllS	12	unlk_rts	yes	
-001c2330	001c1ae4	DrawLarg	12	unlk_rts	yes	
-001c243e	001c2338	DrawAllS	12	unlk_rts	yes	
-001c2c8c	001c2446	DrawSmal	12	unlk_rts	yes	
-001c2d94	001c2c94	DrawAllT	12	unlk_rts	yes	
-001c34b8	001c2d9c	DrawTiny	12	unlk_rts	yes	
-001c368c	001c34c0	DrawTool	12	unlk_rts	yes	
-001c376a	001c3694	ZoomMap	12	unlk_rts	yes	
-001c37fe	001c3772	ShowSmal	12	unlk_rts	yes	
-001c3836	001c3806	ShowPop	12	unlk_rts	yes	
-001c386e	001c383e	ShowInd	12	unlk_rts	yes	
-001c38a6	001c3876	ShowGrap	12	unlk_rts	yes	
-001c38de	001c38ae	ShowNeig	12	unlk_rts	yes	
-001c3cc8	001c38e6	DrawPop	12	unlk_rts	yes	
-001c3eec	001c3cd0	DrawInd	12	unlk_rts	yes	
-001c43de	001c3ef4	DrawGrap	12	unlk_rts	yes	
-001c4644	001c43e6	DrawStat	12	unlk_rts	yes	
-001c4926	001c464c	DrawNeig	12	unlk_rts	yes	
-001c49da	001c4930	DrawCity	12	unlk_rts	yes	
-001c4afc	001c49e2	DrawNeig	12	unlk_rts	yes	
-001c4c80	001c4b06	DrawDoub	12	unlk_rts	yes	
-001c4e20	001c4c96	DoubleWi	12	unlk_rts	yes	
-001c514a	001c4e36	DrawMap	12	unlk_rts	yes	
-001c5306	001c51fa	DrawDiam	12	unlk_rts	yes	
-001c53aa	001c530e	mdTerrai	12	unlk_rts	yes	
-001c5482	001c53b2	mdZones	12	unlk_rts	yes	
-001c5598	001c548a	mdRoads	12	unlk_rts	yes	
-001c5686	001c55a0	mdRails	12	unlk_rts	yes	
-001c57e8	001c568e	mdTraffi	12	unlk_rts	yes	
-001c58fe	001c57f0	mdPower	12	unlk_rts	yes	
-001c59fc	001c5906	mdSewer	12	unlk_rts	yes	
-001c5ad6	001c5a04	mdPopula	12	unlk_rts	yes	
-001c5bba	001c5ade	mdGrowth	12	unlk_rts	yes	
-001c5c94	001c5bc2	mdCrime	12	unlk_rts	yes	
-001c5d6e	001c5c9c	mdPolice	12	unlk_rts	yes	
-001c5e48	001c5d76	mdPollut	12	unlk_rts	yes	
-001c5f22	001c5e50	mdValue	12	unlk_rts	yes	
-001c5ffc	001c5f2a	mdFire	12	unlk_rts	yes	
-001c60b8	001c6004	mdSpecia	12	unlk_rts	yes	
-001c6104	001c60c0	initShap	12	unlk_rts	yes	
-001c61c6	001c610c	loadShap	12	unlk_rts	yes	
-001c622e	001c61ce	unloadSh	12	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001c630e	001c6236	startSha	12	unlk_rts	yes	
-001c6356	001c6316	endShape	12	unlk_rts	yes	
-001c64e2	001c635e	drawShap	12	unlk_rts	yes	
-001c6616	001c64ea	drawMask	12	unlk_rts	yes	
-001c674a	001c661e	drawShad	12	unlk_rts	yes	
-001c687c	001c6752	renderSh	12	unlk_rts	yes	
-001c6ac8	001c6884	renderSh	12	unlk_rts	yes	
-001c6d58	001c6ad0	renderSh	12	unlk_rts	yes	
-001c708e	001c6d60	renderSh	12	unlk_rts	yes	
-001c7132	001c7096	renderSh	12	unlk_rts	yes	
-001c727e	001c713a	renderSh	12	unlk_rts	yes	
-001c7314	001c7286	renderSh	12	unlk_rts	yes	
-001c7450	001c731c	renderSh	12	unlk_rts	yes	
-001c74e2	001c7458	renderSh	12	unlk_rts	yes	
-001c7618	001c74ea	renderSh	12	unlk_rts	yes	
-001c76c2	001c7620	renderSh	12	unlk_rts	yes	
-001c7816	001c76ca	renderSh	12	unlk_rts	yes	
-001c78bc	001c781e	renderSh	12	unlk_rts	yes	
-001c7a0a	001c78c4	renderSh	12	unlk_rts	yes	
-001c7a82	001c7a12	appSelec	12	unlk_rts	yes	
-001c7b08	001c7a8a	appDragW	12	unlk_rts	yes	
-001c7b94	001c7b10	appGrowW	12	unlk_rts	yes	
-001c7c18	001c7b9c	appZoomW	12	unlk_rts	yes	
-001c7c50	001c7c20	LastWind	12	unlk_rts	yes	
-001c7c7c	001c7c58	appFront	12	unlk_rts	yes	
-001d0024	001d0004	AddRoadB	13	unlk_rts	yes	
-001d004c	001d002c	AddRailB	13	unlk_rts	yes	
-001d0074	001d0054	AddWireB	13	unlk_rts	yes	
-001d00a6	001d007c	Engineer	13	unlk_rts	yes	
-001d089c	001d00ae	BridgeDi	13	unlk_rts	yes	
-001d090a	001d08b2	BridgeTi	13	unlk_rts	yes	
-001d0ed6	001d0912	AddBridg	13	unlk_rts	yes	
-001d1700	001d0ede	AddHiway	13	unlk_rts	yes	
-001d18a4	001d1708	FatLineS	13	unlk_rts	yes	
-001d1986	001d18ac	FatInver	13	unlk_rts	yes	
-001d1a32	001d198e	FatBegin	13	unlk_rts	yes	
-001d1ea0	001d1a3a	FatStepT	13	unlk_rts	yes	
-001d2100	001d1ea8	AddHiway	13	unlk_rts	yes	
-001d22ec	001d2108	AddHiway	13	unlk_rts	yes	
-001d2714	001d22f4	ConnectH	13	unlk_rts	yes	
-001d2efe	001d271c	PutHiway	13	unlk_rts	yes	
-001d2ffa	001d2f06	PutCross	13	unlk_rts	yes	
-001d31ac	001d3002	GetHiway	13	unlk_rts	yes	
-001d3270	001d31b4	FatAltit	13	unlk_rts	yes	
-001d3666	001d3278	FatTerra	13	unlk_rts	yes	
-001d380c	001d366e	AreaSele	13	unlk_rts	yes	
-001d39d0	001d3814	InvertAr	13	unlk_rts	yes	
-001d3b66	001d39d8	LineSele	13	unlk_rts	yes	
-001d3c2c	001d3b6e	InvertLi	13	unlk_rts	yes	
-001d3d7c	001d3c34	BeginTra	13	unlk_rts	yes	
-001d3e6e	001d3d84	TraceEdi	13	unlk_rts	yes	
-001d3e84	001d3e76	EndTrace	13	unlk_rts	yes	
-001d426e	001d3e8c	StepTrac	13	unlk_rts	yes	
-001d440c	001d4276	AddZone	13	unlk_rts	yes	
-001d4614	001d4414	AddRoads	13	unlk_rts	yes	
-001d482e	001d461c	AddRails	13	unlk_rts	yes	
-001d49c0	001d4836	AddWires	13	unlk_rts	yes	
-001d4ab4	001d49c8	AddPipes	13	unlk_rts	yes	
-001d4ba8	001d4abc	AddSubwa	13	unlk_rts	yes	
-001d4d12	001d4bb0	AddWires	13	unlk_rts	yes	
-001d4e72	001d4d1a	ConnectW	13	unlk_rts	yes	
-001d5016	001d4e7a	AddRoads	13	unlk_rts	yes	
-001d53aa	001d501e	ConnectR	13	unlk_rts	yes	
-001d5546	001d53b2	AddRails	13	unlk_rts	yes	
-001d583e	001d554e	ConnectR	13	unlk_rts	yes	
-001d5942	001d5846	AddPipes	13	unlk_rts	yes	
-001d5b90	001d594a	ConnectP	13	unlk_rts	yes	
-001d5c9a	001d5b98	AddSubwa	13	unlk_rts	yes	
-001d5f7c	001d5ca2	ConnectS	13	unlk_rts	yes	
-001d6330	001d5f84	AddTunne	13	unlk_rts	yes	
-001d638a	001d6338	GetBestD	13	unlk_rts	yes	
-001d6402	001d6392	NextBest	13	unlk_rts	yes	
-001d65ae	001d640a	Reconnec	13	unlk_rts	yes	
-001d66f2	001d65b6	Reconnec	13	unlk_rts	yes	
-001d6768	-	NuNV	13	unlk_rts	no	another epilogue follows before the next function entry
-001d6778	001d676a	GetRRand	13	unlk_rts	yes	
-001d6790	001d6780	SetRRand	13	unlk_rts	yes	
-001d67f2	001d67e4	GetSRand	13	unlk_rts	yes	
-001d680a	001d67fa	SetSRand	13	unlk_rts	yes	
-001d6946	001d6914	SGIRand	13	unlk_rts	yes	
-001d6980	001d694e	SGRand	13	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001d69c2	001d6988	SGSRand	13	unlk_rts	yes	entry inferred from a prologue after the previous name slot
-001e00be	001e0004	OperateP	14	unlk_rts	yes	
-001e04b4	001e00c6	PowerGri	14	unlk_rts	yes	
-001e06f6	001e04d0	OperateS	14	unlk_rts	yes	
-001e0c26	001e06fe	SewerGri	14	unlk_rts	yes	
-001e10da	001e0c2e	Simulate	14	unlk_rts	yes	
-001e113c	001e1118	InitStac	14	unlk_rts	yes	
-001e117e	001e1144	StackPus	14	unlk_rts	yes	
-001e11b6	001e1186	QueuePop	14	unlk_rts	yes	
-001e11f2	001e11be	StackPop	14	unlk_rts	yes	
-001e121e	001e11fa	StackPee	14	unlk_rts	yes	
-001e1242	001e1226	StackSiz	14	unlk_rts	yes	
-001e158c	001e124a	CityCens	14	unlk_rts	yes	
-001e1eb4	001e1594	AddMilit	14	unlk_rts	yes	
-001e1fdc	001e1ebc	Military	14	unlk_rts	yes	
-001e2d02	001e1fe4	StatusSc	14	unlk_rts	yes	
-001e2d72	001e2d0a	AddQMap	14	unlk_rts	yes	
-001e30fa	001e2d7a	AddQRegi	14	unlk_rts	yes	
-001e31a8	001e3102	FindRoad	14	unlk_rts	yes	
-001e3d74	001e31b0	TrafficT	14	unlk_rts	yes	
-001e3df0	001e3d98	TrafficT	14	unlk_rts	yes	
-001f01a6	001f0004	initiali	15	unlk_rts	yes	
-001f01ec	001f01ae	closeup	15	unlk_rts	yes	
-001f0212	001f01f4	initTool	15	unlk_rts	yes	
-001f025c	001f021a	PrepareC	15	unlk_rts	yes	
-001f0288	001f0264	PrepareM	15	unlk_rts	yes	
-001f02e6	001f0290	PrepareS	15	unlk_rts	yes	
-001f039a	001f02ee	PrepareC	15	unlk_rts	yes	
-001f03fa	001f03a2	PrepareW	15	unlk_rts	yes	
-001f0868	001f0402	initHous	15	unlk_rts	yes	
-001f0964	001f0870	DrawMaxi	15	unlk_rts	yes	
-001f0998	001f096c	BlackOut	15	unlk_rts	yes	
-001f0a30	001f09a0	initTool	15	unlk_rts	yes	
-001f0b1a	001f0a38	initStat	15	unlk_rts	yes	
-001f0bd8	001f0b22	initTerW	15	unlk_rts	yes	
-001f0c3c	001f0be0	fixToolB	15	unlk_rts	yes	
-001f0e6e	001f0c44	initMapW	15	unlk_rts	yes	
-001f110e	001f0e76	initPopW	15	unlk_rts	yes	
-001f1372	001f1116	initIndW	15	unlk_rts	yes	
-001f15d0	001f137a	initGrap	15	unlk_rts	yes	
-001f1694	001f15d8	initNeig	15	unlk_rts	yes	
-001f1b60	001f169c	PrepareA	15	unlk_rts	yes	
-001f1c80	001f1b68	NoColorQ	15	unlk_rts	yes	
+slot_addr	function_entry	slot_text	segment	epilogue	mapped	entry_source	confidence	note
+00110260	-	NuNz	1	rts	no	-	low	instruction coincidence: field holds decoded RTS/LINK bytes
+001200cc	00120004	main	2	unlk_rts	yes	index	high	
+00120102	001200d4	Quit	2	unlk_rts	yes	index	high	
+001202fa	0012010a	SetGameM	2	unlk_rts	yes	index	high	
+00120442	00120302	proccess	2	unlk_rts	yes	index	high	
+00120628	0012046a	MouseEve	2	unlk_rts	yes	index	high	
+00120770	00120642	houseWin	2	unlk_rts	yes	index	low	duplicate slot text
+00120792	00120778	isCmdDow	2	unlk_rts	yes	index	high	
+001207b6	0012079a	isShiftD	2	unlk_rts	yes	index	high	
+001207da	001207be	isOption	2	unlk_rts	yes	index	high	
+0012083c	001207e2	isKeyPre	2	unlk_rts	yes	index	high	
+00120a38	00120844	KeyEvent	2	unlk_rts	yes	index	high	
+00120c80	00120a40	Maintain	2	unlk_rts	yes	index	high	
+00120ce6	00120c88	KillCurs	2	unlk_rts	yes	index	high	
+00120db2	00120cee	HandleRe	2	unlk_rts	yes	index	high	
+00120e5a	00120dba	InvertZo	2	unlk_rts	yes	index	high	
+00120e98	00120e62	SetGameC	2	unlk_rts	yes	index	high	
+00120f0e	00120ea0	GameErro	2	unlk_rts	yes	index	high	
+00120f8e	00120f16	CenterWi	2	unlk_rts	yes	index	high	
+00120ff8	00120f96	WaitForP	2	unlk_rts	yes	index	high	
+0012101e	00121000	SetFont	2	unlk_rts	yes	index	high	
+001211ee	00121026	YesNoDia	2	unlk_rts	yes	index	high	
+001213b2	001211f6	AboutDia	2	unlk_rts	yes	index	high	
+001214ca	001213ba	MessageD	2	unlk_rts	yes	index	high	
+001214f4	001214d2	SorryDem	2	unlk_rts	yes	index	high	
+0012169e	001214fc	PictureD	2	unlk_rts	yes	index	high	
+001216ae	001216a6	SaveDial	2	unlk_rts	yes	index	high	
+00121816	001216b6	HelpDial	2	unlk_rts	yes	index	high	
+0012192e	0012181e	DialogBu	2	unlk_rts	yes	index	high	
+00121ba2	00121936	Emergenc	2	unlk_rts	yes	index	high	
+00121e0a	00121bca	StartHur	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00121ebe	00121e12	StartMan	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00121f5e	00121ec6	StartMaj	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0012212e	00121f66	StartFlo	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0012221a	00122136	StartFir	2	unlk_rts	yes	inferred	low	entry inferred from decoded prologue; duplicate slot text
+001222a8	00122222	StartMas	2	unlk_rts	yes	index	high	
+00122452	001222b0	StartVol	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001224a6	0012245a	StartClo	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001225f2	001224ae	StartRio	2	unlk_rts	yes	index	high	
+00122770	001225fa	StartCra	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00122864	00122778	StartFir	2	unlk_rts	yes	index	low	duplicate slot text
+00122a00	0012286c	StartQua	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00122bd0	00122a08	StartMon	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00122d7c	00122bd8	StartTor	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00122f9e	00122d84	StartMel	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001230c0	00122fa6	StartMic	2	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00123a90	001230c8	CASpread	2	unlk_rts	yes	index	high	
+00123c0e	00123a98	DrawFire	2	unlk_rts	yes	index	high	
+00123cdc	00123c16	PlaceFir	2	unlk_rts	yes	index	high	
+00123d88	00123ce4	PlaceFlo	2	unlk_rts	yes	index	high	
+00123e0c	00123d90	PlaceRio	2	unlk_rts	yes	index	high	
+00123e90	00123e14	PlaceClo	2	unlk_rts	yes	index	high	
+00123ee0	00123e98	KillFire	2	unlk_rts	yes	index	high	
+00123f3a	00123ee8	KillRiot	2	unlk_rts	yes	index	high	
+00123fde	00123f42	Disaster	2	unlk_rts	yes	index	high	
+001243e8	00123fe6	MenuEven	2	unlk_rts	yes	index	high	
+0012448e	00124436	DelayedM	2	unlk_rts	yes	index	high	
+00124504	001244a6	DisableM	2	unlk_rts	yes	index	high	
+0012456a	0012450c	EnableMe	2	unlk_rts	yes	index	high	
+00124620	00124572	MakePape	2	unlk_rts	yes	index	high	
+00124bc0	00124628	RotateHo	2	unlk_rts	yes	index	low	duplicate slot text
+00124f00	00124bc8	RotateDa	2	unlk_rts	yes	index	low	duplicate slot text
+00125216	00124f08	RotateOb	2	unlk_rts	yes	index	low	duplicate slot text
+001257b8	0012521e	RotateHo	2	unlk_rts	yes	index	low	duplicate slot text
+00125af8	001257c0	RotateDa	2	unlk_rts	yes	index	low	duplicate slot text
+00125e0e	00125b00	RotateOb	2	unlk_rts	yes	index	low	duplicate slot text
+00125f3e	00125e16	GameUpda	2	unlk_rts	yes	index	high	
+00126098	00125f5a	houseUpd	2	unlk_rts	yes	index	high	
+001261c2	001260a0	mapUpdat	2	unlk_rts	yes	index	high	
+00126220	001261ca	houseWin	2	unlk_rts	yes	index	low	duplicate slot text
+00126280	00126228	toolUpda	2	unlk_rts	yes	index	high	
+001262d2	00126288	terUpdat	2	unlk_rts	yes	index	high	
+00126324	001262da	popUpdat	2	unlk_rts	yes	index	high	
+00126376	0012632c	indUpdat	2	unlk_rts	yes	index	high	
+001263c8	0012637e	graphUpd	2	unlk_rts	yes	index	high	
+0012641a	001263d0	neighbor	2	unlk_rts	yes	index	high	
+0012646c	00126422	statusUp	2	unlk_rts	yes	index	high	
+0012650a	00126474	HiliteZo	2	unlk_rts	yes	index	high	
+001265c6	00126512	DisableT	2	unlk_rts	yes	index	high	
+0012669a	001265ce	TerrainB	2	unlk_rts	yes	index	high	
+0013017c	00130004	InitLabe	3	unlk_rts	yes	index	high	
+001301d8	00130184	KillLabe	3	unlk_rts	yes	index	high	
+001302bc	001301e0	MakeMicr	3	unlk_rts	yes	index	high	
+00130476	001302c4	GetTextD	3	unlk_rts	yes	index	high	
+00130776	0013047e	MicroDia	3	unlk_rts	yes	index	high	
+0013094a	0013077e	DrawMicr	3	unlk_rts	yes	index	high	
+00130b6e	001309a2	LabelDia	3	unlk_rts	yes	index	high	
+00130ba2	00130b76	GetNewLa	3	unlk_rts	yes	index	high	
+00130e30	00130baa	DrawLabe	3	unlk_rts	yes	index	high	
+0013123c	00130e38	InitMicr	3	unlk_rts	yes	index	high	
+00131ee8	001312b8	SimMicro	3	unlk_rts	yes	index	high	
+00131f9a	00131f64	GetMaxEm	3	unlk_rts	yes	index	high	
+00132000	00131fa2	FindMicr	3	unlk_rts	yes	index	high	
+001320ec	00132008	StartDis	3	unlk_rts	yes	index	high	
+00132262	001320f4	Dispatch	3	unlk_rts	yes	index	low	duplicate slot text
+001323d8	0013226a	Dispatch	3	unlk_rts	yes	index	low	duplicate slot text
+00132540	001323e0	Dispatch	3	unlk_rts	yes	index	low	duplicate slot text
+001325f0	00132548	DrawGYLi	3	unlk_rts	yes	index	high	
+00132aee	001325f8	Generate	3	unlk_rts	yes	index	high	
+00132c4a	00132af6	MakeWate	3	unlk_rts	yes	index	high	
+00132c92	00132c52	RaiseSea	3	unlk_rts	yes	index	high	
+00132cda	00132c9a	LowerSea	3	unlk_rts	yes	index	high	
+00132e4a	00132ce2	MakeStre	3	unlk_rts	yes	index	high	
+0013322a	00132e52	PlaceWat	3	unlk_rts	yes	index	high	
+00133266	00133232	CheckTer	3	unlk_rts	yes	index	high	
+0013337c	0013326e	CheckTil	3	unlk_rts	yes	index	high	
+00133646	00133384	SetTerra	3	unlk_rts	yes	index	high	
+001336a4	0013364e	SetCoolT	3	unlk_rts	yes	index	high	
+001337d8	001336ac	AddPlant	3	unlk_rts	yes	index	high	
+00133866	001337e0	FractalM	3	unlk_rts	yes	index	high	
+001339c6	0013386e	DoFracLe	3	unlk_rts	yes	index	high	
+00133a32	001339ce	GetMap	3	unlk_rts	yes	index	high	
+00133b32	00133a3a	SmoothTe	3	unlk_rts	yes	index	high	
+00133c04	00133b3a	MakeCoas	3	unlk_rts	yes	index	high	
+00133d0e	00133c0c	MakeRive	3	unlk_rts	yes	index	high	
+00133d92	00133d16	SmoothSe	3	unlk_rts	yes	index	high	
+00134464	00133d9a	Query	3	unlk_rts	yes	index	high	
+00134634	0013446c	DoCityAn	3	unlk_rts	yes	index	high	
+001347c4	0013463c	StartDia	3	unlk_rts	yes	index	high	
+001347d4	001347cc	Scenario	3	unlk_rts	yes	index	high	
+00134818	001347dc	NewGame	3	unlk_rts	yes	index	high	
+00134880	00134820	PrepareM	3	unlk_rts	yes	index	low	duplicate slot text
+00134d92	00134888	PrepareD	3	unlk_rts	yes	index	high	
+00134e70	00134d9a	DrawValv	3	unlk_rts	yes	index	high	
+00134e94	00134e78	DrawNumb	3	unlk_rts	yes	index	high	
+00134ebc	00134e9c	NumberWi	3	unlk_rts	yes	index	high	
+00134ee2	00134ec4	DrawDoll	3	unlk_rts	yes	index	high	
+00134f0c	00134eea	DollarWi	3	unlk_rts	yes	index	high	
+00134fb8	00134f14	CashToSt	3	unlk_rts	yes	index	high	
+00135008	00134fc0	DrawBala	3	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00135054	00135010	BalanceW	3	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001350b8	0013505c	DrawUBud	3	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0013512c	001350c0	DrawBudg	3	unlk_rts	yes	index	low	duplicate slot text
+001351b4	00135134	BudgNumW	3	unlk_rts	yes	index	high	
+001352fe	001351bc	DrawCost	3	unlk_rts	yes	index	high	
+00135328	00135306	EraseCos	3	unlk_rts	yes	index	high	
+001354e2	00135330	DateCash	3	unlk_rts	yes	index	high	
+00140442	00140004	BudgetDi	4	unlk_rts	yes	index	high	
+0014061a	0014044a	BudgetBu	4	unlk_rts	yes	index	high	
+0014100e	0014065e	DrawBudg	4	unlk_rts	yes	index	low	duplicate slot text
+0014139c	00141016	BudgetCa	4	unlk_rts	yes	index	high	
+001419f4	001413a4	BudgetAd	4	unlk_rts	yes	index	high	
+00141a5a	00141a0c	DrawAdvi	4	unlk_rts	yes	index	high	
+00141d5e	00141a62	FinanceB	4	unlk_rts	yes	index	high	
+00141fa4	00141d66	PFHbook	4	unlk_rts	yes	index	high	
+001423fa	00141fac	SchoolBo	4	unlk_rts	yes	index	high	
+001428aa	00142402	TaxBook	4	unlk_rts	yes	index	high	
+00142c70	001428b2	TransitB	4	unlk_rts	yes	index	high	
+00142d8e	00142c90	IssueBon	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00142ec8	00142d96	RepayBon	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00142f30	00142ed0	IndFinan	4	unlk_rts	yes	index	high	
+00142f6c	00142f38	initFile	4	unlk_rts	yes	index	high	
+00142f7c	00142f74	SaveAsGa	4	unlk_rts	yes	index	high	
+00142f8c	00142f84	DoSave	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00142fea	00142f94	LoadGame	4	unlk_rts	yes	index	high	
+00143420	00142ff2	DoLoad	4	unlk_rts	yes	index	high	
+00143430	00143428	LoadScen	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001434c8	00143438	GameRead	4	unlk_rts	yes	index	high	
+0014356e	001434d0	GameWrit	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00143632	00143576	WriteHea	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0014373c	0014363a	ReadHead	4	unlk_rts	yes	index	high	
+001438c0	00143744	CompGame	4	unlk_rts	yes	index	low	duplicate slot text
+00143a92	001438c8	CompGame	4	unlk_rts	yes	inferred	low	entry inferred from decoded prologue; duplicate slot text
+00144440	00143a9a	MiscRead	4	unlk_rts	yes	index	high	
+00144c6c	00144448	MiscWrit	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00144cb2	00144c74	BootUpGa	4	unlk_rts	yes	index	high	
+00144cc2	00144cba	SaveGame	4	unlk_rts	yes	index	high	
+00144cd2	00144cca	DoOldLoa	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00145522	00144cda	AddOldTi	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001455d6	00145538	FillOutM	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00145634	001455de	AddMapWa	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00145ad6	0014563c	SmoothMa	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00145c02	00145af0	OldLoadD	4	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0015078a	00150004	WallWand	5	unlk_rts	yes	index	high	
+00150890	001507b6	AddTree	5	unlk_rts	yes	index	high	
+001509e6	00150898	AddTrees	5	unlk_rts	yes	index	high	
+00150a3c	001509ee	DropWate	5	unlk_rts	yes	index	high	
+00150b94	00150a44	ScaleIn	5	unlk_rts	yes	index	high	
+00150ce6	00150b9c	ScaleOut	5	unlk_rts	yes	index	high	
+00150ecc	00150cee	AddBuild	5	unlk_rts	yes	index	high	
+0015126c	00150f06	MakeBuil	5	unlk_rts	yes	index	high	
+001512c8	00151274	CenterTi	5	unlk_rts	yes	index	high	
+001514ac	001512d0	AddHydro	5	unlk_rts	yes	index	high	
+00151776	001514b4	AddOnram	5	unlk_rts	yes	index	high	
+00151944	0015177e	AddJunct	5	unlk_rts	yes	index	high	
+001519b2	0015194c	AddCityB	5	unlk_rts	yes	index	high	
+00151c0c	001519ba	PlaceTil	5	unlk_rts	yes	index	high	
+00151d16	00151c88	PlaceUnd	5	unlk_rts	yes	index	high	
+00151ed2	00151d1e	GameCont	5	unlk_rts	yes	index	high	
+00152286	00151eee	terConte	5	unlk_rts	yes	index	high	
+00152bce	001522bc	toolCont	5	unlk_rts	yes	index	high	
+00152caa	00152c1c	ToggleUn	5	unlk_rts	yes	index	high	
+00152d7a	00152cb2	TryBackg	5	unlk_rts	yes	index	high	
+00153042	00152d82	mapConte	5	unlk_rts	yes	index	high	
+001530fa	0015304a	popConte	5	unlk_rts	yes	index	high	
+00153294	00153102	indConte	5	unlk_rts	yes	index	high	
+00153376	0015329c	graphCon	5	unlk_rts	yes	index	high	
+001534ca	0015337e	statusCo	5	unlk_rts	yes	index	high	
+00153648	001534d2	houseWin	5	unlk_rts	yes	index	low	duplicate slot text
+00153666	00153650	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+00153684	0015366e	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+001536a0	0015368c	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+001536be	001536a8	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+001536dc	001536c6	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+001536fa	001536e4	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+00153716	00153702	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+00153734	0015371e	ScrollAc	5	unlk_rts	yes	index	low	duplicate slot text
+001538fe	0015373c	ScrollTh	5	unlk_rts	yes	index	high	
+00153934	00153906	RoundWor	5	unlk_rts	yes	index	high	
+001539ac	0015393c	ResetVie	5	unlk_rts	yes	index	high	
+00153a2a	001539b4	ThumbThe	5	unlk_rts	yes	index	high	
+00153ad6	00153a32	ResetThu	5	unlk_rts	yes	index	high	
+00154f88	00153ade	Demolish	5	unlk_rts	yes	index	high	
+00155002	00154f90	DirtyClo	5	unlk_rts	yes	index	high	
+00155262	0015500a	FindCorn	5	unlk_rts	yes	index	high	
+0015542a	0015526a	TerrainE	5	unlk_rts	yes	index	high	
+00155662	00155446	LevelDir	5	unlk_rts	yes	index	high	
+00155912	0015566a	DirtTool	5	unlk_rts	yes	index	high	
+0015596e	0015591a	PayLevel	5	unlk_rts	yes	index	high	
+00155d5a	00155976	DozerDem	5	unlk_rts	yes	index	high	
+00155e70	00155d62	AverageD	5	unlk_rts	yes	index	high	
+00155f74	00155e78	AverageU	5	unlk_rts	yes	index	low	duplicate slot text
+00155fb4	00155f7c	AddDirt	5	unlk_rts	yes	index	high	
+0015616c	00155fbc	LegalRai	5	unlk_rts	yes	index	high	
+001562e6	00156174	RaiseDir	5	unlk_rts	yes	index	high	
+00156556	001562ee	SubDirt	5	unlk_rts	yes	index	high	
+0015664a	0015655e	UpDownDi	5	unlk_rts	yes	index	high	
+00156714	00156652	MoveDirt	5	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001567dc	0015671c	PointToT	5	unlk_rts	yes	index	high	
+0015689c	001567e4	PointToL	5	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00156940	001568a4	TileToPo	5	unlk_rts	yes	index	high	
+001569ca	00156948	CanISink	5	unlk_rts	yes	index	high	
+00156a54	001569d2	CanIGrow	5	unlk_rts	yes	index	high	
+00156aac	00156a5c	AverageN	5	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00156b10	00156ab4	AverageU	5	unlk_rts	yes	inferred	low	entry inferred from decoded prologue; duplicate slot text
+00156c12	00156b18	AverageA	5	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00156d20	00156c1a	AverageU	5	unlk_rts	yes	inferred	low	entry inferred from decoded prologue; duplicate slot text
+00156e2a	00156d28	CalcTile	5	unlk_rts	yes	index	low	duplicate slot text
+00156f34	00156e32	CalcTile	5	unlk_rts	yes	index	low	duplicate slot text
+0015703e	00156f3c	CalcTile	5	unlk_rts	yes	index	low	duplicate slot text
+001570b4	00157046	GetViabl	5	unlk_rts	yes	index	high	
+001571f6	001570bc	CheckMyG	5	unlk_rts	yes	index	high	
+0015722c	001571fe	GetEndPo	5	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0015729e	00157234	CalcDir	5	unlk_rts	yes	index	high	
+001600d2	00160004	colorAni	6	unlk_rts	yes	index	low	duplicate slot text
+0016020e	001600da	colorAni	6	unlk_rts	yes	index	low	duplicate slot text
+00160290	00160216	colorAni	6	unlk_rts	yes	index	low	duplicate slot text
+00160330	00160298	GameSong	6	unlk_rts	yes	index	high	
+00160360	00160338	GameSoun	6	unlk_rts	yes	index	high	
+0016063a	00160368	StringMe	6	unlk_rts	yes	index	high	
+001607e8	00160642	PictMenu	6	unlk_rts	yes	index	high	
+00160b42	001607f0	PowerDia	6	unlk_rts	yes	index	high	
+00160e7e	00160b4a	DrawPowe	6	unlk_rts	yes	index	high	
+0016112c	00160e86	ArcoDial	6	unlk_rts	yes	index	high	
+00161414	00161134	DrawArco	6	unlk_rts	yes	index	high	
+001615f6	0016141c	DisplayG	6	unlk_rts	yes	index	high	
+00161ad6	001615fe	Ordinanc	6	unlk_rts	yes	index	low	duplicate slot text
+00161f3a	00161ade	DrawOrdi	6	unlk_rts	yes	index	high	
+001620d4	00161f42	Ordinanc	6	unlk_rts	yes	index	low	duplicate slot text
+0016260a	00162104	StartupD	6	unlk_rts	yes	index	high	
+00162a8c	00162612	StadiumD	6	unlk_rts	yes	index	high	
+00162aba	00162a94	GFillRec	6	unlk_rts	yes	index	high	
+00162b08	00162ac2	GFrameRe	6	unlk_rts	yes	index	high	
+00162b98	00162b10	GDrawBut	6	unlk_rts	yes	index	low	duplicate slot text
+00162c28	00162ba0	GDrawBut	6	unlk_rts	yes	index	low	duplicate slot text
+00162d08	00162c30	GDrawBar	6	unlk_rts	yes	index	high	
+00162e04	00162d10	GDrawSin	6	unlk_rts	yes	index	high	
+00162f1a	00162e0c	GInvertR	6	unlk_rts	yes	index	high	
+0016300c	00162f22	NewThing	6	unlk_rts	yes	index	high	
+00163082	00163014	KillThin	6	unlk_rts	yes	index	high	
+001630bc	0016308a	GetNewSl	6	unlk_rts	yes	index	high	
+00163286	001630c4	SimThing	6	unlk_rts	yes	index	high	
+001635b2	001632b0	DrawThin	6	unlk_rts	yes	index	high	
+001636b6	001635dc	DrawPoli	6	unlk_rts	yes	index	high	
+00163878	001636be	DrawTrai	6	unlk_rts	yes	index	high	
+001638bc	00163880	GetRandD	6	unlk_rts	yes	index	high	
+00163906	001638c4	TurnTo	6	unlk_rts	yes	index	high	
+00163968	0016390e	GetSmoot	6	unlk_rts	yes	index	high	
+001639d0	00163970	GetDestD	6	unlk_rts	yes	index	low	duplicate slot text
+00163a68	001639d8	GetDestD	6	unlk_rts	yes	index	low	duplicate slot text
+00163aac	00163a70	GetDestD	6	unlk_rts	yes	index	low	duplicate slot text
+00163da4	00163ab4	MoveObje	6	unlk_rts	yes	index	high	
+00164090	00163dac	DirtyThi	6	unlk_rts	yes	index	high	
+001640a0	00164098	DrawMons	6	unlk_rts	yes	index	high	
+001640b0	001640a8	DSMon	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001641b6	001640b8	DrawTorn	6	unlk_rts	yes	index	high	
+00164500	001641be	MakeNewP	6	unlk_rts	yes	index	high	
+00164638	00164508	MakeNewC	6	unlk_rts	yes	index	high	
+00164648	00164640	MakeNewS	6	unlk_rts	yes	index	high	
+00164658	00164650	MakeNewH	6	unlk_rts	yes	index	high	
+00164726	00164660	MakeExpl	6	unlk_rts	yes	index	high	
+00164772	0016472e	MakeTrai	6	unlk_rts	yes	index	high	
+00164a6e	0016477a	MakeNewT	6	unlk_rts	yes	index	high	
+00165010	00164a76	SimPlane	6	unlk_rts	yes	index	high	
+00165484	00165048	SimCopte	6	unlk_rts	yes	index	high	
+0016551e	0016548c	ShootCop	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+00165602	00165526	SimExplo	6	unlk_rts	yes	index	high	
+00165612	0016560a	SimMonst	6	unlk_rts	yes	index	high	
+001656ec	0016561a	SimTorna	6	unlk_rts	yes	index	high	
+001656fc	001656f4	SimHero	6	unlk_rts	yes	index	high	
+0016570c	00165704	SimFireT	6	unlk_rts	yes	index	high	
+0016571c	00165714	SimPolic	6	unlk_rts	yes	index	high	
+00165c3a	00165724	SimTrain	6	unlk_rts	yes	index	high	
+00165d48	00165c42	IsValidT	6	unlk_rts	yes	index	high	
+00165e70	00165d50	SwapTrai	6	unlk_rts	yes	index	high	
+00165ff4	00165e78	FlipTrai	6	unlk_rts	yes	index	high	
+001660b8	00165ffc	GetRailD	6	unlk_rts	yes	index	high	
+001661ae	001660c0	GetRoadD	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001661be	001661b6	SimBoat	6	unlk_rts	yes	index	high	
+001661ce	001661c6	BoatMove	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001661de	001661d6	CheckBoa	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001661ee	001661e6	SimShip	6	unlk_rts	yes	index	high	
+001661fe	001661f6	CheckShi	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0016620e	00166206	CanShipG	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+0016621e	00166216	ShipMove	6	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001700b6	00170004	initPape	7	unlk_rts	yes	index	high	
+00170364	001700be	NewPaper	7	unlk_rts	yes	index	high	
+0017038e	0017036c	SwapByte	7	unlk_rts	yes	index	high	
+0017068e	00170396	PaperDia	7	unlk_rts	yes	index	high	
+00170764	00170696	GameNews	7	unlk_rts	yes	index	high	
+001707b4	0017076c	AgeStori	7	unlk_rts	yes	index	high	
+00170ad4	001707bc	TellStor	7	unlk_rts	yes	index	high	
+00170b9a	00170adc	MakeHead	7	unlk_rts	yes	index	high	
+00170bfa	00170ba2	MakeStor	7	unlk_rts	yes	index	high	
+001710e4	00170c02	RandStor	7	unlk_rts	yes	index	high	
+00171c78	001710ec	DrawPape	7	unlk_rts	yes	index	high	
+00171da8	00171c80	PaperFuz	7	unlk_rts	yes	index	high	
+00171e2e	00171db0	PaperSto	7	unlk_rts	yes	index	high	
+00171eec	00171e36	StoryLin	7	unlk_rts	yes	index	high	
+00171f80	00171ef4	PaperLin	7	unlk_rts	yes	index	high	
+00171fe0	00171f88	PaperSpl	7	unlk_rts	yes	index	high	
+0017237e	00171fe8	SpinOpen	7	unlk_rts	yes	index	high	
+00172490	001723c2	WeatherL	7	unlk_rts	yes	index	high	
+00172858	00172498	SimProbl	7	unlk_rts	yes	index	high	
+001729e8	00172860	VoteSurv	7	unlk_rts	yes	index	high	
+00180a4e	00180004	mapScan	8	unlk_rts	yes	index	high	
+00180af4	00180a56	HasPower	8	unlk_rts	yes	index	high	
+00180ce6	00180afc	PutBuild	8	unlk_rts	yes	index	high	
+00180e4a	00180cee	PutChurc	8	unlk_rts	yes	index	high	
+00181438	00180e52	GrowBuil	8	unlk_rts	yes	index	high	
+00181616	00181440	AbandonB	8	unlk_rts	yes	index	high	
+0018170a	0018161e	BreakBui	8	unlk_rts	yes	index	high	
+001817f8	00181712	ZoneBite	8	unlk_rts	yes	index	high	
+00182142	00181800	AddStruc	8	unlk_rts	yes	index	high	
+00182274	00182184	BreakStr	8	unlk_rts	yes	index	high	
+00182c82	0018227c	simMonth	8	unlk_rts	yes	index	high	
+00183f6c	00182c9c	simEcon	8	unlk_rts	yes	index	high	
+00184142	0018402a	Inventio	8	unlk_rts	yes	index	high	
+0018452a	0018416a	CalcCity	8	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001935de	-	`lSSound	9	unlk_rts	no	-	low	not a name slot: printable string or branch bytes
+001c00f2	001c0004	DrawHous	12	unlk_rts	yes	index	high	
+001c0268	001c00fa	UpdateHo	12	unlk_rts	yes	index	low	duplicate slot text
+001c03b0	001c0270	UpdateHo	12	unlk_rts	yes	index	low	duplicate slot text
+001c050e	001c03b8	UpdateHo	12	unlk_rts	yes	index	low	duplicate slot text
+001c08f0	001c0516	DirtyTil	12	unlk_rts	yes	index	high	
+001c0926	001c08f8	SetDispl	12	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001c0a22	001c092e	InvertSh	12	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001c0bb0	001c0a2a	InvertTe	12	unlk_rts	yes	index	high	
+001c0d18	001c0bb8	DrawAllU	12	unlk_rts	yes	index	high	
+001c0e74	001c0d20	DrawAllC	12	unlk_rts	yes	index	high	
+001c13a2	001c0e7c	DrawUnde	12	unlk_rts	yes	index	high	
+001c16fa	001c13aa	DrawColo	12	unlk_rts	yes	index	high	
+001c1820	001c171a	DrawAllL	12	unlk_rts	yes	index	low	duplicate slot text
+001c197e	001c1828	DrawAllL	12	unlk_rts	yes	index	low	duplicate slot text
+001c1adc	001c1986	DrawAllS	12	unlk_rts	yes	index	low	duplicate slot text
+001c2330	001c1ae4	DrawLarg	12	unlk_rts	yes	index	high	
+001c243e	001c2338	DrawAllS	12	unlk_rts	yes	index	low	duplicate slot text
+001c2c8c	001c2446	DrawSmal	12	unlk_rts	yes	index	high	
+001c2d94	001c2c94	DrawAllT	12	unlk_rts	yes	index	high	
+001c34b8	001c2d9c	DrawTiny	12	unlk_rts	yes	index	high	
+001c368c	001c34c0	DrawTool	12	unlk_rts	yes	index	high	
+001c376a	001c3694	ZoomMap	12	unlk_rts	yes	index	high	
+001c37fe	001c3772	ShowSmal	12	unlk_rts	yes	index	high	
+001c3836	001c3806	ShowPop	12	unlk_rts	yes	index	high	
+001c386e	001c383e	ShowInd	12	unlk_rts	yes	index	high	
+001c38a6	001c3876	ShowGrap	12	unlk_rts	yes	index	high	
+001c38de	001c38ae	ShowNeig	12	unlk_rts	yes	index	high	
+001c3cc8	001c38e6	DrawPop	12	unlk_rts	yes	index	high	
+001c3eec	001c3cd0	DrawInd	12	unlk_rts	yes	index	high	
+001c43de	001c3ef4	DrawGrap	12	unlk_rts	yes	index	high	
+001c4644	001c43e6	DrawStat	12	unlk_rts	yes	index	high	
+001c4926	001c464c	DrawNeig	12	unlk_rts	yes	index	low	duplicate slot text
+001c49da	001c4934	DrawCity	12	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001c4afc	001c49e2	DrawNeig	12	unlk_rts	yes	index	low	duplicate slot text
+001c4c80	001c4b06	DrawDoub	12	unlk_rts	yes	index	high	
+001c4e20	001c4c9a	DoubleWi	12	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001c514a	001c4e3a	DrawMap	12	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001c5306	001c51fa	DrawDiam	12	unlk_rts	yes	index	high	
+001c53aa	001c530e	mdTerrai	12	unlk_rts	yes	index	high	
+001c5482	001c53b2	mdZones	12	unlk_rts	yes	index	high	
+001c5598	001c548a	mdRoads	12	unlk_rts	yes	index	high	
+001c5686	001c55a0	mdRails	12	unlk_rts	yes	index	high	
+001c57e8	001c568e	mdTraffi	12	unlk_rts	yes	index	high	
+001c58fe	001c57f0	mdPower	12	unlk_rts	yes	index	high	
+001c59fc	001c5906	mdSewer	12	unlk_rts	yes	index	high	
+001c5ad6	001c5a04	mdPopula	12	unlk_rts	yes	index	high	
+001c5bba	001c5ade	mdGrowth	12	unlk_rts	yes	index	high	
+001c5c94	001c5bc2	mdCrime	12	unlk_rts	yes	index	high	
+001c5d6e	001c5c9c	mdPolice	12	unlk_rts	yes	index	high	
+001c5e48	001c5d76	mdPollut	12	unlk_rts	yes	index	high	
+001c5f22	001c5e50	mdValue	12	unlk_rts	yes	index	high	
+001c5ffc	001c5f2a	mdFire	12	unlk_rts	yes	index	high	
+001c60b8	001c6004	mdSpecia	12	unlk_rts	yes	index	high	
+001c6104	001c60c0	initShap	12	unlk_rts	yes	index	high	
+001c61c6	001c610c	loadShap	12	unlk_rts	yes	index	high	
+001c622e	001c61ce	unloadSh	12	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001c630e	001c6236	startSha	12	unlk_rts	yes	index	high	
+001c6356	001c6316	endShape	12	unlk_rts	yes	index	high	
+001c64e2	001c635e	drawShap	12	unlk_rts	yes	index	high	
+001c6616	001c64ea	drawMask	12	unlk_rts	yes	index	high	
+001c674a	001c661e	drawShad	12	unlk_rts	yes	index	high	
+001c687c	001c6752	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c6ac8	001c6884	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c6d58	001c6ad0	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c708e	001c6d60	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c7132	001c7096	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c727e	001c713a	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c7314	001c7286	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c7450	001c731c	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c74e2	001c7458	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c7618	001c74ea	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c76c2	001c7620	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c7816	001c76ca	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c78bc	001c781e	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c7a0a	001c78c4	renderSh	12	unlk_rts	yes	index	low	duplicate slot text
+001c7a82	001c7a12	appSelec	12	unlk_rts	yes	index	high	
+001c7b08	001c7a8a	appDragW	12	unlk_rts	yes	index	high	
+001c7b94	001c7b10	appGrowW	12	unlk_rts	yes	index	high	
+001c7c18	001c7b9c	appZoomW	12	unlk_rts	yes	index	high	
+001c7c50	001c7c20	LastWind	12	unlk_rts	yes	index	high	
+001c7c7c	001c7c58	appFront	12	unlk_rts	yes	index	high	
+001d0024	001d0004	AddRoadB	13	unlk_rts	yes	index	high	
+001d004c	001d002c	AddRailB	13	unlk_rts	yes	index	high	
+001d0074	001d0054	AddWireB	13	unlk_rts	yes	index	high	
+001d00a6	001d007c	Engineer	13	unlk_rts	yes	index	high	
+001d089c	001d00ae	BridgeDi	13	unlk_rts	yes	index	high	
+001d090a	001d08b2	BridgeTi	13	unlk_rts	yes	index	high	
+001d0ed6	001d0912	AddBridg	13	unlk_rts	yes	index	high	
+001d1700	001d0ede	AddHiway	13	unlk_rts	yes	index	low	duplicate slot text
+001d18a4	001d1708	FatLineS	13	unlk_rts	yes	index	high	
+001d1986	001d18ac	FatInver	13	unlk_rts	yes	index	high	
+001d1a32	001d198e	FatBegin	13	unlk_rts	yes	index	high	
+001d1ea0	001d1a3a	FatStepT	13	unlk_rts	yes	index	high	
+001d2100	001d1ea8	AddHiway	13	unlk_rts	yes	index	low	duplicate slot text
+001d22ec	001d2108	AddHiway	13	unlk_rts	yes	index	low	duplicate slot text
+001d2714	001d22f4	ConnectH	13	unlk_rts	yes	index	high	
+001d2efe	001d271c	PutHiway	13	unlk_rts	yes	index	high	
+001d2ffa	001d2f06	PutCross	13	unlk_rts	yes	index	high	
+001d31ac	001d3002	GetHiway	13	unlk_rts	yes	index	high	
+001d3270	001d31b4	FatAltit	13	unlk_rts	yes	index	high	
+001d3666	001d3278	FatTerra	13	unlk_rts	yes	index	high	
+001d380c	001d366e	AreaSele	13	unlk_rts	yes	index	high	
+001d39d0	001d3814	InvertAr	13	unlk_rts	yes	index	high	
+001d3b66	001d39d8	LineSele	13	unlk_rts	yes	index	high	
+001d3c2c	001d3b6e	InvertLi	13	unlk_rts	yes	index	high	
+001d3d7c	001d3c34	BeginTra	13	unlk_rts	yes	index	high	
+001d3e6e	001d3d84	TraceEdi	13	unlk_rts	yes	index	high	
+001d3e84	001d3e76	EndTrace	13	unlk_rts	yes	index	high	
+001d426e	001d3e8c	StepTrac	13	unlk_rts	yes	index	high	
+001d440c	001d4276	AddZone	13	unlk_rts	yes	index	high	
+001d4614	001d4414	AddRoads	13	unlk_rts	yes	index	low	duplicate slot text
+001d482e	001d461c	AddRails	13	unlk_rts	yes	index	low	duplicate slot text
+001d49c0	001d4836	AddWires	13	unlk_rts	yes	index	low	duplicate slot text
+001d4ab4	001d49c8	AddPipes	13	unlk_rts	yes	index	low	duplicate slot text
+001d4ba8	001d4abc	AddSubwa	13	unlk_rts	yes	index	low	duplicate slot text
+001d4d12	001d4bb0	AddWires	13	unlk_rts	yes	index	low	duplicate slot text
+001d4e72	001d4d1a	ConnectW	13	unlk_rts	yes	index	high	
+001d5016	001d4e7a	AddRoads	13	unlk_rts	yes	index	low	duplicate slot text
+001d53aa	001d501e	ConnectR	13	unlk_rts	yes	index	low	duplicate slot text
+001d5546	001d53b2	AddRails	13	unlk_rts	yes	index	low	duplicate slot text
+001d583e	001d554e	ConnectR	13	unlk_rts	yes	index	low	duplicate slot text
+001d5942	001d5846	AddPipes	13	unlk_rts	yes	index	low	duplicate slot text
+001d5b90	001d594a	ConnectP	13	unlk_rts	yes	index	high	
+001d5c9a	001d5b98	AddSubwa	13	unlk_rts	yes	index	low	duplicate slot text
+001d5f7c	001d5ca2	ConnectS	13	unlk_rts	yes	index	high	
+001d6330	001d5f84	AddTunne	13	unlk_rts	yes	index	high	
+001d638a	001d6338	GetBestD	13	unlk_rts	yes	index	high	
+001d6402	001d6392	NextBest	13	unlk_rts	yes	index	high	
+001d65ae	001d640a	Reconnec	13	unlk_rts	yes	index	low	duplicate slot text
+001d66f2	001d65b6	Reconnec	13	unlk_rts	yes	index	low	duplicate slot text
+001d6768	-	NuNV	13	unlk_rts	no	-	low	instruction coincidence: field holds decoded RTS/LINK bytes
+001d6778	001d676a	GetRRand	13	unlk_rts	yes	index	high	
+001d6790	001d6780	SetRRand	13	unlk_rts	yes	index	high	
+001d67f2	001d67e4	GetSRand	13	unlk_rts	yes	index	high	
+001d680a	001d67fa	SetSRand	13	unlk_rts	yes	index	high	
+001d6946	001d6914	SGIRand	13	unlk_rts	yes	index	high	
+001d6980	001d694e	SGRand	13	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001d69c2	001d6988	SGSRand	13	unlk_rts	yes	inferred	medium	entry inferred from decoded prologue
+001e00be	001e0004	OperateP	14	unlk_rts	yes	index	high	
+001e04b4	001e00c6	PowerGri	14	unlk_rts	yes	index	high	
+001e06f6	001e04d0	OperateS	14	unlk_rts	yes	index	high	
+001e0c26	001e06fe	SewerGri	14	unlk_rts	yes	index	high	
+001e10da	001e0c2e	Simulate	14	unlk_rts	yes	index	high	
+001e113c	001e1118	InitStac	14	unlk_rts	yes	index	high	
+001e117e	001e1144	StackPus	14	unlk_rts	yes	index	high	
+001e11b6	001e1186	QueuePop	14	unlk_rts	yes	index	high	
+001e11f2	001e11be	StackPop	14	unlk_rts	yes	index	high	
+001e121e	001e11fa	StackPee	14	unlk_rts	yes	index	high	
+001e1242	001e1226	StackSiz	14	unlk_rts	yes	index	high	
+001e158c	001e124a	CityCens	14	unlk_rts	yes	index	high	
+001e1eb4	001e1594	AddMilit	14	unlk_rts	yes	index	high	
+001e1fdc	001e1ebc	Military	14	unlk_rts	yes	index	high	
+001e2d02	001e1fe4	StatusSc	14	unlk_rts	yes	index	high	
+001e2d72	001e2d0a	AddQMap	14	unlk_rts	yes	index	high	
+001e30fa	001e2d7a	AddQRegi	14	unlk_rts	yes	index	high	
+001e31a8	001e3102	FindRoad	14	unlk_rts	yes	index	high	
+001e3d74	001e31b0	TrafficT	14	unlk_rts	yes	index	low	duplicate slot text
+001e3df0	001e3d98	TrafficT	14	unlk_rts	yes	index	low	duplicate slot text
+001f01a6	001f0004	initiali	15	unlk_rts	yes	index	high	
+001f01ec	001f01ae	closeup	15	unlk_rts	yes	index	high	
+001f0212	001f01f4	initTool	15	unlk_rts	yes	index	low	duplicate slot text
+001f025c	001f021a	PrepareC	15	unlk_rts	yes	index	low	duplicate slot text
+001f0288	001f0264	PrepareM	15	unlk_rts	yes	index	low	duplicate slot text
+001f02e6	001f0290	PrepareS	15	unlk_rts	yes	index	high	
+001f039a	001f02ee	PrepareC	15	unlk_rts	yes	index	low	duplicate slot text
+001f03fa	001f03a2	PrepareW	15	unlk_rts	yes	index	high	
+001f0868	001f0402	initHous	15	unlk_rts	yes	index	high	
+001f0964	001f0870	DrawMaxi	15	unlk_rts	yes	index	high	
+001f0998	001f096c	BlackOut	15	unlk_rts	yes	index	high	
+001f0a30	001f09a0	initTool	15	unlk_rts	yes	index	low	duplicate slot text
+001f0b1a	001f0a38	initStat	15	unlk_rts	yes	index	high	
+001f0bd8	001f0b22	initTerW	15	unlk_rts	yes	index	high	
+001f0c3c	001f0be0	fixToolB	15	unlk_rts	yes	index	high	
+001f0e6e	001f0c44	initMapW	15	unlk_rts	yes	index	high	
+001f110e	001f0e76	initPopW	15	unlk_rts	yes	index	high	
+001f1372	001f1116	initIndW	15	unlk_rts	yes	index	high	
+001f15d0	001f137a	initGrap	15	unlk_rts	yes	index	high	
+001f1694	001f15d8	initNeig	15	unlk_rts	yes	index	high	
+001f1b60	001f169c	PrepareA	15	unlk_rts	yes	index	high	
+001f1c80	001f1b68	NoColorQ	15	unlk_rts	yes	index	high	

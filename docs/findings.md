@@ -688,38 +688,54 @@ so the bar drawing belongs to `UI_DrawBevelBar`.
 
 ### Name-slot scanner and the next fifteen names
 
-`tools/name_slots.py` scans every `work/rsrc/app/CODE_<id>.bin` except CODE 0 for
-`4E 5E 4E 75` (`UNLK;RTS`) or `4E 75` (`RTS`). The slot starts four bytes after
-the epilogue start and is read as a fixed 8-byte field: that skips the epilogue
-itself, skips the two alignment bytes after a bare `RTS`, and stops before the
-next function's `4E 56` (`LINK A6`), which would otherwise read as `NV`. The text
-must be 4-12 bytes of letters, digits, underscore and space, with at least four
-alphanumerics, trailing spaces and NULs stripped.
+`tools/name_slots.py` scans every `work/rsrc/app/CODE_<id>.bin` except CODE 0
+with Capstone 5.0.6 (`CS_ARCH_M68K`,
+`CS_MODE_BIG_ENDIAN | CS_MODE_M68K_000`, `skipdata=True`). Only decoded
+instruction boundaries participate. An epilogue is a decoded `unlk` immediately
+followed by a decoded `rts`, or a decoded `rts` alone; a `4E 75` embedded in a
+name such as `DrawNumb` is skipped as slot data, not treated as a second
+epilogue.
 
-The mapping uses `work/decomp/sc2k_68k.bin/index.tsv` plus
-`reports/decomp_failures.tsv` as the function-entry list, with each range ending
-at the next entry. `reports/name_slots.tsv` records 529 candidates: 519 map to a
-function, 10 stay unmapped. A slot is rejected when another epilogue still
-follows before the next entry (so the hit is inside a body, not at the end) or
-when the slot overlaps the next entry. A prologue immediately after a complete
-slot adds an *inferred* entry, because a tiny stub can be absent from both index
-and failure list; this is how `0x1434d0` `GameWrit`, `0x143576` `WriteHea`
-and the second `0x1438c8` `CompGame` appear. Inferred entries are marked in the
-`note` column.
+The slot starts four bytes after the epilogue start and is read as a fixed
+8-byte **prefix**: all eight bytes must be printable, and the field is capped at
+8 characters because the compiler truncates the name there. The old 9-12 byte
+reading was unreachable and is gone; a probe of every epilogue found no real
+slot longer than 8 bytes.
 
-False-positive risks, all observed or guarded:
-- A bare `RTS` inside another `UNLK;RTS` must not produce a second slot; the
-  scan is non-overlapping, so match at the `UNLK` wins.
-- An `RTS` followed by ordinary instruction bytes can look like text: CODE 1
-  offset `0x25c` yields `4E75 4E75 4E7A`, read as `NuNz`. It is unmapped because
-  later epilogues follow before the next entry.
-- A 16-byte string after a branch is not a name slot: CODE 9 offset `0x35da` is
-  `UNLK;RTS; BRA.S; "SSoundMusicSys "`, and the scanner rejects it because the
-  four-byte slot offset (`0x35de`) starts on the branch bytes (`60 6c`).
-- An 8-byte cap is deliberate: a 12-byte read of `main    ` would absorb the next
-  function's `LINK A6` (`4E 56` = `NV`).
+Ownership is decode-driven. A function starts at a decoded `link a6` / `movem`
+prologue or at a known entry from `index.tsv` or `decomp_failures.tsv`; each
+epilogue belongs to the nearest preceding start. A `movem` immediately after
+`link a6` is the same prologue, so the entry is the `link`. A slot with another
+epilogue before the next start is marked a mid-body false positive. This fixes
+the five inversions and no longer rejects `KeyEvent`: its `4E56` is inside a
+`cmpi.l` immediate, so no decoded prologue exists there.
+
+`reports/name_slots.tsv` now has 530 candidates: 527 mapped, 3 rejected, 0
+mapped-but-mid-body. Provenance and confidence are explicit: `entry_source` is
+`index` (473), `inferred` (54) or `-` (3); `confidence` is high (387),
+medium (50) or low (93). The low tier is 90 duplicate-text rows plus the 3
+rejected candidates. Duplicate texts are real distinct functions, not aliases:
+`renderSh` (14), `ScrollAc` (8), `houseWin`/`Dispatch`/`AverageU`/`CalcTile`/
+`colorAni`/`GetDestD`/`UpdateHo`/`AddHiway` (3 each), and the pairs including
+`StartFir`, `CompGame`, `GDrawBut`, `initTool`, `PrepareC`/`PrepareM`,
+`UpdateHo`, `DrawAllL`/`DrawAllS`, the `Add*` and `Connect*` families.
+
+False-positive classes, with the three live rejected rows:
+- **Instruction coincidence.** `NuNz` at CODE 1 `0x110260`: the decoded `RTS`
+  at `0x25c` is followed by `F4F8`; the printable `4E75 4E7A` text is at `0x260`
+  and is itself instruction bytes, so the 8-byte field is not printable and the
+  row is rejected. `NuNV` at CODE 13 `0x1d6768` is the four bytes `4E 75 4E 56`
+  (`RTS; LINK A6`), so it is an instruction boundary, not a name.
+- **String after a branch.** CODE 9 `0x35da` is
+  `UNLK;RTS; BRA.S; "SSoundMusicSys "`; the slot offset `0x35de` starts on the
+  branch bytes (`60 6c`), so the field is printable but not identifier-like and
+  is rejected.
+- **Mid-body false epilogue.** No live row survives the decode-driven walk: the
+  old count came from treating `4E75` inside slot text as another epilogue.
+  `tests/test_name_slots.py::test_mid_body_epilogue_is_rejected_but_the_real_end_still_maps`
+  keeps the guard.
 - The scan cannot prove that a hit is a name rather than a coincidental ASCII
-  run; every proposal still needs code evidence, as below.
+  run; every proposal still needs code evidence.
 
 The 2026-12-09 apply run reported `applied=25 missing=0`; `ExportDecomp` then
 exported 873 functions (16 failed, unchanged). The 15 new names:
@@ -734,32 +750,60 @@ exported 873 functions (16 failed, unchanged). The 15 new names:
 | `00120ea0` | `UI_ShowGameError` | Searches the `0x28`-entry table at `DAT_0000902a` and calls `UI_MessageDialog`; slot `0x120f0e` `GameErro`. |
 | `00120f16` | `UI_CenterWindow` | `MoveWindow` (`0x91b`) + `ShowWindow` (`0x915`) from screen/window rects; slot `0x120f8e` `CenterWi`; called by the four dialog constructors. |
 | `001213ba` | `UI_MessageDialog` | `NewCWindow` (`0xa45`) + `DrawString` (`0x884`) + `DisposeWindow` (`0x914`); slot `0x1214ca` `MessageD`; called by quit, key and error paths. |
-| `00162a94` | `UI_FillRect` | `GetForeColor`/`RGBForeColor`/`FillRect`; slot `0x162a8c` `GFillRec`; 8 CODE 6 dispatches. |
+| `00162a94` | `UI_FillRect` | `GetForeColor`/`RGBForeColor`/`FillRect`; slot `0x162aba` `GFillRec`; 8 CODE 6 dispatches. |
 | `00162b10` | `UI_DrawButton` | `UI_DrawBevelBar` + `StringWidth`/`MoveTo`/`DrawString`; slot `0x162b98` `GDrawBut`; 100 CODE 6 dispatches. |
-| `00162e0c` | `UI_InvertRect` | `QDExtensions` pixmap access and byte remap `0x24-b` for colours `0x89..0x9b`; slot `0x162e04` `GInvertR`; 99 CODE 6 dispatches. |
-| `0016308a` | `Sim_GetNewThingSlot` | Scans the stride-3 table at `DAT_0000fd50` for a zero byte; slot `0x163082` `GetNewSl`; called by the four `MakeNew*` functions. |
+| `00162e0c` | `UI_InvertRect` | `QDExtensions` pixmap access and byte remap `0x24-b` for colours `0x89..0x9b`; slot `0x162f1a` `GInvertR`; 99 CODE 6 dispatches. |
+| `0016308a` | `Sim_GetNewThingSlot` | Scans the stride-3 table at `DAT_0000fd50` for a zero byte; slot `0x1630bc` `GetNewSl`; called by the four `MakeNew*` functions. |
 | `00163880` | `Sim_GetRandomDirection` | `Random` (`0x861`) masked to 0..7; slot `0x1638bc` `GetRandD`; called by `SimPlane` `0x164a76`. |
 | `001f01f4` | `Init_Toolbox` | `InitGraf`/`InitFonts`/`InitWindows`/`InitCursor`/`InitMenus`/`InitDialogs`/`TEInit`; slot `0x1f0212` `initTool`. |
-| `001f0a38` | `Init_StatusWindow` | `NewCWindow` inside `QDExtensions` plus `UI_DrawBevelBar`; slot `0x1f0a30` `initStat`; called by `0x1f03a2`. |
+| `001f0a38` | `Init_StatusWindow` | `NewCWindow` inside `QDExtensions` plus `UI_DrawBevelBar`; slot `0x1f0b1a` `initStat`; called by `0x1f03a2`. |
 
 Rejected name-slot candidates where code disagreed:
 - `SaveDial` at `0x1216ae` maps to `0x1216a6`, but that body is empty (`return;`),
   so the slot alone would invent a save dialog that is not there.
-- `SSoundMusicSys ` at CODE 9 `0x35da` is a 16-byte ASCII string after a
-  branch, not a name slot, and the scanner rejects it because the slot offset
-  starts on the branch bytes (`60 6c`).
 - `GameSong` at `0x160330` maps to `0x160298`, whose code only gates on `FreeMem`
   and calls an unnamed thunk; no sound or MIDI trap appears, so it stays unnamed.
 - `GDrawSin` at slot `0x162e04` (function `0x162d10`) draws a similar bevel but
   has only four dispatches per trap against 27 for `UI_DrawBevelBar`; it is left
   unnamed, as discussed above.
 
+The decode-driven mapper corrects five old inversions. The old range end was the
+next indexed entry, which is not the owning function when an unlisted function
+sits between entries:
+
+| slot | text | old function | corrected function | source |
+|---|---|---|---|---|
+| `00121e0a` | `StartHur` | `00121936` | `00121bca` | inferred |
+| `00142c70` | `TransitB` | unmapped | `001428b2` | index |
+| `001455d6` | `FillOutM` | `00144cda` | `00145538` | inferred |
+| `00145c02` | `OldLoadD` | `0014563c` | `00145af0` | inferred |
+| `0018452a` | `CalcCity` | `0018402a` | `0018416a` | inferred |
+
+Eight slots that the old 10-row unmapped set could not assign now map:
+`Emergenc` -> `00121936` (index), `DrawNumb` -> `00134e78` (index),
+`NumberWi` -> `00134e9c` (index), `BudgNumW` -> `00135134` (index),
+`TransitB` -> `001428b2` (index), `AddOldTi` -> `00144cda` (inferred),
+`SmoothMa` -> `0014563c` (inferred), `Inventio` -> `0018402a` (index). The
+remaining two (`NuNz`, `NuNV`) are instruction coincidences and stay rejected.
+`KeyEvent` at `0x120a38` now maps to `00120844` with high confidence; it is no
+longer rejected by the `4E56` inside its `cmpi.l` immediate.
+
+**Ranked worklist.** Work the highest-confidence, non-duplicate slots first, in
+the plan's module order: event loop (CODE 2), start-up (CODE 15), simulation
+(CODE 3/8/13), tiles (CODE 5/8/13), files (CODE 4), drawing (CODE 6/12), sound
+(CODE 6/12). Use the `entry_source` and `confidence` columns: high rows are
+index-endorsed function ends, medium rows are unlisted functions recovered from
+their decoded prologue and need code confirmation, and low rows are duplicates
+or rejected candidates. Duplicate texts (`renderSh`, `StartFir`, `AverageU`,
+`CalcTile`, and the rest) are distinct functions: use traps, constants and
+callers to separate them, never the text alone.
+
 ## Inferences
 - The epilogue name slot is a whole-binary convention, not only CODE 4. The
-  implemented scanner (`tools/name_slots.py`, `reports/name_slots.tsv`) finds
-  529 candidates in every CODE resource except CODE 0; 519 map to a function.
-  Treat every proposed name as a `hypothesis` until code evidence (traps,
-  constants, call relationships) agrees.
+  decode-driven scanner (`tools/name_slots.py`, `reports/name_slots.tsv`) finds
+  530 candidates in every CODE resource except CODE 0: 527 map to a function
+  (473 index, 54 inferred) and 3 are rejected. Treat every proposed name as a
+  `hypothesis` until code evidence (traps, constants, call relationships) agrees.
 
 ## Unknowns
 - Runtime trap `$A807 SndNewChannel` (1 dispatch, guest PC `$0031B67C`) is absent
