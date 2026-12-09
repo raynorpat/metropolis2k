@@ -27,6 +27,26 @@ report or address it came from.
 - Non-returning traps (`_ExitToShell` 0xA9F4, `_Debugger` 0xA9FF, `_SysError` 0xA9C9)
   are modelled as returning, so code after them is shown as reachable. Treat
   anything after those three as unreachable in reality.
+- Name transliteration. The archive stores the application as
+  `SimCity2000™ Interactive Demo` (U+2122, UTF-8 bytes `e2 84 a2`). `lsar` 1.8.1
+  renders it as `SimCity2000T Interactive Demo` in `-l`, `-j` and `-L` output;
+  `unar` writes the real U+2122 to disk. The CR in `Icon^M` is written as
+  `Icon_.rsrc`. The console code page on this machine is 437, so printing the name
+  to the console mangles it: read it from `reports/resources.json` (UTF-8), from
+  `reports/mac_extracted_manifest.tsv`, or select it by file glob or Finder type
+  `APPL`. Never copy it from the console or from `reports/mac_archive_listing*.txt`.
+- Application shape. Finder type/creator `APPL`/`SCDD`. The archive entry is
+  resource-fork only (flags `-R---`): `unar` writes no data-fork file for it at
+  all, not even a zero-length one. The resource fork is 2,455,071 bytes; the
+  AppleDouble v2 side-car is 2,455,153 bytes (82-byte AppleDouble header plus the
+  fork). Evidence: `reports/mac_archive_listing.txt`,
+  `reports/mac_archive_listing_verbose.txt`, `reports/mac_extracted_manifest.tsv`.
+- Code resources seen. Parsing the application's AppleDouble side-car with the
+  same algorithm as `tools/resfork.py` yields 14 `CODE` resources with IDs 0-9 and
+  12-15 (IDs 10 and 11 are absent; this is not a contiguous 0-13 range) and no
+  `cfrg` resource. Task 4's `reports/resources.json` inventory is the authoritative
+  record. Evidence: direct parse of `SimCity2000™ Interactive Demo.rsrc`
+  (2,455,071-byte resource fork) on 2026-12-08.
 
 ## Inferences
 

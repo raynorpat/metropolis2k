@@ -1,0 +1,9 @@
+# Extracted file manifest: SimCity 2000 Demo.sit
+# Archive SHA-256: 499E54B44655BBCDA54967F75DE83CCA86453B3D9533C7D0E5D5D7F26EE4339B
+# Hashes cover the files under work/extracted/ (git-ignored); no file bytes are included.
+# Columns: relative_path <TAB> literal_name <TAB> size <TAB> sha256 <TAB> kind
+relative_path	literal_name	size	sha256	kind
+SimCity 2000 Demo Folder/Demo City	Demo City	67436	3701AFD5DAFF72C77C772F23C328DF8533B667E1D34A8223790B43A5AD4DA6A2	data-fork
+SimCity 2000 Demo Folder/Icon_.rsrc	Icon_.rsrc	2752	DA7D5768D6A69A8087A59AB60EC633BDB67E3AF4DC45D741C9CEFF3890BB5724	appledouble-sidecar
+SimCity 2000 Demo Folder/ReadMe!	ReadMe!	245	5A08CD8EBAE1F362CD135409EBD2C2AE124CCE71A93658E92797F27A7FDBF98B	data-fork
+SimCity 2000 Demo Folder/SimCity2000™ Interactive Demo.rsrc	SimCity2000™ Interactive Demo.rsrc	2455153	2C0CC55B8F8491F02C2900C944C61408B3B496606AB5C55E395A163DBA53F184	appledouble-sidecar

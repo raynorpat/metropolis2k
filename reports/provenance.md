@@ -22,3 +22,5 @@
 The archives are the user's own copies and stay outside this repository, in
 `C:\Users\raynorpat\Downloads\`. Format evidence for `SimCity 2000 Demo.sit` is
 the `StuffIt (c)1997-1998 Aladdin Systems, Inc.` header at the start of the file.
+The application entry is resource-fork only (`APPL`/`SCDD`, no data fork); see
+`reports/mac_extracted_manifest.tsv`.
