@@ -5,6 +5,12 @@
 | `SimCity 2000 Demo.sit` | 1060825 | `499E54B44655BBCDA54967F75DE83CCA86453B3D9533C7D0E5D5D7F26EE4339B` | StuffIt 5 |
 | `SC2KDEMO.zip` | record in Task 11 | record in Task 11 | ZIP |
 
+## Tools
+
+| Tool | Version | Install path | Local modification |
+|---|---|---|---|
+| Ghidra | 12.1.2 | `D:\ghidra` | Carries the local `patches/mactrap.patch` (MacTrap language); see `patches/README.md` |
+
 ## Vendored sources
 
 | Source | Upstream URL | Commit | License | Per-file hashes |
