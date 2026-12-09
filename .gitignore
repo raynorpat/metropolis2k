@@ -1,0 +1,9 @@
+# Extracted game files, Ghidra projects and decompiler output are copyrighted
+# Maxis/EA material and must never be committed.
+work/
+# Downloaded third-party binaries.
+tools/bin/
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
