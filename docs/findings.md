@@ -916,6 +916,63 @@ called by `Tile_Demolish`), the three disaster starters `0x122778`/`0x1224ae`/
 `0x1d0054`. The second `CompGame` at `0x1438c8` and the empty save paths remain
 unresolved.
 
+### Batch 5: the 100-name gate, sound included
+
+The ledger is now 100 rows (86 confirmed, 14 hypothesis), so the plan's
+100-name gate is reached. Batch 5 named 25 more and filled the batch-4 gaps:
+the dirty-rect helper, the three disaster starters, the three bridge wrappers
+and a 10-function sound layer.
+
+| address | name | slot | evidence |
+|---|---|---|---|
+| `00154f90` | `UI_ExpandDirtyRect` | `0x155002` `DirtyClo` | expands `DAT_0000e4ba/e4be/e4c0` from tile screen extents in `DAT_0000bbc4`; called by `Tile_Demolish`. |
+| `00122778` | `Sim_StartFire` | `0x122864` `StartFir` | ring search for an unoccupied tile >5, then fire placement `0x123c16`; called by `Sim_StartDisaster`. |
+| `001224ae` | `Sim_StartRiot` | `0x1225f2` `StartRio` | ring search over riot tile bands, writes tile `0xfd`; called by `Sim_StartDisaster`. |
+| `00122222` | `Sim_StartMassDisaster` | `0x1222a8` `StartMas` | loops `(DAT_0000f042/10000)+5` times and calls `Sim_StartRiot` at random points. |
+| `001d0004` | `Tile_AddRoadBridge` | `0x1d0024` `AddRoadB` | only calls `Tile_AddBridge(param_1)`; no type argument, so hypothesis. |
+| `001d002c` | `Tile_AddRailBridge` | `0x1d004c` `AddRailB` | only calls `Tile_AddBridge(param_1)`; hypothesis. |
+| `001d0054` | `Tile_AddWireBridge` | `0x1d0074` `AddWireB` | only calls `Tile_AddBridge(param_1)`; hypothesis. |
+| `0019094a` | `Sound_Init` | none | resets sound globals, `GetResource`/`NewPtrClear` for the voice tables, calls `Sound_Shutdown`. |
+| `00190b04` | `Sound_Shutdown` | none | sends `SoundDispatch` 0xA800 stop commands and disposes the sound buffers. |
+| `001907ac` | `Sound_ProcessMIDIEvent` | none | parses MIDI note/controller events and queues voices via `0x190666`/`0x1906be`. |
+| `001905dc` | `Sound_UpdateEffects` | none | expires and plays the 0x32 queued voices in `DAT_0000fe34`/`fe38`. |
+| `00191440` | `Sound_DispatchCommand` | none | dispatches sound command numbers to the init/play/volume/song helpers. |
+| `001910aa` | `Sound_StartMusic` | none | calls `Sound_Init`, sends SoundDispatch command `0x19` with a resource id and sets `DAT_0000fe6a=100`. |
+| `00192cec` | `Sound_PlaySong` | none | selects a song resource via `0x191f14` and plays it through `0x1927a8`/`0x192146`. |
+| `00192d5c` | `Sound_StopSong` | none | stops the current song and clears its playing flag. |
+| `00160298` | `Sound_PlayGameSong` | `0x160330` `GameSong` | checks free memory and calls `Sound_DispatchCommand` with the song id. |
+| `00160338` | `Sound_PlayGameMusic` | `0x160360` `GameSoun` | checks free memory and calls `Sound_PlaySong`. |
+| `00180cee` | `Sim_PutChurch` | `0x180e4a` `PutChurc` | places a 2x2 church footprint and sets `f548`/`f54c`/`ed68`. |
+| `0018161e` | `Sim_BreakBuilding` | `0x18170a` `BreakBui` | converts a building to rubble variant `0x10004` with orientation handling. |
+| `00181800` | `Sim_AddStructure` | `0x182142` `AddStruc` | checks tile chains and adds road/rail/wire/pipe structure tiles. |
+| `001c43e6` | `UI_DrawStatus` | `0x1c4644` `DrawStat` | draws the status window picture/text with `GetPicture`/`DrawString`. |
+| `001d6338` | `Tile_GetBestDirection` | `0x1d638a` `GetBestD` | returns the dominant 4-way direction from a coordinate delta. |
+| `001d6392` | `Tile_GetNextBestDirection` | `0x1d6402` `NextBest` | returns the next-best direction with tie handling. |
+| `00134ec4` | `UI_DrawDollar` | `0x134ee2` `DrawDoll` | formats via `UI_CashToString` and draws with `DrawString`. |
+| `00134f14` | `UI_CashToString` | `0x134fb8` `CashToSt` | formats a signed integer as `$` with thousands separators. |
+
+Sound-layer mapping: CODE 9 owns the subsystem (`Sound_Init`, `Sound_Shutdown`,
+`Sound_ProcessMIDIEvent`, `Sound_UpdateEffects`, `Sound_DispatchCommand`,
+`Sound_StartMusic`, `Sound_PlaySong`, `Sound_StopSong`); the game wrappers in
+CODE 6 are `Sound_PlayGameSong` (`GameSong`) and `Sound_PlayGameMusic`
+(`GameSoun`). The no-slot sound names are `hypothesis` because they are
+role-level: trap words, globals and call sites, without an epilogue slot.
+
+The batch-4 corrections are in `00a7837`: `File_ReadChunk` is now a
+hypothesis with the same evidence class as `File_LoadCity`; `Tile_AddBridge`/
+`Tile_AddTunnel` cite `f748`/`f348`/`f948` correctly; `Sim_GrowBuilding` is
+growth-only; `Sim_MakeRiver` is nine tiles wide; `Sim_SmoothTerrain` has one
+copy pass and one averaging pass; `File_LoadGame`'s `0x104a2` is a thunk alias
+of `UI_StartDialog`; `UI_LoadGameDialog` was renamed to `UI_StartDialog`; and
+the plan's `0x143744` slot is annotated with the descriptive `File_ReadChunk`.
+
+Batch-5 apply result: `ApplyLedger` reported `applied=100 missing=0`;
+`ExportDecomp` exported **874** functions with 16 failures. The ledger has 100
+sorted, unique names; none starts with `FUN_`, `thunk_FUN_`, `LAB_` or `DAT_`.
+Remaining gaps: the second `CompGame` at `0x1438c8`, the empty save paths, and
+deeper sound internals such as `0x1916ce`, `0x191900`/`0x191934`, `0x192dc4`,
+`0x192f7a` and `0x193008`, which need per-call evidence before naming.
+
 ## Inferences
 - The epilogue name slot is a whole-binary convention, not only CODE 4. The
   decode-driven scanner (`tools/name_slots.py`, `reports/name_slots.tsv`) finds
