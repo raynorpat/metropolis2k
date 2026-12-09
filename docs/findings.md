@@ -308,6 +308,46 @@ string. Evidence: `reports/tokens.json`, `work/ghidra/sc2k_68k.bin`.
   functions and are not landmark rows in `reports/functions.tsv`. Evidence:
   `work/decomp/sc2k_68k.bin/00110010.c`, `00120004.c`, `index.tsv`.
 
+- DOS demo archive. `C:\Users\raynorpat\Downloads\SC2KDEMO.zip` is 1,081,596 bytes,
+  SHA-256 `59C80D3950D912806382A90ED212ED079BE137B11DB5FE406441B2F12C184F4A`
+  (`reports/provenance.md`). `7z x` of the five named entries reported
+  `Everything is Ok`; their sizes and hashes are in
+  `reports/dos_extracted_manifest.tsv` and cover only files under `work/dos/`.
+  `SC2000.EXE` 978,528 `C5AC691B…E893FE`, `SC2000.DAT` 1,446,237 `82CCA820…7C3F8A`,
+  `SC2000.CFG` 303 `1AE18BA8…31E17`, `DEMOCITY.SC2` 67,436 `3701AFD5…DA6A2`,
+  `README.TXT` 11,376 `73693C52…DA97D9`. The `VESA/` drivers and installers in
+  the archive were not extracted and were not run.
+- `DEMOCITY.SC2` is the same city file as the Mac archive's `Demo City`: both are
+  SHA-256 `3701AFD5DAFF72C77C772F23C328DF8533B667E1D34A8223790B43A5AD4DA6A2`
+  and 67,436 bytes. Evidence: `reports/dos_extracted_manifest.tsv`,
+  `reports/mac_extracted_manifest.tsv` (`Demo City` row). This is a direct
+  cross-version data-format cross-check for Task 12.
+- Bounded DOSBox launch (2026-12-09). A subagent cannot see the emulator window,
+  so this is not a visual confirmation. `DOSBox 0.74-3` (`scoop\shims\dosbox.exe`
+  → `scoop\apps\dosbox\current\DOSBox.exe`, PE subsystem 2/GUI) was started with
+  `-c "mount c work\dos" -c "c:" -c "SC2000.EXE"` and left running; after 20 s
+  the process was still alive (pid reported by `Start-Process`), its window title
+  read `DOSBox 0.74-3, Cpu speed: max 100% cycles, Frameskip 0, Program: SC2000`,
+  and it was then terminated; no DOSBox process remained. With the default SDL
+  driver, however, DOSBox exited immediately (~1 s) without a window, and an
+  early launch in this session wrote this exact text to its `stdout.txt`:
+  `Exit to error: Can't init SDL DirectInput::CreateDevice: Device not registered`.
+  The 20 s run therefore used `SDL_VIDEODRIVER=windib`; a probe
+  (`mount c .`, `echo HELLO>PROBE.TXT`, `exit`) created `PROBE.TXT`, proving DOS
+  commands executed. No stdout/stderr and no SC2000 error was produced during the
+  20 s run. A human must still run the interactive check once,
+  `dosbox -c "mount c work\dos" -c "c:" -c "SC2000.EXE"`, and confirm the title
+  screen appears. The observation is only that the program stayed resident for
+  20 s; it does not establish that the demo is playable.
+- DOS configuration (`work\dos\SC2000.CFG`): video `VESA Super VGA`
+  (`VIDEONAME=VESA Super VGA`, `VIDEOCARD=ve:31`, lines 4-5), music `NONE`
+  (`MUSICNAME=NONE`, line 8), sound effects `NONE` (`SFXNAME=NONE`, line 16),
+  MIDI bank `GM` (`MUSICFILES=GM`, line 24).
+- `work\dos\README.TXT` documents the VESA drivers shipped in the archive's
+  `SC2000\VESA` subdirectory (lines 66-70), and says the demo covers "importing
+  cities from other versions of SimCity 2000" (lines 26-28). It also states the
+  installer defaults to `VESA SUPER VGA` when it detects VESA (lines 34-40, 60).
+
 ## Inferences
 - The epilogue name slot is probably a whole-binary convention, not only CODE 4.
   Task 16 should scan each code range for an epilogue (`UNLK;RTS` or `RTS`)
