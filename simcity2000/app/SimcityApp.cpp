@@ -35,13 +35,18 @@ BOOL CSimcityApp::InitInstance()
         return FALSE;
     }
 
-    if (HICON icon = static_cast<HICON>(::LoadImage(
-            AfxGetInstanceHandle(), MAKEINTRESOURCE(IDR_MAINFRAME_ICON),
-            IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED)))
-    {
-        pFrame->SetIcon(icon, TRUE);
-        pFrame->SetIcon(icon, FALSE);
-    }
+    HICON large_icon = static_cast<HICON>(::LoadImage(
+        AfxGetInstanceHandle(), MAKEINTRESOURCE(IDR_MAINFRAME_ICON),
+        IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED));
+    HICON small_icon = static_cast<HICON>(::LoadImage(
+        AfxGetInstanceHandle(), MAKEINTRESOURCE(IDR_MAINFRAME_ICON),
+        IMAGE_ICON, 16, 16, LR_SHARED));
+    if (small_icon == nullptr)
+        small_icon = large_icon;
+    if (large_icon != nullptr)
+        pFrame->SetIcon(large_icon, TRUE);
+    if (small_icon != nullptr)
+        pFrame->SetIcon(small_icon, FALSE);
 
     m_pMainWnd = pFrame;
     pFrame->ShowWindow(m_nCmdShow);

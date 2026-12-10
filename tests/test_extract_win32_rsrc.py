@@ -184,7 +184,7 @@ def _resource_section(resources: list[tuple[int | str, int | str, int, bytes]]) 
                 entry = data_offsets[(rtype, name, language)]
                 struct.pack_into("<IIII", section, entry,
                                  0x2000 + blob_offsets[(rtype, name, language)],
-                                 len(payload), 0x409, 0)
+                                 len(payload), 0, 0)  # CodePage deliberately 0
 
     for value, offset in string_offsets.items():
         struct.pack_into("<H", section, offset, len(value))
@@ -266,7 +266,7 @@ def test_parse_legacy_dialog_keeps_hidden_control_and_static_id():
     assert not dialog.extended
     assert dialog.style == 0x80C800C0
     assert dialog.title == "Synthetic Dialog"
-    assert dialog.font == (8, 0, 0, 0, "MS Sans Serif")
+    assert dialog.font == (8, 400, 0, 0, "MS Sans Serif")
     assert [item.item_id for item in dialog.items] == [1, -1]
     assert dialog.items[0].class_value == 0x80
     assert dialog.items[1].style == 0x40000000  # no WS_VISIBLE
@@ -280,17 +280,29 @@ def test_parse_string_table_maps_sixteen_slots():
     assert all(text == "" for _index, text in entries[2:])
 
 
-def test_parse_accelerators_keeps_lowercase_virtual_key():
+def test_parse_accelerators_preserves_f1_virtual_key():
     accelerators = x.parse_accelerators(_accelerators())
     assert [(a.flags, a.key, a.command) for a in accelerators] == [
         (0x0B, 0x70, 0x8001), (0x01, 0x70, 0x0100)]
     rendered = x.render_accelerators(2, accelerators, lambda _m: None)
-    assert "0x70, 32769" in rendered  # numeric, so RC cannot fold p -> P
+    assert "0x70, 32769" in rendered  # numeric, so RC cannot fold the key
+    assert "// VK_F1" in rendered      # 0x70 with VIRTKEY is F1, not 'p'
 
 
 def test_resource_id_uses_bare_identifier_for_string_names():
     assert x.resource_id(3) == "3"
     assert x.resource_id("SYNTH_DLG") == "SYNTH_DLG"
+
+
+def test_language_comes_from_directory_not_data_entry_codepage(tmp_path):
+    exe = tmp_path / "synth.exe"
+    exe.write_bytes(_synthetic_pe())
+    pe = x.PEImage(exe.read_bytes())
+    resources = pe.resources()
+    assert resources
+    assert {resource.language for resource in resources} == {0x409}
+    result = x.extract(exe, tmp_path / "out")
+    assert "LANGUAGE 9, 1" in result.rc_path.read_text(encoding="ascii")
 
 
 # ---------------------------------------------------------------------------
@@ -305,6 +317,9 @@ def test_extract_synthetic_pe_emits_compilable_shapes(tmp_path):
     result = x.extract(exe, out)
     rc = result.rc_path.read_text(encoding="ascii")
 
+    assert "#pragma code_page(1252)" in rc
+    assert "WS_VISIBLE" in rc
+    assert "RT_VERSION" in rc
     assert "1 MENU" in rc
     assert "100 DIALOGEX" in rc
     assert "CONTROL \"OK\", 1, \"BUTTON\", 0x50010000" in rc

@@ -33,39 +33,54 @@ if(SC2K_DEMO_DIR)
     get_filename_component(_sc2k_demo_dir "${_sc2k_demo_dir}" ABSOLUTE)
 endif()
 
-if(_sc2k_demo_dir AND EXISTS "${_sc2k_demo_dir}/simdemo.exe")
-    if(Python3_Interpreter_FOUND)
-        set(_sc2k_generated_dir "${CMAKE_BINARY_DIR}/generated_rsrc")
-        set(_sc2k_generated_rc "${_sc2k_generated_dir}/simcity2000.rc")
-        execute_process(
-            COMMAND "${Python3_EXECUTABLE}" "${SC2K_RSC_EXTRACTOR}"
-                    --exe "${_sc2k_demo_dir}/simdemo.exe"
-                    --out-dir "${_sc2k_generated_dir}"
-            RESULT_VARIABLE _sc2k_extract_result
-            OUTPUT_VARIABLE _sc2k_extract_stdout
-            ERROR_VARIABLE _sc2k_extract_stderr)
-        if(_sc2k_extract_result EQUAL 0 AND EXISTS "${_sc2k_generated_rc}")
-            message(STATUS "Generated Win32 resources from "
-                           "${_sc2k_demo_dir}/simdemo.exe")
-        else()
-            set(_sc2k_generated_rc "")
-            message(WARNING
-                "Failed to extract Win32 resources (exit ${_sc2k_extract_result}): "
-                "${_sc2k_extract_stderr}")
+if(_sc2k_demo_dir)
+    if(NOT EXISTS "${_sc2k_demo_dir}/simdemo.exe")
+        message(FATAL_ERROR
+            "SC2K_DEMO_DIR '${SC2K_DEMO_DIR}' resolves to "
+            "'${_sc2k_demo_dir}', which does not contain simdemo.exe. "
+            "Point SC2K_DEMO_DIR at the extracted Win95 demo directory, or "
+            "leave it unset to build without embedded resources.")
+    endif()
+    if(NOT Python3_Interpreter_FOUND)
+        message(FATAL_ERROR
+            "SC2K_DEMO_DIR is set but Python 3 was not found. Install Python 3 "
+            "or leave SC2K_DEMO_DIR unset to build without embedded resources.")
+    endif()
+
+    # Reconfigure when the extractor or the source executable changes so the
+    # generated .rc and payloads are not stale.
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${SC2K_RSC_EXTRACTOR}" "${_sc2k_demo_dir}/simdemo.exe")
+
+    set(_sc2k_generated_dir "${CMAKE_BINARY_DIR}/generated_rsrc")
+    set(_sc2k_generated_rc "${_sc2k_generated_dir}/simcity2000.rc")
+    execute_process(
+        COMMAND "${Python3_EXECUTABLE}" "${SC2K_RSC_EXTRACTOR}"
+                --exe "${_sc2k_demo_dir}/simdemo.exe"
+                --out-dir "${_sc2k_generated_dir}"
+        RESULT_VARIABLE _sc2k_extract_result
+        OUTPUT_VARIABLE _sc2k_extract_stdout
+        ERROR_VARIABLE _sc2k_extract_stderr)
+    if(_sc2k_extract_result EQUAL 0 AND EXISTS "${_sc2k_generated_rc}")
+        if(_sc2k_extract_stdout)
+            string(STRIP "${_sc2k_extract_stdout}" _sc2k_extract_stdout)
+            message(STATUS "${_sc2k_extract_stdout}")
+        endif()
+        if(_sc2k_extract_stderr)
+            message(STATUS
+                "Resource extractor warnings:\n${_sc2k_extract_stderr}")
         endif()
     else()
-        message(WARNING
-            "Python 3 was not found; simcity2000.exe will build without the "
-            "original Win32 resources. Install Python 3 and reconfigure.")
+        message(FATAL_ERROR
+            "Failed to extract Win32 resources from "
+            "'${_sc2k_demo_dir}/simdemo.exe' "
+            "(exit ${_sc2k_extract_result}):\n${_sc2k_extract_stderr}")
     endif()
-elseif(SC2K_DEMO_DIR)
-    message(WARNING
-        "SC2K_DEMO_DIR does not contain simdemo.exe; simcity2000.exe will "
-        "build without the original Win32 resources.")
 else()
     message(WARNING
         "SC2K_DEMO_DIR is not set; simcity2000.exe will build without the "
-        "original Win32 resources.")
+        "original Win32 resources. Configure with -DSC2K_DEMO_DIR=work/win95 "
+        "to embed them.")
 endif()
 
 if(_sc2k_generated_rc)
