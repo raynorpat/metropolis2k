@@ -8,13 +8,13 @@ import struct
 
 import pefile
 
-from capture_win32_load import STAGES
+from capture_win32_load import STAGES, RNG_POINTS
 from cityfile import parse_city, rle_decode
 from probe_win32_dispatch import HASH
 from probe_win32_misc import fields
 
 
-def verify(exe, city, directory):
+def verify(exe, city, directory, require_rng=False):
     manifest = json.loads((directory / 'runtime-load.json').read_text())
     if hashlib.sha256(exe.read_bytes()).hexdigest() != HASH or manifest['binary_sha256'] != HASH:
         raise ValueError('unexpected executable identity')
@@ -116,10 +116,50 @@ def verify(exe, city, directory):
         expected_labels[start + length] = 0
     if block('wrapper-availability-complete', 'XLAB') != expected_labels:
         raise AssertionError('original label normalization mismatch')
+    rng_states = None
+    if require_rng and 'rng_observations' not in manifest:
+        raise ValueError('RNG initialization observations are required')
+    if 'rng_observations' in manifest:
+        observations = manifest['rng_observations']
+        by_kind = {record['kind']: record for record in observations}
+        if (manifest.get('missing_rng_observations') or len(observations) != len(RNG_POINTS)
+                or set(by_kind) != set(RNG_POINTS.values())):
+            raise ValueError('incomplete RNG initialization observations')
+        for site, kind in RNG_POINTS.items():
+            if by_kind[kind]['site'] != f'{site:08X}':
+                raise ValueError('unexpected RNG observation site')
+        tls = by_kind['crt-tls-first-return']
+        if tls['state'] != 1 or int(tls['tls_address'], 16) != tls['eax']:
+            raise AssertionError('CRT first TLS return did not expose default seed 1')
+        seeded = by_kind['game-feedback-seeded']
+        if (seeded['game'] != by_kind['game-tick-result']['eax'] | 1
+                or seeded['feedback'] != by_kind['feedback-tick-result']['eax'] | 1):
+            raise AssertionError('native seeds differ from captured tick results OR 1')
+        explicit = by_kind['crt-first-explicit-seed']
+        tick_low = by_kind['newspaper-tick-result']['eax'] & 0xffff
+        signed_tick = tick_low if tick_low < 0x8000 else tick_low - 0x10000
+        if (explicit['seed'] != signed_tick & 0xffffffff or explicit['caller_return'] != '004699DE'
+                or explicit['eax'] != tls['eax']):
+            raise AssertionError('CRT startup reseed differs from signed16 newspaper tick input')
+        if any(record['thread'] != tls['thread'] for record in observations):
+            raise AssertionError('RNG initialization used different threads')
+        rng_states = {}
+        for stage, record in records.items():
+            data = block(stage, 'crt-tls')
+            metadata = record['blocks']['crt-tls']
+            if (metadata['address'] != tls['tls_address'] or record['thread'] != tls['thread']
+                    or struct.unpack_from('<I', data)[0] != tls['thread']):
+                raise AssertionError('CRT TLS pointer/thread binding mismatch')
+            globals_data = block(stage, 'globals')
+            rng_states[stage] = {'game': struct.unpack_from('<I', globals_data, 0x6780)[0],
+                                 'feedback_raw32': struct.unpack_from('<I', globals_data, 0x677c)[0],
+                                 'crt': struct.unpack_from('<I', data, 20)[0]}
     result = {'binary_sha256': HASH, 'city_sha256': manifest['city_sha256'],
               'verified_loaded_chunk_bytes': comparisons, 'verified_misc_assignments': assignments,
               'verified_building_counts': 256, 'verified_graph_maxima': 16,
               'verified_label_records': 256,
+              'verified_rng_initialization': rng_states is not None,
+              'captured_rng_states': rng_states,
               'scope': 'original runtime load snapshots; utility outputs and scratch arithmetic not independently verified here'}
     (directory / 'verification.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result))
@@ -130,5 +170,6 @@ if __name__ == '__main__':
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--city', type=Path, required=True)
     parser.add_argument('--capture', type=Path, required=True)
+    parser.add_argument('--require-rng', action='store_true')
     args = parser.parse_args()
-    verify(args.exe, args.city, args.capture)
+    verify(args.exe, args.city, args.capture, args.require_rng)

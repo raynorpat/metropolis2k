@@ -55,6 +55,21 @@ def main(exe: Path) -> None:
             cpu.mem_write(state, struct.pack("<I", seed))
             print(name, hex(seed), [call(address) for _ in range(8)])
 
+    # Newspaper startup passes the signed low16 tick result to CRT srand.
+    # Execute only the original MOV/MOVSX/PUSH block, stopping before srand.
+    for tick in (0, 0x7fff, 0x8000, 0xffff, 0x12345678, 0xffffffff):
+        cpu.reg_write(UC_X86_REG_ESP, stack)
+        cpu.reg_write(UC_X86_REG_EAX, tick)
+        cpu.emu_start(0x4699cb, 0x4699d9, count=10)
+        if cpu.reg_read(UC_X86_REG_EIP) != 0x4699d9:
+            raise RuntimeError('newspaper seed block exceeded instruction bound')
+        pointer = cpu.reg_read(UC_X86_REG_ESP)
+        actual = struct.unpack('<I', cpu.mem_read(pointer, 4))[0]
+        expected = struct.unpack('<h', struct.pack('<H', tick & 0xffff))[0] & 0xffffffff
+        if actual != expected:
+            raise AssertionError('native newspaper signed16 seed conversion mismatch')
+    print('Verified six native newspaper tick-to-signed16 seed boundary inputs')
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

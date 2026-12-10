@@ -49,6 +49,14 @@ STAGES = {
     0x427369: 'wrapper-availability-complete',
     0x426b3c: 'demo-open-loaded',
 }
+RNG_POINTS = {
+    0x47f50d: 'crt-tls-first-return',
+    0x479d0e: 'crt-first-explicit-seed',
+    0x4699cb: 'newspaper-tick-result',
+    0x41ec39: 'feedback-tick-result',
+    0x41ec49: 'game-tick-result',
+    0x41ec51: 'game-feedback-seeded',
+}
 PLANES = {
     'ALTM': (0x4b3a10, 32768), 'XTER': (0x4b2b58, 16384),
     'XBLD': (0x4b50f0, 16384), 'XZON': (0x4b2df0, 16384),
@@ -113,6 +121,7 @@ def capture(exe, out, timeout):
                                 str(exe.parent), C.byref(startup), C.byref(process)))
     threads = {process.tid: process.thread}
     originals, snapshots, events = {}, [], []
+    rng_observations, tls_by_thread = [], {}
     delta = 0
 
     def read(address, size):
@@ -138,6 +147,8 @@ def capture(exe, out, timeout):
         # Native global region includes MISC destinations, row-pointer tables,
         # scratch indices, utility counters, and game/feedback RNG globals.
         blocks = {'globals': (0x4b0000 + delta, 0x8000)}
+        if tid in tls_by_thread:
+            blocks['crt-tls'] = (tls_by_thread[tid], 112)
         for name, (slot, size) in PLANES.items():
             pointer = int.from_bytes(read(slot + delta, 4), 'little')
             if pointer:
@@ -179,7 +190,7 @@ def capture(exe, out, timeout):
                 if read(base, 2) != b'MZ':
                     raise RuntimeError('debug event image base is not an executable')
                 delta = base - 0x400000
-                for preferred in STAGES:
+                for preferred in (*STAGES, *RNG_POINTS):
                     address = preferred + delta
                     originals[address] = read(address, 1)
                     write(address, b'\xcc')
@@ -196,12 +207,30 @@ def capture(exe, out, timeout):
                 code = struct.unpack_from('<I', data)[0]
                 address = struct.unpack_from('<Q', data, 16)[0]
                 if code in (0x80000003, 0x4000001f) and address in originals:
-                    snapshot(address, event.tid)
-                    write(address, originals.pop(address))
                     thread = threads[event.tid]
                     context = C.create_string_buffer(716)
                     struct.pack_into('<I', context, 0, 0x10007)
                     check(kernel.Wow64GetThreadContext(thread, context))
+                    preferred = address - delta
+                    if preferred in STAGES:
+                        snapshot(address, event.tid)
+                    else:
+                        eax = struct.unpack_from('<I', context, 176)[0]
+                        observation = {'kind': RNG_POINTS[preferred], 'site': f'{preferred:08X}',
+                                       'thread': event.tid, 'eax': eax}
+                        if preferred == 0x47f50d:
+                            tls_by_thread[event.tid] = eax
+                            observation['state'] = int.from_bytes(read(eax + 20, 4), 'little')
+                            observation['tls_address'] = f'{eax:08X}'
+                        if preferred == 0x479d0e:
+                            observation['seed'] = struct.unpack_from('<I', context, 172)[0]
+                            esp = struct.unpack_from('<I', context, 196)[0]
+                            observation['caller_return'] = f'{int.from_bytes(read(esp, 4), "little") - delta:08X}'
+                        if preferred == 0x41ec51:
+                            observation['game'] = int.from_bytes(read(0x4b6780 + delta, 4), 'little')
+                            observation['feedback'] = int.from_bytes(read(0x4b677c + delta, 4), 'little')
+                        rng_observations.append(observation)
+                    write(address, originals.pop(address))
                     struct.pack_into('<I', context, 184, address)
                     check(kernel.Wow64SetThreadContext(thread, context))
                 elif code not in (0x80000003, 0x4000001f):
@@ -214,7 +243,7 @@ def capture(exe, out, timeout):
             pending_event = None
             if not originals:
                 break
-        if len(snapshots) != len(STAGES) and failure is None:
+        if (len(snapshots) != len(STAGES) or originals) and failure is None:
             failure = 'bounded observation timeout; missing stages retained'
             (out / 'timeout-globals.bin').write_bytes(read(0x4b0000 + delta, 0x8000))
             for tid, thread in threads.items():
@@ -259,6 +288,8 @@ def capture(exe, out, timeout):
                     'scope': 'actual original process; one-shot load-stage breakpoints; no supplied simulation outputs',
                     'timeout_seconds': timeout, 'failure': failure, 'events': events,
                     'runtime_image_base': f'{0x400000 + delta:08X}',
+                    'rng_observations': rng_observations,
+                    'missing_rng_observations': [RNG_POINTS[site - delta] for site in originals if site - delta in RNG_POINTS],
                     'timeout_contexts': timeout_contexts,
                     'missing_stages': [stage for stage in STAGES.values()
                                        if stage not in {record['stage'] for record in snapshots}],

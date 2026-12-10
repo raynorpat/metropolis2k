@@ -2,8 +2,8 @@
 
 Status: M1-05 in progress. A bounded native integer pass and separate structural
 calendar-boundary captures are reproducible. Nine original runtime load stages
-have now been captured; adverse inputs, CRT TLS state and live dispatch guards
-remain open.
+have now been captured, including native RNG initialization and CRT TLS state;
+adverse inputs and live dispatch guards remain open.
 
 ## Reproduce
 
@@ -151,6 +151,53 @@ the undefined scratch startup dependency before a canonical session is approved.
 Runtime manifests record binary/city identity, rebased instruction sites, stage
 ordering, all captured block addresses/sizes/hashes and nonzero-byte counts,
 exception observations, timeout state and missing stages. Raw blocks
-remain private. Game/feedback RNG globals are present in the global block; CRT
-TLS state and original RNG initialization provenance still need capture/recovery.
+remain private. Game/feedback RNG globals are present in the global block; newer
+captures also retain CRT TLS state and seed provenance as described below.
 The verifier does not yet independently prove scratch arithmetic or utility rules.
+
+## RNG initialization and TLS provenance
+
+The expanded capture adds these one-shot native observations, without substituting
+clock results, random values or TLS pointers:
+
+| Preferred site | Observed native value |
+|---|---|
+| `0047F50D` | EAX at the first CRT TLS accessor return; state at EAX+20 |
+| `0041EC39` | GetTickCount result before feedback seed's low bit is set |
+| `0041EC49` | Separate GetTickCount result before game seed's low bit is set |
+| `0041EC51` | Both game/feedback globals immediately after seeding |
+| `004699CB` | Newspaper initialization's GetTickCount result |
+| `00479D0E` | ECX seed argument and EAX TLS pointer before CRT seed write |
+
+`0041EB8F` seeds game and feedback independently with `GetTickCount() | 1`;
+the two clock calls must not be assumed equal. `0047F4AB` initializes a new
+112-byte CRT per-thread record's state at offset 20 to 1. However, newspaper
+initializer `0046998E` later stores its tick result as signed16 at `004D1FE0`
+and sign-extends that value into CRT seeder `00479D05`. Its call returns at
+`004699DE`. Newspaper generation can then consume CRT randomness before MISC
+loading. The later newspaper formatter `00469EC6` also explicitly reseeds CRT
+around text generation; this remains part of the UI/environment contract.
+
+Private capture `work/m1/runtime-load-rng-2` records all six observations and
+all nine load stages. The verifier's `--require-rng` option requires those records,
+checks native sites, thread ownership, the initial seed 1, both tick-or-1 values,
+and the newspaper signed16 seed and caller. Every stage's captured CRT record
+must bind to the actual EAX pointer and contain the matching native thread ID.
+Missing observations, a wrong TLS address and a modified CRT seed are rejected.
+`probe_win32_random.py` also executes the original newspaper MOV/MOVSX/PUSH block
+for six tick bit patterns, including `0x7FFF`, `0x8000` and `0xFFFF`, stopping
+before the CRT call and checking the sign-extended stack argument.
+
+```powershell
+python tools/verify_win32_load.py --exe work/win95/simdemo.exe --city work/win95/DEMOCITY.SC2 --capture work/m1/runtime-load-rng-2 --require-rng
+```
+
+In that run CRT state is 1 at the allocation stage and 591,967,756 by MISC
+assignment, remaining at that value through the file-open return. Thus seed 1 is
+not the loaded demo's CRT state. The verifier records every observed stream state;
+it does not claim to trace all intervening random calls or later reseeds.
+The native feedback seed initially occupies a full 32-bit global, while its first
+recurrence narrows to 16 bits. Compare the reconstructed 16-bit feedback state
+with the low 16 bits of the captured raw seed; retain raw32 separately as evidence.
+Deterministic session inputs must name the exact snapshot boundary and all three
+stream states, together with the captured scratch pre-state and UI policy.
