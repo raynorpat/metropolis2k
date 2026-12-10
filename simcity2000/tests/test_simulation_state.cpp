@@ -310,6 +310,64 @@ int WeatherDecode()
     return 0;
 }
 
+int GraphHistoryDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    for (const auto& series : state.graphHistory)
+        for (auto sample : series) CHECK(sample == 0);
+    city.xgrp.emplace();
+    for (unsigned i = 0; i < 16 * 52; ++i) {
+        auto value = i % 2 ? 0x7fffffffu - i : 0x80000000u + i;
+        if (i == 16 * 52 - 1) value = 0x7fffffffu;
+        for (int byte = 3; byte >= 0; --byte) {
+            (*city.xgrp)[i * 4 + byte] = static_cast<std::uint8_t>(value);
+            value >>= 8;
+        }
+    }
+    const auto raw = *city.xgrp;
+    const auto misc = city.misc;
+    CHECK(state.Load(city, error));
+    for (unsigned series = 0; series < 16; ++series) {
+        for (unsigned sample = 0; sample < 52; ++sample) {
+            const auto i = series * 52 + sample;
+            const auto expected = i == 16 * 52 - 1 ? INT_MAX
+                : i % 2 ? INT_MAX - static_cast<int>(i) : INT_MIN + static_cast<int>(i);
+            CHECK(state.graphHistory[series][sample] == expected);
+        }
+    }
+    CHECK(*city.xgrp == raw && city.misc == misc);
+    Word(city, 6, 51);
+    city.xgrp->fill(0);
+    CHECK(!state.Load(city, error));
+    CHECK(state.graphHistory[0][0] == INT_MIN);
+    CHECK(state.graphHistory[0][1] == INT_MAX - 1);
+    CHECK(state.graphHistory[15][51] == INT_MAX);
+    Word(city, 6, 0);
+    city.xgrp.reset();
+    CHECK(state.Load(city, error));
+    for (const auto& series : state.graphHistory)
+        for (auto sample : series) CHECK(sample == 0);
+    CHECK(!city.xgrp); // runtime defaults do not invent a source chunk
+    return 0;
+}
+
+std::uint32_t GraphHash(const sc2k::sim::SimulationState& state)
+{
+    std::uint32_t hash = 2166136261u;
+    for (const auto& series : state.graphHistory) {
+        for (auto sample : series) {
+            const auto bits = static_cast<std::uint32_t>(sample);
+            for (unsigned shift = 0; shift < 32; shift += 8)
+                hash = (hash ^ ((bits >> shift) & 0xffu)) * 16777619u;
+        }
+    }
+    return hash;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -334,6 +392,7 @@ int GoldenFiscalState()
     CHECK(state.census.population == 9330);
     CHECK(state.weather.supportA == 133 && state.weather.supportB == 6);
     CHECK(state.weather.supportC == 15 && state.weather.condition == 3);
+    CHECK(GraphHash(state) == 0xe099901du); // all832 native signed history samples
     // Original runtime-load-13 snapshots, all256 native counters in LE byte order.
     CHECK(CountHash(state) == 0x8cb6e5ccu);
     state.RecountBuildingTiles(loaded.city);
@@ -348,7 +407,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

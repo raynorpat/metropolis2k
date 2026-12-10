@@ -77,6 +77,9 @@ public:
     CitySettings settings;
     CensusState census;
     WeatherState weather;
+    // XGRP, signed native samples; absent chunk has explicit allocator zeros.
+    // Retain all52 samples even when a later update shifts a shorter window.
+    std::array<std::array<std::int32_t, 52>, 16> graphHistory{};
     // MISC124..379 until explicit recount; one count per eligible tile, not anchor.
     std::array<std::int16_t, 256> buildingTileCounts{};
     // Native order: steel/mining, textiles, petrochemical, food, construction,

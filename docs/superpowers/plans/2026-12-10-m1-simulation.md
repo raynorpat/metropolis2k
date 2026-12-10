@@ -477,6 +477,9 @@ still open; this does not complete M1-07.
 Saved weather bytes now have one runtime owner and feed the loaded maintenance
 test through the correct support byte. Physical units, transition/index safety
 and the other runtime metadata remain open; no weather progression is claimed.
+XGRP now decodes all16x52 signed samples, with explicit native zero defaults when
+absent and original demo snapshot verification. Table-backed graph maxima and
+the remaining derived initialization stay open.
 
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.

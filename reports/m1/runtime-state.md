@@ -128,6 +128,31 @@ Complete Debug and Release builds and all15 CTests pass for this slice.
 Independent review confirmed the assignments, consumer roles and native snapshot
 bytes without finding an actionable issue.
 
+The graph-history slice decodes XGRP into16 series of52 signed32 samples in
+native series-major order. Explicit big-endian reads share the byte decoder
+with MISC; no C++ layout is mapped onto the file. All832 samples remain present
+even if later history updates move a shorter window.
+
+An absent XGRP produces zero samples because00425A40 explicitly clears its
+0xD00-byte allocation. The existing original load-controls capture was reverified
+against its fixture hash and confirms3328 zero default-history bytes. Candidate
+initialization also clears a previous runtime history on a successful absent-
+chunk reload; it does not create an XGRP chunk in the source CityModel.
+
+The test failed first on missing present-history decoding, then passed. It
+covers every sample, both signed32 limits, series/sample order, unchanged source data,
+failed-load preservation and present-to-absent reload. The supplied demo matches
+all native graph-history bytes through FNV-1a0xE099901D over3328 little-endian
+bytes in runtime-load-13's `graphs-complete` snapshot.
+
+Graph display maxima are not initialized here.00428D50 uses PE minima at004CF180
+and then replaces maxima1..3 with maximum0; those table-backed defaults and
+their derived publication still need their own input/provenance contract.
+No graph advancement or complete M1-07 initialization is claimed by decoding.
+Complete Debug and Release builds and all15 CTests pass. Independent review
+confirmed the3328-byte decode bounds, MISC reader equivalence and both native
+present/absent history references without finding an actionable issue.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer

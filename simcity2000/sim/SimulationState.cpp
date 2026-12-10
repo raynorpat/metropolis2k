@@ -14,12 +14,17 @@ void SimulationState::RecountBuildingTiles(const CityModel& city)
     // At most16384 tiles contribute, so each native signed16 count fits.
 }
 namespace {
-std::uint32_t Word(const CityModel& city, std::size_t index)
+std::uint32_t BigEndianWord(const std::uint8_t* bytes)
 {
     std::uint32_t value = 0;
     for (std::size_t byte = 0; byte < 4; ++byte)
-        value = (value << 8) | city.misc[index * 4 + byte];
+        value = (value << 8) | bytes[byte];
     return value;
+}
+
+std::uint32_t Word(const CityModel& city, std::size_t index)
+{
+    return BigEndianWord(city.misc.data() + index * 4);
 }
 
 std::int32_t SignedWord(std::uint32_t value)
@@ -78,6 +83,16 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
         industry.smoothedDemand = SignedShort(Word(city, 91 + i * 3));
         industry.taxRatePercent = SignedShort(Word(city, 92 + i * 3));
         industry.quantity = Word(city, 93 + i * 3);
+    }
+    // 00425A40 explicitly zeroes absent XGRP; the candidate retains those zeros.
+    if (city.xgrp) {
+        std::size_t offset = 0;
+        for (auto& series : candidate.graphHistory) {
+            for (auto& sample : series) {
+                sample = SignedWord(BigEndianWord(city.xgrp->data() + offset));
+                offset += 4;
+            }
+        }
     }
     candidate.bondCount = count;
     for (std::size_t i = 0; i < candidate.bondInterestRates.size(); ++i) {
