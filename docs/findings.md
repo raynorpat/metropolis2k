@@ -1288,6 +1288,54 @@ clean-room C++ name inferred from behaviour).
   literal string); `CDib::LoadBMP` remains a hypothesis, although the
   `PAL_MSTR.BMP` file layout itself is confirmed.
 
+### Renderer foundations (Task 8, 2026-12-10)
+
+- Implemented the first Task 8 slice: an MFC-free top-down 8-bit GDI DIB and
+  a clipped decoded-sprite blitter. The DIB owns its bitmap/DC, restores the
+  previous selected object before deletion, and preserves its previous surface
+  if recreation fails. Row strides are DWORD-aligned. CPU pixels use the
+  loader's positional opacity mask, so literal index zero remains opaque.
+  Sprite mirroring happens in source coordinates after destination clipping.
+- Win32 API contract: negative `biHeight` selects top-down RGB storage and the
+  8-bit color table contains RGBQUAD entries, per Microsoft's
+  [BITMAPINFOHEADER documentation](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfoheader).
+  The DIB uses `DIB_RGB_COLORS` and flushes GDI after `BitBlt` so the caller
+  can immediately write source pixels again, following the synchronization
+  requirement in [CreateDIBSection](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createdibsection).
+- Binary evidence (Ghidra, not REA): the pre-existing `DecompileAt.java` helper
+  successfully extracted `0x004303B7`, `0x00431120`, and `0x0042EE48` from the
+  existing read-only `SimcityWin32` project. Output is under git-ignored
+  `work/win32_decomp/`; `work/renderer_decompile.log` records the run. The first
+  sandboxed launcher produced no output and was stopped; rerunning with the
+  installed JDK explicitly selected and elevated filesystem access succeeded.
+- Projection (observation): `0x0042FC8C` traverses constant-coordinate-sum
+  diagonals back to front, beginning `(0,0)`, then `(0,1)`, `(1,0)`; large
+  spacing is `(x-y)*16` horizontally and `(x+y)*8` vertically before elevation.
+  `0x00430FC2` follows the same traversal at half spacing, 8 and 4. The tile
+  routines are `0x004303B7` (large) and `0x00431120` (medium). These observations
+  describe the default orientation only; rotated array addressing is not yet
+  attributed.
+- Terrain/elevation (observation): those tile routines use `ALTM & 0x1f` when
+  `XTER < 0x10`, otherwise `(ALTM & 0x3e0) >> 5`; elevation subtracts 12 pixels
+  per level at large zoom and 6 at medium zoom. Terrain sprite IDs are a u16
+  lookup from `0x004CF4B0` plus 1000/500, with top-left y equal to the projected
+  baseline minus the selected sprite height. `0x0042EE48` is a separate path
+  with more overlay/underground state; do not assume it is the normal map
+  renderer simply because it also computes an isometric position.
+- Remaining work: `MapRenderer`, projection tests, and the demo-city offscreen
+  test are not implemented. Before drawing multi-tile buildings, recover the
+  initialization of `0x004B0918` (tested against `XZON & 0xf0` to select a
+  building anchor), the orientation state, and the active render dispatch.
+  The tile routines also draw boundary dirt/water stacks, zone sprites,
+  mirrored transport, and multi-tile terrain underneath buildings; a blanket
+  `sprite = XBLD + zoomBase` per tile would not reproduce their behavior.
+- Verification: `Render` failed against the initial stubs, then all five CTest
+  suites passed in both Debug and Release. The GDI round trip checks actual
+  colors and orientation through a 32-bit destination; the sprite test checks
+  all visible pixels and row padding across clipped/mirrored placements.
+  Independent review found no actionable correctness defects. No new original
+  assets or decompiled C are included in the source changes.
+
 ### Text bank (Task 7, 2026-12-09)
 
 - Index and lookup (observation). `TextBank::GetText` (`0x004248BA`) is the

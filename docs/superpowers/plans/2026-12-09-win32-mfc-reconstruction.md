@@ -215,7 +215,7 @@ Task 1: Provenance, .gitignore & demo extraction
 **Description:** Implement Win32 GDI rendering (no MFC dependency): top-down 8-bit `CreateDIBSection` (`Dib`) initialized with `PAL_MSTR.BMP` via `BITMAPINFO`, `TileBlitter` for clipped 8-bit sprite blitting with transparency, and `MapRenderer` drawing `CityModel` in back-to-front isometric painter's order (`ALTM` elevation, `XTER` terrain slopes/water, `XBLD` buildings) with viewport pan/scroll offset and zoom state matching `simdemo.exe`'s projection math.
 
 **Acceptance criteria:**
-- [ ] `Dib` creates a top-down 8-bit `CreateDIBSection` and blits cleanly to any `HDC` via `BitBlt`.
+- [x] `Dib` creates a top-down 8-bit `CreateDIBSection` and blits cleanly to any `HDC` via `BitBlt`.
 - [ ] `MapRenderer` projects 128×128 tiles in isometric back-to-front order with elevation and supports pan offset and zoom level selection (`LARGE.DAT` / `SMALLMED.DAT`).
 - [ ] Headless render test in `simcity2000_tests` loads `DEMOCITY.SC2`, renders one frame to an offscreen `Dib`, and asserts non-empty, non-uniform pixel output (maps to M0 AC #3, #5).
 
@@ -226,6 +226,24 @@ Task 1: Provenance, .gitignore & demo extraction
 **Dependencies:** Task 5, Task 6  
 **Files likely touched:** `simcity2000/render/Dib.h`, `simcity2000/render/Dib.cpp`, `simcity2000/render/TileBlitter.h`, `simcity2000/render/TileBlitter.cpp`, `simcity2000/render/MapRenderer.h`, `simcity2000/render/MapRenderer.cpp`, `simcity2000/tests/test_map_renderer.cpp`  
 **Estimated scope:** Medium (6–7 files; split `Dib`/`TileBlitter` from `MapRenderer` if projection logic grows complex)
+
+**Task 8 progress (2026-12-10):** The first planned slice is implemented:
+`render/Dib` owns a top-down indexed DIB and memory DC, converts the master
+palette to RGBQUAD order, preserves the previous surface on failed recreation,
+and flushes GDI before returning from `BlitTo`. `render/TileBlitter` clips decoded
+sprites, preserves literal index-zero pixels through the opacity mask, and
+supports horizontal mirroring. The new `Render` CTest suite verifies padded
+strides, recreation, a GDI RGB/orientation round trip, every clipped edge,
+mirroring, extreme coordinates, and malformed sprite buffers. It failed against
+the initial stubs, then passed with all five suites in Debug and Release. An
+independent adversarial review found no actionable defects; GDI allocation
+failure injection and handle-count stress coverage remain unexercised.
+
+**Resume at Task 8's second slice:** implement `MapRenderer` and its projection
+and demo-city offscreen tests, then proceed to Task 9. Do not mark Task 8 complete
+yet. Recovered rendering evidence and remaining attribution questions are in
+`docs/findings.md`, under "Renderer foundations". The original uncommitted
+Ghidra helpers and `reports/decomp_failures.tsv` changes were preserved.
 
 ---
 

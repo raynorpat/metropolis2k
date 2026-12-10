@@ -6,7 +6,8 @@ add_executable(simcity2000_tests
     test_main.cpp
     test_city_file.cpp
     test_sprite_bank.cpp
-    test_text_bank.cpp)
+    test_text_bank.cpp
+    test_render.cpp)
 target_link_libraries(simcity2000_tests PRIVATE sc2k_core)
 
 # Resolve the caller-supplied demo directory once so the golden tests get an
@@ -39,3 +40,4 @@ add_test(NAME CityFile COMMAND simcity2000_tests city)
 add_test(NAME Palette COMMAND simcity2000_tests palette)
 add_test(NAME SpriteBank COMMAND simcity2000_tests sprites)
 add_test(NAME TextBank COMMAND simcity2000_tests text)
+add_test(NAME Render COMMAND simcity2000_tests render)

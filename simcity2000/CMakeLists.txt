@@ -53,7 +53,10 @@ add_library(sc2k_core STATIC
     data/TextBank.cpp
     data/TextBank.h
     sim/CityModel.h
+    render/Dib.cpp
+    render/TileBlitter.cpp
 )
+target_link_libraries(sc2k_core PUBLIC gdi32)
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 set_target_properties(sc2k_core PROPERTIES
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
