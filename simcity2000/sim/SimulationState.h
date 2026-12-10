@@ -53,6 +53,16 @@ struct IndustryRecord
     std::uint32_t quantity = 0; // native sector scan units, not currency or a percentage
 };
 
+struct WeatherState
+{
+    // Native MISC24..27 bytes. Physical units for support values remain under
+    // recovery; names deliberately do not invent temperature/rain/wind units.
+    std::uint8_t supportA = 0; // 004B39E0: event eligibility
+    std::uint8_t supportB = 0; // 004B3A0C: power tile0xC8 and maintenance predicate
+    std::uint8_t supportC = 0; // 004B3FD4: power tile0xCC and water capacity
+    std::uint8_t condition = 0; // 004B400C: weather transition/status index
+};
+
 // M1-07 grows this typed runtime owner incrementally. Load currently initializes
 // fiscal metadata, settings and saved census inputs. It does not claim complete
 // native post-load utilities, derived census, scratch or availability initialization.
@@ -66,6 +76,7 @@ public:
     SimulationClock clock;
     CitySettings settings;
     CensusState census;
+    WeatherState weather;
     // MISC124..379 until explicit recount; one count per eligible tile, not anchor.
     std::array<std::int16_t, 256> buildingTileCounts{};
     // Native order: steel/mining, textiles, petrochemical, food, construction,

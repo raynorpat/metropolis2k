@@ -279,6 +279,37 @@ std::uint32_t CountHash(const sc2k::sim::SimulationState& state)
     return hash;
 }
 
+int WeatherDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    Word(city, 24, 0x12345600u);
+    Word(city, 25, 0xabcd01ffu);
+    Word(city, 26, 0x80000080u);
+    Word(city, 27, 0xffff000bu);
+    const auto snapshot = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(state.weather.supportA == 0 && state.weather.supportB == 255);
+    CHECK(state.weather.supportC == 128 && state.weather.condition == 11);
+    CHECK(city.misc == snapshot);
+    Word(city, 24, 0xff);
+    Word(city, 25, 0);
+    Word(city, 26, 0xff);
+    Word(city, 27, 0xff);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.weather.supportA == 0 && state.weather.supportB == 255);
+    CHECK(state.weather.supportC == 128 && state.weather.condition == 11);
+    Word(city, 6, 0);
+    CHECK(state.Load(city, error));
+    CHECK(state.weather.supportA == 255 && state.weather.supportB == 0);
+    CHECK(state.weather.supportC == 255 && state.weather.condition == 255);
+    // Assignment contract only: transition-index safety belongs to its future pass.
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -301,6 +332,8 @@ int GoldenFiscalState()
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
     CHECK(state.census.population == 9330);
+    CHECK(state.weather.supportA == 133 && state.weather.supportB == 6);
+    CHECK(state.weather.supportC == 15 && state.weather.condition == 3);
     // Original runtime-load-13 snapshots, all256 native counters in LE byte order.
     CHECK(CountHash(state) == 0x8cb6e5ccu);
     state.RecountBuildingTiles(loaded.city);
@@ -315,7 +348,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

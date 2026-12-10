@@ -103,6 +103,31 @@ Independent review confirmed the native count semantics and both snapshot hashes
 Its suggested explicit +32767 case was added and passes focused SimulationState
 tests in both configurations, alongside the -32768 cases.
 
+The weather-input slice adds one runtime owner for native bytes MISC24..27:
+supportA (004B39E0), supportB (004B3A0C), supportC (004B3FD4) and the condition
+index (004B400C).0042812B narrows each saved word to its low8 bits. Physical
+units of the support values remain unresolved; these names do not assert
+temperature, wind speed or rainfall units.
+
+Known consumers distinguish their roles:004623EE reads supportA in event
+eligibility;00458250 reads supportB for power tile0xC8 output and supportC for
+power tile0xCC output;0045539D reads supportC for water capacity; the maintenance account12
+predicate reads supportB. Phase21's00458959 updates the condition through the
+season/state/random table and averages each support byte with a table byte.
+That transition and its domain/index validation remain later recovery work.
+This loader preserves all byte patterns, including condition255, rather than
+inventing a normalization rule. It performs no lookup with that value.
+
+Both the weather decode and loaded maintenance tests failed before assignment
+was added. Tests cover high-word truncation, unsigned endpoints, untouched MISC,
+rollback and replacement, plus native demo bytes133/6/15/3. The loaded account12
+case uses rate50 and supportB25 with CRT draw41: the correct adjusted threshold
+permits decline, while a substituted zero weather input would preserve it.
+No weather progression, new-city default or live utility update is claimed.
+Complete Debug and Release builds and all15 CTests pass for this slice.
+Independent review confirmed the assignments, consumer roles and native snapshot
+bytes without finding an actionable issue.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer

@@ -474,6 +474,9 @@ recount are now implemented; the recount remains separate from Load to preserve
 initial utility ordering. This increment passes15 Debug/Release CTests. See
 `reports/m1/runtime-state.md`. Remaining metadata and units/default contracts are
 still open; this does not complete M1-07.
+Saved weather bytes now have one runtime owner and feed the loaded maintenance
+test through the correct support byte. Physical units, transition/index safety
+and the other runtime metadata remain open; no weather progression is claimed.
 
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.

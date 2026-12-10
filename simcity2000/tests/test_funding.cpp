@@ -36,6 +36,8 @@ int LoadedFunding()
     Word(city, 723, 100); // account9 rate
     for (unsigned account = 10; account < 16; ++account)
         Word(city, 479 + account * 27 + 1, 33);
+    Word(city, 804, 50); // account12 distinguishes weather-adjusted threshold
+    Word(city, 25, 0xabcd0019u); // native low byte25
     Word(city, 1039, 0xabcdffffu); // explicit signed16 narrowing to -1
     sc2k::sim::SimulationState state;
     std::string error;
@@ -52,9 +54,9 @@ int LoadedFunding()
             const auto rule = account == 11 ? sc2k::sim::MaintenanceRule::EvenCoordinates
                 : account == 12 ? sc2k::sim::MaintenanceRule::WeatherSensitive
                 : sc2k::sim::MaintenanceRule::Ordinary;
-            CHECK(sc2k::sim::MaintenanceFunding(state.accounts[account].rate, rule, 0, 0, 0)
+            CHECK(sc2k::sim::MaintenanceFunding(state.accounts[account].rate, rule, 0, 0, state.weather.supportB)
                 == sc2k::sim::MaintenanceDecision::DrawRequired);
-            CHECK(sc2k::sim::MaintenanceFunding(state.accounts[account].rate, rule, 0, 0, 0, 41)
+            CHECK(sc2k::sim::MaintenanceFunding(state.accounts[account].rate, rule, 0, 0, state.weather.supportB, 41)
                 == sc2k::sim::MaintenanceDecision::AllowDecline);
         }
     }
