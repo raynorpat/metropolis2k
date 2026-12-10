@@ -53,6 +53,8 @@ add_library(sc2k_core STATIC
     data/TextBank.cpp
     data/TextBank.h
     sim/CityModel.h
+    sim/SimulationClock.cpp
+    sim/Random.cpp
     render/Dib.cpp
     render/TileBlitter.cpp
     render/MapRenderer.cpp

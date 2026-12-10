@@ -1534,3 +1534,37 @@ clean-room C++ name inferred from behaviour).
   4444/9999. The loader rejects a missing/unreadable either file, an empty
   index, an index size that is not a multiple of 8, an empty data file, a
   record offset at or past data EOF, and offsets that are equal or decreasing.
+# M1 Task 1: clock and independent random state (2026-12-10)
+
+The user approved a core-first implementation after M0 sign-off. The MFC-free
+`SimulationClock` loads big-endian MISC version `0x122`, base year (word 3),
+elapsed steps (word 4), and speed (word 1019). `0042812B` supplies the field
+mapping; read-only Ghidra output and the fixed-length loader loops confirm the
+speed index. The demo contains base year 1950, steps 9610, speed 4: January
+1982, phase 10. `0040EB0F` increments steps before a 25-way simulation dispatch;
+the calendar uses 25 steps/month and 300/year. Date display `004091CB` adds the
+base year to elapsed years.
+
+Main-frame setup `00405FF3` requests a 200 ms timer through `00408074`.
+Capstone at `00407D41` confirms Turtle/Llama/Cheetah divisors 4/2/1 and Swallow
+every heartbeat. Pause raises a coalescing pending flag on the eighth beat but
+the app dispatcher `004763A6` refuses simulation while paused. Ordinary speeds
+clear the flag after a step; Swallow retains it for further idle work. The
+core preserves this distinction without introducing wall-clock catch-up.
+
+There are three independent random states: game LCG (`0046F4DD`, seed
+`0046F4CB`), CRT LCG (`00479D15`, thread state), and feedback generator
+(`0046F51F` and bit helpers, seed `0046F50D`). The feedback polynomial is
+`0x1BF5`; seed zero remains zero. `tools/probe_win32_random.py` executes the
+original x86 arithmetic under Unicorn with an emulated TLS pointer accessor;
+its fixed output vectors are the independent test oracle. The tool requires
+optional pefile/Unicorn packages; normal CMake/CTest does not.
+
+The design and implementation plan are in `docs/superpowers/`. Tests cover
+calendar boundaries, speed rates, paused pending work, coalescing, Swallow,
+bad metadata preserving state, overflow refusal, all three random vectors,
+invalid bounds and state resumption. A reviewer found a missing pause-gating
+assertion; its new seven/eight-beat resume check was verified with a failing
+mutation before restoring the correct code. Final Debug and Release builds
+and all 11 CTests passed. This provides a deterministic foundation, not city
+evolution: application scheduling and simulation passes remain unimplemented.
