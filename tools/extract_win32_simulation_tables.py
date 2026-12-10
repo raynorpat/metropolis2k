@@ -13,6 +13,7 @@ import tempfile
 from extract_win32_rsrc import PEImage
 
 EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
+AVAILABILITY_HASH = '6fffc1a840c587e3e5222307ff97878bcf8de18f0a3ba589bf3f95640c96bb49'
 MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 
 
@@ -37,14 +38,22 @@ def generate(exe: Path, out_dir: Path):
     if len(table) != 64 or hashlib.sha256(table).hexdigest() != MINIMA_HASH:
         raise ValueError('original graph minima length/hash mismatch')
     values = struct.unpack('<16i', table)
+    availability = image.read_rva(0x4d13f0 - image_base, 72)
+    if len(availability) != 72 or hashlib.sha256(availability).hexdigest() != AVAILABILITY_HASH:
+        raise ValueError('original availability masks length/hash mismatch')
+    masks = struct.unpack('<18I', availability)
     header_text = ('// Generated from caller-supplied original data. Do not commit.\n'
                    '#pragma once\n#include <array>\n#include <cstdint>\n'
                    'namespace sc2k::sim::generated {\n'
                    'inline constexpr std::array<std::int32_t, 16> kGraphMinima = {'
-                   + ', '.join(str(value) for value in values) + '};\n}\n')
+                   + ', '.join(str(value) for value in values) + '};\n'
+                   'inline constexpr std::array<std::uint32_t, 18> kAvailabilityMasks = {'
+                   + ', '.join(str(value) for value in masks) + '};\n}\n')
     provenance = {'exe_sha256': EXE_HASH, 'image_base': f'{image_base:08X}',
                   'tables': {'graph_minima': {'va': '004CF180', 'rva': '000CF180',
-                      'count': 16, 'bytes': 64, 'type': 'signed32-le', 'sha256': MINIMA_HASH}}}
+                      'count': 16, 'bytes': 64, 'type': 'signed32-le', 'sha256': MINIMA_HASH},
+                      'availability_masks': {'va': '004D13F0', 'rva': '000D13F0',
+                      'count': 18, 'bytes': 72, 'type': 'unsigned32-le', 'sha256': AVAILABILITY_HASH}}}
     manifest_text = json.dumps(provenance, indent=2) + '\n'
     # Validate both payloads and all identities before touching previous outputs.
     # Publish only complete files; build availability follows successful generation,
@@ -72,4 +81,4 @@ if __name__ == '__main__':
     parser.add_argument('--out-dir', type=Path, required=True)
     args = parser.parse_args()
     generate(args.exe, args.out_dir)
-    print('Generated original graph minima and provenance (no table values committed)')
+    print('Generated original simulation tables and provenance (no table values committed)')

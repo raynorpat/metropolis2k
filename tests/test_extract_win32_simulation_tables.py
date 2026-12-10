@@ -63,3 +63,20 @@ def test_never_overwrites_supplied_image(tmp_path):
     with pytest.raises(ValueError, match='overwrite'):
         x.generate(source, out)
     assert hashlib.sha256(source.read_bytes()).hexdigest() == EXE_HASH
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_availability_masks_and_provenance(tmp_path):
+    out = tmp_path / 'generated_simulation'
+    x.generate(DEMO, out)
+    header = (out / 'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match = re.search(r'kAvailabilityMasks\s*=\s*\{([^}]+)\}', header)
+    assert match is not None
+    values = [int(value.strip()) for value in match.group(1).split(',')]
+    expected = '6fffc1a840c587e3e5222307ff97878bcf8de18f0a3ba589bf3f95640c96bb49'
+    assert len(values) == 18
+    assert hashlib.sha256(struct.pack('<18I', *values)).hexdigest() == expected
+    manifest = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['tables']['availability_masks'] == {
+        'va': '004D13F0', 'rva': '000D13F0', 'count': 18, 'bytes': 72,
+        'type': 'unsigned32-le', 'sha256': expected}

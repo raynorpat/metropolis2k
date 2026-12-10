@@ -200,8 +200,16 @@ snapshot supplies independent demo totals40477/2253/9592/9302 in field order.
 All15 CTests pass in Debug and Release. Independent reviews of both the label
 and statistics-total increments found no actionable defects.
 
+The availability slice now decodes17 signed calendar years, the special-area
+byte and MISC30's sign-extended slot5 mask into one `AvailabilityState` owner.
+Its table-backed refresh reproduces0045A5E2 up to the first UI boundary, preserving
+current slot5 and applying zero-year, policy and special-area rules. The derived
+values remain explicitly unavailable without original table input; missing-table
+initialization preserves existing state. See `reports/m1/availability.md` for the
+native530-case reference, table provenance and input/output boundaries.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
-power/water, availability and scratch values must follow the recovered initializer
+power/water and scratch values must follow the recovered initializer
 order; the fiscal loader does not silently supply them. No claim of complete
 M1-07 acceptance or city evolution follows from this slice.

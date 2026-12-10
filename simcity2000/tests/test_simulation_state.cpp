@@ -496,6 +496,110 @@ int StatisticsDecode()
     return 0;
 }
 
+int AvailabilityDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    for (unsigned index = 0; index < 17; ++index)
+        Word(city, 462 + index, 0xabcd0000u | (index % 2 ? 0x8000u + index : 1950u + index));
+    Word(city, 30, 0x12348005u);
+    Word(city, 915, 0x123403u);
+    const auto input = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(error.empty() && city.misc == input);
+    for (unsigned index = 0; index < 17; ++index)
+        CHECK(state.availability.years[index] == (index % 2 ? -32768 + static_cast<int>(index) : 1950 + index));
+    CHECK(state.availability.specialAreaState == 3);
+    CHECK(state.availability.masks[5] == 0xffff8005u);
+#ifdef SC2K_DEMO_DIR
+    CHECK(state.availability.initialized && sc2k::sim::OriginalAvailabilityMasks());
+#else
+    CHECK(!state.availability.initialized && !sc2k::sim::OriginalAvailabilityMasks());
+#endif
+    sc2k::sim::AvailabilityMasks base;
+    base.fill(0xa5a50000u);
+    CHECK(state.InitializeAvailability(base, error));
+    CHECK(state.availability.initialized && error.empty());
+    CHECK(state.availability.additionalMask == 7 && state.availability.unlockedGroupCount == 0);
+    CHECK(state.availability.masks[5] == 0xffff8005u);
+    CHECK(state.availability.masks[2] == 0xa5a50004u); // special states2/3/4
+    CHECK(state.availability.masks[17] == 0xa5a50000u);
+    const auto previous = state.availability;
+    CHECK(!state.InitializeAvailability(std::nullopt, error) && !error.empty());
+    CHECK(state.availability.masks == previous.masks && state.availability.initialized);
+    CHECK(state.availability.years == previous.years);
+    CHECK(state.availability.additionalMask == previous.additionalMask && state.availability.unlockedGroupCount == previous.unlockedGroupCount);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.availability.masks == previous.masks && state.availability.years == previous.years);
+    Word(city, 6, 0);
+    Word(city, 30, 0xffff7fffu);
+    Word(city, 915, 0x100u);
+    CHECK(state.Load(city, error));
+    CHECK(state.availability.masks[5] == 0x7fffu && state.availability.specialAreaState == 0);
+    const std::uint32_t bits[] = {0, 0x7fff, 0x8000, 0xffff};
+    const int narrowed[] = {0, 32767, -32768, -1};
+    for (unsigned shift = 0; shift < 4; ++shift) {
+        for (unsigned index = 0; index < 17; ++index)
+            Word(city, 462 + index, 0xdead0000u | bits[(index + shift) % 4]);
+        CHECK(state.Load(city, error));
+        for (unsigned index = 0; index < 17; ++index)
+            CHECK(state.availability.years[index] == narrowed[(index + shift) % 4]);
+    }
+    return 0;
+}
+
+int NativeAvailability()
+{
+#ifdef SC2K_DEMO_DIR
+    const auto base = sc2k::sim::OriginalAvailabilityMasks();
+    CHECK(base);
+    std::uint32_t hash = 2166136261u;
+    const auto observe = [&](const sc2k::sim::SimulationState& state) {
+        const auto word = [&](std::uint32_t value, unsigned bytes) {
+            for (unsigned byte = 0; byte < bytes; ++byte) {
+                hash = (hash ^ (value & 0xff)) * 16777619u;
+                value >>= 8;
+            }
+        };
+        for (auto mask : state.availability.masks) word(mask, 4);
+        word(state.availability.additionalMask, 2);
+        word(static_cast<std::uint16_t>(state.availability.unlockedGroupCount), 2);
+    };
+    sc2k::sim::SimulationState state;
+    std::string error;
+    state.availability.years.fill(1950);
+    state.availability.masks.fill(0xa5a5a5a5u);
+    state.availability.masks[5] = 0x12345678u;
+    CHECK(state.InitializeAvailability(base, error));
+    observe(state);
+    for (const auto policy : {0u, 0x20000u}) {
+        for (unsigned special = 0; special < 256; ++special) {
+            state.availability.years.fill(0);
+            state.settings.policies = policy;
+            state.availability.specialAreaState = static_cast<std::uint8_t>(special);
+            state.availability.masks[5] = 0xffff8000u | special;
+            CHECK(state.InitializeAvailability(base, error));
+            CHECK(state.availability.unlockedGroupCount == 4);
+            observe(state);
+        }
+    }
+    state.settings.policies = 0;
+    state.availability.specialAreaState = 0;
+    for (unsigned index = 0; index < 17; ++index) {
+        state.availability.years.fill(-1);
+        state.availability.years[index] = 0;
+        state.availability.masks[5] = 0x80000000u | index;
+        CHECK(state.InitializeAvailability(base, error));
+        observe(state);
+    }
+    CHECK(hash == 0x5835faa8u); // 530 repeated native pre-UI cases, all76 output bytes each.
+#endif
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -520,6 +624,18 @@ int GoldenFiscalState()
     CHECK(state.census.population == 9330);
     CHECK(state.statistics.landValue == 40477 && state.statistics.crime == 2253);
     CHECK(state.statistics.traffic == 9592 && state.statistics.pollution == 9302);
+    std::uint32_t availabilityInputHash = 2166136261u;
+    const auto addAvailabilityInput = [&](std::uint32_t value, unsigned bytes) {
+        for (unsigned byte = 0; byte < bytes; ++byte) {
+            availabilityInputHash = (availabilityInputHash ^ (value & 0xff)) * 16777619u;
+            value >>= 8;
+        }
+    };
+    for (auto year : state.availability.years) addAvailabilityInput(static_cast<std::uint16_t>(year), 2);
+    addAvailabilityInput(state.availability.masks[5], 4);
+    addAvailabilityInput(state.availability.specialAreaState, 1);
+    CHECK(availabilityInputHash == 0x8d440276u); // 39 native loaded input bytes.
+
     CHECK(state.weather.supportA == 133 && state.weather.supportB == 6);
     CHECK(state.weather.supportC == 15 && state.weather.condition == 3);
     CHECK(GraphHash(state) == 0xe099901du); // all832 native signed history samples
@@ -540,7 +656,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

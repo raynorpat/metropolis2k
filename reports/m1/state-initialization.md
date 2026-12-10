@@ -185,3 +185,10 @@ additive initializer. The expanded capture verifies loaded chunks, MISC
 assignments, recount, graph maxima and labels against independent expected data.
 See [oracle.md](oracle.md) for scope and reproduction. Modeling that native
 undefined startup dependency remains M1-09; zero is still not an approved default.
+
+M1-07 availability follow-up resolves the skipped mask slot's provenance:
+MISC30 sign-extends its low16 bits into004D18B4, exactly mask slot5. Native
+0045A5E2 preserves that current runtime value while copying the other17 slots
+from its original table. `availability.md` records the typed inputs, table identity,
+530 repeated native cases and the engine-only initializer boundary. The earlier
+unresolved-slot observation above is historical, not a remaining default to guess.

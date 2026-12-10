@@ -65,6 +65,45 @@ std::int16_t SignedShort(std::uint32_t value)
 }
 } // namespace
 
+bool SimulationState::InitializeAvailability(const std::optional<AvailabilityMasks>& base, std::string& error)
+{
+    if (!base) {
+        error = "Original availability masks are unavailable";
+        return false;
+    }
+    auto candidate = availability;
+    for (std::size_t index = 0; index < candidate.masks.size(); ++index)
+        if (index != 5) candidate.masks[index] = (*base)[index];
+    candidate.additionalMask = 7;
+    candidate.unlockedGroupCount = 0;
+    for (std::size_t index = 0; index < candidate.years.size(); ++index) {
+        if (candidate.years[index] != 0) continue;
+        switch (index) {
+        case 0: candidate.additionalMask |= 0x8; break;
+        case 1:
+            if ((settings.policies & 0x20000) == 0) candidate.additionalMask |= 0x10;
+            break;
+        case 2: candidate.additionalMask |= 0x40; break;
+        case 3: candidate.additionalMask |= 0x20; break;
+        case 4: candidate.additionalMask |= 0x80; break;
+        case 5: candidate.additionalMask |= 0x100; break;
+        case 6: candidate.masks[8] |= 0x2; break;
+        case 7: candidate.masks[6] |= 0xa; break;
+        case 8: candidate.masks[6] |= 0x10; break;
+        case 9: candidate.masks[7] |= 0x1a; break;
+        case 10: candidate.masks[4] |= 0x8; break;
+        case 11: candidate.masks[4] |= 0x10; break;
+        case 12: case 13: case 14: case 15: ++candidate.unlockedGroupCount; break;
+        }
+    }
+    if (candidate.specialAreaState >= 2 && candidate.specialAreaState <= 4)
+        candidate.masks[2] |= 0x4;
+    candidate.initialized = true;
+    availability = candidate;
+    error.clear();
+    return true;
+}
+
 bool SimulationState::Load(const CityModel& city, std::string& error)
 {
     SimulationState candidate;
@@ -80,6 +119,10 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     candidate.statistics.crime = Word(city, 11);
     candidate.statistics.traffic = Word(city, 12);
     candidate.statistics.pollution = Word(city, 13);
+    for (std::size_t index = 0; index < candidate.availability.years.size(); ++index)
+        candidate.availability.years[index] = SignedShort(Word(city, 462 + index));
+    candidate.availability.masks[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(SignedShort(Word(city, 30))));
+    candidate.availability.specialAreaState = static_cast<std::uint8_t>(Word(city, 915));
     candidate.policeStrengthModifier = SignedShort(Word(city, 1039));
     candidate.weather.supportA = static_cast<std::uint8_t>(Word(city, 24));
     candidate.weather.supportB = static_cast<std::uint8_t>(Word(city, 25));
@@ -154,6 +197,9 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
             label[length] = 0;
         }
     }
+    const auto baseMasks = OriginalAvailabilityMasks();
+    if (baseMasks && !candidate.InitializeAvailability(baseMasks, error))
+        return false;
     *this = std::move(candidate);
     error.clear();
     return true;

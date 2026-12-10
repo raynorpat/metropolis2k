@@ -13,4 +13,12 @@ std::optional<GraphSeriesValues> OriginalGraphMinima()
     return std::nullopt;
 #endif
 }
+std::optional<AvailabilityMasks> OriginalAvailabilityMasks()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return generated::kAvailabilityMasks;
+#else
+    return std::nullopt;
+#endif
+}
 } // namespace sc2k::sim

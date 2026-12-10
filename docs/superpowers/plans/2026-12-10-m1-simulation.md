@@ -508,6 +508,16 @@ Producer instruction bytes and original demo scalar values were verified;
 limits, input preservation and transactional reload tests cover their decoder.
 Map recalculation and consumer arithmetic remain in later domain tasks.
 
+**Availability slice implemented:**17 signed calendar years and the special-area
+byte now have a typed owner. MISC30's sign-extended low16 value is native mask
+slot5, resolving its earlier provenance gap. The original base mask table is
+provided through ignored hash-verified build output. Engine initialization skips
+current slot5 and reproduces zero-year/policy/special-area rules, with explicit
+unavailable state when tables are absent.530 original cases, repeated twice,
+match all76 output bytes per case. Signed/narrowing/reload/transaction tests cover
+metadata. See `reports/m1/availability.md`. Category mapping, menu effects and
+scheduled announcements remain assigned to M1-08 and later domain tasks.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

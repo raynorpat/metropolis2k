@@ -55,3 +55,10 @@ pass all15 CTests. A separate configure/build/test matrix passes with assets and
 without assets while retaining the generated header; an unsupported image is
 rejected without changing that header. M1-07 remains open for other runtime state
 and initialization. No graph advancement is implemented by this slice.
+
+The same generator/provider now supplies the availability base masks from
+VA004D13F0/RVA000D13F0:18 unsigned32 little-endian entries,72 bytes, SHA-256
+`6fffc1a840c587e3e5222307ff97878bcf8de18f0a3ba589bf3f95640c96bb49`.
+Both tables are validated before publishing either generated artifact. The new
+table identity/provenance test brings the extractor checks to14 passing tests.
+The availability initializer and slot5 exception are recorded in `availability.md`.

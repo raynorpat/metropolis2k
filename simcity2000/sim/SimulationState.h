@@ -54,6 +54,19 @@ struct IndustryRecord
     std::uint32_t quantity = 0; // native sector scan units, not currency or a percentage
 };
 
+struct AvailabilityState
+{
+    // Signed calendar years;0 means already available. Loaded values are not clamped.
+    std::array<std::int16_t, 17> years{};
+    std::uint8_t specialAreaState = 0;
+    // Slot5 is loaded from MISC30 and survives refreshes. Other masks, additionalMask
+    // and unlockedGroupCount are unavailable until successful table-backed initialization.
+    AvailabilityMasks masks{};
+    std::uint16_t additionalMask = 0; // native004D1D18; category labels deferred to M1-08
+    std::int16_t unlockedGroupCount = 0; // number of zero years in slots12..15
+    bool initialized = false;
+};
+
 struct StatisticsTotals
 {
     // Saved32-bit accumulators of native map scores, not averages or currency.
@@ -76,7 +89,7 @@ struct WeatherState
 
 // M1-07 grows this typed runtime owner incrementally. Load currently initializes
 // fiscal metadata, settings and saved census inputs. It does not claim complete
-// native post-load utilities, derived census, scratch or availability initialization.
+// native post-load utilities, derived census, scratch or UI initialization.
 class SimulationState
 {
 public:
@@ -85,11 +98,14 @@ public:
     void RecountBuildingTiles(const CityModel& city);
     bool InitializeGraphMaxima(const std::optional<GraphSeriesValues>& minima, std::string& error);
 
+    bool InitializeAvailability(const std::optional<AvailabilityMasks>& base, std::string& error);
+
     SimulationClock clock;
     CitySettings settings;
     CensusState census;
     WeatherState weather;
     StatisticsTotals statistics;
+    AvailabilityState availability;
     // XGRP, signed native samples; absent chunk has explicit allocator zeros.
     // Retain all52 samples even when a later update shifts a shorter window.
     std::array<std::array<std::int32_t, 52>, 16> graphHistory{};
