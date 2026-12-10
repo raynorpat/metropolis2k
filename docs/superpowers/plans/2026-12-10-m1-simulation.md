@@ -1,0 +1,1232 @@
+# M1 simulation implementation plan
+
+> For implementers: execute one task at a time using `dev-incremental-implementation`
+> and `dev-test-driven`. Use `superpowers:executing-plans` for inline execution.
+> Research gates must pass before the dependent implementation begins.
+
+**Date:** 2026-12-10
+**Status:** Draft for user review; no remaining simulation passes implemented by this plan.
+**Task count:** 45 total: 2 completed, 43 remaining, including early funding task M1-07A.
+**Goal:** The supplied demo city evolves over simulated months and years with
+credible population, treasury, utility service and statistics, verified headlessly
+and in the existing MFC renderer.
+**Architecture:** An MFC-free document-owned simulation session runs recovered
+passes in original phase order over typed city state. UI and headless drivers
+use the same session; timing, rendering and input do not consume simulation randomness.
+**Stack:** C++17, Win32 x86, static MFC/CRT, MSVC 14.52.37025, CMake, CTest.
+**Drivers:** Binary-as-specification, test-driven implementation, incremental delivery.
+
+## 1. Scope, history and completion standard
+
+This expands the M1 roadmap in the [reconstruction plan](2026-12-09-win32-mfc-reconstruction.md).
+It covers all five requested workstreams and the financial accounting needed
+to make treasury evolution meaningful. The existing [reconstruction design](../specs/2026-12-09-win32-mfc-reconstruction-design.md)
+remains the program-level scope. The [clock design](../specs/2026-12-10-m1-clock-design.md)
+and [live integration design](../specs/2026-12-10-m1-live-clock-design.md) describe
+completed foundations, not a completed simulation.
+
+M0 was accepted by the user on 2026-12-10. Preserve these completed changes:
+
+| M1 ID | Completed work | Evidence |
+|---|---|---|
+| M1-01 | Calendar, five speeds, heartbeat coalescing, three independent random streams | `1c34429`; [Task 1 record](2026-12-10-m1-clock.md) |
+| M1-02 | Document-owned live clock, timer/idle wiring, menu/accelerator routing, shared-view captions and lifecycle checks | `7118794`; [live integration record](2026-12-10-m1-live-clock.md) |
+
+The M1 IDs below are a new milestone-wide index. They do not renumber M0 tasks
+or turn the five roadmap workstreams into five implementation tasks.
+
+### In scope
+
+- Recover and implement the normal city-simulation phase schedule, including
+  periodic work that affects later population, service, demand or finances.
+- Power capacity, connectivity and powered flags; water production, connectivity
+  and service state using recovered fields and rules.
+- Traffic, pollution, land value, crime, police/fire coverage and population density.
+- Funding, taxes, expenses, debt/interest and automatic financial rules needed
+  for the loaded city to continue through annual boundaries.
+- RCI demand, building occupancy, growth, abandonment and rubble transitions.
+- Shared mutable state, deterministic replay, changed-map rendering and useful
+  headless measurements.
+
+### Outside M1
+
+Full tool placement/editing UI, overlays, underground rendering, status/budget
+panels, newspaper, scenario UI and disaster simulation remain M2. Audio remains
+M3. Exact wall-time, animations, demo expiration and broad interaction parity
+remain M4. Save-file writing is not added here. Simulation decisions that must
+be resolved to continue a year are covered below; a complete budget dialog is not.
+
+### Acceptance levels
+
+1. **Recovered contract:** Each pass has an attributed entry point, state reads
+   and writes, cadence, traversal order, integer semantics and RNG consumption.
+2. **Local correctness:** Small independently derived cases match the original
+   routine, including at least one adverse case for every meaningful branch.
+3. **Integrated evolution:** Seeded demo runs remain internally consistent and
+   show attributable utility/statistic/building/financial changes over years.
+4. **Runnable behavior:** Live rendering follows committed city changes while
+   pause, speed, multiple views and document lifecycle continue to work.
+
+"Plausible" does not mean population must increase or treasury must stay positive.
+A decline may be correct. M1 passes only with explained changes, conservation
+checks, explicit reference comparisons and reproducible runs. Different outputs
+must not be excused with a tolerance chosen after seeing the reconstruction.
+
+## 2. What the repository actually has
+
+`simcity2000/data/CityFile.cpp` validates 21 known chunk formats, but currently
+retains only MISC, ALTM, XTER, XBLD, XZON and XBIT in `CityModel`. The remaining
+validated chunks are discarded. MISC remains raw. Live clock state is separate;
+`CSimcityDoc::AdvanceSimulation()` advances its date without mutating the city.
+
+Consequently, an implementation cannot start with a power flood and assume the
+rest of the state exists. It must first establish metadata, underground data,
+statistics layers, building definitions and runtime state ownership.
+
+| State | Present now | M1 action |
+|---|---|---|
+| ALTM/XTER/XBLD/XZON/XBIT | Retained, renderer uses existing model | Preserve encoding; add evidence-backed accessors for simulation |
+| MISC | 4,800 raw bytes | Decode required typed fields with offsets, widths, signedness and units documented |
+| XUND | Validated, discarded | Retain for underground connectivity; establish actual water semantics |
+| XTRF/XPLT/XVAL/XCRM | Each validates to 4,096 bytes | Retain; verify 64×64 indexing and full-map mapping before using it |
+| XPLC/XFIR/XPOP | Each validates to 1,024 bytes | Retain; verify 32×32 indexing, scaling and interpretation |
+| XROG | Validated, discarded | Attribute its simulation consumers before deciding whether to retain/use it |
+| XMIC/XTHG/XGRP and other ancillary chunks | Validated, discarded | Retain those required by recovered passes; justify exclusions explicitly |
+| Building definitions and occupancy | No simulation interface | Recover footprints, anchors, capacities, population/jobs and eligibility data |
+| Random state | Pure core implementation exists | Own one explicit set of streams per session; recover initialization policy and call sites |
+
+Array byte counts alone do not prove coordinate orientation, cell meaning,
+interpolation or whether a layer is an input, cache, history or output.
+
+## 3. Original dispatcher: confirmed addresses, unresolved meanings
+
+The existing read-only decompilation of `0040EB0F` confirms that it increments
+elapsed steps before dispatching `steps % 25`. There are 25 steps per month and
+300 per year. The demo loads at step 9,610, January 1982, phase 10. Preserve
+that nonzero phase; do not restart every loaded city at phase zero.
+
+| Resulting phase | Observed call targets | Attribution status for remaining work |
+|---|---|---|
+| 0 | `004091CB`, `00463C4E`, `00463EEC`; conditional `00467A2B` / `00470B2E` | Date display confirmed; remaining side effects require recovery |
+| 1 | `00458117` | Consumer/state audit required |
+| 2 | `0045AD35` | Consumer/state audit required |
+| 3–6 | `00429D26(0, 0..3)` | Arguments/order confirmed; meaning not assigned here |
+| 7–10 | `00429D26(1, 0..3)` | Same |
+| 11–14 | `00429D26(2, 0..3)` | Same; phase 12 also refreshes derived calendar fields |
+| 15–18 | `00429D26(3, 0..3)` | Same |
+| 19 | `00449DD0` | Consumer/state audit required |
+| 20 | `00454F2E` | Consumer/state audit required |
+| 21 | `00458959`, `00459429`, `0040F3DC` | Ordered calls confirmed; roles require recovery |
+| 22 | Conditional technology/milestone/failure paths including `0040F806`, `0045A5E2`, `0040FE6C` | Separate simulation effects from UI/decision paths |
+| 23 | `00497662`, `0040FE18`, `0040FE2D`, `0040FE42` | Audit boundary/UI work; do not label the entire phase a no-op |
+| 24 | `00407FB7`, `0040FE03`, `0040FE57`, `004623EE` | Audit summaries and publication side effects |
+
+This is a call-site inventory, not proof that every call runs unconditionally
+or that a particular address is "the power pass". M1-03 establishes meanings,
+guards, nested periodic work, shared globals and the complete normal-city path.
+Generic BFS, guessed demand curves and familiar algorithms from other SimCity
+versions are hypotheses until checked against this Windows demo.
+
+## 4. Capability map and state contract
+
+| Module | Responsibility | Implementation dependencies |
+|---|---|---|
+| city-state | Retained layers, typed metadata, definitions and coordinate mappings | File format and binary field evidence |
+| reference-oracle | Original-routine input/output cases, provenance and RNG state | Attribution and safe isolated execution |
+| simulation-session | Own city/state/clock/random; execute original ordered steps | city-state; completed clock core |
+| power | Sources, capacity allocation, connectivity, powered-state publication | Definitions, session, network flags |
+| water | Sources, capacity, pipes/coverage/service publication | Definitions, underground model, session |
+| census-services | Population/jobs census, density, police/fire coverage | Occupancy, definitions, loaded funding |
+| traffic-pollution | Transport demand/routes and pollution sources/spread | Census, network state, definitions |
+| value-crime | Land value and crime calculations | The recovered versions of coverage, density, traffic and pollution inputs |
+| finance-demand | Funding, receipts, costs, settlement and RCI demand | Typed economy state, census, statistics |
+| building-evolution | Candidate evaluation, atomic footprints, abandonment/rubble | Demand, utilities, statistics, definitions |
+| simulation-validation | Replay, phase traces, invariants, visual changes, acceptance | All applicable passes |
+
+This table is a build dependency map. The simulation itself contains feedback:
+growth affects census; census affects traffic and taxes; service/funding changes
+feed the next pass. The original phase schedule determines which version of a
+layer is read. Do not topologically reorder the game to match implementation order.
+
+### Proposed files and ownership
+
+All paths below are relative to the repository root. New filenames are planned
+interfaces, not claims that those files already exist.
+
+| Files | Owner/responsibility |
+|---|---|
+| `simcity2000/sim/CityModel.h` | Persisted tile/layer data retained by loader |
+| `simcity2000/sim/SimulationState.h`, `SimulationState.cpp` | Typed mutable metadata and validated initialization |
+| `simcity2000/sim/BuildingCatalog.h`, `BuildingCatalog.cpp` | Building/zone classifications, footprints and original tables |
+| `simcity2000/sim/MapLayers.h`, `MapLayers.cpp` | Explicit coordinate/resolution mapping, not a general grid framework |
+| `simcity2000/sim/SimulationSession.h`, `SimulationSession.cpp` | One authoritative city, metadata, clock and random owner |
+| `simcity2000/sim/SimulationSchedule.h`, `SimulationSchedule.cpp` | Recovered phase dispatch and periodic guards |
+| `simcity2000/sim/Power.h/.cpp`, `Water.h/.cpp` | Utility mechanics |
+| `simcity2000/sim/Population.h/.cpp`, `Coverage.h/.cpp` | Census/density and service coverage |
+| `simcity2000/sim/Traffic.h/.cpp`, `Pollution.h/.cpp` | Transport and pollution mechanics |
+| `simcity2000/sim/LandValue.h/.cpp`, `Crime.h/.cpp` | Local desirability/statistics mechanics |
+| `simcity2000/sim/Budget.h/.cpp`, `Demand.h/.cpp` | Accounting, funding and RCI rules |
+| `simcity2000/sim/Funding.h/.cpp` | Loaded funding-to-service conversions shared by early consumers and later accounting policy |
+| `simcity2000/sim/Growth.h/.cpp`, `BuildingMutation.h/.cpp` | Candidate selection and shared footprint mutations |
+| `simcity2000/tools/Simulate.cpp` | Non-MFC headless executable using the real session |
+| `simcity2000/tests/test_*.cpp` | Focused subsystem suites and integrated replay tests |
+| `reports/m1/` | Checked-in evidence manifests, field tables and small numerical reference summaries |
+| `work/m1/` | Ignored original memory captures, asset-derived fixtures, run reports and images |
+
+During M1-13, `CSimcityDoc` transfers its `city_` and `clock_` into one session.
+Its existing `City()` / `Clock()` accessors delegate to that owner. Do not keep
+parallel mutable document and session copies. Raw MISC remains the original
+load snapshot; typed runtime metadata is authoritative after initialization.
+This does not imply save serialization.
+
+### Session behavior
+
+- `Load` validates an entire candidate model/state before replacing a running
+  session. Presence of optional chunks is recorded so absent data is distinct
+  from a legitimate zero layer. Initialization must match original load behavior:
+  preserve, clear or recompute each field according to evidence.
+- `Heartbeat`, `SetSpeed` and `TryAdvance` are the common UI/headless controls.
+  A successful advance increments the existing clock once, runs the applicable
+  ordered work for that resulting phase, then publishes a step result.
+- Results distinguish advanced, not due, paused, clock limit, decision required
+  and calculation failure. Results identify calendar changes and committed map
+  changes. A tick counts as completed only after every applicable call for its
+  phase completes and its state is published.
+- Establish a correct staging baseline before optimizing: retain the step-entry
+  semantic state and perform phase mutations in a private candidate. City/state,
+  completed simulation time, counters and RNG changes become committed together.
+  Rendering and reports do not read a partially executed candidate.
+- Keep exactly one authoritative live `SimulationClock` for pacing. Every
+  heartbeat and speed command, including while blocked, goes to that clock once.
+  A candidate never owns a copied clock. At tick start, its existing `TryStep`
+  advances provisional simulation time once; remember a time-only checkpoint.
+  During suspension, only the candidate observes that provisional tick. Public
+  calendar snapshots report the last completed time, while public speed state
+  reflects current live controls. M1-13 adapts the document's read-only Clock
+  access to that distinction rather than exposing a provisional calendar.
+- A required decision retains that candidate and a continuation cursor at the
+  interrupted operation. Resolving it resumes the remaining work in the same
+  tick without another clock increment, repeated debits or duplicate random
+  calls. Repeated attempts without a decision do nothing. Timer/speed inputs
+  received while blocked retain the existing coalescing behavior; they do not
+  create a catch-up queue or restart the phase.
+- Resolving a decision queues its answer once. `TryAdvance` resumes the retained
+  candidate without another `TryStep`; if the current live speed is Pause, it
+  stays suspended until a running speed is selected. Completion updates committed
+  time but never assigns a copied clock, preserving speed, heartbeat phase and
+  one coalesced future step. Subsequent ticks use the live clock normally.
+- A calculation failure discards the candidate, restores the step-entry semantic
+  state including simulation time and RNG, and marks the session terminally
+  failed. Later idle calls cannot retry it. Report the attempted tick, phase,
+  call and reason separately from completed steps; keep rendering the last
+  committed city. Recovery requires an explicit reload. This rollback is
+  reconstruction error handling, not a claimed original game mechanic.
+  Optimize copies only after equivalent behavior is proven.
+- Time rollback uses a session-owned time-only checkpoint/restore operation on
+  the live clock; it cannot reset or copy pacing fields. Incoming control inputs
+  are not rolled back. No arbitrary test-only clock setter is exposed. An
+  authentic recovered game-ending condition is a separate terminal outcome:
+  commit its valid final effects as recovered, then stop; do not treat it as
+  a calculation failure or roll its effects back.
+- Headless unpaced runs select Swallow, supply its initial heartbeat, then call
+  the same `TryAdvance` path for the requested number of steps. No second
+  monthly-update implementation or test-only state setter is introduced.
+- Scratch buffers, counters and RNG state belong to the session or explicitly
+  scoped pass context. Tile scan order and original RNG call counts are part
+  of the contract. UI paints, menu updates and additional map views consume no
+  simulation RNG values.
+- Passes use the recovered signedness, narrowing, saturation and wrap behavior.
+  Wider intermediates may prevent host-language undefined behavior but must
+  reproduce original results. Preserve original in-place versus buffered updates.
+
+### Decisions, disasters and deferred UI
+
+Research must identify auto-budget, loans, debt maturity, bankruptcy, technology
+unlocks and other callbacks reachable from normal city progression. Their state
+effects are M1 work even when their full dialogs are M2. A deferred dialog is
+not permission to skip a financial debit or prerequisite update.
+
+For a required choice, the core returns a typed pending decision and stops
+advancing until it is resolved. The headless runner accepts an explicit recorded
+decision script; the live adapter may use a minimal existing-message-box choice
+where necessary. Automatic behavior follows loaded options and recovered rules.
+No hidden auto-loan, unlimited funds or forced positive growth is allowed.
+
+Primary demo replays keep loaded settings unless a declared script changes them.
+If a long run requires decisions, every choice and its tick are part of the run
+input, and original comparisons use the same choices. Separate synthetic runs
+exercise manual-policy stopping and automatic-policy continuation. Disaster and
+scenario branches may be disabled only in explicitly named baseline scenarios;
+normal-city dependencies cannot be reclassified as M2 to make a test pass. Each
+run manifest identifies the applicable M1 branch policy. Coverage claims concern
+that declared normal-city policy; deferred disasters are not presented as supported.
+
+## 5. Evidence, tests and commands
+
+### Evidence required before a pass implementation
+
+Each research task writes a small contract under `reports/m1/` containing:
+
+1. Binary hash, function/call-site addresses and attribution confidence.
+2. Every consumed/published field: offset, width, signedness, units, coordinates,
+   lifetime, initial value provenance and whether the field is a cache.
+3. Phase/cadence/guards, scan order, neighbor order, table constants, capacity
+   allocation order, boundary behavior and numeric conversion rules.
+4. Random streams read, seed/state before and after, call order and output masks.
+5. Independent small reference cases and how to reproduce them, including
+   adverse inputs and original pass input/output summaries.
+6. UI/event/decision effects, required state dependencies and any excluded path.
+
+Prefer isolated emulation of the original arithmetic/pass with captured inputs.
+Use bounded original-runtime observation where emulation cannot represent the
+required environment. Record adapter/stub effects explicitly. A stub that supplies
+the behavior being tested is not an oracle. Existing `tools/probe_win32_random.py`
+is a pattern for bounded original execution and binary identity checks, not a
+ready-made whole-city simulator.
+
+Do not invent output constants in this plan. The research tasks are executable
+work with named outputs; a dependent task starts only when its constants and
+fixtures are recorded. If recovery changes scope or dependencies, amend the
+affected tasks before writing implementation. This avoids a detailed-looking
+plan filled with unsupported formulas.
+If domain research uncovers additional required fields, add a separate typed
+state/loader extension subtask before that pass, with its own input reference
+and initialization tests. Do not hide new state initialization inside an
+algorithm or quietly treat a discarded field as zero.
+
+Before the complete engine exists, original comparisons use an equivalent-input
+boundary immediately before the compared pass: the same captured city,
+metadata, relevant prior layers and random state. Equal seeds and an equal city
+file do not make partially implemented and original month-long runs equivalent.
+Early demo-cycle checks therefore compare aligned pass invocations or a proven
+input-stability scenario; standalone partial-engine month runs establish
+invariants only. Full trajectory comparisons begin after the applicable passes
+and decision inputs are implemented.
+
+### Test ownership
+
+- Existing core tests own calendar, RNG arithmetic and file-format behavior.
+- New pass tests own original input/output cases at the cheapest headless boundary.
+  Use asymmetric maps, boundary tiles and multi-tile buildings to expose indexing.
+- Integration tests own schedule order, initialization, prior-phase data visibility,
+  RNG consumption, feedback and session isolation.
+- Existing MFC startup checks own timer/menu/document lifecycle; extend them
+  only for new session ownership and map publication risks.
+- Multi-year tests own determinism and city evolution, not every individual
+  pass formula. Avoid duplicating a reference case at every layer.
+
+Synthetic fixture generators may be committed. Original city files, tables,
+graphics, raw memory snapshots and asset-derived full-state fixtures stay ignored.
+Commit provenance manifests and limited numerical expectations; do not publish
+copied game resources to make tests self-contained.
+
+### Commands
+
+Existing verification, executable from the repository root:
+
+```powershell
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+git diff --check
+```
+
+The existing configured build uses `simcity2000/` as its source directory.
+For a new checkout, use the repository's Visual Studio Win32 configure command
+with `-DSC2K_DEMO_DIR=work/win95`; do not configure against the repository root.
+
+M1-12 introduces this **proposed** CLI, unavailable at the time of this plan:
+
+```powershell
+build/bin/Debug/sc2k_simulate.exe --city work/win95/DEMOCITY.SC2 --ticks 3000 --seed-game 1 --seed-crt 1 --seed-feedback 1 --report work/m1/demo-10y.json
+```
+
+It runs 3,000 simulation steps, which is ten years, not 3,000 months. Reports
+include completed steps and stop reason so a paused/decision-blocked early exit
+cannot be mistaken for success. M1-12 also defines a recorded decision-script
+argument and a comparison option for two canonical reports.
+
+For tasks below, add the named CTest suite and test source when first introduced.
+Use `ctest --test-dir build -C Debug -R '^SuiteName$' --output-on-failure`,
+then the complete Debug and Release suites at the relevant checkpoint.
+`simcity2000/CMakeLists.txt` and `simcity2000/tests/CMakeLists.txt` are build-registration
+files in addition to the substantive files listed per task.
+
+## 6. Ordered tasks
+
+Each unchecked implementation task uses RED → GREEN → REFACTOR: add the named
+failing case first, confirm the intended failure, implement the recorded rule,
+verify the focused suite, then commit the coherent change. Research tasks verify
+their evidence against the original instead of manufacturing a failing unit test.
+All unchecked tasks have **Doubt: yes**; review the part that their tests cannot
+prove, especially attribution, state lifetime and ordering. Most tasks affect
+two to five substantive files; split a task further if evidence makes it larger.
+M1-07A is an explicit early funding prerequisite added during plan review; other
+numbered IDs are retained for stable references.
+
+### M1-01 and M1-02: completed foundations
+
+- [x] M1-01: clock and explicit random core; retain its existing tests.
+- [x] M1-02: live MFC clock integration; retain all 13 current CTests.
+
+### Phase A: recover the state and execution contract
+
+#### M1-03: Recover the full normal-city dispatch contract
+
+**Depends on:** M1-01/02. **Scope:** research, small.
+
+- [ ] Statically recover the dispatcher, direct scheduled entries and nested
+  cadence/decision guards. Classify entries by state-changing subsystem or
+  UI-only responsibility; leave internal algorithms to their named later
+  recovery tasks rather than recovering the whole simulation here.
+- [ ] Write `reports/m1/schedule.md`: structural phase table, guards, direct
+  state accesses and an indexed worklist assigning unresolved internal routines
+  to later domain tasks, including entries in phases 0 and 22–24.
+- [ ] Verify static control flow for a 25-phase cycle starting at loaded phase
+  10 and month/year guards. List runtime checks for M1-05. Update the attribution
+  ledger only for roles already proven.
+
+**Accept:** Every scheduled entry has an address, guard and assigned owner task;
+no unresolved entry is silently excluded. This bounded structural survey does
+not require every subsystem formula. It is the first remaining task.
+
+#### M1-04: Recover persistent fields and load-time initialization
+
+**Depends on:** M1-03. **Scope:** research, medium.
+
+- [ ] Audit `0042812B`, load/reset routines and pass consumers for MISC and
+  ancillary fields: money, debt, tax/funding, demand, population/jobs, occupancy,
+  utilities, counters, settings and histories used by the normal schedule.
+- [ ] Write `reports/m1/state-fields.tsv` and `state-initialization.md`, including
+  byte order, width, signedness, units, valid range, ownership and reset policy.
+- [ ] Verify against decoded demo bytes and static loader/reset writes; list
+  runtime post-load checks for M1-05. Classify
+  every required value as loaded, derived, table-backed, transient or external;
+  distinguish absent chunks from present zero data.
+
+**Accept:** Each scheduled entry has an initialization-dependency inventory,
+with unresolved domain details assigned to its later research task. No guessed
+zero becomes an approved initial value. Runtime confirmation follows in M1-05.
+
+#### M1-05: Establish reproducible original-pass reference captures
+
+**Depends on:** M1-03/04. **Scope:** tooling/research, medium.
+
+- [ ] Add `tools/probe_win32_simulation.py` with explicit original-EXE identity,
+  bounded execution, input manifest and output paths under `work/m1/`.
+- [ ] Prove the capture path on one integer pass and a phase-boundary case;
+  identify every environment adapter and show it does not supply asserted outputs.
+- [ ] Capture and validate post-load state and the ordinary/month/year dispatch
+  paths enumerated by M1-03/04. Keep unexecuted guards marked as static evidence.
+- [ ] Write `reports/m1/oracle.md` and reference-manifest format with binary hash,
+  entry point, input hashes, seeds, output summaries and reproduction commands.
+
+**Verify:** Repeat identical inputs twice for identical captured outputs and RNG
+states; reject an unexpected binary or missing input. If a pass cannot run in
+isolation, record a concrete bounded runtime-capture procedure for that pass.
+
+**Accept:** Post-load state and structural dispatch evidence can be reproduced;
+each reference has a bounded capture method, independent expected output and
+an explicit record of unexecuted paths or environment substitutions.
+
+### Phase B: retain and type the city state
+
+#### M1-06: Retain the required simulation chunks
+
+**Depends on:** M1-04/05. **Scope:** medium.
+
+**Files:** `simcity2000/sim/CityModel.h`, `simcity2000/data/CityFile.cpp`,
+`simcity2000/tests/test_city_file.cpp`.
+
+- [ ] Add failing `CityFile` cases proving XUND and required statistics/ancillary
+  chunks survive decoding, using distinct nonzero bytes and missing-chunk cases.
+- [ ] Add fixed-size storage and presence information for the fields identified
+  by M1-04. Preserve current validation and explicit initialization behavior.
+- [ ] Verify golden demo layer contents and transactional failure on malformed
+  input. Original chunks excluded from storage have a documented reason.
+
+**Accept:** Validated data needed by simulation is retained without changing
+terrain interpretation or making every optional historical city invalid.
+
+#### M1-07: Decode typed runtime metadata
+
+**Depends on:** M1-04/06. **Scope:** medium.
+
+**Files:** `simcity2000/sim/SimulationState.h/.cpp`, `simcity2000/tests/test_simulation_state.cpp`.
+
+- [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
+  limits, loaded settings, absent-derived initialization and rejected values.
+- [ ] Implement validated initialization from retained data; preserve raw MISC
+  as the input snapshot and assign one authoritative runtime owner per field.
+- [ ] Verify original post-load scalar summaries for the demo and prove a failed
+  initialization does not replace an existing state.
+
+**Accept:** Treasury can represent debt/negative values correctly; counts,
+funding and demand have recovered units, and no padding-dependent serialization
+or reinterpret-cast field layout is used.
+
+#### M1-07A: Recover and implement effective funding inputs
+
+**Depends on:** M1-04/05/07. **Scope:** medium; precedes utility/service consumers.
+
+**Files:** `simcity2000/sim/Funding.h/.cpp`, `simcity2000/tests/test_funding.cpp`,
+`reports/m1/funding.md`.
+
+- [ ] Recover the conversions from loaded funding/settings to effective service
+  inputs used by utilities, police/fire or other consumers. Distinguish selected
+  allocation, effective strength and accrued expense; record original read cadence.
+- [ ] Capture original conversion cases, then add failing `Funding` cases for
+  loaded/default settings, zero/full/intermediate funding and original limits.
+  Implement those conversions without performing budget settlement.
+- [ ] Verify reference strengths/inputs and prove repeated evaluation has no
+  treasury/debt side effect. Consumers use this contract before M1-30/31 adds
+  periodic accounting and policy feedback.
+
+**Accept:** Early power/coverage implementations have verified effective funding
+inputs. They do not depend on later accounting that itself consumes statistics.
+
+#### M1-08: Recover building definitions and footprint identity
+
+**Depends on:** M1-04/05. **Scope:** medium; split table families if recovery is large.
+
+**Files:** `simcity2000/sim/BuildingCatalog.h/.cpp`, `simcity2000/tests/test_building_catalog.cpp`,
+`reports/m1/buildings.md`.
+
+- [ ] Recover classifications and table sources required for plants, pumps,
+  stations, transport, zones and occupied buildings; identify anchors, rotations,
+  per-building versus per-tile values and reserved IDs.
+- [ ] Add `BuildingCatalog` cases for multi-tile footprints, edge placement,
+  orientation, capacity/population/job lookup and unsupported identifiers.
+- [ ] Implement evidence-backed lookups. Load original data from supplied assets
+  where appropriate; do not check in an extracted resource table.
+
+**Accept:** Utilities and census can identify a building exactly once. Unrelated
+terrain, zone and building bits are preserved by classification accessors.
+
+#### M1-09: Define statistics-layer mapping and scratch lifetime
+
+**Depends on:** M1-03/04/06. **Scope:** medium.
+
+**Files:** `simcity2000/sim/MapLayers.h/.cpp`, `simcity2000/tests/test_map_layers.cpp`,
+`reports/m1/layers.md`.
+
+- [ ] Recover 128-, 64- and 32-cell mapping, orientation, rounding, edge rules
+  and the source/destination/scratch relationship for each layer.
+- [ ] Add `MapLayers` cases using asymmetric impulses at corners, boundaries
+  and neighboring coarse cells, plus buffered-versus-in-place reference cases.
+- [ ] Implement explicit conversions and fixed-size scratch ownership without
+  introducing a configurable general-purpose grid framework.
+
+**Accept:** Passes cannot accidentally sample a transposed map or overwrite
+inputs that the original reads from the previous phase.
+
+### Phase C: one shared engine for live and headless use
+
+#### M1-10: Introduce the authoritative simulation session
+
+**Depends on:** M1-01, M1-07/08/09. **Scope:** medium.
+
+**Files:** `simcity2000/sim/SimulationSession.h/.cpp`, `SimulationClock.h/.cpp`,
+`simcity2000/tests/test_simulation_session.cpp`.
+
+- [ ] Add `SimulationSession` tests for transactional load, independent cities,
+  explicit seeds, pause/limit outcomes, retained loaded phase and staged publication.
+- [ ] Own city, metadata, clock, scratch and all random streams in the session;
+  define read-only access and the explicit step/decision/error result contract.
+- [ ] Verify two sessions cannot affect one another through globals, counters,
+  scratch buffers or the host CRT's random state. A blocked candidate and a
+  committed render snapshot have explicit lifetimes within the same owner.
+  Time-only rollback does not overwrite newer live speed/heartbeat state.
+
+**Accept:** There is one owner for every mutable simulation field and one route
+for advancing a simulation step. No session claims to run unimplemented passes.
+
+#### M1-11: Implement the recovered phase scheduler
+
+**Depends on:** M1-03/05/10. **Scope:** medium.
+
+**Files:** `simcity2000/sim/SimulationSchedule.h/.cpp`, `SimulationSession.cpp`,
+`simcity2000/tests/test_simulation_schedule.cpp`.
+
+- [ ] Add `SimulationSchedule` trace cases for loaded phase 10, month/year
+  boundaries and conditional cadences. Include a decision after an earlier
+  mutation/RNG call, repeated unresolved attempts, one-time continuation, and
+  failure after an earlier mutation followed by attempted idle retry.
+- [ ] In the blocked-decision case, deliver multiple heartbeats and a speed
+  change, resolve the choice while paused, then resume. Prove current speed,
+  coalesced future work and one-time tick completion survive candidate publication.
+- [ ] Route actual implemented passes in the recovered order after one clock
+  increment. Keep `reports/m1/schedule.md` coverage explicit as passes are added;
+  no no-op stub is counted as a completed simulation pass.
+- [ ] Compare order, guards and random-state transitions with the reference trace.
+  Keep a bounded diagnostic trace available to the genuine headless runner.
+
+**Accept:** No scheduler branch increments the calendar twice, reorders pass
+effects for convenience or loses an error under an idle/no-change result.
+Decision resumption does not repeat prior effects; failure publishes no partial
+state, restores time/RNG and remains terminal until reload.
+
+#### M1-12: Add the headless simulation runner and canonical reports
+
+**Depends on:** M1-10/11. **Scope:** medium.
+
+**Files:** `simcity2000/tools/Simulate.cpp`, `simcity2000/tests/test_simulation_runner.cpp`,
+`simcity2000/CMakeLists.txt`.
+
+- [ ] Add `SimulationRunner` cases for an exact requested step count, invalid
+  input/seed, output failure, recorded decisions and early stop detection.
+- [ ] Implement the CLI in section 5, an explicit decision-script option and
+  report comparison. Drive Swallow through the shared `TryAdvance` path.
+- [ ] Emit input/config hashes, build/contract version, seeds/final RNG state,
+  completed ticks, dates, phase, stop reason, scalar/layer summaries and a
+  canonical semantic-state digest. Report an in-progress decision/attempted failed
+  tick separately; neither counts as completed. Never hash raw C++ object memory.
+
+**Accept:** Two fresh identical runs compare identically. Timing, pointers,
+padding, UI state and elapsed wall time are excluded from the semantic digest;
+those measurements may be reported separately. Early stop exits distinctly.
+
+#### M1-13: Move the MFC document onto the shared session
+
+**Depends on:** M1-02/10/11. **Scope:** medium; one ownership migration.
+
+**Files:** `simcity2000/app/SimcityDoc.h/.cpp`, `SimcityApp.cpp`, `ClockSmoke.cpp`.
+
+- [ ] Extend the launch check to require document/session agreement across
+  close/reload, independent documents, shared views and blocked/error outcomes.
+- [ ] Delegate existing City/Clock, heartbeat, speed and step handling to the
+  session. Remove duplicate mutable city/clock ownership from the document.
+- [ ] Preserve current menu, timer, modal, pause, saturation and title behavior.
+  Keep completed-calendar publication distinct from live pacing state; surface
+  terminal errors once without an idle retry/report loop. Keep the calendar
+  runnable as real passes are connected in subsequent tasks.
+
+**Accept:** All existing MFC lifecycle checks pass; UI/headless advancement use
+the same engine. No partial-pass checkpoint is described as completed M1.
+
+### Phase D: utility networks
+
+#### M1-14: Recover power sources, connectivity and allocation rules
+
+**Depends on:** M1-05/08/11. **Scope:** research, medium.
+
+**Files:** `reports/m1/power.md`, reference manifests, `reports/win32_functions.tsv`.
+
+- [ ] Attribute plant capacities/availability, transmission and building
+  connectivity, powered-bit masks, demand units and publication cadence.
+- [ ] Establish original neighbor/traversal order, capacity exhaustion priority,
+  diagonal/crossing behavior and multi-tile source accounting. Confirm BFS/flood
+  rather than assuming it from the roadmap wording.
+- [ ] Capture sufficient, insufficient, disconnected, map-edge and two-source
+  original reference cases, including unrelated XBIT bits and RNG use.
+
+**Accept:** The power contract predicts which loads receive service under a
+shortfall, not just the size of the connected component.
+
+#### M1-15: Implement power-source accounting
+
+**Depends on:** M1-07/07A/08/14. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Power.h/.cpp`, `simcity2000/tests/test_power.cpp`.
+
+- [ ] Add failing `Power` cases for original capacity/demand units, unavailable
+  plants, year/settings-dependent values and a multi-tile plant counted once.
+- [ ] Implement source inventory and capacity accounting with recovered limits
+  and integer behavior, reading loaded funding/settings rather than constants.
+- [ ] Verify original scalar outputs and explicit zero-source behavior.
+
+**Accept:** Capacity and load totals reconcile with the building inventory.
+
+#### M1-16: Implement power propagation and capacity allocation
+
+**Depends on:** M1-09/15. **Scope:** medium.
+
+**Files:** `Power.h/.cpp`, `simcity2000/tests/test_power.cpp`.
+
+- [ ] Add failing `Power` reference cases for disconnected components, exhausted
+  capacity, neighbor order, loops/crossings and edge coordinates.
+- [ ] Implement the recovered traversal using bounded storage; retain original
+  visit/allocation order and source-sharing rules.
+- [ ] Compare served loads and remaining capacity against original outputs.
+
+**Accept:** No wraparound neighbor or repeated-visit inflation occurs; a shortfall
+serves the original priority set rather than an arbitrary set of equal size.
+
+#### M1-17: Publish powered flags through the real session
+
+**Depends on:** M1-11/16. **Scope:** medium.
+
+**Files:** `Power.cpp`, `SimulationSchedule.cpp`, `simcity2000/tests/test_simulation_session.cpp`.
+
+- [ ] Add `SimulationSession` cases where a previously supplied component loses
+  capacity/connectivity, proving stale power flags clear at the correct phase.
+- [ ] Commit recovered XBIT masks and utility totals while preserving unrelated
+  bits; wire the pass at its attributed cadence.
+- [ ] Run a seeded partial-engine demo month for invariants. Compare power
+  invocations at captured equivalent-input boundaries with the original,
+  including idempotent recomputation when inputs are unchanged.
+
+**Accept:** Power is a live session result, not an isolated flood helper.
+
+#### M1-18: Recover the water model
+
+**Depends on:** M1-05/06/08/11. **Scope:** research, medium.
+
+**Files:** `reports/m1/water.md`, reference manifests, attribution ledger.
+
+- [ ] Establish XUND pipe semantics, pump/source definitions, availability,
+  elevation/fresh/salt-water rules, supply/demand units and power dependencies.
+- [ ] Locate actual service/storage fields; do not assume water is represented
+  by the same XBIT mask or the same algorithm as power.
+- [ ] Capture dry source, unpowered pump, disconnected pipe, loop, boundary and
+  capacity-shortfall cases, plus clearing and initial-load behavior.
+
+**Accept:** Every water output and dependency has a field/cadence reference.
+
+#### M1-19: Implement water-source and demand accounting
+
+**Depends on:** M1-07/07A/08/17/18. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Water.h/.cpp`, `simcity2000/tests/test_water.cpp`.
+
+- [ ] Add failing `Water` cases for each recovered source/availability branch,
+  multi-tile counting, power loss and capacity/consumption units.
+- [ ] Implement supply/demand calculations from typed state and catalog data.
+- [ ] Verify exact original outputs, including dry/no-source conditions and
+  any recovered seasonal or elevation constraints.
+
+**Accept:** Water availability follows original conditions without a guessed radius.
+
+#### M1-20: Propagate and publish water service
+
+**Depends on:** M1-09/11/19. **Scope:** medium.
+
+**Files:** `Water.cpp`, `SimulationSchedule.cpp`, `simcity2000/tests/test_water.cpp`,
+`simcity2000/tests/test_simulation_session.cpp`.
+
+- [ ] Add failing connected/disconnected, shortfall and stale-service reference
+  cases; retain asymmetric coarse/fine mapping examples.
+- [ ] Implement the attributed traversal/coverage and commit its service fields
+  at the correct phase with recovered buffering and bit preservation.
+- [ ] Verify equivalent-input captured utility invocations and a scripted
+  power-loss-to-water-loss sequence with original phase lag. Do not compare
+  unmatched full-month states while other original passes are absent.
+
+**Accept:** Utility totals, fields and service-loss behavior reconcile together.
+
+### Phase E: city statistics and their inputs
+
+#### M1-21: Recover census, density and service-coverage rules
+
+**Depends on:** M1-05/07/07A/08/09/11. **Scope:** research, medium.
+
+**Files:** `reports/m1/census-services.md`, reference manifests, attribution ledger.
+
+- [ ] Identify occupancy/population/jobs inputs and whether counts come from
+  anchors, per-tile state, micro-simulation data or loaded aggregates.
+- [ ] Recover density resolution/normalization and police/fire station effects,
+  funding influence, radius/spread, overlap, smoothing and update cadence.
+- [ ] Capture small station/density impulses, overlapping footprints and a
+  map-edge case, including previous-layer versus fresh-layer reads.
+
+**Accept:** Neither population nor station counts can be multiplied by footprint
+area accidentally; coverage strengths and units have original references.
+
+#### M1-22: Implement police and fire coverage
+
+**Depends on:** M1-09/21. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Coverage.h/.cpp`, `SimulationSchedule.cpp`,
+`simcity2000/tests/test_coverage.cpp`.
+
+- [ ] Add failing `Coverage` cases for original single/overlapping station fields,
+  funding extremes, boundary clipping and clearing removed service.
+- [ ] Compute and publish XPLC/XFIR using recovered normalization and buffers.
+- [ ] Verify full layer outputs and schedule cadence against original cases.
+
+**Accept:** Zero funding and overlap follow evidence; there is no invented
+Euclidean radius or uncontrolled accumulation between refreshes.
+
+#### M1-23: Implement census and population density
+
+**Depends on:** M1-07/08/09/21. **Scope:** medium; split census/density if distinct large passes.
+
+**Files:** `simcity2000/sim/Population.h/.cpp`, `SimulationSchedule.cpp`,
+`simcity2000/tests/test_population.cpp`.
+
+- [ ] Add failing `Population` cases for occupied/empty/multi-tile buildings,
+  population/jobs totals, original density impulses and saturation/rounding.
+- [ ] Implement the recovered census and XPOP publication, respecting loaded
+  occupancy and the original phase versions of building state.
+- [ ] Compare both scalar totals and density maps, then repeat on unchanged input.
+
+**Accept:** Counts reconcile without double-counting and provide authoritative
+inputs for traffic, tax and demand; initial cached values are not used forever.
+
+#### M1-24: Recover traffic and pollution mechanics
+
+**Depends on:** M1-05/08/09/11/23. **Scope:** research, medium.
+
+**Files:** `reports/m1/traffic-pollution.md`, reference manifests, attribution ledger.
+
+- [ ] Recover trip sources/destinations, transport eligibility, search bounds,
+  route randomness, congestion decay and unreachable-destination behavior.
+- [ ] Recover pollution sources, utility/traffic contributions, spread/decay,
+  terrain effects, clamps and cadence; record reads from current/prior layers.
+- [ ] Capture a connected trip, blocked trip, route fork, boundary source and
+  separated pollution impulses with exact random-state transitions.
+
+**Accept:** Generic shortest-path routing and arbitrary blur kernels are not
+substituted for the recovered model.
+
+#### M1-25: Implement traffic production, routing and decay
+
+**Depends on:** M1-09/23/24. **Scope:** medium; split routing and publication if needed.
+
+**Files:** `simcity2000/sim/Traffic.h/.cpp`, `SimulationSchedule.cpp`,
+`simcity2000/tests/test_traffic.cpp`.
+
+- [ ] Add failing `Traffic` route-fork/unreachable/decay cases with original
+  outputs and RNG state, including mixed transport if the binary supports it.
+- [ ] Implement bounded search/updates in original order and publish XTRF.
+- [ ] Verify route allocations, congestion units, clipping and repeatability.
+
+**Accept:** Failed trips, loops and disconnections terminate; road-network
+shape and random call order can change the result exactly as recovered.
+
+#### M1-26: Implement pollution sources and map refresh
+
+**Depends on:** M1-09/17/23/24/25. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Pollution.h/.cpp`, `SimulationSchedule.cpp`,
+`simcity2000/tests/test_pollution.cpp`.
+
+- [ ] Add failing `Pollution` cases for original source contributions, traffic
+  input, overlap, edge clipping, decay and output limits.
+- [ ] Implement source aggregation and recovered spread/refresh semantics.
+- [ ] Compare complete small-case outputs and a demo pollution-cycle summary.
+
+**Accept:** Pollution does not accumulate accidentally because a scratch buffer
+was not reset, and no signed/unsigned conversion turns negative intermediates
+into large byte values.
+
+#### M1-27: Recover land-value and crime rules
+
+**Depends on:** M1-05/09/22/23/25/26. **Scope:** research, medium.
+
+**Files:** `reports/m1/value-crime.md`, reference manifests, attribution ledger.
+
+- [ ] Recover terrain/location, pollution, traffic, service, density, tax and
+  other inputs actually read by each pass, including saturation and units.
+- [ ] Establish phase order and whether crime/value feedback uses a previous
+  layer rather than creating a same-step circular dependency.
+- [ ] Capture separated source/penalty cases and combined boundary cases so
+  each input's role can be distinguished from correlations in the demo city.
+
+**Accept:** An attractive-map heuristic cannot replace the original formulas.
+
+#### M1-28: Implement land-value refresh
+
+**Depends on:** M1-09/27. **Scope:** medium.
+
+**Files:** `simcity2000/sim/LandValue.h/.cpp`, `SimulationSchedule.cpp`,
+`simcity2000/tests/test_land_value.cpp`.
+
+- [ ] Add failing `LandValue` cases for recovered bonuses/penalties, map edges,
+  clamps and prior-layer dependencies.
+- [ ] Compute XVAL with the original numeric order and publish at its cadence.
+- [ ] Verify isolated cases and combined demo summaries against the reference.
+
+**Accept:** Offsetting influences and clipping match original outputs; changing
+one layer is not hidden by recalculating unrelated inputs in the wrong order.
+
+#### M1-29: Implement crime refresh
+
+**Depends on:** M1-09/27 and the recovered value-input ordering from M1-28. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Crime.h/.cpp`, `SimulationSchedule.cpp`,
+`simcity2000/tests/test_crime.cpp`.
+
+- [ ] Add failing `Crime` cases for service response, density/value inputs,
+  funding sensitivity, clipping and saturation.
+- [ ] Compute XCRM using original phase-versioned inputs and arithmetic.
+- [ ] Compare original reference maps and a complete demo statistics cycle.
+
+**Accept:** Police strength/density are interpreted in recovered units; no
+transposed or stale-until-reload layer survives the integrated cycle.
+
+### Phase F: accounting, funding and demand
+
+#### M1-30: Recover budget and RCI demand contracts
+
+**Depends on:** M1-03/04/05/23/28/29. **Scope:** research, medium; split by call family if large.
+
+**Files:** `reports/m1/finance-demand.md`, field-table updates, reference manifests.
+
+- [ ] Trace receipts, service expenses, infrastructure costs, debt/interest,
+  annual settlement, auto-budget/loan rules and any required decisions.
+- [ ] Recover RCI demand inputs, caps, smoothing, tax effects and random calls;
+  distinguish displayed demand from the value used for growth.
+- [ ] Capture one normal period, an annual crossing, low-funds/debt cases and
+  independent residential/commercial/industrial demand changes.
+
+**Accept:** Exact timing and signed units are known. No assumption that receipts
+or expenses are monthly cash movements is made merely because months exist.
+
+#### M1-31: Implement funding and service-effect state
+
+**Depends on:** M1-07/07A/30. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Budget.h/.cpp`, `simcity2000/tests/test_budget.cpp`,
+`SimulationState.h` only where the recovered contract requires extension.
+
+- [ ] Add failing `Budget` cases for periodic policy changes, automatic/manual
+  allocation decisions and their timing relative to later service refreshes.
+- [ ] Implement accounting-policy transitions using the effective funding
+  contract from M1-07A; do not redefine its conversion formulas.
+- [ ] Verify the original lag between funding changes and the consuming pass.
+
+**Accept:** Repeated queries do not debit funds; accounting and service strength
+are separate operations with a defined phase relationship.
+
+#### M1-32: Implement tax and other recovered receipts
+
+**Depends on:** M1-23/28/30/31. **Scope:** medium.
+
+**Files:** `Budget.h/.cpp`, `simcity2000/tests/test_budget.cpp`.
+
+- [ ] Add failing `Budget` receipt cases for tax bases, rates, no-population
+  periods, original rounding and any other normal-city income sources.
+- [ ] Implement accrual/cash behavior at the recovered cadence, retaining
+  separate ledgers where the original separates estimate and settlement.
+- [ ] Compare individual receipt lines and totals with original cases.
+
+**Accept:** Tax is neither applied twice per period nor computed from displayed
+rounded values when the original uses an underlying quantity.
+
+#### M1-33: Implement expenses and debt obligations
+
+**Depends on:** M1-08/17/20/22/30/31. **Scope:** medium.
+
+**Files:** `Budget.h/.cpp`, `simcity2000/tests/test_budget.cpp`.
+
+- [ ] Add failing `Budget` cases for service/infrastructure counts, debt interest,
+  maturities and insufficient-funds branches identified in M1-30.
+- [ ] Implement expense accrual/cash movements and automatic rules with exact
+  multi-tile counting, rate units and signed arithmetic.
+- [ ] Verify original line items and treasury/debt effects independently of receipts.
+
+**Accept:** Costs reconcile to inventory and policy; principal and interest are
+not conflated, and negative treasury is handled according to original rules.
+
+#### M1-34: Complete settlement and required financial decisions
+
+**Depends on:** M1-11/31/32/33. **Scope:** medium.
+
+**Files:** `Budget.cpp`, `SimulationSchedule.cpp`, `SimulationSession.cpp`,
+`simcity2000/tests/test_budget.cpp`.
+
+- [ ] Add failing year-crossing/decision cases proving exact settlement cadence,
+  ledger rollover, repeated-step safety and continuation after an explicit choice.
+- [ ] Publish the recovered accounting result through the session; expose pending
+  decisions/errors rather than silently choosing cash injections or skipping work.
+- [ ] Verify the accounting identity with original rounding/adjustment lines:
+  closing treasury equals opening treasury plus actual receipts minus actual
+  expenses plus separately identified financing adjustments.
+
+**Accept:** A multi-year run can distinguish complete years from decision-blocked
+ones. The live adapter handles a required choice before claiming a complete live
+year; if this needs additional app files, land that adapter as a separate subtask.
+
+#### M1-35: Implement residential, commercial and industrial demand
+
+**Depends on:** M1-17/20/23/28/29/30/34. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Demand.h/.cpp`, `SimulationSchedule.cpp`,
+`simcity2000/tests/test_demand.cpp`.
+
+- [ ] Add failing `Demand` cases for each sector, original caps/smoothing,
+  policy changes, deficits and RNG consumption if any.
+- [ ] Implement and publish growth-facing and display-facing demand values
+  without collapsing distinct quantities or forcing positive demand.
+- [ ] Compare original sector outputs and a budget/statistics/demand cycle.
+
+**Accept:** Negative demand, zero inputs and caps behave as recovered; the next
+growth pass receives the correct phase version of each sector's demand.
+
+### Phase G: zone and building evolution
+
+#### M1-36: Recover growth, occupancy and decline transitions
+
+**Depends on:** M1-05/08/11/35. **Scope:** research, medium.
+
+**Files:** `reports/m1/growth.md`, building-catalog amendments, reference manifests.
+
+- [ ] Recover zone encoding/density, scan partitioning, candidate eligibility,
+  road/service access, utility requirements, demand/value thresholds and RNG calls.
+- [ ] Recover footprint/anchor writes, occupancy/population/job changes,
+  abandonment/decline/rubble rules, delays and any normal-city special-building paths.
+- [ ] Capture one accepted and rejected candidate per sector, footprint-edge
+  rejection, a shortage-driven decline, recovery and rubble behavior where reachable.
+
+**Accept:** All state fields changed by a transition are listed; the operation
+is not reduced to swapping an XBLD sprite ID.
+
+#### M1-37: Implement growth candidate evaluation and selection
+
+**Depends on:** M1-08/09/35/36. **Scope:** medium.
+
+**Files:** `simcity2000/sim/Growth.h/.cpp`, `simcity2000/tests/test_growth.cpp`.
+
+- [ ] Add failing `Growth` original cases for scan order, sector eligibility,
+  density/service/utility gates, rejection and random-state consumption.
+- [ ] Implement candidate selection and the recovered table/threshold logic.
+- [ ] Verify a rejected candidate does not consume or publish state differently
+  from the original, including conditionally executed RNG calls.
+
+**Accept:** The chosen candidate matches the reference; a similar number of
+successful buildings is insufficient proof of correct ordering.
+
+#### M1-38: Commit building footprints atomically
+
+**Depends on:** M1-08/36/37. **Scope:** medium.
+
+**Files:** `simcity2000/sim/BuildingMutation.h/.cpp`, `Growth.cpp`,
+`simcity2000/tests/test_building_mutation.cpp`.
+
+- [ ] Add failing `BuildingMutation` cases for multi-tile anchors, orientation,
+  occupied conflicts, edge rejection and all side arrays/counters touched by growth.
+- [ ] Validate a complete mutation before publishing it; update XBLD/XZON and
+  recovered occupancy/utility/micro-state fields together, preserving unrelated bits.
+- [ ] Verify complete success and complete rejection against original cases;
+  connect accepted growth at the recovered schedule location.
+
+**Accept:** No half-written building or orphaned anchor is observable to later
+passes. Population/jobs and inventory changes are accounted for exactly once.
+
+#### M1-39: Implement abandonment, recovery and rubble transitions
+
+**Depends on:** M1-17/20/35/36/38. **Scope:** medium.
+
+**Files:** `Growth.cpp`, `BuildingMutation.cpp`, `simcity2000/tests/test_growth.cpp`.
+
+- [ ] Add failing `Growth` cases for shortage duration, negative demand, decline,
+  recovery and rubble paths with exact original counters and RNG states.
+- [ ] Implement transitions using the shared mutation rules, including occupied
+  population/job changes and stale service/counter cleanup.
+- [ ] Verify repeated shortages do not repeatedly subtract the same occupants
+  or leave impossible footprints; preserve recovered recovery delays.
+
+**Accept:** Decline is an original state transition rather than an arbitrary
+demolition heuristic. Disaster-only mutations remain explicitly outside this task.
+
+#### M1-40: Reconcile growth feedback and cached totals
+
+**Depends on:** M1-11/23/25/34/35/38/39. **Scope:** medium.
+
+**Files:** `Population.cpp`, `SimulationSchedule.cpp`, `SimulationSession.cpp`,
+`simcity2000/tests/test_simulation_evolution.cpp`.
+
+- [ ] Add `SimulationEvolution` cases spanning growth/decline, subsequent census,
+  utility demand, traffic, taxation and demand refresh across their actual phases.
+- [ ] Connect recovered incremental counters and scheduled full refreshes; retain
+  original stale-until-refresh behavior where that is part of the contract.
+- [ ] Reconcile building inventory, occupancy, population/jobs and financial tax
+  bases after a complete cycle; compare the integrated reference trajectory.
+
+**Accept:** Cached totals do not drift from authoritative city state, and fixing
+drift does not reorder passes or refresh a layer earlier than the original.
+
+### Phase H: publication, long runs and milestone acceptance
+
+#### M1-41: Publish committed city changes to all live views
+
+**Depends on:** M1-13/38/39/40. **Scope:** medium.
+
+**Files:** `simcity2000/app/SimcityDoc.cpp`, `SimcityView.h/.cpp`, `ClockSmoke.cpp`.
+
+- [ ] Add a real session/publication check where a deterministic committed tile
+  change invalidates both shared view caches, and a calendar-only step does not.
+- [ ] Use a document update hint/revision for committed model changes; redraw
+  changed map content after the step without exposing an in-progress footprint.
+- [ ] Verify visible growth/decline, pan/zoom, shared views, inactive documents
+  and close/reload while simulation is running; retain existing error handling.
+
+**Accept:** The live map represents the same committed city as headless reports.
+Do not add overlays, tool palettes or a new dashboard to prove this.
+
+#### M1-42: Establish multi-year deterministic replay tests
+
+**Depends on:** M1-12/17/20/22/23/25/26/28/29/34/35/40. **Scope:** medium.
+
+**Files:** `simcity2000/tests/test_simulation_evolution.cpp`, runner/report support
+only as needed, `reports/m1/replay-baselines.md`.
+
+- [ ] Add `SimulationEvolution` runs for 300, 3,000 and 30,000 steps (one, ten
+  and one hundred years), with explicit seeds/settings/decision scripts and
+  original references or predeclared invariant expectations. One- and ten-year
+  demo cases must complete their full requested step counts. Resolve supported
+  routine choices through recorded scripts rather than treating them as success stops.
+- [ ] Verify repeated runs match canonical reports; compare semantic state after
+  equal completed steps under Turtle/Llama/Cheetah/Swallow and pause/resume scripts.
+- [ ] Detect population/jobs/inventory inconsistency, stale utility flags,
+  impossible footprints, integer overflow, stuck phase/counters and non-finite
+  floating-point values only where the recovered model actually uses floats.
+
+**Accept:** No test passes on an unexpected early stop or unchanged stub city.
+The hundred-year stress case may instead reach a predeclared original terminal
+condition whose cause and expected stopping point are independently evidenced;
+report that as an expected terminal case, not as a completed hundred-year run.
+An unhandled routine choice, timeout or reconstruction error is never such a
+terminal condition. Changes may be positive or negative but must be caused by
+implemented rules and reported.
+Do not regenerate expected baselines from the new code to make divergence pass.
+
+#### M1-43: Verify integrated original behavior and practical runtime
+
+**Depends on:** M1-41/42. **Scope:** validation, medium.
+
+**Files:** `reports/m1/acceptance.md`, reference/run manifests; code only for
+specific diagnosed defects, each with its own regression before correction.
+
+- [ ] Compare original and reconstructed runs from equivalent state, settings,
+  seeds and choices. Use exact pass/state comparisons where controlled inputs
+  are available; otherwise record the unavailable controls and bounded claims.
+- [ ] Inspect live demo evolution across monthly/annual boundaries: utilities,
+  statistics, population, treasury, demand and visible building changes. Recheck
+  pause, menus, views, modal decisions, empty workspace and clean shutdown.
+- [ ] Record Release run time and peak resource use for 3,000/30,000 steps,
+  bounded graph searches, UI input service during Swallow and allocation stability.
+  Set performance budgets from measurements before optimizing; preserve outputs.
+
+**Accept:** There is no unexplained material divergence, unbounded pass/search,
+per-step resource leak or input starvation attributable to a single long pass.
+Exact wall-time matching remains M4 and is not confused with correct tick order.
+
+#### M1-44: Reconcile documentation and present M1 for sign-off
+
+**Depends on:** all applicable remaining tasks and M1-43. **Scope:** small.
+
+**Files:** this plan, `docs/findings.md`, original reconstruction plan/design,
+`reports/m1/acceptance.md`, attribution ledger as required.
+
+- [ ] Run full Debug/Release builds and CTests; audit tracked files for original
+  assets/captures and preserve unrelated working-tree changes.
+- [ ] Map every applicable normal-city scheduled operation to implementation
+  and verification evidence; list any accepted bounded deviation with its effect.
+- [ ] Present the runnable city, deterministic reports and known limits for
+  human M1 review. Mark M1 accepted only after explicit user sign-off.
+
+**Accept:** All exit criteria below are evidenced, and the M2 entry gate remains
+closed until the human accepts M1.
+
+## 7. Checkpoints and execution order
+
+Checkpoints are technical reviews, not automatic requests for permission after
+every small commit. Failures return to the relevant task; contradictory original
+evidence requires updating the contract before more implementation.
+
+| After tasks | Required review/result |
+|---|---|
+| 03–05 | Dispatch/state/oracle evidence is reproducible; no invented subsystem formulas |
+| 06–08, including 07A | Retained/typed state, effective funding and building identity agree with original load behavior |
+| 09–11 | Mapping and session ownership are sound; order/phase tests pass |
+| 12–14 | Runner and MFC share engine; power contract is ready to implement |
+| 15–17 | Live session power pass matches capacity/allocation/flag references |
+| 18–20 | Water and power-loss dependencies match original phase lag |
+| 21–23 | Census and service layers are correct at native resolution |
+| 24–26 | Traffic/pollution outputs and RNG effects match original cases |
+| 27–29 | Land value/crime integrated statistics cycle matches references |
+| 30–32 | Financial contracts, policy/funding and receipts are independently checked |
+| 33–35 | Costs/settlement/decisions reconcile and demand is ready for growth |
+| 36–38 | Candidate order and atomic multi-tile growth are verified |
+| 39–41 | Decline and feedback work; committed mutations reach every live view |
+| 42–44 | Long replay, runtime behavior and final acceptance evidence are complete |
+
+At each checkpoint: run focused affected suites, the complete Debug suite and
+the Release build; run the complete Release suite before milestone acceptance
+and after changes whose failure could depend on optimization/integer behavior.
+Do not repeatedly rerun unchanged checks without a new reason.
+
+Potential parallel work is limited to evidence recovery for independent pass
+families once M1-03/04/05 fix the shared contracts. Implementations sharing
+CityModel, metadata, catalog, schedule or accounting remain coordinated and
+sequential. Do not parallelize algorithms by giving each worker a separate
+interpretation of the same field or random stream.
+
+## 8. Exit checklist and coverage map
+
+| Requirement | Primary tasks/evidence |
+|---|---|
+| Calendar/speeds/random behavior retained | Completed 01/02; regression throughout 10–13/42 |
+| Original normal-city dispatch and numeric order | 03/05/11; final complete coverage audit 44 |
+| Required persisted/runtime state initialized | 04/06–10 |
+| Power and water service evolve correctly | 14–20; integrated 40/42 |
+| All requested statistics layers refresh | 21–29; integrated 40/42 |
+| Treasury/funding/debt and RCI demand evolve | 07A, 30–35; year and decision cases 42/43 |
+| Growth, occupancy, abandonment/rubble | 36–40; visible publication 41 |
+| Deterministic headless multi-year runs | 12/42; provenance/original comparison 05/43 |
+| Live shared-view behavior and clean lifecycle | 13/41/43; existing launch checks |
+| Human-reviewed M1 exit | 44 |
+
+- [ ] All applicable normal-city simulation operations have attributed ownership,
+  phase/cadence and implemented state effects; no unexplained state-changing call
+  or placeholder pass is counted as complete.
+- [ ] Supplied demo runs through at least ten simulated years (3,000 steps) with
+  explicit seeds/settings/choices, completed-step proof and causal state changes.
+- [ ] One-hundred-year headless stress run completes or reaches a predeclared,
+  independently evidenced original terminal condition, without crashes, corrupt
+  state or leaks. Routine unresolved decisions do not satisfy this criterion.
+- [ ] Replays are deterministic; speed, rendering and view count do not change
+  semantic simulation outcomes after equal steps and identical decision inputs.
+- [ ] Utility, census, statistics and financial invariants hold; local reference
+  cases match the original, and material integrated differences are resolved.
+- [ ] The live map displays committed building evolution; pause, speed, multiple
+  documents/views, modal decisions and shutdown remain usable.
+- [ ] Debug/Release builds and all required tests pass; no copyrighted assets or
+  memory captures are tracked; existing unrelated changes remain untouched.
+- [ ] User reviews the runnable M1 and accepts the documented limits before M2.
+
+## 9. Risks and working assumptions
+
+| Risk | Impact | Response |
+|---|---|---|
+| Incomplete pass attribution or hidden annual dependency | Incorrect evolution despite plausible output | M1-03/04 gate; per-domain recovery; final schedule coverage audit |
+| Discarded layers or wrong post-load initialization | Bad first tick, stale data and false replay | Retain presence; compare original post-load state before adding passes |
+| Wrong masks, axis order or coarse-cell interpretation | Widespread but visually subtle map errors | Asymmetric native-resolution reference fixtures and bit-preservation tests |
+| Generic flood/pathfinding changes visit order | Wrong shortfall allocation or random consumption | Recover traversal, queue and scan order; test selected served loads/routes |
+| Shared global RNG or extra calls from UI/diagnostics | Nondeterministic divergence | Per-session streams; snapshot before/after passes; semantic replay across UI/speed variants |
+| Finance or required decisions deferred with UI | City stops at year boundary or gains artificial funds | M1 accounting and explicit decisions; full panels remain M2 |
+| Incremental counters drift after multi-tile mutations | Wrong census/tax/utility demand | Atomic footprint operations and cycle-level reconciliation |
+| Long pass monopolizes MFC thread | Unresponsive input, especially Swallow | Measure per-pass work; bound searches; only split work if ordering/state visibility is preserved |
+| Insufficient control over original runtime | Unsupported full-city parity claim | Isolated original-pass oracles plus declared limits on integrated comparisons |
+| Plan tasks grow after reverse engineering | Large speculative commits | Split the affected task before implementation; preserve IDs with suffixes and update dependencies |
+
+### Planning review record
+
+Two independent reviewers ran on the same model tier as the author. Their
+actionable findings were incorporated: bounded structural discovery before
+subsystem recovery; runtime capture bootstrap after static inventories and
+before data implementation; early effective funding (M1-07A) to remove a
+coverage/accounting dependency cycle; decision continuation and failed-step
+publication/rollback rules; equivalent-input boundaries for early partial-engine
+comparisons; and distinct completed ten-year versus authentic-terminal stress
+acceptance. A further ownership check established one authoritative live pacing
+clock, time-only rollback and preserved speed/heartbeat inputs during decision
+suspension. Targeted rechecks found no remaining issue in the corrected areas.
+These are plan corrections, not claims of implemented behavior.
+
+Accepted design costs: the initial staged-step implementation may copy state
+to make failure/decision ownership clear. M1-43 measures that cost before any
+optimization. Full integrated original parity cannot be claimed from matching
+seeds alone; unavailable original controls must stay explicit in the final report.
+
+Working assumptions: M1 targets the supplied Windows demo's normal city mode;
+the current static-MFC architecture and asset policy stay in place; no new
+third-party runtime dependency is needed. Original runtime RNG initialization,
+default automatic-finance options and exact meanings of remaining phase calls
+are research questions assigned to tasks, not unanswered user-preference questions.
+
+The first concrete action after plan approval is M1-03. Do not start by writing
+an assumed power BFS or by redoing the completed clock work.
