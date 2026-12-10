@@ -193,6 +193,43 @@ int CensusDecode()
     return 0;
 }
 
+int IndustryDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    for (unsigned i = 0; i < 11; ++i) {
+        Word(city, 91 + i * 3, 0xabcd8000u + i);
+        Word(city, 92 + i * 3, 0x12347fffu - i);
+        Word(city, 93 + i * 3, 0x80000000u + i);
+    }
+    Word(city, 533 + 1, 19); // account2 rate is saved separately, not recalculated
+    const auto snapshot = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    for (unsigned i = 0; i < 11; ++i) {
+        CHECK(state.industries[i].smoothedDemand == -32768 + static_cast<int>(i));
+        CHECK(state.industries[i].taxRatePercent == 32767 - static_cast<int>(i));
+        CHECK(state.industries[i].quantity == 0x80000000u + i);
+    }
+    CHECK(state.accounts[2].rate == 19);
+    CHECK(city.misc == snapshot);
+    Word(city, 91, 0);
+    Word(city, 92, 0);
+    Word(city, 93, 0);
+    Word(city, 0, 0);
+    CHECK(!state.Load(city, error));
+    CHECK(state.industries[0].smoothedDemand == -32768);
+    CHECK(state.industries[0].taxRatePercent == 32767);
+    CHECK(state.industries[0].quantity == 0x80000000u);
+    Word(city, 0, 0x122);
+    CHECK(state.Load(city, error));
+    CHECK(state.industries[0].smoothedDemand == 0 && state.industries[0].taxRatePercent == 0);
+    CHECK(state.industries[0].quantity == 0);
+    CHECK(state.industries[10].quantity == 0x8000000au);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -224,7 +261,7 @@ int GoldenFiscalState()
 
 int main()
 {
-    if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() ||
+    if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
         GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;

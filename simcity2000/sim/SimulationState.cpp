@@ -57,6 +57,12 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
         candidate.census.scanTotals[i] = Word(city, 380 + i);
     for (std::size_t i = 0; i < candidate.census.demand.size(); ++i)
         candidate.census.demand[i] = SignedShort(Word(city, 454 + i));
+    for (std::size_t i = 0; i < candidate.industries.size(); ++i) {
+        auto& industry = candidate.industries[i];
+        industry.smoothedDemand = SignedShort(Word(city, 91 + i * 3));
+        industry.taxRatePercent = SignedShort(Word(city, 92 + i * 3));
+        industry.quantity = Word(city, 93 + i * 3);
+    }
     candidate.bondCount = count;
     for (std::size_t i = 0; i < candidate.bondInterestRates.size(); ++i) {
         candidate.bondInterestRates[i] = SignedShort(Word(city, 388 + i));

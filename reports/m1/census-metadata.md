@@ -40,10 +40,33 @@ difference between current sector total2 and the sum of stored category
 quantities among the eleven components. A negative difference reduces existing
 quantities proportionally. This compares current quantities, not a saved previous
 sector total. Both directions use CRT random rounding. The final
-quantity percentages feed004B2028 and004B2DE8. Category labels, percentage units
-for the editable rates, and exact signed/unsigned arithmetic at the distribution
-boundaries still need instruction/resource verification. No implementation or
-range rejection is justified by those unresolved details yet.
+quantity percentages feed004B2028 and004B2DE8. Exact signed/unsigned arithmetic
+at the distribution boundaries still needs instruction verification before
+implementing that pass. Metadata decoding preserves the native stored bits;
+it does not impose the UI's editing ranges on saved records.
+
+## Category UI evidence
+
+A further read-only Ghidra survey recovered previously uncached functions
+00460F8D (constructor) and004614F8 (paint). The constructor loads eleven labels
+from RT_STRING IDs0x1A6..0x1B0 in this order: steel/mining, textiles,
+petrochemical, food, construction, automotive, aerospace, finance, media,
+electronics, tourism. The paint routine selects quantity for mode0, editable
+rate for mode1 and smoothed input for mode2. In mode1 it converts each signed16
+rate to text and appends the string at004D1744; direct PE inspection confirms
+that string is a percent sign. Thus the second component is an industry tax
+rate in percentage points. Account2's rounded aggregate rate remains separate.
+
+Private survey output is under `work/m1/category-ui` and
+`work/m1/category-constructor`. The first survey exported004614F8 then stopped
+on an unrelated requested address with no exact function; the constructor
+survey completed. No project changes were saved. Original strings and tables
+remain in ignored local evidence, not reconstruction assets.
+
+`SimulationState` now decodes eleven `IndustryRecord` values with signed16
+smoothed demand and tax rate, plus a full32-bit quantity in native sector scan
+units. It does not infer individual industry jobs or cash quantities, apply new
+city defaults, recompute account2's rate, or execute the distribution pass.
 
 ## Population and sector totals
 

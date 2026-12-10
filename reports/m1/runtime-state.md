@@ -65,7 +65,15 @@ load. The demo population assertion matches the previously captured original
 file-open value9330. Complete Debug and Release builds and all14 CTests pass.
 This verifies metadata decoding, not census evolution or derived initialization.
 
-M1-07 remains open for the other counters, category metadata,
+The industry slice decodes all eleven interleaved category records (91..123).
+The constructor and paint recovery in `census-metadata.md` establishes their
+industry order and percentage-point tax rates. Smoothed demand and tax rate
+use explicit signed16 narrowing; quantity retains its32-bit pattern. Saved
+account2 rate is not recalculated from industry rates. Tests failed first on
+missing category loading, then passed for every record, high-bit quantities,
+signed narrowing outside UI ranges, source preservation, rollback and reload.
+
+M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer
 order; the fiscal loader does not silently supply them. No claim of complete

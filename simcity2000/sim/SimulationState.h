@@ -46,6 +46,13 @@ struct CensusState
     std::array<std::int16_t, 3> demand{};
 };
 
+struct IndustryRecord
+{
+    std::int16_t smoothedDemand = 0; // native category score, before tax/policy adjustments
+    std::int16_t taxRatePercent = 0; // percentage points; UI edits 0..20, load only narrows
+    std::uint32_t quantity = 0; // native sector scan units, not currency or a percentage
+};
+
 // M1-07 grows this typed runtime owner incrementally. Load currently initializes
 // fiscal metadata, settings and saved census inputs. It does not claim complete
 // native post-load utilities, derived census, scratch or availability initialization.
@@ -57,6 +64,9 @@ public:
     SimulationClock clock;
     CitySettings settings;
     CensusState census;
+    // Native order: steel/mining, textiles, petrochemical, food, construction,
+    // automotive, aerospace, finance, media, electronics, tourism.
+    std::array<IndustryRecord, 11> industries{};
     std::int32_t treasury = 0; // city currency, including negative balances
     std::uint32_t bondCount = 0;
     std::array<std::int16_t, 50> bondInterestRates{};
