@@ -182,3 +182,8 @@ and phase2 modifier consumption are separate events. Consumer inventory must
 still show which remaining selected-rate effects feed early inputs and which
 are periodic feedback; assigning an owner alone does not prove that distinction.
 No budget settlement, service map evolution or live simulation is claimed here.
+
+The concrete inventory and modifier-producer audit is now tracked in
+`funding-consumers.md`. An independent scan exposed23 accounting-pointer uses
+missing from Ghidra's direct-reference export; those remain explicit unresolved
+work, so the consumer audit cannot yet close M1-07A.
