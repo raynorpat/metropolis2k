@@ -819,6 +819,93 @@ int WaterLevelDecode()
     return 0;
 }
 
+std::uint32_t RemainingMetadataHash(const sc2k::sim::SimulationState& state)
+{
+    std::uint32_t hash = 2166136261u;
+    const auto add = [&](std::uint32_t value, int size) {
+        for (int i = 0; i < size; ++i) { hash = (hash ^ (value & 255u)) * 16777619u; value >>= 8; }
+    };
+    add(state.controls.mode,2); add(state.controls.rotation,2);
+    add(state.controls.difficulty,2); add(state.controls.milestoneIndex,2);
+    add(state.support.native004B30D0,4); add(state.support.native004B3928,4); add(state.support.native004B3C18,4);
+    add(state.events.pending,2);
+    for (auto value : state.census.demandAdjacent) add(value,2);
+    add(state.settlementLatch,4); add(state.support.native004B20C0,4); add(state.support.native004B3FF8,4);
+    add(state.support.native004B31F8,4);
+    for (auto value : state.census.sectorCounts) add(value,2);
+    add(state.support.native004B301C,2);
+    add(state.viewport.x,2); add(static_cast<std::uint16_t>(state.viewport.y),2); add(state.viewport.zoom,2);
+    add(static_cast<std::uint16_t>(state.viewport.centreX),2); add(static_cast<std::uint16_t>(state.viewport.centreY),2);
+    add(state.feedback.native004B20C4,4); add(state.feedback.native004B39DC,2); add(state.feedback.sectorMask,2);
+    add(static_cast<std::uint16_t>(state.feedback.industryPeakModifier),2);
+    add(static_cast<std::uint16_t>(state.feedback.pollutionIndustryModifier),2);
+    add(state.feedback.native004B3030,2); add(state.events.native004B341C,2); add(state.events.last,2);
+    add(state.events.active,4); add(state.feedback.waterCapacityPredicate,2);
+    return hash;
+}
+
+int RemainingMetadataDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    const struct { unsigned word; std::uint16_t* output; } shorts[] = {
+        {1,&state.controls.mode}, {2,&state.controls.rotation}, {7,&state.controls.difficulty},
+        {8,&state.controls.milestoneIndex}, {28,&state.events.pending}, {1018,&state.support.native004B301C},
+        {1029,&state.viewport.zoom}, {1033,&state.feedback.native004B39DC}, {1034,&state.feedback.sectorMask},
+        {1038,&state.feedback.native004B3030}, {1040,&state.events.native004B341C},
+        {1041,&state.events.last}, {1043,&state.feedback.waterCapacityPredicate},
+    };
+    const struct { unsigned word; std::int16_t* output; } signedShorts[] = {
+        {1030,&state.viewport.centreX}, {1031,&state.viewport.centreY},
+        {1036,&state.feedback.industryPeakModifier}, {1037,&state.feedback.pollutionIndustryModifier},
+    };
+    const struct { unsigned word; std::uint32_t* output; } longs[] = {
+        {9,&state.support.native004B30D0}, {14,&state.support.native004B3928}, {15,&state.support.native004B3C18},
+        {911,&state.settlementLatch}, {913,&state.support.native004B20C0}, {914,&state.support.native004B3FF8},
+        {1001,&state.support.native004B31F8}, {1032,&state.feedback.native004B20C4}, {1042,&state.events.active},
+    };
+    const std::uint32_t inputs[] = {0,0xabcd7fff,0x12348000,0xffffffff,0x12345678};
+    const unsigned expected[] = {0,32767,32768,65535,22136};
+    const int signedExpected[] = {0,32767,-32768,-1,22136};
+    for (unsigned variant = 0; variant < 5; ++variant) {
+        for (const auto& item : shorts) Word(city,item.word,inputs[(variant+item.word)%5]);
+        for (const auto& item : signedShorts) Word(city,item.word,inputs[(variant+item.word)%5]);
+        for (const auto& item : longs) Word(city,item.word,inputs[(variant+item.word)%5]);
+        for (unsigned i = 0; i < 5; ++i) Word(city,457+i,inputs[(variant+i)%5]);
+        for (unsigned i = 0; i < 16; ++i) Word(city,1002+i,inputs[(variant+i)%5]);
+        const auto raw = city.misc;
+        CHECK(state.Load(city,error) && error.empty() && city.misc == raw);
+        for (const auto& item : shorts) CHECK(*item.output == expected[(variant+item.word)%5]);
+        for (const auto& item : signedShorts) CHECK(*item.output == signedExpected[(variant+item.word)%5]);
+        for (const auto& item : longs) CHECK(*item.output == inputs[(variant+item.word)%5]);
+        for (unsigned i = 0; i < 5; ++i) CHECK(state.census.demandAdjacent[i] == expected[(variant+i)%5]);
+        for (unsigned i = 0; i < 16; ++i) CHECK(state.census.sectorCounts[i] == expected[(variant+i)%5]);
+    }
+    const struct { std::uint32_t word; unsigned x; int y; } viewCases[] = {
+        {0,0,0}, {0xffff,64,128}, {0xabcdffff,64,128}, {0x12347fff,127,127},
+        {0xabcd8000,0,-128}, {0x12345678,120,86}, {0xffffff80,0,-1}, {0x123400ff,127,0},
+    };
+    for (const auto& item : viewCases) {
+        Word(city,1028,item.word);
+        CHECK(state.Load(city,error));
+        CHECK(state.viewport.x == item.x && state.viewport.y == item.y);
+    }
+    const auto previous = RemainingMetadataHash(state);
+    Word(city,6,51);
+    CHECK(!state.Load(city,error) && RemainingMetadataHash(state) == previous);
+    city.misc.fill(0); ValidClock(city);
+    CHECK(state.Load(city,error));
+    for (const auto& item : shorts) CHECK(*item.output == 0);
+    for (const auto& item : signedShorts) CHECK(*item.output == 0);
+    for (const auto& item : longs) CHECK(*item.output == 0);
+    for (auto value : state.census.demandAdjacent) CHECK(value == 0);
+    for (auto value : state.census.sectorCounts) CHECK(value == 0);
+    CHECK(state.viewport.x == 0 && state.viewport.y == 0);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -832,6 +919,7 @@ int GoldenFiscalState()
     sc2k::sim::SimulationState state;
     std::string error;
     CHECK(state.Load(loaded.city, error));
+    CHECK(RemainingMetadataHash(state) == 0x2f3f07aeu); //116 native misc-assigned bytes.
     // Original runtime file-open return snapshots, not inferred settlement data.
     CHECK(state.treasury == 967006 && state.bondCount == 0 && state.bondInterestRateSum == 0);
     CHECK(state.bondInterestRates[0] == 4);
@@ -879,7 +967,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || RegionalDecode() || WaterLevelDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || RegionalDecode() || WaterLevelDecode() || RemainingMetadataDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

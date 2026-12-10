@@ -115,6 +115,41 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
         return false;
     }
     candidate.treasury = SignedWord(Word(city, 5));
+    candidate.controls.mode = static_cast<std::uint16_t>(Word(city, 1));
+    candidate.controls.rotation = static_cast<std::uint16_t>(Word(city, 2));
+    candidate.controls.difficulty = static_cast<std::uint16_t>(Word(city, 7));
+    candidate.controls.milestoneIndex = static_cast<std::uint16_t>(Word(city, 8));
+    candidate.support.native004B30D0 = Word(city, 9);
+    candidate.support.native004B3928 = Word(city, 14);
+    candidate.support.native004B3C18 = Word(city, 15);
+    candidate.events.pending = static_cast<std::uint16_t>(Word(city, 28));
+    for (std::size_t index = 0; index < candidate.census.demandAdjacent.size(); ++index)
+        candidate.census.demandAdjacent[index] = static_cast<std::uint16_t>(Word(city, 457 + index));
+    candidate.settlementLatch = Word(city, 911);
+    candidate.support.native004B20C0 = Word(city, 913);
+    candidate.support.native004B3FF8 = Word(city, 914);
+    candidate.support.native004B31F8 = Word(city, 1001);
+    for (std::size_t index = 0; index < candidate.census.sectorCounts.size(); ++index)
+        candidate.census.sectorCounts[index] = static_cast<std::uint16_t>(Word(city, 1002 + index));
+    candidate.support.native004B301C = static_cast<std::uint16_t>(Word(city, 1018));
+    const auto packedView = static_cast<std::uint16_t>(Word(city, 1028));
+    candidate.viewport.x = packedView == 0xffff ? 64 : packedView & 0x7f;
+    const int highByte = packedView >> 8;
+    candidate.viewport.y = static_cast<std::int16_t>(packedView == 0xffff ? 128 :
+                                                   highByte < 128 ? highByte : highByte - 256);
+    candidate.viewport.zoom = static_cast<std::uint16_t>(Word(city, 1029));
+    candidate.viewport.centreX = SignedShort(Word(city, 1030));
+    candidate.viewport.centreY = SignedShort(Word(city, 1031));
+    candidate.feedback.native004B20C4 = Word(city, 1032);
+    candidate.feedback.native004B39DC = static_cast<std::uint16_t>(Word(city, 1033));
+    candidate.feedback.sectorMask = static_cast<std::uint16_t>(Word(city, 1034));
+    candidate.feedback.industryPeakModifier = SignedShort(Word(city, 1036));
+    candidate.feedback.pollutionIndustryModifier = SignedShort(Word(city, 1037));
+    candidate.feedback.native004B3030 = static_cast<std::uint16_t>(Word(city, 1038));
+    candidate.events.native004B341C = static_cast<std::uint16_t>(Word(city, 1040));
+    candidate.events.last = static_cast<std::uint16_t>(Word(city, 1041));
+    candidate.events.active = Word(city, 1042);
+    candidate.feedback.waterCapacityPredicate = static_cast<std::uint16_t>(Word(city, 1043));
     candidate.statistics.landValue = Word(city, 10);
     candidate.statistics.crime = Word(city, 11);
     candidate.statistics.traffic = Word(city, 12);

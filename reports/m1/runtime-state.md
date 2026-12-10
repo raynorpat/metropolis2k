@@ -274,3 +274,57 @@ The decoder therefore preserves negative and out-of-editor-range saved values.
 The native demo load snapshot contains4. Tests cover both signed boundaries,
 high-bit truncation, failed-load preservation, zero reload and the demo value.
 This establishes an input owner, not the complete post-load water initializer.
+
+## Remaining saved controls and feedback
+
+The final missing saved-input batch now has typed runtime ownership. Controls
+retain mode/rotation/difficulty/milestone bits; support values with unresolved
+meanings retain native-address names. Events retain pending/last/active fields
+and004B341C. Census additionally retains the five entries beside RCI and the16
+sector counters. The settlement latch remains a full32-bit nonzero gate.
+These stored inputs are not normalized into Booleans or approved execution ranges.
+
+Feedback words1036/1037 are signed16 industry modifiers, not a temporal economy
+cycle. Native00459429 derives004B2028 from the share of four industry quantities:
+it stores-1 below20, otherwise `(share-20)/30`. It derives004B2DE8 from the largest
+of eleven shares: zero below20, otherwise `(peak-20)/5`. Native00458AA1 sign-extends
+the latter, and0045AE75..0045AE93 incorporates004B2028 and the saved water-capacity
+predicate into pollution's divisor base.00454F2E produces that predicate as0/1;
+Load preserves all16 saved bits. These sources establish roles, not complete
+producer arithmetic or later-pass implementation. Unknown feedback fields and
+sector-mask bits remain preserved for their consuming contracts. Native00458F6A
+sign-extends004B50E0 and the census tests its sector bits; the stored owner keeps
+the16-bit mask without asserting a physical unit. The inventory retains the
+historical field alias `economy_cycle` for1036 while its units column records
+the recovered industry-peak role.
+
+Packed viewport word1028 uses only low16. FFFF selects64,128. Otherwise x is the
+low7 bits and y is the signed high byte, including negative values. Zoom narrows
+to16 bits; centre coordinates retain signed16 values. This decoder does not apply
+the values to the MFC viewport or validate a session's controls.
+
+The whole native MISC assignment probe was rerun for all97 groups using demo,
+sentinel and two independent bit patterns. The baseline original process load
+capture was separately reverified (1045 assignments). Its new116-byte reference
+packs native little-endian fields in MISC order: controls1/2/7/8; supports9/14/15;
+pending28; last five entries454-array; latch911; supports913/914/1001; sixteen
+sector counts; support1018; view x/y/zoom/centre x/y; feedback1032/1033/1034/
+1036/1037/1038; event1040/1041/1042; predicate1043. FNV-1a is2F3F07AE. The ignored
+`work/m1/remaining-metadata-reference.json` records exact source slices.
+
+C++ tests first failed before decoding, then passed with rotated distinct32-bit
+patterns, both signed16 boundaries, high-bit truncation, all array positions,
+eight packed viewport cases, raw-input preservation, failed-load preservation
+and zero reload. Saved retention now covers the native assignment block through
+word1043. M1-07 stays open for domain units/ranges and complete derived/session
+initialization, as listed in `metadata-remaining.md`.
+
+Debug and Release each pass all17 CTests; the asset-free SimulationState check
+also passes. Independent code/test review found no implementation defect. Its
+semantic-provenance follow-up is recorded above with producer/consumer addresses.
+
+Fresh PE comparisons matched the assignment and three cited producer/consumer
+listings0042812B/00459429/00458959/00454F2E:2563 instructions,9036 bytes. The97-group
+statement describes saved source-input coverage, not97 independent live native
+destinations. Native remembered speed also consumes1019; the clock retains that
+input, while its separate session lifecycle remains later work.

@@ -1,39 +1,30 @@
-# Remaining M1-07 metadata ownership
+# Remaining M1-07 initialization and semantics
 
-This is the remaining-work audit after the regional/neighbour decoder, not a new
-scope boundary or completion claim. The binding source is `state-fields.tsv`;
-implemented runtime ownership is in `SimulationState.h/.cpp` and the clock.
-All native assignments must retain a documented owner. Consumer units, valid
-ranges and derived initialization still require their corresponding research.
+Typed saved-input retention now covers the97 native assignment groups consuming
+MISC words1..1043. This is source-input coverage, not97 independent runtime
+destinations: remembered speed also uses word1019, currently retained through
+the clock; its separate session lifecycle is still outstanding. Raw MISC retains the full1200-word source, including the trailing
+words that this native assignment block does not consume. The latest batch adds
+controls, feedback, events, support values, sector counters, the five entries
+beside RCI demand and the packed viewport. This closes the prior missing-input
+owner list; it does not complete M1-07 or the simulation initialization contract.
 
-| MISC words | Remaining input family | Native storage / next evidence |
-| --- | --- | --- |
-| 1..2 | City mode and rotation | low16; reconcile renderer/session ownership |
-| 7..9 | Difficulty, milestone index,004B30D0 | low16,low16,32; consumers/defaults |
-| 14..15 |004B3928 and004B3C18 |32 each; consumers/defaults |
-| 28 | Pending event | low16; event consumer recovery |
-| 457..461 | Trailing five entries beside RCI demand | low16 each; only454..456 are currently owned as demand |
-| 911,913..914 | Settlement latch and two support fields |32 each; finance/consumer audit |
-| 1001 |004B31F8 |32; advisory/statistics consumers |
-| 1002..1017 | Sixteen sector counts | low16 each; distinguish these from eight scan totals |
-| 1018 |004B301C | low16; consumer audit |
-| 1028..1031 | Packed viewport, zoom and centre coordinates | packed halves/low16; reconcile MFC/session ownership |
-| 1032..1034 |004B20C4,004B39DC,004B50E0 |32,low16,low16; census/feedback consumers |
-| 1036..1038 | Three feedback values | low16 each; native producer and consumer scales |
-| 1040..1043 |004B341C, last/active event, water predicate | low16,low16,32,low16; domain consumers |
+The binding source remains `state-fields.tsv`; typed ownership is in
+`SimulationState.h/.cpp` and the clock. Stored bit patterns and widths are
+established independently of consumer units or allowed execution ranges.
 
-Already retained groups include clock inputs, treasury/bonds/accounts, settings,
-population/scan/RCI inputs, demographics, industry records, building tile counts,
-weather, statistics totals, availability, message-history arrays916..999 and
-regional/neighbour inputs20..23,29,438..453, and signed water-surface level912.
-XGRP and XLAB additionally have runtime decoding and recovered initialization.
-This audit does not classify unknown loaded fields as unused or replace them with
-zero. Raw MISC remains preserved, but raw preservation alone does not complete
-typed runtime ownership.
+| Remaining contract | Evidence / next work |
+| --- | --- |
+| Unknown saved-field semantics | Native-address names in SavedSupport/SavedFeedback/SavedEvents retain bits without invented physical units. Recover producers/consumers before arithmetic or domain validation. |
+| Control execution ranges | Loaded mode, rotation, difficulty, milestone, zoom and event bits are retained; authoritative session validation and UI migration remain later tasks. |
+| Census sector meanings | The16 saved sector counters and five entries beside RCI remain distinct from the eight scan totals, three demand entries and256 building counts. Recover eligibility, signed arithmetic and scales in census/growth tasks. |
+| Full post-load order | Utilities run before recount; preserve loaded counts until that stage. Graph maxima, availability refresh and explicit recount do not replace the complete initializer. |
+| Scratch and optional layers | M1-09 provides shared scratch layout/explicit seed ownership; canonical startup, missing-plane contracts and full phase lifetimes remain open. |
+| Ancillary runtime chunks | Raw XMIC/XTHG retention is not interpretation. Their owners and defaults remain M1-08/09 and the consuming simulation tasks. |
+| Failure atomicity | Saved-input Load is transactional. Later derived/session initialization must also preserve the existing session on any failure. |
 
-Beyond these saved fields, M1-07 still needs the complete post-load initialization
-contract. Initial utilities, scratch provenance, sector totals and other derived
-state must follow the native ordering and later research gates. Graph maxima,
-availability refresh and explicit building recount do not stand in for that whole
-sequence. Optional ancillary chunk interpretation remains assigned to M1-08/09
-and the relevant simulation passes; retention alone does not establish defaults.
+The new batch is verified against116 original misc-assigned bytes (FNV2F3F07AE),
+all native assignment groups under demo/boundary/two independent bit patterns,
+and C++ narrowing/order/packed-view/transaction/reload cases. The native demo
+reference is a load-stage observation, not evolved-city output or a complete
+post-load initializer reference. `runtime-state.md` records the packing order.

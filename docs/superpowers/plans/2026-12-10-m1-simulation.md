@@ -543,6 +543,15 @@ M1-08 may proceed independently while the remaining M1-07 inputs are recovered;
 building definitions are required for utilities and census, and do not depend on
 completion of unrelated message/advisory metadata.
 
+**Remaining saved-input batch implemented:** Typed ownership now covers all97
+native assignment groups consuming MISC1..1043, including packed viewport,
+controls/events, support/feedback values, sixteen sector counters and the five
+entries beside demand.116 original load bytes match FNV2F3F07AE; boundary/order/
+transaction/reload cases and the native assignment patterns pass. Unresolved
+physical meanings retain explicit native-address names. This closes missing
+saved-input retention, not domain-unit recovery or full initialization. See
+`reports/m1/metadata-remaining.md` for the remaining M1-07 contracts.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

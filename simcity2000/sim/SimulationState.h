@@ -45,6 +45,50 @@ struct CensusState
     // First three entries of MISC454..461, native signed demand scale.
     // The census pass clamps its new results to -2000..2000; loading only narrows.
     std::array<std::int16_t, 3> demand{};
+    // Remaining five saved entries beside demand; consumer scales unresolved.
+    std::array<std::uint16_t, 5> demandAdjacent{}; // MISC457..461
+    std::array<std::uint16_t, 16> sectorCounts{}; // MISC1002..1017, native low16 bits
+};
+
+struct SavedCityControls
+{
+    // Retained native low16 bits. Domain/session validation is separate.
+    std::uint16_t mode = 0, rotation = 0, difficulty = 0, milestoneIndex = 0;
+};
+struct SavedViewport
+{
+    std::uint16_t x = 0;
+    std::int16_t y = 0; // Native signed packed-byte shift, or sentinel128.
+    std::uint16_t zoom = 0; // Saved low16 bits, not a validated zoom setting.
+    std::int16_t centreX = 0, centreY = 0;
+};
+struct SavedEvents
+{
+    std::uint16_t pending = 0, last = 0;
+    std::uint32_t active = 0;
+    std::uint16_t native004B341C = 0; // MISC1040, meaning unresolved.
+};
+struct SavedFeedback
+{
+    std::uint32_t native004B20C4 = 0; // MISC1032
+    std::uint16_t native004B39DC = 0; // MISC1033
+    std::uint16_t sectorMask = 0; // MISC1034, native004B50E0
+    std::int16_t industryPeakModifier = 0; // MISC1036, native004B2DE8
+    std::int16_t pollutionIndustryModifier = 0; // MISC1037, native004B2028
+    std::uint16_t native004B3030 = 0; // MISC1038
+    // Native producer emits0/1; loading retains all low16 bits.
+    std::uint16_t waterCapacityPredicate = 0; // MISC1043, native004B3FDC
+};
+struct SavedSupport
+{
+    // Exact stored bits; physical meanings and consumer ranges remain unresolved.
+    std::uint32_t native004B30D0 = 0; // MISC9
+    std::uint32_t native004B3928 = 0; // MISC14
+    std::uint32_t native004B3C18 = 0; // MISC15
+    std::uint32_t native004B20C0 = 0; // MISC913
+    std::uint32_t native004B3FF8 = 0; // MISC914
+    std::uint32_t native004B31F8 = 0; // MISC1001
+    std::uint16_t native004B301C = 0; // MISC1018
 };
 
 struct DemographicCohort
@@ -139,9 +183,9 @@ struct WeatherState
     std::uint8_t condition = 0; // 004B400C: weather transition/status index
 };
 
-// M1-07 grows this typed runtime owner incrementally. Load currently initializes
-// fiscal metadata, settings and saved census inputs. It does not claim complete
-// native post-load utilities, derived census, scratch or UI initialization.
+// Typed owner for saved MISC assignments and recovered ancillary data. Load
+// retains native input bits; consumer units/ranges and complete post-load utilities,
+// derived census, scratch and UI initialization remain separate contracts.
 class SimulationState
 {
 public:
@@ -154,6 +198,11 @@ public:
 
     SimulationClock clock;
     CitySettings settings;
+    SavedCityControls controls;
+    SavedViewport viewport;
+    SavedEvents events;
+    SavedFeedback feedback;
+    SavedSupport support;
     CensusState census;
     DemographicState demographics;
     MessageHistory messages;
@@ -174,6 +223,7 @@ public:
     // automotive, aerospace, finance, media, electronics, tourism.
     std::array<IndustryRecord, 11> industries{};
     std::int32_t treasury = 0; // city currency, including negative balances
+    std::uint32_t settlementLatch = 0; // MISC911, native phase0 tests nonzero; no Boolean normalization.
     std::uint32_t bondCount = 0;
     std::array<std::int16_t, 50> bondInterestRates{};
     std::int32_t bondInterestRateSum = 0; // sum of active rates, not debt currency
