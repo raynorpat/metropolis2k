@@ -1,0 +1,68 @@
+#include "sim/SimulationState.h"
+
+#include <limits>
+#include <utility>
+
+namespace sc2k::sim {
+namespace {
+std::uint32_t Word(const CityModel& city, std::size_t index)
+{
+    std::uint32_t value = 0;
+    for (std::size_t byte = 0; byte < 4; ++byte)
+        value = (value << 8) | city.misc[index * 4 + byte];
+    return value;
+}
+
+std::int32_t SignedWord(std::uint32_t value)
+{
+    // Explicit two's-complement decoding avoids implementation-defined unsigned
+    // to signed conversion for values outside the positive signed range.
+    if (value <= static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max()))
+        return static_cast<std::int32_t>(value);
+    return -1 - static_cast<std::int32_t>(std::numeric_limits<std::uint32_t>::max() - value);
+}
+
+std::int16_t SignedShort(std::uint32_t value)
+{
+    const auto low = static_cast<std::uint16_t>(value);
+    if (low <= static_cast<std::uint16_t>(std::numeric_limits<std::int16_t>::max()))
+        return static_cast<std::int16_t>(low);
+    return static_cast<std::int16_t>(-1 - static_cast<std::int32_t>(0xffffu - low));
+}
+} // namespace
+
+bool SimulationState::Load(const CityModel& city, std::string& error)
+{
+    SimulationState candidate;
+    if (!candidate.clock.Load(city, error))
+        return false;
+    const auto count = Word(city, 6);
+    if (count > candidate.bondInterestRates.size()) {
+        error = "MISC: bond count must be 0..50";
+        return false;
+    }
+    candidate.treasury = SignedWord(Word(city, 5));
+    candidate.bondCount = count;
+    for (std::size_t i = 0; i < candidate.bondInterestRates.size(); ++i) {
+        candidate.bondInterestRates[i] = SignedShort(Word(city, 388 + i));
+        if (i < count)
+            candidate.bondInterestRateSum += candidate.bondInterestRates[i];
+    }
+    // 0042812B: 16 interleaved records, 27 source words per record. There is no
+    // native struct reinterpretation or settlement/funding evaluation here.
+    for (std::size_t i = 0; i < candidate.accounts.size(); ++i) {
+        const auto start = 479 + i * 27;
+        auto& account = candidate.accounts[i];
+        account.amount = SignedWord(Word(city, start));
+        account.rate = SignedWord(Word(city, start + 1));
+        account.accrual = SignedWord(Word(city, start + 2));
+        for (std::size_t month = 0; month < account.amountHistory.size(); ++month) {
+            account.amountHistory[month] = SignedWord(Word(city, start + 3 + month * 2));
+            account.rateHistory[month] = SignedWord(Word(city, start + 4 + month * 2));
+        }
+    }
+    *this = std::move(candidate);
+    error.clear();
+    return true;
+}
+} // namespace sc2k::sim

@@ -1,0 +1,153 @@
+#include "data/CityFile.h"
+#include "sim/SimulationState.h"
+
+#include <climits>
+#include <cstdio>
+#include <filesystem>
+#include <string>
+
+#define CHECK(condition) do { if (!(condition)) { \
+    std::fprintf(stderr, "FAIL state:%d: %s\n", __LINE__, #condition); return 1; } } while (0)
+
+namespace {
+void Word(sc2k::sim::CityModel& city, std::size_t index, std::uint32_t value)
+{
+    for (int byte = 3; byte >= 0; --byte) {
+        city.misc[index * 4 + byte] = static_cast<std::uint8_t>(value);
+        value >>= 8;
+    }
+}
+
+void ValidClock(sc2k::sim::CityModel& city)
+{
+    Word(city, 0, 0x122);
+    Word(city, 3, 1950);
+    Word(city, 4, 9610);
+    Word(city, 1019, 4);
+}
+
+int FiscalDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    Word(city, 5, 0xfffffff9u); // -7 currency units
+    Word(city, 6, 2);
+    Word(city, 388, 0xabcd0004u); // native signed16 narrowing
+    Word(city, 389, 0x1234ffffu);
+    Word(city, 437, 0x8000u); // final unused record still retained
+    for (unsigned account = 0; account < 16; ++account) {
+        const auto start = 479 + account * 27;
+        Word(city, start, static_cast<std::uint32_t>(-1000 - static_cast<int>(account)));
+        Word(city, start + 1, 7 + account);
+        Word(city, start + 2, 0x80000000u + account);
+        for (unsigned month = 0; month < 12; ++month) {
+            Word(city, start + 3 + month * 2,
+                 static_cast<std::uint32_t>(-1 - static_cast<int>(account * 100 + month)));
+            Word(city, start + 4 + month * 2, 1000 + account * 100 + month);
+        }
+    }
+    const auto snapshot = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(error.empty());
+    CHECK(state.clock.Year() == 1982 && state.clock.Month() == 0 && state.clock.Phase() == 10);
+    CHECK(state.treasury == -7);
+    CHECK(state.bondCount == 2);
+    CHECK(state.bondInterestRates[0] == 4 && state.bondInterestRates[1] == -1);
+    CHECK(state.bondInterestRates[49] == -32768);
+    CHECK(state.bondInterestRateSum == 3);
+    for (unsigned account = 0; account < 16; ++account) {
+        const auto& value = state.accounts[account];
+        CHECK(value.amount == -1000 - static_cast<int>(account));
+        CHECK(value.rate == 7 + static_cast<int>(account));
+        CHECK(value.accrual == INT_MIN + static_cast<int>(account));
+        for (unsigned month = 0; month < 12; ++month) {
+            CHECK(value.amountHistory[month] == -1 - static_cast<int>(account * 100 + month));
+            CHECK(value.rateHistory[month] == 1000 + static_cast<int>(account * 100 + month));
+        }
+    }
+    CHECK(city.misc == snapshot);
+    return 0;
+}
+
+int LimitsAndTransactionalLoad()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    for (const auto bits : {0x80000000u, 0x7fffffffu}) {
+        Word(city, 5, bits);
+        CHECK(state.Load(city, error));
+        CHECK(state.treasury == (bits == 0x80000000u ? INT_MIN : INT_MAX));
+    }
+    Word(city, 5, 123);
+    Word(city, 6, 50);
+    Word(city, 479, 77);
+    Word(city, 480, 91);
+    Word(city, 481, 1234);
+    Word(city, 505, 88); // account0's final rate-history entry
+    for (unsigned record = 0; record < 50; ++record) Word(city, 388 + record, 0x8000);
+    CHECK(state.Load(city, error));
+    CHECK(state.bondCount == 50 && state.bondInterestRateSum == -1638400);
+    state.clock.SetSpeed(sc2k::sim::Speed::Swallow);
+    state.clock.Heartbeat();
+    for (const auto badCount : {51u, 0xffffffffu}) {
+        Word(city, 6, badCount);
+        Word(city, 5, 999);
+        Word(city, 388, 1);
+        Word(city, 479, 999);
+        const auto before = state.clock.ElapsedSteps();
+        CHECK(!state.Load(city, error));
+        CHECK(!error.empty());
+        CHECK(state.treasury == 123 && state.bondCount == 50);
+        CHECK(state.bondInterestRateSum == -1638400);
+        CHECK(state.bondInterestRates[0] == -32768 && state.bondInterestRates[49] == -32768);
+        CHECK(state.accounts[0].amount == 77 && state.accounts[0].rate == 91);
+        CHECK(state.accounts[0].accrual == 1234 && state.accounts[0].rateHistory[11] == 88);
+        CHECK(state.clock.ElapsedSteps() == before);
+        CHECK(state.clock.TryStep()); // Failed load preserves pending clock work.
+        CHECK(state.clock.ElapsedSteps() == before + 1);
+    }
+    Word(city, 6, 0);
+    Word(city, 0, 0);
+    CHECK(!state.Load(city, error));
+    CHECK(state.treasury == 123);
+    return 0;
+}
+
+int GoldenFiscalState()
+{
+#ifdef SC2K_DEMO_DIR
+    const auto path = std::filesystem::path(SC2K_DEMO_DIR) / "DEMOCITY.SC2";
+    if (!std::filesystem::exists(path)) {
+        std::printf("SKIP: demo fiscal state (city absent)\n");
+        return 0;
+    }
+    const auto loaded = sc2k::data::CityFile::Load(path);
+    CHECK(loaded.ok);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(loaded.city, error));
+    // Original runtime file-open return snapshots, not inferred settlement data.
+    CHECK(state.treasury == 967006 && state.bondCount == 0 && state.bondInterestRateSum == 0);
+    CHECK(state.bondInterestRates[0] == 4);
+    CHECK(state.accounts[0].amount == 4670 && state.accounts[0].rate == 7);
+    CHECK(state.accounts[0].accrual == 32690);
+    CHECK(state.accounts[3].amount == -16698 && state.accounts[3].accrual == -16754);
+    CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
+    CHECK(state.accounts[5].accrual == 210);
+#else
+    std::printf("SKIP: demo fiscal state (SC2K_DEMO_DIR not configured)\n");
+#endif
+    return 0;
+}
+} // namespace
+
+int main()
+{
+    if (FiscalDecode() || LimitsAndTransactionalLoad() || GoldenFiscalState()) return 1;
+    std::printf("simulation state fiscal slice passed\n");
+    return 0;
+}

@@ -461,6 +461,12 @@ terrain interpretation or making every optional historical city invalid.
 
 **Files:** `simcity2000/sim/SimulationState.h/.cpp`, `simcity2000/tests/test_simulation_state.cpp`.
 
+**Progress:** Fiscal slice implemented: signed treasury, bounded bond records and
+active interest sum, accounting/history decoding, transactional load and clock
+ownership. Full Debug/Release builds and 14 CTests pass. See
+`reports/m1/runtime-state.md`. Remaining metadata and units/default contracts are
+still open; this does not complete M1-07.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC
