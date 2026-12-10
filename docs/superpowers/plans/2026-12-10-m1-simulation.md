@@ -610,8 +610,12 @@ The size helper reads only144 signed16 entries for IDs0x70..0xFF; earlier bytes
 at the same apparent table base include other data such as movement vectors.
 Two transport ranges have an explicit2x2 path. Rotation corner markers use
 four16-bit entries per row. Four helper listings match966 native instructions.
-Native footprint probes, table-provider extension, catalog implementation and
-classification/capacity/population/job sources remain open. Per-tile utility
+The native query probe now repeats3880 cases: all byte IDs/rotations, controlled
+footprints/zone nibbles, transport parity, malformed markers and borders. All1920
+controlled interior queries normalize correctly;276 border queries trap native
+out-of-grid reads and supply no invented coordinates. The read-only fixture uses
+native axes; file/model axis mapping remains M1-09. Table-provider extension,
+catalog implementation and classification/capacity/population/job sources remain open. Per-tile utility
 capacity must not be silently converted to per-anchor capacity.
 
 - [ ] Recover classifications and table sources required for plants, pumps,

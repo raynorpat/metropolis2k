@@ -1,7 +1,6 @@
 # Building catalog recovery (M1-08 in progress)
 
-This is the initial footprint-source audit, not a complete catalog or native
-footprint execution reference. Building classifications, capacity/population/job
+This records footprint-source and native query evidence, not a complete catalog. Building classifications, capacity/population/job
 contracts, supported identifiers and an implemented catalog remain open.
 
 The target is the supplied Win95 demo, SHA-256
@@ -78,13 +77,78 @@ station IDs0xD2/0xD3 on XZON0x80. Existing building tile recount likewise counts
 eligible tiles, not anchors. The catalog must support footprint identity while
 each consumer retains its own recovered per-tile/per-building units.
 
-Next evidence gate: execute the native size/origin helper on all byte IDs and
-controlled1x1/2x2/3x3/4x4 footprints across rotations and query positions; separate
-transport rounding, valid edges and malformed-marker behavior. Then extend the
-ignored original-table provider and add failing catalog tests before implementation.
+The native query evidence gate below covers all byte IDs and controlled
+1x1/2x2/3x3/4x4 footprints across rotations/query positions, separating transport
+rounding, safe/unsafe border reads and malformed-marker observations. Next extend
+the ignored original-table provider and add failing catalog tests before implementation.
 Classifications and capacity/population/job tables still need independent sources.
 
 Independent source review corrected the placement-versus-growth XZON distinction
 above and clarified the byte-ID scope, marker-only ownership limitation and
 utility tile eligibility. No catalog implementation has yet relied on these
-static findings; the native execution gate remains open.
+static findings. The native query evidence below now covers the controlled
+helper inputs; broader catalog and classification gates remain open.
+
+## Native size/origin query reference
+
+```powershell
+python tools/probe_win32_buildings.py --exe work/win95/simdemo.exe --out work/m1/building-footprint-native
+python -m pytest tests/test_probe_win32_buildings.py -q
+```
+
+The probe executes only0044C340..0044C663 and returns through a sentinel. It
+substitutes no instructions or calls. It pins the executable and both table byte
+hashes, bounds execution to1000 instructions, checks the returned stack position,
+and permits writes only to the stack and the two16-bit coordinate arguments.
+The XZON fixture therefore remains read-only throughout the query.
+
+Its fixture rows follow the native pointer-array first coordinate and byte-offset
+second coordinate. This is a native helper fixture, not an asserted conversion
+from `CityModel` renderer coordinates; M1-09 still owns the file/native axis mapping.
+The four corner markers are read from the caller-supplied original table, with
+single-tile fixtures using the native all-corners marker. Controlled interior
+fixtures test every tile query and all16 low zone nibbles at every rotation.
+
+The3880 cases run twice each with identical results:
+
+| Family | Returned queries | Trapped native out-of-grid reads |
+| --- | ---: | ---: |
+| All256 byte IDs, four rotations, empty marker plane |1024|0|
+| Controlled size1/2/3/4 interior footprints |1920|0|
+| Footprints touching each map corner |204|276|
+| Missing/repeated/all-corner-bit marker layouts |360|0|
+| Special transport ranges, parity and map-edge positions |96|0|
+
+All1920 controlled interior cases return the fixture's minimum first coordinate
+and maximum second coordinate, with the expected size. This establishes query
+normalization for those fixtures. It does not turn malformed marker matches into
+validated building ownership. The byte-ID cases are observations of the native
+query's size branch, not a classification of every ID as an occupied building.
+
+Each logical XZON row is placed at a separate page stride with only128 readable
+logical bytes. Read hooks stop on row-pointer indices or row offsets outside
+0..127. Guard-page padding is never accepted as a zero tile or used to assert
+an origin result. The first probe run exposed an incomplete upper-row guard and
+failed on an unmapped read; the guard was corrected before this reference was
+published. Every expected-safe family now rejects unsafe reads outright.
+
+In the border family,276 queries are classified as unsafe native reads rather
+than returned coordinates. For example, size3 at native origin(125,0), queried at
+(127,1), attempts a row-index read at0044C466. The same fixture queried at(127,0)
+attempts an out-of-row byte read at0044C3E4. The reconstruction must handle these
+bounds explicitly; the probe does not define the original program's results after
+such reads. Placement margins and existing-footprint bounds remain separate.
+
+Three focused tests verify rejection outside the private reference directory,
+rejection of unsupported binaries without replacing an existing reference, and
+source/output alias protection. The alias regression first failed against the
+unguarded publisher using a temporary copy of the supplied image, then passed
+after the guard was added. It isolates real filesystem publication from emulation.
+Native output records remain under ignored `work/m1`; no original tables or full
+reference vectors are committed. Catalog code/tests and further classification,
+capacity/population/job recovery remain the next implementation work.
+
+Independent review reran the complete latest query matrix to a separate ignored
+reference directory: all3880 repeated cases and the output file matched byte for
+byte. It also verified all three publication guards. No actionable issues remain
+in this probe slice. No C++ runtime behavior changes in this research commit.
