@@ -1,0 +1,131 @@
+"""Capture original station-strength conversion blocks, not full coverage passes.
+
+Requires optional pefile and Unicorn. No calls execute or are substituted: stop
+before the coverage call and inspect its native stack arguments. Output is private
+reference evidence under ignored work/m1. The original executable is hash-pinned.
+"""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+import pefile
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
+from unicorn.x86_const import (
+    UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EIP,
+    UC_X86_REG_ESI, UC_X86_REG_ESP,
+)
+
+from probe_win32_dispatch import HASH, put
+
+
+STOP = 0x45b83a
+FRAME, STACK, ACCOUNTS, ROW = 0x2008000, 0x2007000, 0x3000000, 0x3001000
+
+
+def signed(value, bits):
+    value &= (1 << bits) - 1
+    return value - (1 << bits) if value & (1 << (bits - 1)) else value
+
+
+def half(value):
+    return value // 2 if value >= 0 else -((-value) // 2)
+
+
+def capture(pe, service, rate, modifier, powered, x=0, y=0):
+    entry = 0x45b793 if service == 'police' else 0x45b7ec
+    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
+    cpu.mem_map(0x400000, 0x200000)
+    cpu.mem_write(0x400000, pe.get_memory_mapped_image())
+    cpu.mem_map(0x2000000, 0x10000)
+    cpu.mem_map(0x3000000, 0x2000)
+    put(cpu, 0x4b50cc, ACCOUNTS)
+    put(cpu, ACCOUNTS + (0x294 if service == 'police' else 0x304), rate)
+    put(cpu, 0x4b2ddc, modifier, 2)
+    put(cpu, 0x4b3710, ROW)
+    put(cpu, ROW, 0x40 if powered else 0, 1)
+    put(cpu, FRAME - 0x10, x, 2)
+    put(cpu, FRAME - 0xc, 0)  # coarse coverage coordinates, not conversion inputs
+    put(cpu, FRAME - 8, 0)
+    for register, value in ((UC_X86_REG_EBP, FRAME), (UC_X86_REG_ESP, STACK),
+                            (UC_X86_REG_ECX, 0), (UC_X86_REG_EBX, 0),
+                            (UC_X86_REG_ESI, y & 0xffff)):
+        cpu.reg_write(register, value)
+    count = 0
+
+    def instruction(machine, address, size, data):
+        nonlocal count
+        count += 1
+        if not entry <= address < STOP:
+            raise RuntimeError(f'conversion escaped at {address:08X}')
+
+    def written(machine, access, address, size, value, data):
+        if not 0x2000000 <= address <= 0x2010000 - size:
+            raise RuntimeError(f'unexpected conversion write {address:08X}/{size}')
+
+    cpu.hook_add(UC_HOOK_CODE, instruction)
+    cpu.hook_add(UC_HOOK_MEM_WRITE, written)
+    cpu.emu_start(entry, STOP, count=100)
+    if cpu.reg_read(UC_X86_REG_EIP) != STOP:
+        raise RuntimeError('conversion exceeded instruction bound')
+    sp = cpu.reg_read(UC_X86_REG_ESP)
+    if sp != STACK - 16:
+        raise AssertionError('unexpected coverage argument stack')
+    layer, coarse_x, coarse_y, argument = struct.unpack('<4I', cpu.mem_read(sp, 16))
+    if (layer, coarse_x, coarse_y) != (
+            0x4b2030 if service == 'police' else 0x4b3678, 0, 0):
+        raise AssertionError('unexpected coverage target/coordinates')
+    actual = signed(argument, 16)  # 0045BE68 consumes a signed16 fourth argument
+    factor = signed(modifier, 16) + 5 if service == 'police' else 5
+    expected = half(signed(factor * rate, 32))
+    if not powered or not (0 <= x < 128 and 0 <= y < 128):
+        expected = half(signed(expected, 16))
+    expected = signed(expected, 16)
+    if actual != expected:
+        raise AssertionError(f'native {service} conversion: {actual} != {expected}')
+    return {'service': service, 'rate': rate, 'police_modifier': modifier,
+            'powered': powered, 'x': x, 'y': y, 'strength': actual,
+            'entry': f'{entry:08X}', 'stop_before_call': f'{STOP:08X}',
+            'instructions': count, 'argument_word': argument}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--exe', type=Path, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args()
+    root = Path('work/m1').resolve()
+    out = args.out.resolve()
+    if not out.is_relative_to(root):
+        raise ValueError('reference output must stay under work/m1')
+    if out == args.exe.resolve():
+        raise ValueError('output cannot overwrite the executable')
+    digest = hashlib.sha256(args.exe.read_bytes()).hexdigest()
+    if digest != HASH:
+        raise ValueError('expected pinned original Win95 simdemo.exe')
+    pe = pefile.PE(str(args.exe))
+    cases = []
+    rates = (-2147483648, -1, 0, 1, 33, 50, 70, 100, 101, 2147483647)
+    for service in ('police', 'fire'):
+        modifiers = (-32768, -5, -4, 0, 32767) if service == 'police' else (0,)
+        for modifier in modifiers:
+            for rate in rates:
+                for powered in (False, True):
+                    first = capture(pe, service, rate, modifier, powered)
+                    if first != capture(pe, service, rate, modifier, powered):
+                        raise AssertionError('nondeterministic conversion replay')
+                    cases.append(first)
+        for x, y in ((-1, 0), (128, 0), (0, -1), (0, 128)):
+            cases.append(capture(pe, service, 70, 0, True, x, y))
+    report = {'exe_sha256': digest, 'scope': 'bounded native conversion blocks',
+              'callee_substitutions': [], 'full_coverage_executed': False,
+              'instruction_bound': 100, 'cases': cases}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    print(f'Verified {len(cases)} original station conversions; no callees executed')
+
+
+if __name__ == '__main__':
+    main()
