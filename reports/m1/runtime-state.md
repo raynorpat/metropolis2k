@@ -178,6 +178,28 @@ RNG initialization observations; those are required and verified in the separate
 controls capture, not attributed to the baseline. Debug and Release each pass
 all15 CTests after this slice.
 
+The statistics-total slice retains MISC10..13 in `StatisticsTotals`: land value,
+crime, traffic and pollution. Each preserves its native32-bit stored pattern;
+unsigned storage does not prescribe every future consumer's signedness. These
+are accumulators of native map scores, not currency, averages or fresh sums
+computed from the loaded maps. The native scheduler refreshes them separately.
+
+The producer00449DD0 resets traffic total004B52F4 and accumulates the decayed
+64x64 XTRF values. Combined refresh0045AD35 resets pollution004B5510, land
+value004B3040 and crime004B4054, adding their computed scores as it writes the
+respective maps. Land-value accumulation follows its native eligibility branches;
+loading must not replace this saved total with an unconditional map sum. The
+979 instructions in the cached producer listings were freshly compared with the
+pinned original executable. Individual consumer arithmetic and the full map pass
+remain assigned to later statistics tasks.
+
+The decoder test first failed without the four assignments. It covers each field
+with0,0x7FFFFFFF,0x80000000 and0xFFFFFFFF, raw input preservation, failed-load
+preservation and a subsequent zero reload. The freshly verified native MISC
+snapshot supplies independent demo totals40477/2253/9592/9302 in field order.
+All15 CTests pass in Debug and Release. Independent reviews of both the label
+and statistics-total increments found no actionable defects.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer

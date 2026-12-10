@@ -501,6 +501,13 @@ remain unchanged. Synthetic boundaries/reload/transaction tests and full native
 present/absent hashes pass. Debug and Release each pass15 CTests. Remaining
 metadata and derived initialization keep M1-07 open.
 
+**Statistics-total slice implemented:** MISC10..13 retain the independent saved
+land-value/crime/traffic/pollution accumulators with all32 bits preserved. They
+are native map-score totals, not averages or values recomputed during Load.
+Producer instruction bytes and original demo scalar values were verified;
+limits, input preservation and transactional reload tests cover their decoder.
+Map recalculation and consumer arithmetic remain in later domain tasks.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

@@ -76,6 +76,10 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
         return false;
     }
     candidate.treasury = SignedWord(Word(city, 5));
+    candidate.statistics.landValue = Word(city, 10);
+    candidate.statistics.crime = Word(city, 11);
+    candidate.statistics.traffic = Word(city, 12);
+    candidate.statistics.pollution = Word(city, 13);
     candidate.policeStrengthModifier = SignedShort(Word(city, 1039));
     candidate.weather.supportA = static_cast<std::uint8_t>(Word(city, 24));
     candidate.weather.supportB = static_cast<std::uint8_t>(Word(city, 25));

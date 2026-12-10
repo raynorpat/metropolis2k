@@ -466,6 +466,36 @@ int LabelDecode()
     return 0;
 }
 
+int StatisticsDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    const std::uint32_t patterns[] = {0, 0x7fffffffu, 0x80000000u, 0xffffffffu};
+    for (unsigned shift = 0; shift < 4; ++shift) {
+        for (unsigned field = 0; field < 4; ++field)
+            Word(city, 10 + field, patterns[(shift + field) % 4]);
+        const auto input = city.misc;
+        CHECK(state.Load(city, error));
+        CHECK(error.empty() && city.misc == input);
+        CHECK(state.statistics.landValue == patterns[shift]);
+        CHECK(state.statistics.crime == patterns[(shift + 1) % 4]);
+        CHECK(state.statistics.traffic == patterns[(shift + 2) % 4]);
+        CHECK(state.statistics.pollution == patterns[(shift + 3) % 4]);
+    }
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.statistics.landValue == 0xffffffffu && state.statistics.crime == 0);
+    CHECK(state.statistics.traffic == 0x7fffffffu && state.statistics.pollution == 0x80000000u);
+    Word(city, 6, 0);
+    for (unsigned field = 0; field < 4; ++field) Word(city, 10 + field, 0);
+    CHECK(state.Load(city, error));
+    CHECK(state.statistics.landValue == 0 && state.statistics.crime == 0);
+    CHECK(state.statistics.traffic == 0 && state.statistics.pollution == 0);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -488,6 +518,8 @@ int GoldenFiscalState()
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
     CHECK(state.census.population == 9330);
+    CHECK(state.statistics.landValue == 40477 && state.statistics.crime == 2253);
+    CHECK(state.statistics.traffic == 9592 && state.statistics.pollution == 9302);
     CHECK(state.weather.supportA == 133 && state.weather.supportB == 6);
     CHECK(state.weather.supportC == 15 && state.weather.condition == 3);
     CHECK(GraphHash(state) == 0xe099901du); // all832 native signed history samples
@@ -508,7 +540,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

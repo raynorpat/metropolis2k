@@ -54,6 +54,16 @@ struct IndustryRecord
     std::uint32_t quantity = 0; // native sector scan units, not currency or a percentage
 };
 
+struct StatisticsTotals
+{
+    // Saved32-bit accumulators of native map scores, not averages or currency.
+    // Retain all loaded bits; later pass contracts define each consumer's arithmetic.
+    std::uint32_t landValue = 0;
+    std::uint32_t crime = 0;
+    std::uint32_t traffic = 0;
+    std::uint32_t pollution = 0;
+};
+
 struct WeatherState
 {
     // Native MISC24..27 bytes. Physical units for support values remain under
@@ -79,6 +89,7 @@ public:
     CitySettings settings;
     CensusState census;
     WeatherState weather;
+    StatisticsTotals statistics;
     // XGRP, signed native samples; absent chunk has explicit allocator zeros.
     // Retain all52 samples even when a later update shifts a shorter window.
     std::array<std::array<std::int32_t, 52>, 16> graphHistory{};
