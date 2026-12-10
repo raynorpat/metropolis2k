@@ -178,3 +178,10 @@ instruction bytes match the PE, assignment bindings pass native execution, and
 independent review findings are reconciled. Runtime confirmation is explicitly
 deferred to M1-05. Unresolved domain rules remain assigned in the inventory;
 this static gate does not approve initial values for unresolved scratch state.
+
+M1-05 runtime follow-up: two successful baseline load captures now confirm that
+the allocated scratch buffer contains heap residue, including cells read by the
+additive initializer. The expanded capture verifies loaded chunks, MISC
+assignments, recount, graph maxima and labels against independent expected data.
+See [oracle.md](oracle.md) for scope and reproduction. Modeling that native
+undefined startup dependency remains M1-09; zero is still not an approved default.
