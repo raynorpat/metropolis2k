@@ -485,10 +485,24 @@ or reinterpret-cast field layout is used.
 
 #### M1-07A: Recover and implement effective funding inputs
 
-**Depends on:** M1-04/05/07. **Scope:** medium; precedes utility/service consumers.
+**Depends on:** M1-04/05 and M1-07's implemented accounting/settings decoder.
+**Scope:** medium; precedes utility/service consumers.
+
+**Execution clarification:** Funding recovery may proceed while M1-07 remains
+open. Its inputs are the already decoded accounting rate words and explicitly
+identified native modifiers; it does not require unrelated histories, availability
+or complete post-load utility initialization. M1-07's funding-unit acceptance
+uses M1-07A's results. Keep all remaining M1-07 requirements open and complete
+them before claiming a fully initialized session; this changes execution order,
+not either task's acceptance criteria.
 
 **Files:** `simcity2000/sim/Funding.h/.cpp`, `simcity2000/tests/test_funding.cpp`,
 `reports/m1/funding.md`.
+
+**Progress:** Native police/fire station conversion blocks captured in128 cases;
+pure conversion functions and reference-vector tests implemented. Signed32 wrap,
+signed16 narrowing and unpowered halving preserve native order. Full task remains
+open for typed modifier/default integration and the remaining consumer audit.
 
 - [ ] Recover the conversions from loaded funding/settings to effective service
   inputs used by utilities, police/fire or other consumers. Distinguish selected
