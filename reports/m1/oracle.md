@@ -1,9 +1,8 @@
 # Original simulation reference captures
 
-Status: M1-05 in progress. A bounded native integer pass and separate structural
-calendar-boundary captures are reproducible. Nine original runtime load stages
-have now been captured, including native RNG initialization and CRT TLS state;
-adverse inputs and live dispatch guards remain open.
+Status: M1-05 capture foundation complete; independent gate review passed. Bounded integer/initializer probes,
+native load/RNG captures and ordinary/month/year live dispatch captures are
+verified. Unexecuted guards and their bounded follow-up methods remain explicit.
 
 ## Reproduce
 
@@ -62,18 +61,12 @@ Future references must add their own snapshot stage and explicit environment /
 decision policy; a native post-load reference must not reuse the structural probe's
 synthetic zero/default globals as evidence of actual original initialization.
 
-## Remaining M1-05 gate
+## Coverage boundaries
 
-The ordinary/month/year guard matrix and adverse/default cases remain open;
-the baseline runtime load procedure below is now established.
-
-Capture the stages and adverse cases in [state-initialization.md](state-initialization.md),
-including additive scratch provenance, initial utilities before recount, graph and
-label defaults, full wrapper completion, RNG initialization and UI decision effects.
-Use the ordinary/month/year guard matrix in [schedule.md](schedule.md). For any
-pass that cannot execute in isolation, record a bounded runtime procedure and
-which outputs remain uncaptured. M1-06 and dependent simulation implementations
-remain gated by these references.
+Actual ordinary/month/year captures below provide live evidence alongside the
+structural probe. Full domain-pass recovery remains assigned to later M1 tasks;
+the capture foundation does not implement those passes or approve guessed inputs.
+The unexecuted guard table gives concrete bounded follow-up methods and owners.
 
 ## Actual runtime load capture
 
@@ -201,3 +194,108 @@ recurrence narrows to 16 bits. Compare the reconstructed 16-bit feedback state
 with the low 16 bits of the captured raw seed; retain raw32 separately as evidence.
 Deterministic session inputs must name the exact snapshot boundary and all three
 stream states, together with the captured scratch pre-state and UI policy.
+
+## Live dispatcher captures
+
+With `--dispatch-steps N` (0..400), the debugger arms root entry `0040EB0F` only
+after the demo file-open wrapper returns. At entry it captures pre-state, restores
+the instruction, rewinds EIP and arms root return `0040F0BD`. At return it captures
+post-state and rearms entry for the next requested step. Every original dispatcher
+and callee instruction executes normally between those stops. No simulation or
+UI callee is replaced. Debugging affects elapsed wall time; timing/heap/RNG inputs
+are recorded rather than assumed identical across fresh launches.
+
+The native filename argument at file-open entry `00427284` is now captured and its
+file hashed. `--expected-city` names the expected reference; it does **not** select
+the native input. Stage the original application's CITIES profile separately.
+A native file hash mismatch fails capture before the loader proceeds. This closes
+a review finding in the initial `--city` interface (retained only as an alias).
+Raw file-open records and expected/actual hashes stay in the private manifest.
+
+```powershell
+python tools/capture_win32_load.py --exe work/win95/simdemo.exe --out work/m1/runtime-dispatch --timeout 180 --dispatch-steps 30
+python tools/verify_win32_dispatch.py --exe work/win95/simdemo.exe --city work/win95/DEMOCITY.SC2 --capture work/m1/runtime-dispatch
+python tools/make_win32_reference_city.py --city work/win95/DEMOCITY.SC2 --out work/m1/year-fixture
+# Stage CITIES to year-fixture, preserving/restoring the original profile.
+python tools/capture_win32_load.py --exe work/win95/simdemo.exe --expected-city work/m1/year-fixture/DEMOCITY.SC2 --out work/m1/runtime-dispatch-year --timeout 180 --dispatch-steps 30
+python tools/verify_win32_dispatch.py --exe work/win95/simdemo.exe --city work/m1/year-fixture/DEMOCITY.SC2 --capture work/m1/runtime-dispatch-year
+```
+
+Private baseline `runtime-dispatch-baseline-1` captures steps 9610→9640, all 25
+phases and month boundary 9624→9625. Private year reference `runtime-dispatch-year-2`
+captures steps 9899→9929, including year boundary 9899→9900 and the next month
+boundary 9924→9925. The fixture changes only MISC words 4 (steps=9899), 911
+(settlement latch=1) and 1020 (automatic budget=1). Other chunks are preserved
+byte-for-byte. This is a synthetic boundary input, not a naturally evolved year.
+
+The live verifier checks every snapshot block's identity and native binding,
+paired sites/threads, step continuity and derived calendar. It checks all eight
+phase-zero scan counters become zero. At phase19 it checks all 4,096 traffic bytes,
+their sum and unchanged game/feedback/CRT states. It then replays the isolated
+native traffic routine twice using the captured traffic and game/feedback seeds:
+both repeats must agree with the live result. CRT is not accessed by that leaf
+routine and is independently checked unchanged in the live root snapshots.
+
+For automatic January settlement, the verifier calculates the signed, truncated
+cash contribution from all 16 captured accruals and the PE divisor table at
+`004D1D40`, and checks both cash and latch reset. The year case changes cash from
+967,006 to 967,027, matching the predicted +21. This validates that narrow boundary
+contract; tax, expense and demand formulas remain M1-30 onward. Other pass outputs
+are retained as native observations, without claiming their arithmetic has been
+independently recovered. Phase21's census, demand and history calls are captured
+together; later domain work can add stops at `0040EE45` and `0040EE4A` to separate
+their outputs without replacing their callees.
+
+## Adverse load and initializer references
+
+The integer probe also executes `00427BFC` from an A5-filled label buffer and
+`00427B8C` with lengths 0/1/23/24/255. All 6,400 bytes must match independently
+calculated clear/clamp/copy/NUL behavior. The original memcpy `0047980C` executes;
+there is no host memcpy substitution. Each case repeats from identical input.
+
+```powershell
+python tools/make_win32_reference_city.py --city work/win95/DEMOCITY.SC2 --out work/m1/load-controls-fixture --misc 6=2 --misc 388=100 --misc 389=200 --misc 30=0x8000 --misc 1028=0xffff --drop-chunk XLAB --drop-chunk XGRP
+# Stage CITIES to load-controls-fixture, preserving/restoring the original profile.
+python tools/capture_win32_load.py --exe work/win95/simdemo.exe --expected-city work/m1/load-controls-fixture/DEMOCITY.SC2 --out work/m1/runtime-load-controls --timeout 180
+python tools/verify_win32_load.py --exe work/win95/simdemo.exe --city work/m1/load-controls-fixture/DEMOCITY.SC2 --capture work/m1/runtime-load-controls --require-rng
+```
+
+Private `runtime-load-controls-1` passes all nine load stages with XLAB and XGRP
+absent, two controlled nonzero bond records, signed16 option narrowing and packed
+viewport sentinel. It verifies 153,232 loaded chunk bytes, 3,328 native default
+history bytes, all MISC assignments, building counts, graph maxima and cleared
+labels. The post-load bond aggregate equals signed16(100)+signed16(200)=300.
+These record values are controlled input bit patterns, not a recovered statement
+about valid bond-interest units. Counts outside the 50-record inventory are not
+approved by this reference verifier. Absence is recorded in the fixture manifest;
+it cannot be inferred from the resulting zero buffers. No default is established
+for other missing statistics or scratch buffers.
+
+## Unexecuted guards and bounded follow-up
+
+The M1-03 probe executes original dispatcher instructions for its full guard
+matrix with all callees stubbed. It verifies call selection/arguments only.
+The following runtime variants are **not** claimed executed here. Generate private
+MISC inputs with `make_win32_reference_city.py --misc WORD=VALUE` (overrides replace
+the January defaults), stage CITIES and capture the indicated number of steps
+with a 180-second limit. Preserve the input fixture manifest, all RNG states,
+native input hash, and any actual UI decision. An unclosed modal yields a failed
+capture, never an inferred result.
+
+| Variant / owner | Concrete controlled inputs and capture | Independent structural expectation / limitation |
+|---|---|---|
+| Manual budget; M1-30/34 | words4=9899,911=1,1020=0; capture1 step, record actual budget dialog choice | Budget call `00463C4E` precedes accounting; UI/feedback effects require domain recovery |
+| April/August newspaper; M1-05 extension, M2 UI | words4=9674 or9774,1025=1,911=0; capture1 step; close only the observed newspaper dialog | Constructor/modal/cleanup sequence from schedule; text/CRT reseeds remain explicit |
+| Bankruptcy threshold; M1-11/34 | words4=9621,5=-100000 then -100001,8=2; separate1-step captures; record terminal dialog | Only strictly below threshold calls terminal callback with argument2 |
+| Milestone threshold; M1-08/36 | words4=9621,8=0,1035=2000 then2001; separate1-step captures | Strict population threshold; new index4 decision requires its own later fixture/policy |
+| Automatic events; M1-30/35/40 | words4=9623,1024=0,28=0; capture1 step; retain advisory and selection outputs | Suppression bypass occurs after advisory effects; executing disasters remains M2 |
+| Scenario goals/countdown; M1-11, M2 | Structural probe's exact field/width cases; native scenario setup must be captured through its scenario load path before runtime comparison | Countdown is16-bit; scenario mode is not fabricated as ordinary-city MISC |
+| Annual demo interval; M1-11 | Structural interval3/2/0/-1 cases at9899; native app interval is external, not a MISC field | Guarded callback is an empty demo stub; no missing simulation algorithm |
+
+All normal pass families can be observed without isolation using 25 consecutive
+paired native steps: phase1 power, phase2 combined maps, phases3..18 residue scans,
+phase19 traffic, phase20 water, phase21 census/demand/history, phase22 progression,
+and phases23/24 publication/advisory. Use the phase-specific before/after blocks
+and task ownership in `state-dependencies.tsv`. Domain research must add adverse
+algorithm cases and independent arithmetic expectations before implementing each
+pass; the foundation does not waive those later gates.

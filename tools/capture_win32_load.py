@@ -1,7 +1,7 @@
-"""Capture original Win95 load stages with one-shot debugger breakpoints.
+"""Capture original Win95 load/RNG stages and optional native dispatch steps.
 
 Windows x64 Python only. Starts and owns one target process, restores each
-instruction before resuming, and terminates that process at completion/timeout.
+breakpoint instruction before resuming, and terminates at completion/timeout.
 No simulation outputs or heap values are supplied by this debugger.
 """
 
@@ -57,6 +57,8 @@ RNG_POINTS = {
     0x41ec49: 'game-tick-result',
     0x41ec51: 'game-feedback-seeded',
 }
+DISPATCH_ENTRY, DISPATCH_RETURN = 0x40eb0f, 0x40f0bd
+INPUT_POINTS = {0x427284: 'city-file-open'}
 PLANES = {
     'ALTM': (0x4b3a10, 32768), 'XTER': (0x4b2b58, 16384),
     'XBLD': (0x4b50f0, 16384), 'XZON': (0x4b2df0, 16384),
@@ -71,10 +73,13 @@ PLANES = {
     'XLAB': (0x4b2d98, 6400), 'XMIC': (0x4b3fec, 1200),
     'XTHG': (0x4b3034, 480),
     'graph-maxima': (0x4b52f0, 64),
+    'scan-totals': (0x4b3028, 32),
 }
 
 
-def capture(exe, out, timeout):
+def capture(exe, out, timeout, dispatch_steps=0, expected_city=None):
+    if not isinstance(dispatch_steps, int) or not 0 <= dispatch_steps <= 400:
+        raise ValueError('dispatch step count must be 0..400')
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError('timeout must be finite and positive')
     private_root = Path(__file__).resolve().parents[1] / 'work' / 'm1'
@@ -84,8 +89,9 @@ def capture(exe, out, timeout):
         raise RuntimeError('requires Windows x64 Python')
     if hashlib.sha256(exe.read_bytes()).hexdigest() != HASH:
         raise ValueError('unexpected original executable SHA-256')
-    city = exe.parent / 'DEMOCITY.SC2'
-    city_hash = hashlib.sha256(city.read_bytes()).hexdigest()
+    city = expected_city if expected_city is not None else exe.parent / 'DEMOCITY.SC2'
+    expected_city_hash = hashlib.sha256(city.read_bytes()).hexdigest()
+    city_hash = None
     out.mkdir(parents=True, exist_ok=True)
     kernel = C.WinDLL('kernel32', use_last_error=True)
     signatures = {
@@ -122,6 +128,8 @@ def capture(exe, out, timeout):
     threads = {process.tid: process.thread}
     originals, snapshots, events = {}, [], []
     rng_observations, tls_by_thread = [], {}
+    dispatch_records = []
+    input_observations = []
     delta = 0
 
     def read(address, size):
@@ -139,8 +147,16 @@ def capture(exe, out, timeout):
             raise RuntimeError('partial breakpoint write')
         check(kernel.FlushInstructionCache(process.process, address, len(data)))
 
-    def snapshot(address, tid):
-        label = STAGES[address - delta]
+    def arm(preferred):
+        address = preferred + delta
+        if address in originals:
+            raise RuntimeError('breakpoint already armed')
+        originals[address] = read(address, 1)
+        write(address, b'\xcc')
+
+    def snapshot(address, tid, label=None):
+        is_dispatch = label is not None
+        label = label if is_dispatch else STAGES[address - delta]
         directory = out / label
         directory.mkdir(exist_ok=True)
         records = {}
@@ -153,7 +169,7 @@ def capture(exe, out, timeout):
             pointer = int.from_bytes(read(slot + delta, 4), 'little')
             if pointer:
                 blocks[name] = (pointer, size)
-        if label != 'allocated':
+        if not is_dispatch and label != 'allocated':
             for field in fields():
                 pointer = (int.from_bytes(read(field.destination + delta, 4), 'little')
                            if field.indirect else field.destination + delta)
@@ -167,8 +183,15 @@ def capture(exe, out, timeout):
                              'nonzero_bytes': sum(value != 0 for value in payload)}
         record = {'stage': label, 'site': f'{address - delta:08X}',
                   'runtime_site': f'{address:08X}', 'thread': tid, 'blocks': records}
-        snapshots.append(record)
-        print(f'Captured {label}: scratch nonzero={records.get("scratch", {}).get("nonzero_bytes")}', flush=True)
+        if is_dispatch:
+            record['steps'] = int.from_bytes(read(0x4b3a04 + delta, 4), 'little', signed=True)
+            for name, slot in (('month', 0x4b3c1c), ('season', 0x4b3fe8), ('elapsed_years', 0x4b3c20)):
+                record[name] = int.from_bytes(read(slot + delta, 2), 'little', signed=True)
+            dispatch_records.append(record)
+            print(f'Captured {label}: steps={record["steps"]}', flush=True)
+        else:
+            snapshots.append(record)
+            print(f'Captured {label}: scratch nonzero={records.get("scratch", {}).get("nonzero_bytes")}', flush=True)
 
     deadline = time.monotonic() + timeout
     failure = None
@@ -190,10 +213,8 @@ def capture(exe, out, timeout):
                 if read(base, 2) != b'MZ':
                     raise RuntimeError('debug event image base is not an executable')
                 delta = base - 0x400000
-                for preferred in (*STAGES, *RNG_POINTS):
-                    address = preferred + delta
-                    originals[address] = read(address, 1)
-                    write(address, b'\xcc')
+                for preferred in (*STAGES, *RNG_POINTS, *INPUT_POINTS):
+                    arm(preferred)
                 file_handle = struct.unpack_from('<Q', data)[0]
                 if file_handle:
                     kernel.CloseHandle(file_handle)
@@ -214,6 +235,39 @@ def capture(exe, out, timeout):
                     preferred = address - delta
                     if preferred in STAGES:
                         snapshot(address, event.tid)
+                        if preferred == 0x426b3c and dispatch_steps:
+                            arm(DISPATCH_ENTRY)
+                    elif preferred == DISPATCH_ENTRY:
+                        if len(dispatch_records) % 2:
+                            raise RuntimeError('nested/unpaired dispatcher entry')
+                        snapshot(address, event.tid, f'dispatch-{len(dispatch_records) // 2 + 1:04d}-before')
+                        arm(DISPATCH_RETURN)
+                    elif preferred == DISPATCH_RETURN:
+                        if not len(dispatch_records) % 2 or dispatch_records[-1]['thread'] != event.tid:
+                            raise RuntimeError('unpaired dispatcher return')
+                        snapshot(address, event.tid, f'dispatch-{len(dispatch_records) // 2 + 1:04d}-after')
+                        if len(dispatch_records) // 2 < dispatch_steps:
+                            arm(DISPATCH_ENTRY)
+                    elif preferred in INPUT_POINTS:
+                        esp = struct.unpack_from('<I', context, 196)[0]
+                        pointer = int.from_bytes(read(esp + 4, 4), 'little')
+                        raw = bytearray()
+                        for offset in range(260):
+                            byte = read(pointer + offset, 1)
+                            if byte == b'\0':
+                                break
+                            raw.extend(byte)
+                        else:
+                            raise RuntimeError('native city filename exceeds MAX_PATH bound')
+                        native_path = Path(raw.decode('mbcs'))
+                        if not native_path.is_absolute():
+                            native_path = exe.parent / native_path
+                        native_path = native_path.resolve()
+                        city_hash = hashlib.sha256(native_path.read_bytes()).hexdigest()
+                        input_observations.append({'kind': INPUT_POINTS[preferred], 'site': f'{preferred:08X}',
+                                                   'path': str(native_path), 'sha256': city_hash, 'thread': event.tid})
+                        if city_hash != expected_city_hash:
+                            raise RuntimeError('native city input differs from expected reference; stage CITIES profile before capture')
                     else:
                         eax = struct.unpack_from('<I', context, 176)[0]
                         observation = {'kind': RNG_POINTS[preferred], 'site': f'{preferred:08X}',
@@ -243,7 +297,7 @@ def capture(exe, out, timeout):
             pending_event = None
             if not originals:
                 break
-        if (len(snapshots) != len(STAGES) or originals) and failure is None:
+        if (len(snapshots) != len(STAGES) or originals or len(dispatch_records) != dispatch_steps * 2) and failure is None:
             failure = 'bounded observation timeout; missing stages retained'
             (out / 'timeout-globals.bin').write_bytes(read(0x4b0000 + delta, 0x8000))
             for tid, thread in threads.items():
@@ -285,11 +339,16 @@ def capture(exe, out, timeout):
             kernel.CloseHandle(handle)
         kernel.CloseHandle(process.process)
         manifest = {'binary_sha256': HASH, 'city_sha256': city_hash,
-                    'scope': 'actual original process; one-shot load-stage breakpoints; no supplied simulation outputs',
+                    'expected_city_sha256': expected_city_hash,
+                    'input_observations': input_observations,
+                    'scope': 'actual original process; load/RNG and paired dispatcher entry/return breakpoints; no supplied simulation outputs',
                     'timeout_seconds': timeout, 'failure': failure, 'events': events,
                     'runtime_image_base': f'{0x400000 + delta:08X}',
                     'rng_observations': rng_observations,
+                    'dispatch_requested_steps': dispatch_steps,
+                    'dispatch_records': dispatch_records,
                     'missing_rng_observations': [RNG_POINTS[site - delta] for site in originals if site - delta in RNG_POINTS],
+                    'missing_input_observations': [INPUT_POINTS[site - delta] for site in originals if site - delta in INPUT_POINTS],
                     'timeout_contexts': timeout_contexts,
                     'missing_stages': [stage for stage in STAGES.values()
                                        if stage not in {record['stage'] for record in snapshots}],
@@ -304,5 +363,9 @@ if __name__ == '__main__':
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--timeout', type=float, default=45)
+    parser.add_argument('--dispatch-steps', type=int, default=0)
+    parser.add_argument('--expected-city', '--city', dest='expected_city', type=Path,
+                        help='expected input identity; stage original CITIES profile separately; native filename/hash is checked')
     args = parser.parse_args()
-    capture(args.exe.resolve(), args.out, args.timeout)
+    capture(args.exe.resolve(), args.out, args.timeout, args.dispatch_steps,
+            args.expected_city.resolve() if args.expected_city else None)

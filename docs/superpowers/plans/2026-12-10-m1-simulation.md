@@ -6,7 +6,7 @@
 
 **Date:** 2026-12-10
 **Status:** Approved by the user on 2026-12-10; execution started. No new simulation passes implemented yet.
-**Task count:** 45 total: 4 completed, 41 remaining, including early funding task M1-07A.
+**Task count:** 45 total: 5 completed, 40 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -419,13 +419,13 @@ zero becomes an approved initial value. Runtime confirmation follows in M1-05.
 
 **Depends on:** M1-03/04. **Scope:** tooling/research, medium.
 
-- [ ] Add `tools/probe_win32_simulation.py` with explicit original-EXE identity,
+- [x] Add `tools/probe_win32_simulation.py` with explicit original-EXE identity,
   bounded execution, input manifest and output paths under `work/m1/`.
-- [ ] Prove the capture path on one integer pass and a phase-boundary case;
+- [x] Prove the capture path on one integer pass and a phase-boundary case;
   identify every environment adapter and show it does not supply asserted outputs.
-- [ ] Capture and validate post-load state and the ordinary/month/year dispatch
+- [x] Capture and validate post-load state and the ordinary/month/year dispatch
   paths enumerated by M1-03/04. Keep unexecuted guards marked as static evidence.
-- [ ] Write `reports/m1/oracle.md` and reference-manifest format with binary hash,
+- [x] Write `reports/m1/oracle.md` and reference-manifest format with binary hash,
   entry point, input hashes, seeds, output summaries and reproduction commands.
 
 **Verify:** Repeat identical inputs twice for identical captured outputs and RNG
@@ -1241,7 +1241,8 @@ third-party runtime dependency is needed. Original runtime RNG initialization,
 default automatic-finance options and exact meanings of remaining phase calls
 are research questions assigned to tasks, not unanswered user-preference questions.
 
-M1-04 static state/load inventory is complete; see reports/m1/state-initialization.md
-and state-dependencies.tsv. M1-05 is in progress: the first native integer-pass
-capture works, while full post-load capture and scratch provenance remain open.
-Do not substitute assumed utility behavior or redo the completed clock work.
+M1-05 capture foundation is complete; see reports/m1/oracle.md. Native load/RNG,
+ordinary/month/year dispatch and adverse-load references pass independent review.
+The next task is M1-06: retain required simulation chunks and presence without
+inventing defaults. Canonical scratch policy remains M1-09; domain arithmetic and
+unexecuted guards retain their assigned later research gates.

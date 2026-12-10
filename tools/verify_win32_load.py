@@ -20,6 +20,13 @@ def verify(exe, city, directory, require_rng=False):
         raise ValueError('unexpected executable identity')
     if hashlib.sha256(city.read_bytes()).hexdigest() != manifest['city_sha256']:
         raise ValueError('unexpected city identity')
+    if 'input_observations' in manifest:
+        observed = manifest['input_observations']
+        if (len(observed) != 1 or manifest.get('missing_input_observations')
+                or observed[0]['kind'] != 'city-file-open' or observed[0]['site'] != '00427284'
+                or observed[0]['sha256'] != manifest['city_sha256']
+                or manifest['expected_city_sha256'] != manifest['city_sha256']):
+            raise ValueError('native city-file input observation mismatch')
     if manifest['failure'] is not None or manifest['missing_stages']:
         raise ValueError('incomplete runtime capture')
     if [record['stage'] for record in manifest['snapshots']] != list(STAGES.values()):
@@ -52,10 +59,17 @@ def verify(exe, city, directory, require_rng=False):
         return data
 
     comparisons = 0
+    default_history_bytes = 0
     for name in ('ALTM', 'XTER', 'XBLD', 'XZON', 'XUND', 'XTXT', 'XBIT',
                  'XTRF', 'XPLT', 'XVAL', 'XCRM', 'XPLC', 'XFIR', 'XPOP',
                  'XROG', 'XGRP', 'XLAB', 'XMIC', 'XTHG'):
-        expected = bytearray(decoded[name])
+        if name not in decoded and name == 'XLAB':
+            continue  # Pre-normalization contents are not an approved default.
+        if name not in decoded and name == 'XGRP':
+            expected = bytearray(3328)  # Explicit native graph allocator clear.
+            default_history_bytes = 3328
+        else:
+            expected = bytearray(decoded[name])
         width = 2 if name == 'ALTM' else 4 if name == 'XGRP' else 1
         if width > 1:
             expected = b''.join(expected[i:i + width][::-1] for i in range(0, len(expected), width))
@@ -66,7 +80,8 @@ def verify(exe, city, directory, require_rng=False):
         actual = block('chunks-loaded', name)
         if actual != expected:
             raise AssertionError(f'original loaded {name} differs from decoded file')
-        comparisons += len(actual)
+        if name in decoded:
+            comparisons += len(actual)
 
     words = struct.unpack('>1200I', decoded['MISC'])
     assignments = 0
@@ -100,16 +115,23 @@ def verify(exe, city, directory, require_rng=False):
             expected_counts[building] += 1
     if block('recount-complete', 'building-counts') != struct.pack('<256H', *expected_counts):
         raise AssertionError('original building recount mismatch')
+    bond_count = words[6]
+    if not 0 <= bond_count <= 50:
+        raise ValueError('bond reference count outside bounded record inventory')
+    bond_total = sum(struct.unpack('<h', struct.pack('<H', words[388 + i] & 0xffff))[0]
+                     for i in range(bond_count)) & 0xffffffff
+    if struct.unpack_from('<I', block('scratch-complete', 'globals'), 0x3000)[0] != bond_total:
+        raise AssertionError('original post-load bond aggregate mismatch')
     pe = pefile.PE(str(exe))
     minima = struct.unpack('<16i', pe.get_data(0x4cf180 - 0x400000, 64))
-    histories = struct.unpack('>832i', decoded['XGRP'])
+    histories = struct.unpack('>832i', decoded.get('XGRP', bytes(3328)))
     maxima = [max([minima[i], *histories[i * 52:(i + 1) * 52]]) for i in range(16)]
     maxima[:4] = [maxima[0]] * 4
     # Graph maxima are indirect, captured by the debugger as their own block.
     captured_maxima = block('graphs-complete', 'graph-maxima')
     if captured_maxima != struct.pack('<16i', *maxima):
         raise AssertionError('original graph maxima mismatch')
-    expected_labels = bytearray(decoded['XLAB'])
+    expected_labels = bytearray(decoded.get('XLAB', bytes(6400)))
     for start in range(0, 6400, 25):
         length = min(expected_labels[start], 23)
         expected_labels[start:start + length] = expected_labels[start + 1:start + 1 + length]
@@ -156,7 +178,9 @@ def verify(exe, city, directory, require_rng=False):
                                  'crt': struct.unpack_from('<I', data, 20)[0]}
     result = {'binary_sha256': HASH, 'city_sha256': manifest['city_sha256'],
               'verified_loaded_chunk_bytes': comparisons, 'verified_misc_assignments': assignments,
+              'verified_default_history_bytes': default_history_bytes,
               'verified_building_counts': 256, 'verified_graph_maxima': 16,
+              'verified_bond_records': bond_count,
               'verified_label_records': 256,
               'verified_rng_initialization': rng_states is not None,
               'captured_rng_states': rng_states,
