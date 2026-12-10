@@ -149,4 +149,5 @@ comparison and restored exactly afterward; its executable remained unchanged.
 The visual check covers M0 map geometry, static palette and menu layout, not
 pixel-registered or full-game parity. Original tool/status panels, labels,
 traffic/animation, simulation progression and viewport/input timing remain in
-M1–M4. Human review of this runnable M0 remains the entry gate for M1.
+M1–M4. Human review of this runnable M0 passed on 2026-12-10: the user
+confirmed "review passes, looks good". The M1 entry gate is satisfied.

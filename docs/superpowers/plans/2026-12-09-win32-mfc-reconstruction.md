@@ -349,7 +349,7 @@ are not claimed by Task 9.
 - [x] Launches, loads `DEMOCITY.SC2`, renders isometric city map, menus work, `File -> Exit` exits cleanly
 - [x] All unit, golden, headless render, and launch smoke tests pass
 - [x] Zero copyrighted data or extracted resources committed
-- [ ] Human review & sign-off before drafting the detailed M1 implementation plan
+- [x] Human review & sign-off before drafting the detailed M1 implementation plan (2026-12-10: user confirmed "review passes, looks good").
 
 **Task 10 complete (2026-12-10):** `LaunchSmoke` runs `--smoke-test` from a
 different working directory, requiring exit 0 and an explicit startup/render
@@ -375,8 +375,9 @@ labels and animation remain outside M0. Existing uncommitted decompiler helpers
 and failure-ledger edits remain untouched; no original assets/profile exports
 are tracked.
 
-**M0 is ready for human review.** The sign-off above remains open before any
-M1 detailed plan is drafted.
+**M0 accepted (2026-12-10).** The user reviewed the runnable milestone and
+confirmed "review passes, looks good". The entry gate for detailed M1 planning
+is satisfied.
 
 ---
 
