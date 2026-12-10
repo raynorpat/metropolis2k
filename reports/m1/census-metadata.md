@@ -93,3 +93,44 @@ documented in `state-initialization.md`.
   signedness or floating-point helper output into C++.
 - Extend native scalar comparisons and transactional loader tests when these
   fields are implemented. No census simulation test was run for this audit.
+
+## Twenty demographic records and saved summaries
+
+A read-only Ghidra direct-reference survey of004B20B4,004B20BC,004B3670,
+004B4060,004B4010 and004B50B4 exported89 references in11 attributed functions
+under `work/m1/demographic-references`. The reusable `SurveyWin32References.java`
+accepts explicit target addresses and pins the executable identity. This is a
+Ghidra direct-reference inventory, not an exhaustive transitive consumer claim.
+
+The loader reads MISC31..90 as20 interleaved records. Each contains a32-bit
+population count and two32-bit weighted support totals in that order. Native
+00459429 clears all three arrays when city population is zero; otherwise it
+moves counts between records, removes associated proportions of the totals, and
+adds counts/totals during demographic changes. These arrays are distinct from
+the eleven industry records at MISC91..123.
+
+The final block0045A1B6..0045A250 sums records4..10 into three separate scalars.
+It divides totalB and totalA by the selected population count, then converts that
+count to the native percent scale with100*count/(city population+1). Native DIV
+instructions establish unsigned32 division. This documents scalar units and
+relationships; overflow/zero-denominator behavior and full demographic evolution
+remain later pass-recovery work. The precise support units and cohort labels
+remain unresolved, so runtime fields use neutral supportA/supportB names.
+
+The three scalars are saved independently in MISC17,18,19: selected population
+percent, selected support averageB and selected support averageA. Load preserves
+all saved bits and does not rebuild them from the records. Their saved values
+may differ from the values that a later scheduled pass would produce.
+
+`DemographicState` now owns these20 records and three summaries. Synthetic tests
+first failed without decoding, then verify interleaving, distinct record values,
+all population32-bit boundaries, high-bit support values, unchanged raw input,
+transactional failure and zero reload. The freshly reverified native demo capture
+matches all252 loaded bytes through FNV-1aFB977210 over interleaved little-endian
+records followed by the three summaries. No demographic evolution is implemented
+by this metadata decoder.
+
+Complete Debug and Release builds each pass all15 CTests. All1036 cached native
+00459429 instruction byte sequences were freshly matched to the original PE.
+Independent review found no actionable issue in the decoder, tests or direct-
+reference tooling. M1-07 remains open for other metadata and derived initialization.

@@ -139,6 +139,15 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     candidate.settings.newspaperSelection = static_cast<std::uint16_t>(Word(city, 1027));
     candidate.census.population = Word(city, 1035);
     candidate.census.populationAccumulator = Word(city, 16);
+    candidate.demographics.selectedPopulationPercent = Word(city, 17);
+    candidate.demographics.selectedSupportAverageB = Word(city, 18);
+    candidate.demographics.selectedSupportAverageA = Word(city, 19);
+    for (std::size_t index = 0; index < candidate.demographics.cohorts.size(); ++index) {
+        auto& cohort = candidate.demographics.cohorts[index];
+        cohort.population = Word(city, 31 + index * 3);
+        cohort.supportTotalA = Word(city, 32 + index * 3);
+        cohort.supportTotalB = Word(city, 33 + index * 3);
+    }
     for (std::size_t i = 0; i < candidate.buildingTileCounts.size(); ++i)
         candidate.buildingTileCounts[i] = SignedShort(Word(city, 124 + i));
     for (std::size_t i = 0; i < candidate.census.scanTotals.size(); ++i)

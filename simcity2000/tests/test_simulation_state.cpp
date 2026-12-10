@@ -600,6 +600,66 @@ int NativeAvailability()
     return 0;
 }
 
+std::uint32_t DemographicHash(const sc2k::sim::SimulationState& state)
+{
+    std::uint32_t hash = 2166136261u;
+    const auto word = [&](std::uint32_t value) {
+        for (unsigned byte = 0; byte < 4; ++byte) {
+            hash = (hash ^ (value & 0xff)) * 16777619u;
+            value >>= 8;
+        }
+    };
+    for (const auto& cohort : state.demographics.cohorts) {
+        word(cohort.population); word(cohort.supportTotalA); word(cohort.supportTotalB);
+    }
+    word(state.demographics.selectedPopulationPercent);
+    word(state.demographics.selectedSupportAverageB);
+    word(state.demographics.selectedSupportAverageA);
+    return hash;
+}
+
+int DemographicDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    const std::uint32_t patterns[] = {0, 0x7fffffffu, 0x80000000u, 0xffffffffu};
+    for (unsigned record = 0; record < 20; ++record) {
+        Word(city, 31 + record * 3, patterns[record % 4]);
+        Word(city, 32 + record * 3, 0x80000000u + record);
+        Word(city, 33 + record * 3, 0xffffffffu - record);
+    }
+    Word(city, 17, 0xffffffffu);
+    Word(city, 18, 0x80000000u);
+    Word(city, 19, 0x7fffffffu);
+    const auto input = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(error.empty() && city.misc == input);
+    for (unsigned record = 0; record < 20; ++record) {
+        const auto& cohort = state.demographics.cohorts[record];
+        CHECK(cohort.population == patterns[record % 4]);
+        CHECK(cohort.supportTotalA == 0x80000000u + record);
+        CHECK(cohort.supportTotalB == 0xffffffffu - record);
+    }
+    CHECK(state.demographics.selectedPopulationPercent == 0xffffffffu);
+    CHECK(state.demographics.selectedSupportAverageB == 0x80000000u);
+    CHECK(state.demographics.selectedSupportAverageA == 0x7fffffffu);
+    const auto previousHash = DemographicHash(state);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(DemographicHash(state) == previousHash);
+    Word(city, 6, 0);
+    for (unsigned index = 17; index < 20; ++index) Word(city, index, 0);
+    for (unsigned index = 31; index <= 90; ++index) Word(city, index, 0);
+    CHECK(state.Load(city, error));
+    for (const auto& cohort : state.demographics.cohorts)
+        CHECK(cohort.population == 0 && cohort.supportTotalA == 0 && cohort.supportTotalB == 0);
+    CHECK(state.demographics.selectedPopulationPercent == 0);
+    CHECK(state.demographics.selectedSupportAverageA == 0 && state.demographics.selectedSupportAverageB == 0);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -622,6 +682,7 @@ int GoldenFiscalState()
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
     CHECK(state.census.population == 9330);
+    CHECK(DemographicHash(state) == 0xfb977210u); // All252 native demographic input bytes.
     CHECK(state.statistics.landValue == 40477 && state.statistics.crime == 2253);
     CHECK(state.statistics.traffic == 9592 && state.statistics.pollution == 9302);
     std::uint32_t availabilityInputHash = 2166136261u;
@@ -656,7 +717,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

@@ -518,6 +518,14 @@ match all76 output bytes per case. Signed/narrowing/reload/transaction tests cov
 metadata. See `reports/m1/availability.md`. Category mapping, menu effects and
 scheduled announcements remain assigned to M1-08 and later domain tasks.
 
+**Demographic metadata slice implemented:**20 interleaved population/support-total
+records and three separate saved summaries have one typed owner. Loading retains
+all32-bit values without rebuilding the summaries. Native consumer instructions
+establish the record/summary relationship; physical support units and cohort labels
+remain explicit research work. Synthetic ordering/boundary/transaction/reload
+cases and all252 native demo bytes verify the decoder. This does not implement
+the later demographic evolution pass or complete M1-07.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

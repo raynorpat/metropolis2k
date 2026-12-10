@@ -208,6 +208,12 @@ values remain explicitly unavailable without original table input; missing-table
 initialization preserves existing state. See `reports/m1/availability.md` for the
 native530-case reference, table provenance and input/output boundaries.
 
+`DemographicState` now owns20 saved population/support-total records and the
+three independently saved selected-cohort summaries. It preserves their full32-bit
+values and raw input, without recomputing averages during loading. The native demo
+matches all252 bytes. `reports/m1/census-metadata.md` records consumer evidence,
+unsigned summary arithmetic and the still-unresolved support units/cohort labels.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water and scratch values must follow the recovered initializer

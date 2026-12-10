@@ -47,6 +47,25 @@ struct CensusState
     std::array<std::int16_t, 3> demand{};
 };
 
+struct DemographicCohort
+{
+    std::uint32_t population = 0;
+    // Native weighted support totals, not per-person averages. Physical units
+    // and cohort labels remain under recovery; keep the two totals distinct.
+    std::uint32_t supportTotalA = 0;
+    std::uint32_t supportTotalB = 0;
+};
+
+struct DemographicState
+{
+    std::array<DemographicCohort, 20> cohorts{}; // MISC31..90, interleaved
+    // Separate saved summaries.00459429 later recalculates from cohorts4..10;
+    // loading must not replace them, even if saved records are inconsistent.
+    std::uint32_t selectedPopulationPercent = 0; // native100*count/(population+1)
+    std::uint32_t selectedSupportAverageB = 0;
+    std::uint32_t selectedSupportAverageA = 0;
+};
+
 struct IndustryRecord
 {
     std::int16_t smoothedDemand = 0; // native category score, before tax/policy adjustments
@@ -103,6 +122,7 @@ public:
     SimulationClock clock;
     CitySettings settings;
     CensusState census;
+    DemographicState demographics;
     WeatherState weather;
     StatisticsTotals statistics;
     AvailabilityState availability;
