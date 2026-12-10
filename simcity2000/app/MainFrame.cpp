@@ -11,10 +11,11 @@ END_MESSAGE_MAP()
 
 BOOL CMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* /*pContext*/)
 {
-    // The default CMDIFrameWnd::OnCreateClient asserts unless a menu bar with
-    // at least two items is attached, because it guesses which submenu is the
-    // legacy Window menu. The original menu resources arrive in Task 4, and
-    // Task 9 creates the document templates; until then create the MDI client
-    // without a Window menu.
+    // TEMPORARY (Task 3 only): remove this override once Task 4 supplies the
+    // original menu resources. The default CMDIFrameWnd::OnCreateClient asserts
+    // unless a menu bar with at least two items is attached, because it guesses
+    // which submenu is the legacy Window menu. Task 9 must delete this override,
+    // let the default path run, and verify Window-menu integration:
+    // m_hMenuWindow, the MDI child list, and menu enable/update behavior.
     return CreateClient(lpcs, nullptr);
 }

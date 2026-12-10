@@ -1201,3 +1201,25 @@ clean-room C++ name inferred from behaviour).
 - `nCode = 0xFFFFFFFF` in `AFX_MSGMAP_ENTRY` is accepted as a sentinel but its
   exact MFC 3.x meaning was not investigated.
 
+### Win32 shell and build (Task 3, 2026-12-09)
+
+- Launch evidence. A programmatic check launched both Debug and Release
+  `simcity2000.exe`, waited 3 seconds, confirmed the process was alive with a
+  visible top-level window titled `SimCity 2000`, then sent `WM_CLOSE`; both
+  exited with code 0. The frame is intentionally empty until Task 4 supplies the
+  original resources and menus. This is not visual sign-off: a human should
+  confirm the window.
+- Win95 fidelity. The build preserves source/ANSI/string-model fidelity with the
+  original (Win32 x86, MBCS, static MFC, static CRT); the rebuilt executable
+  links the installed modern MFC 14.5 and is not intended to run on Windows 95.
+- CMake scope. `CMAKE_MFC_FLAG` and `_MBCS` are set only in
+  `simcity2000/app/CMakeLists.txt`; the test harness pins its own static CRT
+  locally and does not enable MFC. `simcity2000_tests` and future `sim/`,
+  `data/`, `render/` targets therefore cannot inherit static MFC. The generated
+  app project emits `<UseOfMfc>Static</UseOfMfc>` and the tests project has no
+  `UseOfMfc`.
+- Temporary MDI workaround. `CMainFrame::OnCreateClient` bypasses the default
+  Window-menu lookup until Task 4 provides the original menu resources; Task 9
+  must remove it and verify `m_hMenuWindow`, the MDI child list, and menu
+  updates.
+

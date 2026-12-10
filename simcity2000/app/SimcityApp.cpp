@@ -24,7 +24,7 @@ BOOL CSimcityApp::InitInstance()
     }
 
     m_pMainWnd = pFrame;
-    pFrame->ShowWindow(SW_SHOW);
+    pFrame->ShowWindow(m_nCmdShow);
     pFrame->UpdateWindow();
     return TRUE;
 }

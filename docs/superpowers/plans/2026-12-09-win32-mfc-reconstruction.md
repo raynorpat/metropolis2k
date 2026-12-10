@@ -97,8 +97,10 @@ Task 1: Provenance, .gitignore & demo extraction
 - [x] `dumpbin /dependents build/bin/Release/simcity2000.exe` confirms no `mfc*.dll` or `vcruntime*.dll` dynamic dependency (static MFC + static CRT).
 - [x] `simcity2000.exe` launches an empty MFC frame and exits cleanly when closed (maps to M0 AC #2).
 
+**Task 3 launch evidence (2026-12-09):** A programmatic check (not visual sign-off) on Debug and Release confirmed the process stayed alive for 3 s with a visible top-level window titled `SimCity 2000`, and `WM_CLOSE` exited with code 0. The frame is intentionally empty until Task 4; a human should visually confirm the window.
+
 **Dependencies:** Task 1, Task 2  
-**Files likely touched:** `simcity2000/CMakeLists.txt`, `simcity2000/app/SimcityApp.h`, `simcity2000/app/SimcityApp.cpp`, `simcity2000/app/MainFrame.h`, `simcity2000/app/MainFrame.cpp`, `simcity2000/tests/test_main.cpp`  
+**Files likely touched:** `simcity2000/CMakeLists.txt`, `simcity2000/app/CMakeLists.txt`, `simcity2000/app/SimcityApp.h`, `simcity2000/app/SimcityApp.cpp`, `simcity2000/app/MainFrame.h`, `simcity2000/app/MainFrame.cpp`, `simcity2000/tests/test_main.cpp`
 **Estimated scope:** Medium (5–6 files)
 
 ---
@@ -227,11 +229,13 @@ Task 1: Provenance, .gitignore & demo extraction
 - [ ] Launching `simcity2000.exe` opens the MFC frame with original menus, loads `DEMOCITY.SC2`, and displays the isometric demo city map (maps to M0 AC #2, #3).
 - [ ] Scrolling/panning, zoom toggle, window resize/repaint, and `File -> Exit` all work without crash or leak (maps to M0 AC #4).
 - [ ] Missing or corrupt data files display a clear `AfxMessageBox` naming the file (or chunk ID + offset) and exit cleanly with non-zero status; unsupported custom resources are preserved and logged without failing startup.
+- [ ] Remove the temporary `CMainFrame::OnCreateClient` override from Task 3; with Task 4's menu resources the default `CMDIFrameWnd` path runs and Window-menu integration is verified (`m_hMenuWindow`, MDI child list, menu enable/update).
 
 **Verification:**
 - [ ] Build succeeds in Debug and Release.
 - [ ] Manual check: launch `simcity2000.exe`, verify map renders, pan/zoom works, open menus, select `File -> Exit`.
 - [ ] Manual error-path check: temporarily rename `DEMOCITY.SC2` in `build/bin/Debug/data_files/` and confirm message box + clean exit.
+- [ ] Default `CMDIFrameWnd::OnCreateClient` path is active (the Task 3 override is gone) and the Window menu lists and activates MDI children.
 
 **Dependencies:** Task 4, Task 7, Task 8  
 **Files likely touched:** `simcity2000/app/SimcityApp.cpp`, `simcity2000/app/MainFrame.cpp`, `simcity2000/app/SimcityDoc.h`, `simcity2000/app/SimcityDoc.cpp`, `simcity2000/app/SimcityView.h`, `simcity2000/app/SimcityView.cpp`, `simcity2000/ui/CommandHandlers.cpp`  

@@ -51,6 +51,8 @@ In scope:
 - Error handling: `data/` loaders return structured error results; the MFC shell surfaces missing or corrupt data files in a clear message box and exits cleanly, with no silent partial loads.
 - Tests: headless plain-C++ unit and golden tests for the city container, RLE decode, sprite index/decode, text lookup, and offscreen DIB frame render; a build smoke test; and a launch smoke test for `simcity2000.exe`.
 
+These targets preserve source/ANSI/string-model fidelity with the original, not binary or OS compatibility: the rebuilt executable links the installed modern MFC 14.5 and is not intended to run on Windows 95.
+
 Out of scope for M0: simulation tick, tools, budget/disaster dialogs, newspaper, audio, scenario logic, map rotation, underground view, palette animation, data overlays, `File -> Save`, and the Win16 `D2HTOOLS.DLL` WinHelp extension.
 
 ## Architecture
@@ -81,7 +83,7 @@ Each unit has one responsibility and a narrow interface: `CityFile` returns a va
 
 - CMake 3.25+, Visual Studio generator (e.g. `-G "Visual Studio 18 2026"`), `-A Win32`.
 - Prerequisite: Visual Studio "C++ MFC for latest build tools (x86 & x64)" component installed.
-- Static MFC via `set(CMAKE_MFC_FLAG 1)`, `CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"`, and MBCS (`_MBCS`, `CharacterSet=MultiByte`).
+- Static MFC via `set(CMAKE_MFC_FLAG 1)`, `CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"`, and MBCS (`_MBCS`, `CharacterSet=MultiByte`). These settings are scoped to `simcity2000/app/CMakeLists.txt` so the test harness and future MFC-free libraries cannot inherit static MFC.
 - Output `simcity2000.exe` in `build/bin/<Config>/`, with a post-build step copying `data_files/` to `$<TARGET_FILE_DIR:simcity2000>/data_files` (so both Debug and Release runs find assets).
 - Game data and extracted `.rsrc` assets are never committed; a CMake configure/build step takes a caller-supplied directory (`-DSC2K_DEMO_DIR=<dir>`) to extract resources from `simdemo.exe` into `build/generated_rsrc/` and copy demo data files. Update `.gitignore` for `sc295dmo.zip`, `build/`, and `simcity2000/data_files/`.
 
