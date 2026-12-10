@@ -4,6 +4,15 @@
 #include <utility>
 
 namespace sc2k::sim {
+void SimulationState::RecountBuildingTiles(const CityModel& city)
+{
+    buildingTileCounts.fill(0);
+    for (std::size_t tile = 0; tile < city.xbld.size(); ++tile) {
+        if ((city.xzon[tile] & 0x0f) != 7)
+            ++buildingTileCounts[city.xbld[tile]];
+    }
+    // At most16384 tiles contribute, so each native signed16 count fits.
+}
 namespace {
 std::uint32_t Word(const CityModel& city, std::size_t index)
 {
@@ -54,6 +63,8 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     candidate.settings.newspaperSelection = static_cast<std::uint16_t>(Word(city, 1027));
     candidate.census.population = Word(city, 1035);
     candidate.census.populationAccumulator = Word(city, 16);
+    for (std::size_t i = 0; i < candidate.buildingTileCounts.size(); ++i)
+        candidate.buildingTileCounts[i] = SignedShort(Word(city, 124 + i));
     for (std::size_t i = 0; i < candidate.census.scanTotals.size(); ++i)
         candidate.census.scanTotals[i] = Word(city, 380 + i);
     for (std::size_t i = 0; i < candidate.census.demand.size(); ++i)

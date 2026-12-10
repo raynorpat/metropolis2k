@@ -230,6 +230,55 @@ int IndustryDecode()
     return 0;
 }
 
+int BuildingCounts()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    for (unsigned i = 0; i < 256; ++i) Word(city, 124 + i, 0xabcd8000u + i);
+    Word(city, 124 + 128, 0x12347fffu);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    for (unsigned i = 0; i < 256; ++i)
+        CHECK(state.buildingTileCounts[i] == (i == 128 ? 32767 : -32768 + static_cast<int>(i)));
+    Word(city, 124, 9);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.buildingTileCounts[0] == -32768 && state.buildingTileCounts[255] == -32513);
+    for (std::size_t i = 0; i < city.xbld.size(); ++i)
+        city.xbld[i] = static_cast<std::uint8_t>(i); // every ID occurs exactly64 times
+    city.xzon[0] = 0x17;
+    city.xzon.back() = 0xf7;
+    city.xzon[1] = 0xa6;
+    city.xzon[128] = 0x80;
+    const auto buildings = city.xbld;
+    const auto zones = city.xzon;
+    state.RecountBuildingTiles(city);
+    for (unsigned i = 0; i < 256; ++i)
+        CHECK(state.buildingTileCounts[i] == (i == 0 || i == 255 ? 63 : 64));
+    CHECK(city.xbld == buildings && city.xzon == zones);
+    city.xzon.back() = 0x16;
+    state.RecountBuildingTiles(city);
+    CHECK(state.buildingTileCounts[0] == 63 && state.buildingTileCounts[255] == 64);
+    city.xbld.fill(0);
+    city.xzon.fill(0);
+    state.RecountBuildingTiles(city);
+    CHECK(state.buildingTileCounts[0] == 16384); // empty tiles count too
+    for (unsigned i = 1; i < 256; ++i) CHECK(state.buildingTileCounts[i] == 0);
+    return 0;
+}
+
+std::uint32_t CountHash(const sc2k::sim::SimulationState& state)
+{
+    std::uint32_t hash = 2166136261u;
+    for (auto count : state.buildingTileCounts) {
+        const auto bits = static_cast<std::uint16_t>(count);
+        hash = (hash ^ (bits & 0xffu)) * 16777619u;
+        hash = (hash ^ (bits >> 8)) * 16777619u;
+    }
+    return hash;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -252,6 +301,10 @@ int GoldenFiscalState()
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
     CHECK(state.census.population == 9330);
+    // Original runtime-load-13 snapshots, all256 native counters in LE byte order.
+    CHECK(CountHash(state) == 0x8cb6e5ccu);
+    state.RecountBuildingTiles(loaded.city);
+    CHECK(CountHash(state) == 0x2199a53eu);
 #else
     std::printf("SKIP: demo fiscal state (SC2K_DEMO_DIR not configured)\n");
 #endif
@@ -262,7 +315,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        GoldenFiscalState()) return 1;
+        BuildingCounts() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

@@ -60,10 +60,14 @@ class SimulationState
 {
 public:
     bool Load(const CityModel& city, std::string& error);
+    // Native0042969C, called after initial utilities, never implicitly by Load.
+    void RecountBuildingTiles(const CityModel& city);
 
     SimulationClock clock;
     CitySettings settings;
     CensusState census;
+    // MISC124..379 until explicit recount; one count per eligible tile, not anchor.
+    std::array<std::int16_t, 256> buildingTileCounts{};
     // Native order: steel/mining, textiles, petrochemical, food, construction,
     // automotive, aerospace, finance, media, electronics, tourism.
     std::array<IndustryRecord, 11> industries{};

@@ -78,6 +78,31 @@ tests cover both signed limits, explicit narrowing, failed-load preservation and
 current-rate evaluation against the supplied demo. See `funding.md` for native
 conversion evidence and the distinction between selected rate and strength.
 
+The building-count slice loads MISC124..379 as256 explicitly narrowed signed16
+tile counts. `RecountBuildingTiles` implements native0042969C: clear all counts,
+visit all16384 XBLD tiles, exclude only XZON low-nibble7, and increment the
+corresponding byte-ID count. Empty tile ID0 counts too; this is not an anchor or
+facility recount. The maximum derived count is16384, within signed16 range.
+
+Load does not call the recount. Native initial utility work precedes0042969C;
+the same authoritative array holds the saved counts until the later initialization
+sequence explicitly replaces them. No second runtime inventory is introduced.
+Session/utility integration still has to preserve that ordering.
+
+The test first failed on missing loaded counts, then passed with loading and
+recount implemented. It covers every ID, native narrowing, rejection rollback,
+high zone flags, low-nibble7 exclusion, the last tile, repeated clearing and empty
+tiles. Input maps remain unchanged. The supplied demo's full256-count snapshots
+match original runtime-load-13: FNV-1a over512 native little-endian bytes is
+0x8CB6E5CC after MISC assignment and0x2199A53E after recount. The original capture
+was reverified against the pinned executable/city and all256 native counts
+before adding these golden expectations. This does not verify utility outputs
+or unresolved scratch provenance.
+Complete Debug and Release builds and all15 CTests pass for this increment.
+Independent review confirmed the native count semantics and both snapshot hashes.
+Its suggested explicit +32767 case was added and passes focused SimulationState
+tests in both configurations, alongside the -32768 cases.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer

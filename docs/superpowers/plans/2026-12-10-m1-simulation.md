@@ -469,7 +469,10 @@ eight scan totals and the three RCI demand values are decoded independently;
 derived census initialization remains open. Eleven industry records now retain
 smoothed demand, percentage-point tax rates and native quantities; recovered UI
 labels establish their order. Full Debug/Release builds and 14 CTests
-pass. See `reports/m1/runtime-state.md`. Remaining metadata and units/default contracts are
+passed those slices. Saved signed16 building tile counts and an explicit native
+recount are now implemented; the recount remains separate from Load to preserve
+initial utility ordering. This increment passes15 Debug/Release CTests. See
+`reports/m1/runtime-state.md`. Remaining metadata and units/default contracts are
 still open; this does not complete M1-07.
 
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
