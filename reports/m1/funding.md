@@ -185,5 +185,7 @@ No budget settlement, service map evolution or live simulation is claimed here.
 
 The concrete inventory and modifier-producer audit is now tracked in
 `funding-consumers.md`. An independent scan exposed23 accounting-pointer uses
-missing from Ghidra's direct-reference export; those remain explicit unresolved
-work, so the consumer audit cannot yet close M1-07A.
+missing from Ghidra's direct-reference export. Supplementary PE-checked surveys
+now attribute all241 encoded uses across53 functions. The audit also identifies
+maintenance funding gates in00429D26 that still need native cases before the
+consumer audit can close M1-07A.

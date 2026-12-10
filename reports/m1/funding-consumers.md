@@ -23,15 +23,16 @@ changes account3 amount and refreshes availability.
 
 The independent executable-section scan finds231 encoded accounting-pointer
 addresses and10 modifier addresses.23 accounting uses are missing from the
-Ghidra export. Native byte inspection identifies MOV and ADD operands, but their
-consumer effects still need attribution. Literal-address coverage also does not
-prove absence of indirect aliases. Do not label the original218-reference export
-as a complete selected-rate consumer inventory.
+Ghidra export. Supplementary native function surveys now attribute those23 plus
+the initial10 unattributed references. All241 encoded uses have function
+attribution across53 functions, recorded in `funding-consumers.tsv`. This resolves
+the reference-export gap, not every indirect alias or downstream behavioral rule.
+Do not label the original218-reference export alone as a complete inventory.
 The comparison rejects any export row whose decoded instruction does not contain
 the expected native address. A deliberately mismatched row was rejected before
 output; input-overwrite and output-scope rejection checks also passed.
 
-Outstanding encoded operand addresses (not function entries):
+Previously missing encoded operand addresses (not function entries):
 
 ```text
 00414BED 00414C26 004157FF 00415819 0041602B 004160A8
@@ -39,6 +40,42 @@ Outstanding encoded operand addresses (not function entries):
 0041653C 00416559 00416FEF 00417069 0041902C 00419051
 00461934 00461988 00464650 00464664 0046467E
 ```
+
+The supplementary surveys are `funding-ui-consumers`,
+`funding-missing-consumers`, `funding-missing-final` and
+`funding-missing-handlers`, all under `work/m1`. Supply each through repeatable
+`--survey` arguments and add `--require-attributed` to the inventory command.
+The tool validates every supplied instruction against PE bytes and rejects
+conflicting function assignments. This run verified1782 listing instructions
+and reported zero unattributed uses. Without surveys the strict gate rejected
+33 unattributed uses; a deliberately corrupted listing was rejected before
+output. These checks do not update the read-only Ghidra project.
+
+Regenerate the surveys with `SurveyWin32Schedule.java`, using these exact
+output-directory suffixes and entry arguments:
+
+| Directory under work/m1 | Entries |
+| --- | --- |
+| funding-ui-consumers | 413f77 415cb8 41684c |
+| funding-missing-consumers | 414b4d 415707 415e5f 416397 416f43 4614f8 464558 |
+| funding-missing-final | 418fb2 |
+| funding-missing-handlers | 415785 41601f 41609c 416119 |
+
+| Supplementary function | Missing operands | Effect |
+| --- | --- | --- |
+| 00414B4D | 2 | Financial display of current/projected and historical tax values |
+| 00415785 | 2 | Financial display of bond account values |
+| 0041601F /0041609C | 1 each | Publish edited account9/account8 rates |
+| 00416119 | 2 | Financial display of account8/9 values |
+| 00416397 | 6 | Initialize dialog copies of infrastructure rates |
+| 00416F43 | 2 | Financial display of infrastructure accounts |
+| 00418FB2 | 2 | Financial display of service accounts |
+| 004614F8 | 2 | Read account2 aggregate selected rate during industry tax chart paint |
+| 00464558 | 3 | Repay bond, debit cash and update account4 amount/rate |
+
+No extra power/water capacity or station-strength formula appears in these
+23 uses. Repayment and selected-rate edits are real state mutations and remain
+required later work; they are not discarded as presentation effects.
 
 ## Recovered output distinctions
 
@@ -92,9 +129,24 @@ erase this prior-value dependency.
 
 ## Next gate
 
-Attribute the23 missing encoded uses, reconcile amount-only/lifetime users and
-trace which XMIC/support outputs feed early inputs. Only then audit M1-07A
-against its original checklist. No additional C++ behavior changed in this audit.
+The53-function ledger now includes amount-only, lifetime and allocation users.
+It also exposes another effective funding path:00429D26 reads the low16 rate
+words of accounts10..15 during staggered tile scans. These govern stochastic
+infrastructure/underground decline, not a power-plant capacity multiplier.
+Several branches skip the CRT draw when the rate equals100; other comparisons
+use `draw %100`, and one includes the current weather quantity with `%50`.
+One surface branch also requires even coordinates and an earlier feedback-RNG
+gate. Their resulting mutations and random-call order must be retained.
+
+Capture those maintenance funding gates before closing M1-07A; connect their
+mutations during tile-scan/support implementation. The existence of later
+infrastructure expense accounting is not an implementation of maintenance.
+Continue tracing XMIC/support output feedback as needed by those consumers.
+No additional C++ behavior changed in this audit.
 Independent review reproduced241/23, caught the XMIC slot-count correction and
 an unnecessary probe dependency, and confirmed the modifier/forecast distinctions.
 Both issues were corrected; the inventory was rerun successfully afterward.
+The attribution follow-up passed independent review:241 operands,53 function
+rows and1782 verified instructions agree with the regenerated inventory. The
+remaining maintenance funding gates are a behavioral recovery requirement,
+not an unresolved function-address gap.

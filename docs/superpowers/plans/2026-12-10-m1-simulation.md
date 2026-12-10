@@ -512,7 +512,9 @@ Debug/Release suites pass15 checks. Remaining consumer/ownership reconciliation
 keeps the task open; see `reports/m1/funding.md`.
 The direct-reference/encoded-address audit in `reports/m1/funding-consumers.md`
 identified23 additional accounting uses missing from the analysis reference
-export. Attribute these before claiming consumer-inventory closure.
+export. Supplementary native surveys now attribute all241 encoded uses across53
+functions. Remaining maintenance funding gates in00429D26 require original cases
+and consumer integration; do not conflate infrastructure expense with maintenance.
 
 - [ ] Recover the conversions from loaded funding/settings to effective service
   inputs used by utilities, police/fire or other consumers. Distinguish selected
