@@ -18,7 +18,7 @@ established independently of consumer units or allowed execution ranges.
 | Unknown saved-field semantics | Native-address names in SavedSupport/SavedFeedback/SavedEvents retain bits without invented physical units. Recover producers/consumers before arithmetic or domain validation. |
 | Control execution ranges | Loaded mode, rotation, difficulty, milestone, zoom and event bits are retained; authoritative session validation and UI migration remain later tasks. |
 | Census sector meanings | The16 saved sector counters and five entries beside RCI remain distinct from the eight scan totals, three demand entries and256 building counts. Recover eligibility, signed arithmetic and scales in census/growth tasks. |
-| Full post-load order | Utilities run before recount; preserve loaded counts until that stage. Graph maxima, availability refresh and explicit recount do not replace the complete initializer. |
+| Full post-load order | Explicit-seed terrain accumulation is now implemented (`terrain-support.md`); utilities run before it and recount; preserve loaded counts until that stage. Graph maxima, availability refresh and explicit recount do not replace the complete initializer. |
 | Scratch and optional layers | M1-09 provides shared scratch layout/explicit seed ownership; canonical startup, missing-plane contracts and full phase lifetimes remain open. |
 | Ancillary runtime chunks | Raw XMIC/XTHG retention is not interpretation. Their owners and defaults remain M1-08/09 and the consuming simulation tasks. |
 | Failure atomicity | Saved-input Load is transactional. Later derived/session initialization must also preserve the existing session on any failure. |

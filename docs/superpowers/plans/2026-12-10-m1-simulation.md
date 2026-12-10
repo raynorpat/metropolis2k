@@ -552,6 +552,14 @@ physical meanings retain explicit native-address names. This closes missing
 saved-input retention, not domain-unit recovery or full initialization. See
 `reports/m1/metadata-remaining.md` for the remaining M1-07 contracts.
 
+**Post-utility terrain stage implemented:** `AccumulateTerrainSupport` matches
+00429351..00429520 across four repeated full-map native references, including
+signed16 wrapping, explicit scratch seeds, secondary row32 aliasing and native
+XBIT08 marking at half coordinates within the128-wide tile plane. Debug/Release
+each pass18 CTests and the asset-free terrain test passes. It neither invokes
+utilities nor performs complete session initialization; M1-07/09 remain open.
+See `reports/m1/terrain-support.md`.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

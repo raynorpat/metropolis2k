@@ -32,6 +32,10 @@ add_executable(simcity2000_layer_tests test_map_layers.cpp)
 target_link_libraries(simcity2000_layer_tests PRIVATE sc2k_core)
 add_test(NAME MapLayers COMMAND simcity2000_layer_tests)
 
+add_executable(simcity2000_terrain_tests test_terrain_support.cpp)
+target_link_libraries(simcity2000_terrain_tests PRIVATE sc2k_core)
+add_test(NAME TerrainSupport COMMAND simcity2000_terrain_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.

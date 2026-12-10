@@ -199,3 +199,11 @@ in one explicit-seed owner. The combined refresh overwrites selected scratch
 regions in phase order; its buffered pollution/crime loops leave source scratch
 unchanged. See `layers.md` for the native references and dependency ledger.
 These layout results do not approve a zero seed or complete runtime initialization.
+
+M1-07/09 terrain-stage implementation: `AccumulateTerrainSupport` now matches
+00429351..00429520 against four repeated full-map original references. It retains
+signed16 wrapping, both shared scratch views and the native XBIT08 destination
+at half coordinates within the128-wide tile plane. `terrain-support.md` records
+the complete contract and reference hashes. It requires an explicit seed and
+already rebuilt utility flags; it does not run utilities or perform complete
+session initialization. Full Debug/Release verification now passes18 CTests.
