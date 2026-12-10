@@ -1,9 +1,9 @@
 #pragma once
 
 #include <afxwin.h>
+#include "sim/CityModel.h"
 
-// City document (Task 2: CSimcityDoc bases CDocument). The city model and file
-// loader arrive in Task 5; Task 9 creates it through the document templates.
+// A validated city shared by all MDI views of this document.
 class CSimcityDoc : public CDocument
 {
     DECLARE_DYNCREATE(CSimcityDoc)
@@ -11,7 +11,14 @@ class CSimcityDoc : public CDocument
 public:
     CSimcityDoc() = default;
     ~CSimcityDoc() override = default;
+    BOOL OnOpenDocument(LPCTSTR path) override;
+    void DeleteContents() override;
+    const sc2k::sim::CityModel& City() const { return city_; }
+    bool Ready() const { return ready_; }
 
 protected:
     DECLARE_MESSAGE_MAP()
+private:
+    sc2k::sim::CityModel city_;
+    bool ready_ = false;
 };

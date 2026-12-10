@@ -16,7 +16,10 @@
 //
 // NOTE: MFC's CFrameWnd::LoadFrame(IDR_MAINFRAME) looks for a menu,
 // accelerator, icon, and string that all share IDR_MAINFRAME.  This demo's
-// accelerator table is ID 2, not 3, so Task 9 must call
-// LoadAccelTable(MAKEINTRESOURCE(IDR_ACCELERATOR)) explicitly (or add a
-// separate accelerator alias under ID 3) instead of relying on LoadFrame.
+// accelerator table is ID 2, not 3, so the app explicitly calls
+// LoadAccelTable(MAKEINTRESOURCE(IDR_ACCELERATOR)).
 #define IDR_ACCELERATOR    2
+
+#define IDR_SCENARIO       77
+#define ID_CITY_LOAD       32801
+#define ID_CITY_MAP        32783

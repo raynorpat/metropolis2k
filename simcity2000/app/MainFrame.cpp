@@ -1,4 +1,5 @@
 #include "MainFrame.h"
+#include "resource.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -7,15 +8,30 @@
 IMPLEMENT_DYNAMIC(CMainFrame, CMDIFrameWnd)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
+    ON_COMMAND(ID_CITY_MAP, &CMainFrame::OnCityMap)
+    ON_UPDATE_COMMAND_UI(ID_CITY_MAP, &CMainFrame::OnUpdateCityMap)
 END_MESSAGE_MAP()
 
-BOOL CMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* /*pContext*/)
+HMENU CMainFrame::GetWindowMenuPopup(HMENU menuBar)
 {
-    // TEMPORARY (Task 3 only): remove this override once Task 4 supplies the
-    // original menu resources. The default CMDIFrameWnd::OnCreateClient asserts
-    // unless a menu bar with at least two items is attached, because it guesses
-    // which submenu is the legacy Window menu. Task 9 must delete this override,
-    // let the default path run, and verify Window-menu integration:
-    // m_hMenuWindow, the MDI child list, and menu enable/update behavior.
-    return CreateClient(lpcs, nullptr);
+    // Newspaper follows Windows, and the original popup has no standard MFC
+    // Window command IDs. Its Map command identifies it even when a maximized
+    // child inserts a system popup at the start of the menu bar.
+    for (int i = 0; i < ::GetMenuItemCount(menuBar); ++i) {
+        HMENU popup = ::GetSubMenu(menuBar, i);
+        if (popup && ::GetMenuState(popup, ID_CITY_MAP, MF_BYCOMMAND) != UINT(-1))
+            return popup;
+    }
+    return CMDIFrameWnd::GetWindowMenuPopup(menuBar);
+}
+
+void CMainFrame::OnCityMap()
+{
+    if (MDIGetActive() && MDIGetActive()->GetActiveDocument()) OnWindowNew();
+}
+
+void CMainFrame::OnUpdateCityMap(CCmdUI* command)
+{
+    auto* child = MDIGetActive();
+    command->Enable(child && child->GetActiveDocument());
 }

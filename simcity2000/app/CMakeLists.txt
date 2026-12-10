@@ -10,6 +10,7 @@ add_compile_definitions(_MBCS)
 add_executable(simcity2000 WIN32
     SimcityApp.cpp
     MainFrame.cpp
+    ChildFrame.cpp
     SimcityDoc.cpp
     SimcityView.cpp
 )

@@ -272,22 +272,57 @@ bank-coverage finding is addressed by focused fixtures. The next task is Task 9
 **Note (from Task 4):** MFC's `CFrameWnd::LoadFrame(IDR_MAINFRAME)` expects the menu, accelerator, icon, and string resources all to use the same ID. `IDR_MAINFRAME` is 3 here, but the demo's only accelerator table is `IDR_ACCELERATOR` (2). Task 9 must load the accelerator table explicitly (for example `LoadAccelTable(MAKEINTRESOURCE(IDR_ACCELERATOR))`) or register an alias, rather than relying on `LoadFrame`'s implicit lookup.
 
 **Acceptance criteria:**
-- [ ] Launching `simcity2000.exe` opens the MFC frame with original menus, loads `DEMOCITY.SC2`, and displays the isometric demo city map (maps to M0 AC #2, #3).
-- [ ] Scrolling/panning, zoom toggle, window resize/repaint, and `File -> Exit` all work without crash or leak (maps to M0 AC #4).
-- [ ] Missing or corrupt data files display a clear `AfxMessageBox` naming the file (or chunk ID + offset) and exit cleanly with non-zero status; unsupported custom resources are preserved and logged without failing startup.
-- [ ] Remove the temporary `CMainFrame::OnCreateClient` override from Task 3; with Task 4's menu resources the default `CMDIFrameWnd` path runs and Window-menu integration is verified (`m_hMenuWindow`, MDI child list, menu enable/update).
+- [x] Launching `simcity2000.exe` opens the MFC frame with original menus, loads `DEMOCITY.SC2`, and displays the isometric demo city map (maps to M0 AC #2, #3).
+- [x] Scrolling/panning, zoom toggle, window resize/repaint, and `File -> Exit` all work without crash or leak (maps to M0 AC #4).
+- [x] Missing or corrupt data files display a clear `AfxMessageBox` naming the file (or chunk ID + offset) and exit cleanly with non-zero status; unsupported custom resources are preserved and logged without failing startup.
+- [x] Remove the temporary `CMainFrame::OnCreateClient` override from Task 3; with Task 4's menu resources the default `CMDIFrameWnd` path runs and Window-menu integration is verified (`m_hMenuWindow`, MDI child list, menu enable/update).
 
 **Verification:**
-- [ ] Build succeeds in Debug and Release.
-- [ ] Manual check: launch `simcity2000.exe`, verify map renders, pan/zoom works, open menus, select `File -> Exit`.
-- [ ] Manual error-path check: temporarily rename `DEMOCITY.SC2` in `build/bin/Debug/data_files/` and confirm message box + clean exit.
-- [ ] Default `CMDIFrameWnd::OnCreateClient` path is active (the Task 3 override is gone) and the Window menu lists and activates MDI children.
+- [x] Build succeeds in Debug and Release.
+- [x] Manual check: launch `simcity2000.exe`, verify map renders, pan/zoom works, open menus, select `File -> Exit`.
+- [x] Manual error-path check: temporarily rename `DEMOCITY.SC2` in `build/bin/Debug/data_files/` and confirm message box + clean exit.
+- [x] Default `CMDIFrameWnd::OnCreateClient` path is active (the Task 3 override is gone) and the Window menu lists and activates MDI children.
 
 **Dependencies:** Task 4, Task 7, Task 8  
 **Files likely touched:** `simcity2000/app/SimcityApp.cpp`, `simcity2000/app/MainFrame.cpp`, `simcity2000/app/SimcityDoc.h`, `simcity2000/app/SimcityDoc.cpp`, `simcity2000/app/SimcityView.h`, `simcity2000/app/SimcityView.cpp`, `simcity2000/ui/CommandHandlers.cpp`  
 **Estimated scope:** Medium (5–7 files)
 
 ---
+
+**Task 9 complete (2026-12-10):** The app loads immutable palette/sprite/text
+banks from its executable-relative `data_files` directory. Two original MDI
+templates (3 and 77) create `CSimcityDoc` / `CMyMDIChildWnd` / `CSimcityView`;
+the city document loads `DEMOCITY.SC2`, while each view owns its DIB/cache and
+navigation. `CView::OnDraw` uses the normal MFC paint lifecycle. The temporary
+`OnCreateClient` override is gone. `LoadFrame` establishes the default menu,
+`GetWindowMenuPopup` identifies Windows by original Map command 32783, and the
+main frame explicitly loads accelerator 2. Ctrl+M creates another view of the
+same city; Windows lists and activates both views, and Map is disabled after
+the last view closes. Unimplemented M1/M2 commands remain disabled.
+
+Controls: arrows pan (Shift accelerates), middle-button dragging pans, mouse
+wheel or +/- zoom about the pointer/viewport center, and Home recenters. These
+M0 navigation bindings are reconstruction choices; exact original input timing
+and parity remain M4 work. `MapNavigation` failed against the initial stubs and
+then passed center/pan/resize/anchor/zoom-limit/overflow tests. All seven suites
+and complete builds pass in Debug and Release.
+
+Desktop verification using the Computer Use plugin confirmed both builds show
+the city, keyboard and mouse-wheel zoom, Shift+Right pan, resize from 3826 to
+1201 pixels wide with repaint, MDI child creation/list/activation, the disabled
+empty-workspace Map command, and the Load City file picker/filter. Debug File
+Exit and Release Ctrl+X both returned 0. Missing city, invalid MISC RLE, and
+missing palette each showed the named file (MISC also chunk/offset 0x34) and
+returned 1 after dismissal. The initial invisible-owner startup error was
+reproduced and fixed by showing the frame before opening the city. All altered
+runtime copies were restored and their hashes matched the originals. Custom
+resource type 240/id 190 remains embedded and is logged with OutputDebugString.
+Independent same-model review found no actionable defect. No GDI handle-count
+stress measurement or physical middle-button drag was performed; ownership
+remains with the tested RAII DIB and capture is released on button-up/loss.
+
+**Resume at Task 10.** The launch-smoke CTest and side-by-side parity sign-off
+are not claimed by Task 9.
 
 #### Task 10: M0 launch smoke test, side-by-side check, and spec reconciliation
 **Doubt:** no  

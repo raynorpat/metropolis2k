@@ -1385,6 +1385,67 @@ clean-room C++ name inferred from behaviour).
   test instead of skipping it. Original-versus-reconstruction runtime parity
   remains Task 10, not established by these offscreen checks.
 
+### MFC integration (Task 9 complete, 2026-12-10)
+
+- Ownership: `CSimcityApp` loads the palette, LARGE/SMALLMED/SPECIAL banks and
+  TEXT_USA pair once, from `GetModuleFileNameW`'s directory plus `data_files`.
+  `CSimcityDoc::OnOpenDocument` owns the validated city; each `CSimcityView`
+  owns a top-down DIB and independent navigation state. Resources remain
+  generated at build time. Unsupported custom type 240/id 190 is preserved
+  and identified through `OutputDebugString`, without rejecting startup.
+- MDI: both recovered templates (3 and 77) use the recovered document/view
+  classes and a separate `CMyMDIChildWnd`. The Task 3 `OnCreateClient` bypass
+  is removed, restoring `CMDIFrameWnd::OnCreateClient`. `LoadFrame` sets up
+  `m_hMenuDefault`; accelerator 2 is loaded explicitly after its unsuccessful
+  implicit ID-3 lookup. The Windows popup has original Map command 32783,
+  rather than a standard MFC Window command, and Newspaper sits between it
+  and Help. `GetWindowMenuPopup` therefore finds that command instead of
+  relying on menu position or standard MFC IDs. Actual child-list insertion
+  and activation were verified through Windows -> 1/2 DEMOCITY.SC2.
+- MFC API evidence: the installed MSVC 14.52.37025 `winmdi.cpp` implements
+  the default creation path, Window-popup scan and `OnWindowNew`; `winfrm.cpp`
+  shows `LoadFrame` retaining the menu and loading a same-ID accelerator.
+  Microsoft's [CMDIFrameWnd reference](https://learn.microsoft.com/en-us/cpp/mfc/reference/cmdiframewnd-class?view=msvc-170)
+  documents the frame/menu APIs, and its
+  [CMultiDocTemplate reference](https://learn.microsoft.com/en-us/cpp/mfc/reference/cmultidoctemplate-class?view=msvc-170)
+  documents binding document, child-frame and view runtime classes.
+- Painting/input: normal `CView::OnDraw` renders into the cached DIB only
+  when navigation or size changes, then blits to the paint DC. Each view
+  starts centered at medium zoom. Arrows pan by 32 pixels (Shift: 128), Home
+  recenters, middle drag pans, and wheel/+/- changes zoom. Zoom preserves the
+  pointer/viewport-center anchor with 64-bit arithmetic and saturated origins.
+  Mouse capture is released on button-up and cleared on capture loss. These
+  are M0 usability choices, not a claim of original input/timing parity.
+- Command routing: File -> Load City opens an SC2-filtered `CFileDialog`.
+  Windows -> Map / Ctrl+M creates another frame over the current document.
+  Original unsupported menu commands auto-disable. A focused UI regression
+  check found Map still enabled with no document; `ON_UPDATE_COMMAND_UI` and
+  a command guard now disable/no-op it, verified after closing the last view.
+  File -> Exit and Ctrl+X retain MFC's normal app-exit handling.
+- Failures: loader errors are formatted only in the MFC layer, naming the
+  file and retaining structured chunk/offset details. Rendering errors post
+  a deferred message, avoiding a modal dialog in `OnDraw`. A failure sets
+  exit status 1 and closes after the message is acknowledged. The first
+  missing-city test exposed an invisible modal owner during `InitInstance`;
+  showing the frame before opening the city fixed it. Missing palette is also
+  visible when failing before frame creation.
+- Verification: the original empty-workspace startup was observed before
+  integration. The navigation suite failed against stubs, then all seven CTest
+  suites passed in Debug and Release, with both complete builds succeeding.
+  Native desktop checks confirmed map appearance in both configurations,
+  keyboard/wheel zoom, accelerated pan, resize/repaint, two MDI views and
+  Windows-menu activation, empty-workspace menu enablement and the Load City
+  picker. Debug File Exit and Release Ctrl+X returned 0. Missing DEMOCITY.SC2,
+  invalid MISC RLE (chunk offset 0x34), and missing PAL_MSTR.BMP displayed clear
+  messages and returned 1. Both runtime files were restored and matched their
+  original SHA-256 hashes. Independent review found no actionable defect;
+  physical middle-drag and GDI handle-count stress were not measured.
+- Remaining gate: Task 10 owns the persistent launch-smoke CTest, comparison
+  against the running original and M0 spec reconciliation. M1/M2 simulation,
+  editing/dialogs, rotation and overlays remain unimplemented. Existing
+  uncommitted decompiler helpers and `reports/decomp_failures.tsv` were not
+  changed or included with Task 9.
+
 ### Text bank (Task 7, 2026-12-09)
 
 - Index and lookup (observation). `TextBank::GetText` (`0x004248BA`) is the

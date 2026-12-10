@@ -12,7 +12,9 @@ public:
     ~CMainFrame() override = default;
 
 protected:
-    BOOL OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext) override;
+    HMENU GetWindowMenuPopup(HMENU menuBar) override;
+    afx_msg void OnCityMap();
+    afx_msg void OnUpdateCityMap(CCmdUI* command);
 
     DECLARE_MESSAGE_MAP()
 };

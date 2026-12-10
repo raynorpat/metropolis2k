@@ -1,9 +1,10 @@
 #pragma once
 
 #include <afxwin.h>
+#include "render/Dib.h"
+#include "ui/MapNavigation.h"
 
-// City view (Task 2: CSimcityView bases CView; the MDI child frame is a
-// separate class). Rendering is added in Task 8 and wired up in Task 9.
+// Each view has its own viewport and cached offscreen frame.
 class CSimcityView : public CView
 {
     DECLARE_DYNCREATE(CSimcityView)
@@ -13,7 +14,26 @@ public:
     ~CSimcityView() override = default;
 
     void OnDraw(CDC* pDC) override;
+    void OnInitialUpdate() override;
 
 protected:
+    afx_msg void OnSize(UINT type, int width, int height);
+    afx_msg BOOL OnEraseBkgnd(CDC* dc);
+    afx_msg void OnKeyDown(UINT key, UINT repeat, UINT flags);
+    afx_msg BOOL OnMouseWheel(UINT flags, short delta, CPoint point);
+    afx_msg void OnMButtonDown(UINT flags, CPoint point);
+    afx_msg void OnMButtonUp(UINT flags, CPoint point);
+    afx_msg void OnMouseMove(UINT flags, CPoint point);
+    afx_msg void OnCaptureChanged(CWnd* window);
+    afx_msg LRESULT OnRenderFailure(WPARAM, LPARAM);
     DECLARE_MESSAGE_MAP()
+private:
+    void Changed();
+    void Zoom(int direction, CPoint anchor);
+    sc2k::render::Dib dib_;
+    sc2k::ui::MapNavigation navigation_;
+    bool dirty_ = true;
+    bool dragging_ = false;
+    CPoint dragPoint_;
+    CString renderError_;
 };

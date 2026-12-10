@@ -1,6 +1,7 @@
 // Plain C++ test harness for the SimCity 2000 reconstruction. It has no MFC or
 // third-party dependency so it can run headless. argv[1] selects a suite
-// (city, palette, sprites, text, render, map) or defaults to all; CTest uses the selectors
+// (city, palette, sprites, text, render, map, navigation) or defaults to all;
+// CTest uses the selectors
 // so a failure names the loader that broke.
 #include <cstdint>
 #include <cstdio>
@@ -12,6 +13,7 @@ int RunSpriteBankTests();
 int RunTextBankTests();
 int RunRenderTests();
 int RunMapRendererTests();
+int RunMapNavigationTests();
 
 namespace {
 
@@ -39,10 +41,12 @@ int main(int argc, char** argv)
                            std::strcmp(selector, "render") == 0;
     const bool runMap = std::strcmp(selector, "all") == 0 ||
                         std::strcmp(selector, "map") == 0;
-    if (!runCity && !runPalette && !runSprites && !runText && !runRender && !runMap) {
+    const bool runNavigation = std::strcmp(selector, "all") == 0 ||
+                               std::strcmp(selector, "navigation") == 0;
+    if (!runCity && !runPalette && !runSprites && !runText && !runRender && !runMap && !runNavigation) {
         std::fprintf(stderr,
                      "unknown test suite '%s' (expected all, city, palette, "
-                     "sprites, text, render or map)\n",
+                     "sprites, text, render, map or navigation)\n",
                      selector);
         return 2;
     }
@@ -72,6 +76,8 @@ int main(int argc, char** argv)
         failures += RunRenderTests();
     if (runMap)
         failures += RunMapRendererTests();
+    if (runNavigation)
+        failures += RunMapNavigationTests();
 
     if (failures != 0)
         return Fail("one or more test suites failed");
