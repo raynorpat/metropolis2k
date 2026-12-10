@@ -73,7 +73,9 @@ std::optional<CoverageStationSource> BuildingCatalog::CoverageSource(const CityM
     if (city.xbld[*index] == 0xd2) kind = CoverageStationKind::Police;
     else if (city.xbld[*index] == 0xd3) kind = CoverageStationKind::Fire;
     else return std::nullopt;
-    return CoverageStationSource{kind, x / 4, y / 4, (city.xbit[*index] & 0x40) != 0};
+    const auto cell = *TileToCoverageIndex(x, y);
+    return CoverageStationSource{kind, static_cast<int>(cell / 32), static_cast<int>(cell % 32),
+                                 (city.xbit[*index] & 0x40) != 0};
 }
 
 std::optional<int> BuildingCatalog::FootprintSize(int tileId) const

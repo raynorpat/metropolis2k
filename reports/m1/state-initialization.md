@@ -192,3 +192,10 @@ MISC30 sign-extends its low16 bits into004D18B4, exactly mask slot5. Native
 from its original table. `availability.md` records the typed inputs, table identity,
 530 repeated native cases and the engine-only initializer boundary. The earlier
 unresolved-slot observation above is historical, not a remaining default to guess.
+
+M1-09 layout follow-up:004B5378 is entry32 of the004B52F8 scratch row-pointer
+table, not a separate allocation. `StatisticsScratch` now preserves this overlap
+in one explicit-seed owner. The combined refresh overwrites selected scratch
+regions in phase order; its buffered pollution/crime loops leave source scratch
+unchanged. See `layers.md` for the native references and dependency ledger.
+These layout results do not approve a zero seed or complete runtime initialization.

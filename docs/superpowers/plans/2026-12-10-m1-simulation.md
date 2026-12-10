@@ -684,8 +684,15 @@ x*128+y, matching the renderer without a transpose.1280 row bindings across all1
 captured tile/statistics planes confirm row strides and native orientation.
 `TileIndex` now checks128-tile coordinates before arithmetic; asymmetric impulses,
 corners and signed out-of-range cases pass. Catalog origin queries use this
-mapping and match the native fixture matrix. Tile-to-coarse rounding, buffered
-versus in-place references and scratch lifetime/defaults remain open.
+mapping and match the native fixture matrix. Checked64-/32-cell conversions now match16384 native-derived tile pairs, and
+fixed views of one128x128 signed16 scratch allocation match22528 native offsets.
+Secondary32 aliases physical rows32..63; it is not an independent buffer. The
+scratch owner requires an explicit complete seed. Native pollution/crime loops
+provide repeated buffered-versus-in-place counterexamples, with the phase
+read/write ledger in `reports/m1/layers.md`. Debug/Release each pass17 CTests and
+asset-free mapping/catalog checks pass. Complete pass lifecycle wiring, C++
+buffered-pass references, absent-plane contracts and canonical scratch startup
+policy remain open.
 
 - [ ] Recover 128-, 64- and 32-cell mapping, orientation, rounding, edge rules
   and the source/destination/scratch relationship for each layer.
