@@ -24,6 +24,13 @@ struct WaterTileContribution
     std::uint8_t clearXbitBits = 0; // Deferred native effect; query itself is read-only.
 };
 struct FootprintOrigin { int x, y, size; };
+enum class CoverageStationKind : std::uint8_t { Police = 1, Fire = 2 };
+struct CoverageStationSource
+{
+    CoverageStationKind kind;
+    int x, y; // Native32-cell coverage coordinates.
+    bool powered;
+};
 
 class BuildingCatalog
 {
@@ -44,6 +51,9 @@ public:
     // water-class samples. Caller owns traversal and applying the returned effect.
     static std::optional<WaterTileContribution> WaterContribution(const CityModel& city,
         int x, int y, std::uint8_t weatherC, std::int16_t waterLevel);
+    // Source selected by0045AD35's interior scan and XZON80 gate. This is not
+    // general footprint ownership; strength remains the funding contract.
+    static std::optional<CoverageStationSource> CoverageSource(const CityModel& city, int x, int y);
     // Zone-building IDs0x70..0xC5. Other IDs or missing original data return none.
     std::optional<ZoneBuildingDefinition> ZoneBuilding(int tileId) const;
 

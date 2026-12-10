@@ -653,6 +653,14 @@ C++ matches the complete native outcome hash; Debug/Release each pass17 CTests,
 including the catalog test without table assets. Network eligibility, demand,
 traversal and policy totals remain M1-14/17; this is not a completed power pass.
 
+**Station-source slice implemented:** The read-only police/fire query retains
+0045AD35's interior scan, XZON80 gate,32-cell source coordinates and powered flag.
+It reuses the existing funding strength contract.2688 repeated native call-input
+cases match C++; populated excluded borders and signed extremes are checked.
+Debug/Release each pass17 CTests and the asset-free catalog test passes.
+Coverage spreading, general ownership and remaining classifications keep M1-08
+open; see `reports/m1/buildings.md`.
+
 - [ ] Recover classifications and table sources required for plants, pumps,
   stations, transport, zones and occupied buildings; identify anchors, rotations,
   per-building versus per-tile values and reserved IDs.

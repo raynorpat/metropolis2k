@@ -1,6 +1,7 @@
 #include "sim/BuildingCatalog.h"
 #include "sim/CityModel.h"
 #include "sim/Random.h"
+#include "sim/Funding.h"
 
 #include <climits>
 #include <cstdio>
@@ -273,9 +274,69 @@ int WaterInputs()
     return 0;
 }
 
+int StationSources()
+{
+    using Catalog = sc2k::sim::BuildingCatalog;
+    sc2k::sim::CityModel city;
+    city.xbld[4 * 128 + 7] = 0xd2;
+    city.xzon[4 * 128 + 7] = 0x80;
+    city.xbit[4 * 128 + 7] = 0x40;
+    const auto source = Catalog::CoverageSource(city, 4, 7);
+    CHECK(source && source->kind == sc2k::sim::CoverageStationKind::Police);
+    CHECK(source->x == 1 && source->y == 1 && source->powered);
+    for (int edge : {0, 127}) {
+        city.xbld[edge * 128 + 7] = city.xbld[4 * 128 + edge] = 0xd2;
+        city.xzon[edge * 128 + 7] = city.xzon[4 * 128 + edge] = 0x80;
+        city.xbit[edge * 128 + 7] = city.xbit[4 * 128 + edge] = 0x40;
+    }
+    for (int outside : {INT_MIN, -1, 0, 127, 128, INT_MAX}) {
+        CHECK(!Catalog::CoverageSource(city, outside, 7));
+        CHECK(!Catalog::CoverageSource(city, 4, outside));
+    }
+    std::uint32_t hash = 2166136261u;
+    int count = 0;
+    const auto byte = [&](unsigned value) { hash = (hash ^ (value & 255u)) * 16777619u; };
+    const auto word = [&](unsigned value) { byte(value); byte(value >> 8); };
+    const auto run = [&](int tile, int zone, int flags, int x, int y) -> int {
+        city.xbld.fill(0); city.xzon.fill(0); city.xbit.fill(0);
+        const auto index = static_cast<std::size_t>(x * 128 + y);
+        city.xbld[index] = static_cast<std::uint8_t>(tile);
+        city.xzon[index] = static_cast<std::uint8_t>(zone);
+        city.xbit[index] = static_cast<std::uint8_t>(flags);
+        const auto beforeBld = city.xbld, beforeZone = city.xzon, beforeBit = city.xbit;
+        const auto result = Catalog::CoverageSource(city, x, y);
+        CHECK(city.xbld == beforeBld && city.xzon == beforeZone && city.xbit == beforeBit);
+        byte(result ? static_cast<unsigned>(result->kind) : 0);
+        if (result) {
+            word(static_cast<unsigned>(result->x)); word(static_cast<unsigned>(result->y));
+            const auto strength = result->kind == sc2k::sim::CoverageStationKind::Police
+                ? sc2k::sim::PoliceStrength(100, 5, result->powered)
+                : sc2k::sim::FireStrength(100, result->powered);
+            word(static_cast<std::uint16_t>(strength));
+        }
+        ++count;
+        return 0;
+    };
+    for (int tile = 0; tile < 256; ++tile)
+        for (int zone : {0, 0x7f, 0x80, 0xff}) CHECK(run(tile, zone, 0x40, 63, 64) == 0);
+    for (int tile : {0xd2, 0xd3})
+        for (int zone = 0; zone < 256; ++zone)
+            for (int flags : {0, 0x40}) CHECK(run(tile, zone, flags, 63, 64) == 0);
+    for (int tile : {0xd2, 0xd3})
+        for (int flags = 0; flags < 256; ++flags) CHECK(run(tile, 0x80, flags, 63, 64) == 0);
+    const int positions[][2] = {{1,1}, {126,126}, {3,4}, {4,3}, {63,64}, {64,63}, {126,1}, {1,126}};
+    for (const auto& position : positions)
+        for (int tile : {0xd2, 0xd3})
+            for (int zone : {0, 0x7f, 0x80, 0xff})
+                for (int flags : {0, 0x40}) CHECK(run(tile, zone, flags, position[0], position[1]) == 0);
+    CHECK(count == 2688);
+    CHECK(hash == 0x351e31cdu); // Independent native call-argument capture.
+    return 0;
+}
+
 int main()
 {
-    if (OriginLimits() || NativeOrigins() || ZoneDefinitions() || PlantPower() || WaterInputs()) return 1;
+    if (OriginLimits() || NativeOrigins() || ZoneDefinitions() || PlantPower() || WaterInputs() || StationSources()) return 1;
     const sc2k::sim::BuildingCatalog catalog;
     for (int id : {-1, 256, INT_MIN, INT_MAX}) CHECK(!catalog.FootprintSize(id));
 

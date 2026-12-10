@@ -64,6 +64,18 @@ std::optional<WaterTileContribution> BuildingCatalog::WaterContribution(const Ci
     return result;
 }
 
+std::optional<CoverageStationSource> BuildingCatalog::CoverageSource(const CityModel& city, int x, int y)
+{
+    if (x < 1 || x >= 127 || y < 1 || y >= 127) return std::nullopt;
+    const auto index = TileIndex(x, y);
+    if (!(city.xzon[*index] & 0x80)) return std::nullopt;
+    CoverageStationKind kind;
+    if (city.xbld[*index] == 0xd2) kind = CoverageStationKind::Police;
+    else if (city.xbld[*index] == 0xd3) kind = CoverageStationKind::Fire;
+    else return std::nullopt;
+    return CoverageStationSource{kind, x / 4, y / 4, (city.xbit[*index] & 0x40) != 0};
+}
+
 std::optional<int> BuildingCatalog::FootprintSize(int tileId) const
 {
     if (tileId < 0 || tileId > 0xff) return std::nullopt;

@@ -381,3 +381,33 @@ then matched this native checksum while preserving input arrays. Debug and
 Release each pass all17 CTests; asset-free catalog/state/layer checks also pass.
 Independent review found no correctness findings. Traversal eligibility, visited
 marking, allocation, storage refill and their phase order remain later work.
+
+## Police/fire coverage sources
+
+`BuildingCatalog::CoverageSource` implements the source identity used by0045AD35,
+not a general definition of ownership. The outer loops visit only coordinates
+1..126. A D2 police or D3 fire tile is selected when XZON80 is set, including
+when other high/low zone bits are present. The source coordinates are integer
+x/4,y/4 on the32-cell coverage grid; XBIT40 selects powered strength. Unpowered
+stations still supply a source, using the existing funding half-strength rule.
+The query preserves every map byte and returns unavailable for non-sources or
+coordinates outside that scan. It does not validate neighbouring footprint IDs,
+collapse malformed duplicate corner markers, or apply coverage to a map.
+
+`tools/probe_win32_station_sources.py` executes0045B66D..0045B842. Only the call
+at0045B83A is intercepted to observe the original plane, coarse coordinates and
+strength arguments; the native caller's stack cleanup still executes. Rates100
+and police modifier5 give distinct powered/unpowered strengths. All2688 cases
+ran twice identically: every byte ID, all station XZON values, all station XBIT
+values and asymmetric/boundary-adjacent interior coordinates. FNV-1a351E31CD
+packs a zero byte for no call, otherwise kind1(police)/2(fire), then x,y,strength
+as little-endian16. The scan bounds and arithmetic listing133 instructions
+(505 bytes) match the original PE. This is a station-selection/call-input oracle;
+coverage spreading and crime-map effects remain future passes.
+
+The C++ test failed against the empty query before implementation, then matched
+the native checksum through the existing funding functions. Separate populated
+border fixtures verify the excluded0/127 edges, and signed extremes are rejected
+before indexing. All17 Debug and Release CTests pass, as does the asset-free
+catalog test. Independent review found no correctness issue. M1-08 remains open
+for transportation classification, complete ownership and remaining census units.
