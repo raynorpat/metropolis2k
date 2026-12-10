@@ -505,6 +505,9 @@ signed16 narrowing and unpowered halving preserve native order. Full task remain
 open for the remaining consumer audit. Typed modifier loading and current-rate
 evaluation are integrated; default-input and demo-input native conversions bring
 the probe to136 cases. These do not claim full loader/new-city execution.
+The utility computational call audit found no selected-rate multiplier in power
+or water; additional native account7/8/9 coefficients are captured in54 cases
+and remain to be implemented. See `reports/m1/funding.md`.
 
 - [ ] Recover the conversions from loaded funding/settings to effective service
   inputs used by utilities, police/fire or other consumers. Distinguish selected

@@ -14,7 +14,7 @@ import struct
 import pefile
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
 from unicorn.x86_const import (
-    UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EIP,
+    UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EIP,
     UC_X86_REG_ESI, UC_X86_REG_ESP,
 )
 
@@ -33,6 +33,54 @@ def signed(value, bits):
 
 def half(value):
     return value // 2 if value >= 0 else -((-value) // 2)
+
+
+def capacity_inputs(pe, counts, rates):
+    """Original account7/8/9 coefficients; stop before subsequent policy logic."""
+    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
+    cpu.mem_map(0x400000, 0x200000)
+    cpu.mem_write(0x400000, pe.get_memory_mapped_image())
+    cpu.mem_map(0x2000000, 0x10000)
+    cpu.mem_map(0x3000000, 0x2000)
+    put(cpu, 0x4b30c8, ROW)
+    put(cpu, 0x4b50cc, ACCOUNTS)
+    for index, count in zip((0xd1, 0xd6, 0xd9), counts):
+        put(cpu, ROW + index * 2, count, 2)
+    for account, rate in zip((7, 8, 9), rates):
+        put(cpu, ACCOUNTS + account * 112 + 100, rate)
+    cpu.reg_write(UC_X86_REG_EBP, FRAME)
+    cpu.reg_write(UC_X86_REG_ESP, STACK)
+    executed = 0
+
+    def instruction(machine, address, size, data):
+        nonlocal executed
+        executed += 1
+        if not 0x459bcf <= address < 0x459c68:
+            raise RuntimeError(f'capacity conversion escaped at {address:08X}')
+
+    def written(machine, access, address, size, value, data):
+        if not 0x2000000 <= address <= 0x2010000 - size:
+            raise RuntimeError(f'unexpected capacity write {address:08X}/{size}')
+
+    cpu.hook_add(UC_HOOK_CODE, instruction)
+    cpu.hook_add(UC_HOOK_MEM_WRITE, written)
+    cpu.emu_start(0x459bcf, 0x459c68, count=100)
+    if cpu.reg_read(UC_X86_REG_EIP) != 0x459c68:
+        raise RuntimeError('capacity conversion exceeded instruction bound')
+    actual = [signed(cpu.reg_read(UC_X86_REG_EAX), 32),
+              struct.unpack('<i', cpu.mem_read(FRAME - 0x20, 4))[0],
+              struct.unpack('<i', cpu.mem_read(FRAME - 0x18, 4))[0]]
+    expected = []
+    for count, rate, footprint, factor in zip(counts, rates, (9, 9, 16), (25, 15, 50)):
+        count = signed(count, 16)
+        buildings = count // footprint if count >= 0 else -((-count) // footprint)
+        product = signed(buildings * rate * factor, 32)
+        expected.append(product // 100 if product >= 0 else -((-product) // 100))
+    if actual != expected:
+        raise AssertionError(f'native account7/8/9 coefficients: {actual} != {expected}')
+    return {'counts_d1_d6_d9': list(counts), 'rates_7_8_9': list(rates),
+            'effects_7_8_9': actual, 'entry': '00459BCF', 'stop': '00459C68',
+            'instructions': executed}
 
 
 def capture(pe, service, rate, modifier, powered, x=0, y=0):
@@ -147,13 +195,23 @@ def main():
                 case = capture(pe, service, rate, modifier, powered)
                 case['input_kind'] = 'host-decoded saved MISC words; loader not executed'
                 cases.append(case)
+    capacities = []
+    for counts in ((0, 0, 0), (8, 8, 15), (9, 9, 16), (18, 27, 32),
+                   (-1, -9, -16), (-32768, 32767, 32767)):
+        rate_cases = [(rate, rate, rate) for rate in (0, 33, 50, 100, -2147483648, 2147483647)]
+        rate_cases += [(0, 33, 100), (100, 50, 1), (-2147483648, 2147483647, -1)]
+        for rates in rate_cases:
+            first = capacity_inputs(pe, counts, rates)
+            if first != capacity_inputs(pe, counts, rates):
+                raise AssertionError('nondeterministic capacity conversion replay')
+            capacities.append(first)
     report = {'exe_sha256': digest, 'scope': 'bounded native conversion blocks',
               'callee_substitutions': [], 'full_coverage_executed': False,
               'city_sha256': city_hash,
-              'instruction_bound': 100, 'cases': cases}
+              'instruction_bound': 100, 'cases': cases, 'capacity_inputs': capacities}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-    print(f'Verified {len(cases)} original station conversions; no callees executed')
+    print(f'Verified {len(cases)} station and {len(capacities)} capacity conversions; no callees executed')
 
 
 if __name__ == '__main__':

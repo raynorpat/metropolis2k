@@ -90,8 +90,64 @@ input bytes. Full Debug and Release suites pass all15 checks; the final added
 modifier-limit assertions also pass in the focused Debug Funding test.
 Independent review found no actionable errors in this integration slice.
 
-This work does not complete the task. Audit effective inputs for the other
-utility/service consumers before marking M1-07A complete.
-The absence of direct accounting reads in the currently inspected power/water
-entries is not a complete proof that their entire call graphs ignore funding.
+## Utility computation audit
+
+A read-only Ghidra export under `work/m1/funding-utility-audit` covers the
+following call graph. All1376 exported instructions (4841 bytes) were compared
+with the pinned PE and matched; calls were checked against the exported listing.
+
+| Entry | Computational callees |
+| --- | --- |
+| Power00458117 | Network traversal00458250 |
+| Power traversal00458250 | Queue0040F2A6/0040F2CC/0040F32C,0044890D, CRT random00479D15 |
+| Water00454F2E | Network traversal0045539D |
+| Water traversal0045539D | Queue0040F2A6/0040F2CC/0040F32C,0044890D |
+| Queue initialization0040F2A6 | Queue push0040F2CC |
+| Queue push/pop | No callees |
+| 0044890D | A single RET in this demo |
+| CRT random00479D15 | TLS accessor0047F4AB |
+
+The queue is a512-entry ring of coordinate pairs; it does not read accounting
+state. Power and water's computation bodies use their map layers, native counts,
+weather/policy inputs and traversal counters, with no selected account-rate read.
+Their callers do not supply a funding-derived strength argument. The random
+routine uses its CRT TLS word; its TLS accessor's allocation/error paths are
+runtime infrastructure, not additional utility capacity calculations. This
+audit does not claim those runtime allocation/error callees were all exported or
+executed. Within the recovered utility computations, no selected funding
+multiplier is justified. Existing weather/policy effects still belong to utility
+recovery and must not be removed on the basis of this finding.
+
+## Additional service coefficients
+
+The demographic entry00459429 reads more selected funding inputs. Native
+instructions00459BCF..00459C68 calculate three signed32 coefficients before the
+subsequent policy and demographic update logic:
+
+| Account rate | Building-count entry | Initial count division | Factor |
+| --- | --- | --- | --- |
+| 7 (+0x374) | 0xD1 | signed16 count /9 | 25 |
+| 8 (+0x3E4) | 0xD6 | signed16 count /9 | 15 |
+| 9 (+0x454) | 0xD9 | signed16 count /16 | 50 |
+
+For each, native code divides the count toward zero first, multiplies by the
+selected signed32 rate and then by the factor with low32-bit wrap, then divides
+the signed result by100 toward zero. These are coefficients consumed by later
+demographic logic, not coverage bytes, annual expense or an established count
+of people. Individual facility labels and later demographic units require their
+own evidence; the table identifies the exact native entries without guessing.
+
+The extended funding probe now executes this entire block, stopping before
+policy logic. It allows only stack writes and captures the three outputs from
+EAX and two native local slots.54 cases replay twice and match independent
+integer calculations: incomplete footprints, multiples, signed16 extremes,
+negative counts, signed32 rate extremes and independently varied account rates.
+Together with the136 station cases, the command above now verifies190 cases.
+This is bounded conversion evidence, not a completed demographic pass.
+Independent review matched the utility listing to the PE, checked the three
+coefficient outputs against disassembly and replayed all54 cases twice without
+finding an error. No production C++ changed in this audit increment.
+
+M1-07A stays open: implement and test these additional service conversions from
+the captured cases, then reconcile the remaining consumer/ownership audit.
 No budget settlement, service map evolution or live simulation is claimed here.
