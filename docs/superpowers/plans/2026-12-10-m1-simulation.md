@@ -463,8 +463,9 @@ terrain interpretation or making every optional historical city invalid.
 
 **Progress:** Fiscal slice implemented: signed treasury, bounded bond records and
 active interest sum, accounting/history decoding, transactional load and clock
-ownership. Full Debug/Release builds and 14 CTests pass. See
-`reports/m1/runtime-state.md`. Remaining metadata and units/default contracts are
+ownership. Saved settings now retain policy/option words and narrowed newspaper
+selection without bool normalization. Full Debug/Release builds and 14 CTests
+pass. See `reports/m1/runtime-state.md`. Remaining metadata and units/default contracts are
 still open; this does not complete M1-07.
 
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned

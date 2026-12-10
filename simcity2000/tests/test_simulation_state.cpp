@@ -117,6 +117,45 @@ int LimitsAndTransactionalLoad()
     return 0;
 }
 
+int SettingsDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    Word(city, 1000, 0x89abcdefu);
+    for (unsigned i = 0; i < 7; ++i) Word(city, 1020 + i, 0x80000000u + i);
+    Word(city, 1027, 0xabcdffffu);
+    const auto snapshot = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(state.settings.policies == 0x89abcdefu);
+    CHECK(state.settings.automaticBudget == 0x80000000u);
+    CHECK(state.settings.autoGoto == 0x80000001u);
+    CHECK(state.settings.sound == 0x80000002u);
+    CHECK(state.settings.music == 0x80000003u);
+    CHECK(state.settings.eventSuppression == 0x80000004u);
+    CHECK(state.settings.newspaperSubscription == 0x80000005u);
+    CHECK(state.settings.newspaperExtra == 0x80000006u);
+    CHECK(state.settings.newspaperSelection == 0xffffu);
+    CHECK(city.misc == snapshot);
+    for (unsigned i = 0; i < 7; ++i) Word(city, 1020 + i, 0);
+    Word(city, 1000, 0);
+    Word(city, 1027, 0);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.settings.policies == 0x89abcdefu);
+    CHECK(state.settings.automaticBudget == 0x80000000u);
+    CHECK(state.settings.newspaperExtra == 0x80000006u);
+    CHECK(state.settings.newspaperSelection == 0xffffu);
+    Word(city, 6, 0);
+    CHECK(state.Load(city, error));
+    CHECK(state.settings.policies == 0 && state.settings.automaticBudget == 0);
+    CHECK(state.settings.autoGoto == 0 && state.settings.sound == 0 && state.settings.music == 0);
+    CHECK(state.settings.eventSuppression == 0 && state.settings.newspaperSubscription == 0);
+    CHECK(state.settings.newspaperExtra == 0 && state.settings.newspaperSelection == 0);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -147,7 +186,7 @@ int GoldenFiscalState()
 
 int main()
 {
-    if (FiscalDecode() || LimitsAndTransactionalLoad() || GoldenFiscalState()) return 1;
-    std::printf("simulation state fiscal slice passed\n");
+    if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || GoldenFiscalState()) return 1;
+    std::printf("simulation state tests passed\n");
     return 0;
 }

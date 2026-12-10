@@ -42,6 +42,15 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
         return false;
     }
     candidate.treasury = SignedWord(Word(city, 5));
+    candidate.settings.policies = Word(city, 1000);
+    candidate.settings.automaticBudget = Word(city, 1020);
+    candidate.settings.autoGoto = Word(city, 1021);
+    candidate.settings.sound = Word(city, 1022);
+    candidate.settings.music = Word(city, 1023);
+    candidate.settings.eventSuppression = Word(city, 1024);
+    candidate.settings.newspaperSubscription = Word(city, 1025);
+    candidate.settings.newspaperExtra = Word(city, 1026);
+    candidate.settings.newspaperSelection = static_cast<std::uint16_t>(Word(city, 1027));
     candidate.bondCount = count;
     for (std::size_t i = 0; i < candidate.bondInterestRates.size(); ++i) {
         candidate.bondInterestRates[i] = SignedShort(Word(city, 388 + i));

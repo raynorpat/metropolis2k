@@ -36,7 +36,21 @@ account3 amounts). Independent review found no actionable issues.
 Complete Debug and Release builds and all 14 CTests pass. The final strengthened
 rollback assertions also pass in both configurations.
 
-M1-07 remains open for the other settings, counters, census/demand metadata,
+The next slice adds a `CitySettings` owner for the policy word, seven option
+words (automatic budget, auto goto, sound, music, event suppression and two
+newspaper options), and the newspaper selection. `0042812B` copies MISC1000
+and1020..1026 at full32-bit width and narrows1027 to16 bits. These fields retain
+stored bit patterns without bool normalization, guessed signed arithmetic or
+new domain validation. Existing application settings are not yet migrated;
+that remains part of the session/document migration.
+
+The settings test failed first on the missing policy assignment, then passed
+with loading implemented. It covers distinct high-bit option patterns, native
+selection narrowing, unchanged input, rejection rollback and replacing existing
+settings with a successfully loaded all-zero set. Complete Debug and Release
+builds and all14 CTests pass for this slice.
+
+M1-07 remains open for the other counters, census/demand metadata,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer
 order; the fiscal loader does not silently supply them. No claim of complete
