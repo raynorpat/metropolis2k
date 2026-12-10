@@ -158,11 +158,26 @@ PaletteResult Parse(const std::vector<std::uint8_t>& bytes)
 
 } // namespace
 
+static_assert(sizeof(BgrQuad) == 4,
+              "BgrQuad must match the four-byte Win32 RGBQUAD layout");
+
 std::string PaletteError::Format() const
 {
     std::ostringstream text;
     text << "at 0x" << std::hex << offset << std::dec << ": " << message;
     return text.str();
+}
+
+std::array<BgrQuad, 256> PaletteResult::ToRgbQuad() const
+{
+    std::array<BgrQuad, 256> quads{};
+    for (std::size_t i = 0; i < colors.size(); ++i) {
+        quads[i].b = colors[i].b;
+        quads[i].g = colors[i].g;
+        quads[i].r = colors[i].r;
+        quads[i].reserved = colors[i].reserved;
+    }
+    return quads;
 }
 
 PaletteResult Palette::Load(const std::filesystem::path& path)

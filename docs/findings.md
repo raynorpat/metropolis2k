@@ -1229,16 +1229,19 @@ clean-room C++ name inferred from behaviour).
 
 - Bank index (observation). `SpriteBank::Load` (`0x004297EE`) reads a
   big-endian `uint16` sprite count and then `count` 10-byte records. The record
-  is `(id u16, data offset u32, height u16, width u16)`, not the
-  index-plus-flags layout guessed in the task brief; 10 bytes cannot hold both
-  a flags word and a 32-bit offset. The decompiled loader copies the 8 bytes at
-  record `+2` into an 8-byte table entry at global `0x004B3DB8` indexed by
-  sprite ID, and later reads `{pixel pointer, height, width}` from
-  `+0/+4/+6`. Cross-check: `0x0042EE48` subtracts table `+4` from a vertical
-  isometric coordinate and `+6` from a horizontal one. The three demo banks
-  validate the layout: `LARGE.DAT` 501 records at data offset 5,012,
-  `SMALLMED.DAT` 904 at 9,044, and `SPECIAL.DAT` 50 at 504 (two bytes past its
-  502-byte index).
+  is `(id u16, data offset u32, height u16, width u16)`. The task brief's
+  earlier reading `(id u16, flags u16, offset u32, width u16, height u16)` is
+  wrong twice: that layout is 12 bytes, and the two 16-bit fields are height
+  then width, not width then height. The Mac `SPRT` records are the same 10
+  bytes but end in the opposite order, `(shape id:2, data offset:4, width:2,
+  height:2)`; do not copy one reader's field order into the other. The
+  decompiled Win32 loader copies the 8 bytes at record `+2` into an 8-byte
+  table entry at global `0x004B3DB8` indexed by sprite ID, and later reads
+  `{pixel pointer, height, width}` from `+0/+4/+6`. Cross-check:
+  `0x0042EE48` subtracts table `+4` from a vertical isometric coordinate and
+  `+6` from a horizontal one. The three demo banks validate the layout:
+  `LARGE.DAT` 501 records at data offset 5,012, `SMALLMED.DAT` 904 at 9,044,
+  and `SPECIAL.DAT` 50 at 504 (two bytes past its 502-byte index).
 - Decoder (observation). The pixel decoder is `0x00471F56` (and its clipped and
   mirrored variants `0x00472007`, `0x0047208C`, `0x004721D8`, `0x0047232C`,
   `0x004723DC`, dispatched by `0x00471B67`). The stream is a sequence of
@@ -1251,7 +1254,7 @@ clean-room C++ name inferred from behaviour).
   marker and no trailing bytes.
 - Transparency (observation). Transparency is positional, not an index rule:
   skipped pixels are never written, while literal bytes are written even when
-  they are zero (41,465 of 493,670 literal pixels in `LARGE.DAT` are zero), so
+  they are zero (41,678 of 493,670 literal pixels in `LARGE.DAT` are zero), so
   index 0 is a real palette colour. The loader therefore returns a per-pixel
   opacity mask alongside the indexed pixels.
 - Duplicate IDs (observation). `LARGE.DAT` repeats IDs 1204 and 1183 and
@@ -1269,4 +1272,18 @@ clean-room C++ name inferred from behaviour).
   10,504-byte pixel area. Entry 0 is `(0,0,0)`, entry 1 `(128,0,0)`, entry 50
   `(211,207,59)` and entry 255 `(255,255,255)`. The loader rejects missing
   files, non-`BM` files, non-8-bit BMPs, partial palettes and truncated
-  palette/pixel data.
+  palette/pixel data. The in-memory `Rgb` entries keep PALETTEENTRY order
+  `(r,g,b,reserved)` for `CreatePalette`; `PaletteResult::ToRgbQuad()` converts
+  them to the `(b,g,r,reserved)` byte order of Win32 `RGBQUAD` for
+  `BITMAPINFO`, so Task 8 must not feed `Rgb` directly into a DIB palette.
+
+- Remaining uncertainty (Task 6). Command 0 is ignored regardless of its
+  count by both `0x00471F56` and the reconstructed loader, but every demo
+  occurrence has count 0, so a non-zero-count meaning is untested. The binary
+  treats any command other than 0/1/3/4 as an end marker (the `if (bVar2 != 4)
+  break` path accepts 2 and silently accepts 5+), while the loader deliberately
+  accepts 2 as the end marker and rejects >=5 as malformed; a future bank that
+  uses another command would need this relaxed or re-verified. The binary's
+  exact palette-load call path is still unattributed (`PAL_MSTR` is not a
+  literal string); `CDib::LoadBMP` remains a hypothesis, although the
+  `PAL_MSTR.BMP` file layout itself is confirmed.

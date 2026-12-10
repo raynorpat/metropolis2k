@@ -34,6 +34,6 @@ file(TO_CMAKE_PATH "${_sc2k_mac_city_default}" _sc2k_mac_city_default)
 target_compile_definitions(simcity2000_tests PRIVATE
     SC2K_MAC_CITY_DEFAULT="${_sc2k_mac_city_default}")
 
-add_test(NAME CityFile COMMAND simcity2000_tests)
-add_test(NAME Palette COMMAND simcity2000_tests)
-add_test(NAME SpriteBank COMMAND simcity2000_tests)
+add_test(NAME CityFile COMMAND simcity2000_tests city)
+add_test(NAME Palette COMMAND simcity2000_tests palette)
+add_test(NAME SpriteBank COMMAND simcity2000_tests sprites)

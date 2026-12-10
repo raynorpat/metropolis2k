@@ -1,8 +1,10 @@
 // Plain C++ test harness for the SimCity 2000 reconstruction. It has no MFC or
-// third-party dependency so it can run headless; the format tests live in the
-// companion test_*.cpp files.
+// third-party dependency so it can run headless. argv[1] selects a suite
+// (city, palette, sprites) or defaults to all; CTest uses the selectors so a
+// failure names the loader that broke.
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 
 int RunCityFileTests();
 int RunPaletteTests();
@@ -18,9 +20,25 @@ int Fail(const char* message)
 
 } // namespace
 
-int main()
+int main(int argc, char** argv)
 {
-    // A couple of harness sanity checks; real loader tests arrive with Task 5.
+    const char* selector = argc > 1 ? argv[1] : "all";
+    const bool runCity =
+        std::strcmp(selector, "all") == 0 || std::strcmp(selector, "city") == 0;
+    const bool runPalette = std::strcmp(selector, "all") == 0 ||
+                            std::strcmp(selector, "palette") == 0;
+    const bool runSprites = std::strcmp(selector, "all") == 0 ||
+                            std::strcmp(selector, "sprites") == 0;
+
+    if (!runCity && !runPalette && !runSprites) {
+        std::fprintf(stderr,
+                     "unknown test suite '%s' (expected all, city, palette or "
+                     "sprites)\n",
+                     selector);
+        return 2;
+    }
+
+    // Harness sanity checks; the loader suites are selected by argv[1].
     const std::uint32_t kCityDimension = 128;
     const std::uint32_t cityWidth = 128;
     const std::uint32_t cityHeight = 128;
@@ -32,12 +50,16 @@ int main()
     if (sizeof(std::uint32_t) != 4)
         return Fail("uint32_t is not 4 bytes");
 
-    if (RunCityFileTests() != 0)
-        return Fail("CityFile tests failed");
-    if (RunPaletteTests() != 0)
-        return Fail("Palette tests failed");
-    if (RunSpriteBankTests() != 0)
-        return Fail("SpriteBank tests failed");
+    int failures = 0;
+    if (runCity)
+        failures += RunCityFileTests();
+    if (runPalette)
+        failures += RunPaletteTests();
+    if (runSprites)
+        failures += RunSpriteBankTests();
+
+    if (failures != 0)
+        return Fail("one or more test suites failed");
 
     std::puts("simcity2000_tests: all checks passed");
     return 0;

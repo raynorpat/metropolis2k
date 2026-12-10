@@ -5,6 +5,7 @@
 #include "data/Palette.h"
 #include "data/SpriteBank.h"
 
+#include <array>
 #include <cstdio>
 #include <cstdint>
 #include <cstdlib>
@@ -160,6 +161,14 @@ Bytes MakeBmp(std::uint16_t bitCount, std::uint32_t clrUsed, int width,
     return file;
 }
 
+void ClearDeclaredSize(Bytes& bytes)
+{
+    bytes[2] = 0;
+    bytes[3] = 0;
+    bytes[4] = 0;
+    bytes[5] = 0;
+}
+
 bool TestPaletteLoadsEightBitBmp()
 {
     TempFile file(MakeBmp(8, 256, 3, 2), ".bmp");
@@ -182,6 +191,15 @@ bool TestPaletteLoadsEightBitBmp()
     CHECK(result.colors[255].r == 127);
     CHECK(result.colors[255].g == 0);
     CHECK(result.colors[255].b == 255);
+
+    // The DIB-facing conversion must keep the colour values while switching
+    // to RGBQUAD's b, g, r, reserved byte order.
+    CHECK(sizeof(sc2k::data::BgrQuad) == 4);
+    const std::array<sc2k::data::BgrQuad, 256> quads = result.ToRgbQuad();
+    CHECK(quads[0].b == 0 && quads[0].g == 255 && quads[0].r == 0);
+    CHECK(quads[1].b == 1 && quads[1].g == 254 && quads[1].r == 0);
+    CHECK(quads[200].b == 200 && quads[200].g == 55 && quads[200].r == 100);
+    CHECK(quads[255].b == 255 && quads[255].g == 0 && quads[255].r == 127);
     return true;
 }
 
@@ -236,26 +254,30 @@ bool TestPaletteRejectsPartialPalette()
 bool TestPaletteRejectsTruncatedPalette()
 {
     Bytes bytes = MakeBmp(8, 256, 1, 1);
+    ClearDeclaredSize(bytes); // exercise the palette-area guard, not bfSize
     bytes.resize(1000);
     TempFile file(bytes, ".bmp");
     CHECK(file.valid());
 
     const PaletteResult result = Palette::Load(file.path());
     CHECK(!result.ok);
-    CHECK(result.error.message.find("truncated") != std::string::npos);
+    CHECK(result.error.offset == 14 + kBitmapInfoSize);
+    CHECK(result.error.message.find("palette") != std::string::npos);
     return true;
 }
 
 bool TestPaletteRejectsTruncatedPixels()
 {
     Bytes bytes = MakeBmp(8, 256, 5, 5);
+    ClearDeclaredSize(bytes); // exercise the pixel-area guard, not bfSize
     bytes.pop_back();
     TempFile file(bytes, ".bmp");
     CHECK(file.valid());
 
     const PaletteResult result = Palette::Load(file.path());
     CHECK(!result.ok);
-    CHECK(result.error.message.find("truncated") != std::string::npos);
+    CHECK(result.error.offset == kPixelOffset);
+    CHECK(result.error.message.find("pixel data") != std::string::npos);
     return true;
 }
 
@@ -561,6 +583,52 @@ bool TestSpriteBankRejectsUnknownCommand()
     return true;
 }
 
+bool RejectsSprite(const Bytes& compressed, std::uint16_t width,
+                   std::uint16_t height, const char* expectedMessage)
+{
+    std::vector<BankRecord> records;
+    records.push_back({1, width, height, compressed});
+    TempFile file(MakeBank(records), ".dat");
+    CHECK(file.valid());
+
+    const SpriteBankResult result = SpriteBank::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.sprites.empty());
+    CHECK(result.error.message.find(expectedMessage) != std::string::npos);
+    return true;
+}
+
+bool TestSpriteBankRejectsRowOverrun()
+{
+    return RejectsSprite(Bytes{0x00, 0x01, 0x00, 0x01, 0x00, 0x02}, 1, 1,
+                         "height");
+}
+
+bool TestSpriteBankRejectsSkipOverrun()
+{
+    return RejectsSprite(Bytes{0x00, 0x01, 0x02, 0x03, 0x00, 0x02}, 1, 1,
+                         "width");
+}
+
+bool TestSpriteBankRejectsLiteralWidthOverrun()
+{
+    return RejectsSprite(
+        Bytes{0x00, 0x01, 0x02, 0x04, 0x11, 0x22, 0x00, 0x02}, 1, 1, "width");
+}
+
+bool TestSpriteBankRejectsTruncatedPadding()
+{
+    return RejectsSprite(Bytes{0x00, 0x01, 0x01, 0x04, 0x11}, 1, 1,
+                         "padding");
+}
+
+bool TestSpriteBankRejectsTrailingBytes()
+{
+    return RejectsSprite(
+        Bytes{0x00, 0x01, 0x01, 0x04, 0x11, 0x00, 0x00, 0x02, 0x7F}, 1, 1,
+        "unexpected data");
+}
+
 std::uint32_t Fnv1a(const Sprite& sprite)
 {
     std::uint32_t hash = 2166136261u;
@@ -588,7 +656,9 @@ fs::path DemoPath(const char* name)
 bool GoldenBank(const char* name, std::size_t expectedCount,
                 std::uint16_t firstId, int firstWidth, int firstHeight,
                 std::uint32_t firstHash, std::size_t midIndex,
-                std::uint32_t midHash, std::uint32_t lastHash)
+                std::uint16_t midId, int midWidth, int midHeight,
+                std::uint32_t midHash, std::uint16_t lastId, int lastWidth,
+                int lastHeight, std::uint32_t lastHash)
 {
     const fs::path path = DemoPath(name);
     std::error_code ec;
@@ -619,48 +689,74 @@ bool GoldenBank(const char* name, std::size_t expectedCount,
     CHECK(result.Find(firstId)->width == firstWidth);
 
     const Sprite& mid = result.sprites[midIndex];
+    CHECK(mid.id == midId);
+    CHECK(mid.width == midWidth);
+    CHECK(mid.height == midHeight);
     CHECK(mid.pixels.size() ==
-          static_cast<std::size_t>(mid.width) * mid.height);
+          static_cast<std::size_t>(midWidth) * midHeight);
     CHECK(Fnv1a(mid) == midHash);
 
-    CHECK(Fnv1a(result.sprites.back()) == lastHash);
+    const Sprite& last = result.sprites.back();
+    CHECK(last.id == lastId);
+    CHECK(last.width == lastWidth);
+    CHECK(last.height == lastHeight);
+    CHECK(last.pixels.size() ==
+          static_cast<std::size_t>(lastWidth) * lastHeight);
+    CHECK(Fnv1a(last) == lastHash);
     return true;
 }
 
 bool TestGoldenLargeBank()
 {
-    return GoldenBank("LARGE.DAT", 501, 1256, 32, 17, 0x4E388B06u, 250,
-                      0x4AAC5F64u, 0xD5A37623u);
+    return GoldenBank("LARGE.DAT", 501, 1256, 32, 17, 0x4E388B06u, 250, 1087,
+                      32, 31, 0x4AAC5F64u, 1358, 32, 17, 0xD5A37623u);
 }
 
 bool TestGoldenSmallMedBank()
 {
-    return GoldenBank("SMALLMED.DAT", 904, 14, 8, 5, 0x0735A362u, 452,
-                      0xCA52FE91u, 0x5656F039u);
+    return GoldenBank("SMALLMED.DAT", 904, 14, 8, 5, 0x0735A362u, 452, 88, 8,
+                      8, 0xCA52FE91u, 999, 32, 63, 0x5656F039u);
 }
 
 bool TestGoldenSpecialBank()
 {
-    return GoldenBank("SPECIAL.DAT", 50, 701, 64, 42, 0x70A8C4C0u, 25,
-                      0x07135C3Cu, 0x4CD045C9u);
+    return GoldenBank("SPECIAL.DAT", 50, 701, 64, 42, 0x70A8C4C0u, 25, 580, 16,
+                      16, 0x07135C3Cu, 700, 16, 24, 0x4CD045C9u);
 }
 
 bool TestGoldenDuplicateIds()
 {
-    const fs::path path = DemoPath("LARGE.DAT");
+    const fs::path largePath = DemoPath("LARGE.DAT");
     std::error_code ec;
-    if (path.empty() || !fs::exists(path, ec)) {
+    if (largePath.empty() || !fs::exists(largePath, ec)) {
         std::printf("SKIP: LARGE.DAT not found for duplicate-ID check\n");
-        return true;
+    } else {
+        const SpriteBankResult result = SpriteBank::Load(largePath);
+        CHECK(result.ok);
+        // LARGE.DAT has two records with id 1204; the last one wins.
+        const Sprite* sprite = result.Find(1204);
+        CHECK(sprite != nullptr);
+        CHECK(sprite->height == 78);
+        CHECK(sprite->width == 128);
     }
 
-    const SpriteBankResult result = SpriteBank::Load(path);
-    CHECK(result.ok);
-    // LARGE.DAT has two records with id 1204; the last one wins.
-    const Sprite* sprite = result.Find(1204);
-    CHECK(sprite != nullptr);
-    CHECK(sprite->height == 78);
-    CHECK(sprite->width == 128);
+    const fs::path smallPath = DemoPath("SMALLMED.DAT");
+    if (smallPath.empty() || !fs::exists(smallPath, ec)) {
+        std::printf("SKIP: SMALLMED.DAT not found for duplicate-ID check\n");
+        return true;
+    }
+    const SpriteBankResult small = SpriteBank::Load(smallPath);
+    CHECK(small.ok);
+    // SMALLMED.DAT repeats ids 334, 335, 834, 835 and 6. The last 334 record is
+    // 8x5 and the last 6 record is 8x6.
+    const Sprite* id334 = small.Find(334);
+    CHECK(id334 != nullptr);
+    CHECK(id334->width == 8);
+    CHECK(id334->height == 5);
+    const Sprite* id6 = small.Find(6);
+    CHECK(id6 != nullptr);
+    CHECK(id6->width == 8);
+    CHECK(id6->height == 6);
     return true;
 }
 
@@ -742,6 +838,11 @@ int RunSpriteBankTests()
         {"truncated sprite", TestSpriteBankRejectsTruncatedSprite},
         {"truncated literal", TestSpriteBankRejectsTruncatedLiteral},
         {"unknown command", TestSpriteBankRejectsUnknownCommand},
+        {"row overrun", TestSpriteBankRejectsRowOverrun},
+        {"skip overrun", TestSpriteBankRejectsSkipOverrun},
+        {"literal width overrun", TestSpriteBankRejectsLiteralWidthOverrun},
+        {"truncated literal padding", TestSpriteBankRejectsTruncatedPadding},
+        {"trailing bytes after end", TestSpriteBankRejectsTrailingBytes},
         {"golden LARGE.DAT", TestGoldenLargeBank},
         {"golden SMALLMED.DAT", TestGoldenSmallMedBank},
         {"golden SPECIAL.DAT", TestGoldenSpecialBank},

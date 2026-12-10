@@ -8,14 +8,28 @@
 
 namespace sc2k::data {
 
-// One entry of the 256-colour master palette. The struct deliberately mirrors
-// the channel order of a Win32 RGBQUAD (r, g, b, reserved) while avoiding
-// Windows headers in the MFC-free data layer.
+// One entry of the 256-colour master palette in PALETTEENTRY order:
+// red, green, blue, flags. This is the order returned by the BMP palette
+// reader (after swapping the BMP file's BGR byte order) and the order expected
+// by CreatePalette.
 struct Rgb
 {
     std::uint8_t r = 0;
     std::uint8_t g = 0;
     std::uint8_t b = 0;
+    std::uint8_t reserved = 0;
+};
+
+// One entry in Win32 RGBQUAD order: blue, green, red, reserved. The byte
+// layout matches BITMAPINFO's bmiColors[256] exactly, so Task 8's DIB code can
+// copy it into a BITMAPINFO without another conversion. Do not confuse this
+// with Rgb above: RGBQUAD and PALETTEENTRY order their red and blue bytes
+// differently.
+struct BgrQuad
+{
+    std::uint8_t b = 0;
+    std::uint8_t g = 0;
+    std::uint8_t r = 0;
     std::uint8_t reserved = 0;
 };
 
@@ -33,6 +47,11 @@ struct PaletteResult
     bool ok = false;
     std::array<Rgb, 256> colors{};
     PaletteError error;
+
+    // Converts to Win32 RGBQUAD byte order (b, g, r, reserved) for a
+    // BITMAPINFO / CreateDIBSection palette. Rgb keeps PALETTEENTRY order
+    // (r, g, b, reserved) for CreatePalette.
+    std::array<BgrQuad, 256> ToRgbQuad() const;
 
     explicit operator bool() const noexcept { return ok; }
 };
