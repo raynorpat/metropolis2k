@@ -214,6 +214,27 @@ values and raw input, without recomputing averages during loading. The native de
 matches all252 bytes. `reports/m1/census-metadata.md` records consumer evidence,
 unsigned summary arithmetic and the still-unresolved support units/cohort labels.
 
+`MessageHistory` now retains the two native record groups from MISC916..999:
+six five-byte article records and nine notice records, each with two16-bit fields
+and four8-bit fields. Decoding performs explicit big-endian word reads followed
+by low-width narrowing; no C++ record padding or native struct layout is mapped
+onto the file. The field meanings and consumer signedness remain under recovery,
+so unsigned storage preserves bits without inventing units or validation limits.
+
+The synthetic test first failed on missing decoding. It covers every field,
+distinct records, discarded high bits, zero/high-byte/halfword boundaries, final
+record endpoints and the adjacent policy word1000, unchanged raw input, failed-load
+preservation and zero reload. The full30 article bytes and72 notice bytes match
+the freshly reverified native demo load snapshot through FNV-1a88D30269. Native
+field snapshots end at the final selected field, so `misc-article_4.bin` and
+`misc-notice_5.bin` contain the complete respective allocations. No record strings,
+UI messages or original message tables are committed. Debug and Release each
+pass all15 CTests; independent review found no actionable defect.
+
+`reports/m1/metadata-remaining.md` now enumerates every remaining MISC input
+range and the separate derived-initialization work. Raw retention of those words
+is not treated as completed runtime ownership or an approved zero default.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water and scratch values must follow the recovered initializer

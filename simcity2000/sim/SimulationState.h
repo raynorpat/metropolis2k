@@ -73,6 +73,20 @@ struct IndustryRecord
     std::uint32_t quantity = 0; // native sector scan units, not currency or a percentage
 };
 
+struct NoticeRecord
+{
+    // Native8-byte record: two low16 fields followed by four low8 fields.
+    // Stored bits only; consumer signedness and physical meanings are unresolved.
+    std::array<std::uint16_t, 2> words{};
+    std::array<std::uint8_t, 4> bytes{};
+};
+
+struct MessageHistory
+{
+    std::array<std::array<std::uint8_t, 5>, 6> articles{}; // MISC916..945
+    std::array<NoticeRecord, 9> notices{}; // MISC946..999
+};
+
 struct AvailabilityState
 {
     // Signed calendar years;0 means already available. Loaded values are not clamped.
@@ -123,6 +137,7 @@ public:
     CitySettings settings;
     CensusState census;
     DemographicState demographics;
+    MessageHistory messages;
     WeatherState weather;
     StatisticsTotals statistics;
     AvailabilityState availability;

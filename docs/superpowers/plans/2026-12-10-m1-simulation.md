@@ -526,6 +526,14 @@ remain explicit research work. Synthetic ordering/boundary/transaction/reload
 cases and all252 native demo bytes verify the decoder. This does not implement
 the later demographic evolution pass or complete M1-07.
 
+**Message-history slice implemented:** MISC916..999 now decode to six5-byte
+article records and nine notices with two16-bit plus four8-bit fields. All saved
+bits are retained at native widths, without struct-layout serialization or guessed
+consumer units. Ordering/truncation/endpoint/transaction/reload cases and all102
+native demo bytes verify the decoder. `reports/m1/metadata-remaining.md` enumerates
+the remaining saved-field groups and distinguishes derived initialization; M1-07
+remains open for that full remaining scope.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

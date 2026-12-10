@@ -660,6 +660,71 @@ int DemographicDecode()
     return 0;
 }
 
+std::uint32_t MessageHash(const sc2k::sim::SimulationState& state)
+{
+    std::uint32_t hash = 2166136261u;
+    const auto byte = [&](std::uint8_t value) { hash = (hash ^ value) * 16777619u; };
+    for (const auto& article : state.messages.articles)
+        for (auto value : article) byte(value);
+    for (const auto& notice : state.messages.notices) {
+        for (auto value : notice.words) { byte(static_cast<std::uint8_t>(value)); byte(static_cast<std::uint8_t>(value >> 8)); }
+        for (auto value : notice.bytes) byte(value);
+    }
+    return hash;
+}
+
+int MessageDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    for (unsigned record = 0; record < 6; ++record)
+        for (unsigned field = 0; field < 5; ++field)
+            Word(city, 916 + record * 5 + field, 0xdead0080u + record * 5 + field);
+    for (unsigned record = 0; record < 9; ++record) {
+        Word(city, 946 + record * 6, 0xabcd8000u + record);
+        Word(city, 947 + record * 6, 0x1234ffffu - record);
+        for (unsigned field = 0; field < 4; ++field)
+            Word(city, 948 + record * 6 + field, 0xabcdefc0u + record * 4 + field);
+    }
+    Word(city, 916, 0xffffff00u); // Low8 zero, despite nonzero high bits.
+    Word(city, 945, 0x1234ffffu); // Last article byte.
+    Word(city, 999, 0x1234ffffu); // Last notice byte, directly before policies.
+    Word(city, 1000, 0x55aa1234u);
+    const auto input = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(error.empty() && city.misc == input);
+    for (unsigned record = 0; record < 6; ++record)
+        for (unsigned field = 0; field < 5; ++field) {
+            const auto expected = record == 0 && field == 0 ? 0 :
+                record == 5 && field == 4 ? 255 : 128 + record * 5 + field;
+            CHECK(state.messages.articles[record][field] == expected);
+        }
+    for (unsigned record = 0; record < 9; ++record) {
+        CHECK(state.messages.notices[record].words[0] == 0x8000u + record);
+        CHECK(state.messages.notices[record].words[1] == 0xffffu - record);
+        for (unsigned field = 0; field < 4; ++field)
+            CHECK(state.messages.notices[record].bytes[field] ==
+                (record == 8 && field == 3 ? 255 : 192 + record * 4 + field));
+    }
+    CHECK(state.settings.policies == 0x55aa1234u);
+    const auto previousHash = MessageHash(state);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(MessageHash(state) == previousHash);
+    Word(city, 6, 0);
+    for (unsigned index = 916; index <= 999; ++index) Word(city, index, 0);
+    CHECK(state.Load(city, error));
+    for (const auto& article : state.messages.articles)
+        for (auto value : article) CHECK(value == 0);
+    for (const auto& notice : state.messages.notices) {
+        for (auto value : notice.words) CHECK(value == 0);
+        for (auto value : notice.bytes) CHECK(value == 0);
+    }
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -682,6 +747,7 @@ int GoldenFiscalState()
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
     CHECK(state.census.population == 9330);
+    CHECK(MessageHash(state) == 0x88d30269u); // Native30 article bytes and72 notice bytes.
     CHECK(DemographicHash(state) == 0xfb977210u); // All252 native demographic input bytes.
     CHECK(state.statistics.landValue == 40477 && state.statistics.crime == 2253);
     CHECK(state.statistics.traffic == 9592 && state.statistics.pollution == 9302);
@@ -717,7 +783,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

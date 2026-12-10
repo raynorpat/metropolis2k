@@ -137,6 +137,16 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     candidate.settings.newspaperSubscription = Word(city, 1025);
     candidate.settings.newspaperExtra = Word(city, 1026);
     candidate.settings.newspaperSelection = static_cast<std::uint16_t>(Word(city, 1027));
+    for (std::size_t record = 0; record < candidate.messages.articles.size(); ++record)
+        for (std::size_t field = 0; field < candidate.messages.articles[record].size(); ++field)
+            candidate.messages.articles[record][field] = static_cast<std::uint8_t>(Word(city, 916 + record * 5 + field));
+    for (std::size_t record = 0; record < candidate.messages.notices.size(); ++record) {
+        auto& notice = candidate.messages.notices[record];
+        for (std::size_t field = 0; field < notice.words.size(); ++field)
+            notice.words[field] = static_cast<std::uint16_t>(Word(city, 946 + record * 6 + field));
+        for (std::size_t field = 0; field < notice.bytes.size(); ++field)
+            notice.bytes[field] = static_cast<std::uint8_t>(Word(city, 948 + record * 6 + field));
+    }
     candidate.census.population = Word(city, 1035);
     candidate.census.populationAccumulator = Word(city, 16);
     candidate.demographics.selectedPopulationPercent = Word(city, 17);
