@@ -386,7 +386,7 @@ is satisfied.
 Each milestone below begins only after the previous milestone's exit gate is signed off, and gets its own detailed task-by-task implementation plan following the same binary-as-spec Ghidra workflow.
 
 ### M1: Simulation
-- **Task 1 core complete (2026-12-10):** The user approved a headless clock/random-state first slice. [Task 1 plan](2026-12-10-m1-clock.md) records the recovered binary behavior, implementation and verification. Live MFC scheduling and city mutation passes remain subsequent M1 work.
+- **Clock foundation and live integration complete (2026-12-10):** [Task 1](2026-12-10-m1-clock.md) records the headless clock/random core; the [live integration plan](2026-12-10-m1-live-clock.md) records document ownership, timer/idle scheduling, speed commands, date captions and lifecycle checks. City mutation passes remain subsequent M1 work.
 - **Goal:** Monthly simulation tick, zoning, building growth, power/water distribution, land value, crime, and pollution.
 - **Entry gate:** M0 Exit Gate passed; `sim/CityModel` holds the M0 tile/metadata arrays and will be extended with all M1 simulation arrays from `.sc2`.
 - **Ghidra attribution targets:** Simulation tick dispatcher, power/water grid propagation, RCI demand and zone growth, land-value/crime/pollution/traffic map passes, budget/treasury update, PRNG (`reports/win32_functions.tsv`).

@@ -40,7 +40,18 @@ void CSimcityApp::ReportFailure(const CString& message)
 int CSimcityApp::ExitInstance()
 {
     const int result = CWinApp::ExitInstance();
-    return exitCode_ ? exitCode_ : result;
+    // The self-check exits from InitInstance, before a WM_QUIT supplies MFC's
+    // normal result. A modal probe may leave a timer ID in the current wParam.
+    return (smokeTest_ || exitCode_) ? exitCode_ : result;
+}
+
+BOOL CSimcityApp::OnIdle(LONG count)
+{
+    // Complete MFC command updates and temporary-object cleanup first.
+    if (CWinApp::OnIdle(count)) return TRUE;
+    auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
+    auto* city = frame ? frame->ActiveCity() : nullptr;
+    return city && city->AdvanceSimulation();
 }
 
 bool CSimcityApp::LoadAssets()
@@ -161,6 +172,7 @@ bool CSimcityApp::CheckStartup(CDocument* document)
     const auto count = std::count(colors.begin(), colors.end(), true);
     if (rendered.tilesVisited != sc2k::sim::kTileCount || rendered.spritesDrawn == 0 || count < 16)
         return fail("Startup check: the rendered demo frame is empty or uniform.");
+    if (!CheckLiveClock(city)) return false;
     std::printf("SC2K startup/render OK: %zu tiles, %zu sprites, %lld colors\n",
         rendered.tilesVisited, rendered.spritesDrawn, static_cast<long long>(count));
     std::fflush(stdout);

@@ -23,6 +23,7 @@ END_MESSAGE_MAP()
 void CSimcityView::OnInitialUpdate()
 {
     CView::OnInitialUpdate();
+    static_cast<CSimcityDoc*>(GetDocument())->UpdateDateTitle();
     CRect client;
     GetClientRect(&client);
     navigation_.Resize(client.Width(), client.Height());

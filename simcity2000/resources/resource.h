@@ -23,3 +23,9 @@
 #define IDR_SCENARIO       77
 #define ID_CITY_LOAD       32801
 #define ID_CITY_MAP        32783
+
+#define ID_SPEED_PAUSE     32768
+#define ID_SPEED_TURTLE    32769
+#define ID_SPEED_LLAMA     32770
+#define ID_SPEED_CHEETAH   32771
+#define ID_SPEED_SWALLOW   32934

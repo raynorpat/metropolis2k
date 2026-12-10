@@ -1567,4 +1567,37 @@ invalid bounds and state resumption. A reviewer found a missing pause-gating
 assertion; its new seven/eight-beat resume check was verified with a failing
 mutation before restoring the correct code. Final Debug and Release builds
 and all 11 CTests passed. This provides a deterministic foundation, not city
-evolution: application scheduling and simulation passes remain unimplemented.
+evolution: application scheduling and simulation passes remained unimplemented
+at the end of Task 1. The following slice supplies live scheduling.
+
+## M1 live clock integration (2026-12-10)
+
+CSimcityDoc now owns its loaded SimulationClock. Main-frame SetTimer supplies
+one 200 ms heartbeat to the active ready document; CSimcityApp::OnIdle first
+finishes MFC cleanup and then consumes one step. Multiple map views share the
+document clock, inactive documents stay frozen, and Swallow requests further
+idle work only when a step actually succeeds. The original Pause/Turtle/Llama/
+Cheetah/Swallow IDs route through the document; empty workspace controls are
+disabled. Pause selects pause (it is not a toggle); selecting a speed resumes.
+
+The document title shows the city label and date and updates on month changes.
+Visible shared MDI frames refresh through CDocument::SetTitle. The installed
+MFC source revealed that UpdateFrameCounts deliberately skips invisible views,
+so the headless check explicitly exercises hidden frames' normal caption
+refresh. Live UI verification confirmed automatic progression, Ctrl+P pause,
+menu resume, Ctrl+M shared captions, and clean Ctrl+X shutdown without saving.
+
+The existing bounded startup check now proves real queued timer delivery,
+command/menu routing, idle counts 0..3, independent documents, shared views,
+modal-loop coalescing across an idle opportunity, date captions, empty-workspace
+handling and reload reset. Clock-invalid and INT_MAX/Swallow fixtures pass
+through the actual loader. Independent review tightened modal/idle-count proof.
+The real modal probe also exposed MFC's InitInstance self-check exit result:
+ExitInstance read the last timer wParam (2). Smoke mode now reports its explicit
+status after framework cleanup, with a failing-before/passing-after launch test.
+
+Both complete builds and all 13 CTests pass in Debug and Release. Microsoft
+framework sources and scope/limitations are linked in the live-clock design.
+SetTimer uses the original fallback scheduling path; exact multimedia-timer
+timing is not claimed. Raw MISC stays the loaded snapshot; growth, budget,
+utilities, random call order, simulation dispatch and save writing are pending.

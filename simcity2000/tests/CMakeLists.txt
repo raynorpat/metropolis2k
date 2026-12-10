@@ -55,13 +55,17 @@ add_test(NAME MapNavigation COMMAND simcity2000_tests navigation)
 # Real MFC startup against the executable-relative runtime copy. The launcher
 # bounds each child process and isolates negative fixtures from that copy.
 if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
-    foreach(_case IN ITEMS success missing-city corrupt-city)
+    foreach(_case IN ITEMS success missing-city corrupt-city clock-invalid clock-limit)
         if(_case STREQUAL "success")
             set(_name LaunchSmoke)
         elseif(_case STREQUAL "missing-city")
             set(_name LaunchSmokeMissingCity)
-        else()
+        elseif(_case STREQUAL "corrupt-city")
             set(_name LaunchSmokeCorruptCity)
+        elseif(_case STREQUAL "clock-invalid")
+            set(_name LaunchSmokeClockInvalid)
+        else()
+            set(_name LaunchSmokeClockLimit)
         endif()
         add_test(NAME ${_name} COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/smoke_win32_launch.py"
