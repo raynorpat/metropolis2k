@@ -159,6 +159,25 @@ Complete Debug and Release builds and all15 CTests pass. A separate build matrix
 verifies enabled tables, disabled tables with a stale header retained, and rejected
 unsupported input. No graph advancement or complete M1-07 initialization is claimed.
 
+The XLAB slice now owns256 normalized25-byte runtime label records. Native
+00427B8C caps the unsigned file length at23, moves that many bytes down from
+position1, and writes a NUL at the resulting length. Bytes beyond that terminator
+remain unchanged, including the last byte; embedded NULs do not shorten the copy.
+The loader preserves all these native record bytes rather than discarding tails
+through a string conversion. Original file XLAB and its presence stay unchanged.
+Absent XLAB follows00427BFC's explicit clear of all6400 bytes, including when
+reloading a previously populated runtime state.
+
+Synthetic tests cover all256 records, lengths0/1/23/24/255/7, high bytes,
+embedded NUL, failed-load preservation and present-to-absent reload. They first
+failed on the missing normalization, then passed after implementation. The full
+native demo record bytes match FNV-1a0x0FA1267E; the absent control matches
+0xF4DEB1C5. Both original load captures were freshly reverified against their
+binary/input hashes and all256 normalized records. The baseline capture has no
+RNG initialization observations; those are required and verified in the separate
+controls capture, not attributed to the baseline. Debug and Release each pass
+all15 CTests after this slice.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer

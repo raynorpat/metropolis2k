@@ -82,6 +82,8 @@ public:
     // XGRP, signed native samples; absent chunk has explicit allocator zeros.
     // Retain all52 samples even when a later update shifts a shorter window.
     std::array<std::array<std::int32_t, 52>, 16> graphHistory{};
+    // Native normalized XLAB records, including bytes after the terminator.
+    std::array<std::array<std::uint8_t, 25>, 256> labels{};
     std::optional<GraphSeriesValues> graphMaxima; // unavailable until table-backed initialization
     // MISC124..379 until explicit recount; one count per eligible tile, not anchor.
     std::array<std::int16_t, 256> buildingTileCounts{};

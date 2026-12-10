@@ -136,6 +136,20 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     const auto minima = OriginalGraphMinima();
     if (minima && !candidate.InitializeGraphMaxima(minima, error))
         return false;
+    // 00427B8C preserves the tail beyond its terminator; absent00427BFC clears
+    // every byte. Copy from the immutable file record to avoid overlapping memcpy.
+    if (city.xlab) {
+        for (std::size_t record = 0; record < candidate.labels.size(); ++record) {
+            const auto start = record * 25;
+            auto& label = candidate.labels[record];
+            for (std::size_t byte = 0; byte < label.size(); ++byte)
+                label[byte] = (*city.xlab)[start + byte];
+            const auto length = label[0] > 23 ? 23 : label[0];
+            for (int byte = 0; byte < length; ++byte)
+                label[byte] = (*city.xlab)[start + byte + 1];
+            label[length] = 0;
+        }
+    }
     *this = std::move(candidate);
     error.clear();
     return true;

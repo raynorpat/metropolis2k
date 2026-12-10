@@ -419,6 +419,53 @@ int GraphMaxima()
     return 0;
 }
 
+std::uint32_t LabelHash(const sc2k::sim::SimulationState& state)
+{
+    std::uint32_t hash = 2166136261u;
+    for (const auto& record : state.labels)
+        for (auto byte : record) hash = (hash ^ byte) * 16777619u;
+    return hash;
+}
+
+int LabelDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    city.xlab.emplace();
+    const std::uint8_t lengths[] = {0, 1, 23, 24, 255, 7};
+    for (std::size_t record = 0; record < 256; ++record) {
+        const auto start = record * 25;
+        for (std::size_t byte = 0; byte < 25; ++byte)
+            (*city.xlab)[start + byte] = static_cast<std::uint8_t>(record + byte * 17);
+        (*city.xlab)[start] = lengths[record % 6];
+    }
+    (*city.xlab)[5 * 25 + 3] = 0; // Embedded NUL does not shorten the native copy.
+    const auto input = city.xlab;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(error.empty() && city.xlab == input);
+    for (std::size_t record = 0; record < 256; ++record) {
+        const auto start = record * 25;
+        const auto length = (*input)[start] > 23 ? 23 : (*input)[start];
+        for (std::size_t byte = 0; byte < 25; ++byte) {
+            const auto expected = byte < length ? (*input)[start + byte + 1] :
+                byte == length ? 0 : (*input)[start + byte];
+            CHECK(state.labels[record][byte] == expected);
+        }
+    }
+    const auto previous = state.labels;
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.labels == previous && city.xlab == input);
+    Word(city, 6, 0);
+    city.xlab.reset();
+    CHECK(state.Load(city, error));
+    CHECK(!city.xlab && error.empty());
+    CHECK(LabelHash(state) == 0xf4deb1c5u); // Native absent XLAB clear, all6400 bytes.
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -444,6 +491,7 @@ int GoldenFiscalState()
     CHECK(state.weather.supportA == 133 && state.weather.supportB == 6);
     CHECK(state.weather.supportC == 15 && state.weather.condition == 3);
     CHECK(GraphHash(state) == 0xe099901du); // all832 native signed history samples
+    CHECK(LabelHash(state) == 0x0fa1267eu); // Native normalized demo XLAB, all6400 bytes.
     CHECK(state.graphMaxima);
     CHECK(MaximaHash(*state.graphMaxima) == 0x43753644u); // native loaded-history maxima
     // Original runtime-load-13 snapshots, all256 native counters in LE byte order.
@@ -460,7 +508,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

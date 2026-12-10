@@ -494,6 +494,13 @@ no assets with retained header, and rejected unsupported input. See
 `reports/m1/original-tables.md`. This foundation can serve M1-08's later tables;
 all remaining M1-07 acceptance stays unchanged.
 
+**Label slice implemented:** Runtime XLAB owns256 normalized25-byte records,
+with the native23-byte length cap, terminator and preserved trailing bytes.
+Absent labels use the explicit native6400-byte clear; raw input and presence
+remain unchanged. Synthetic boundaries/reload/transaction tests and full native
+present/absent hashes pass. Debug and Release each pass15 CTests. Remaining
+metadata and derived initialization keep M1-07 open.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC
