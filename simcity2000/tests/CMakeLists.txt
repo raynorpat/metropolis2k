@@ -44,6 +44,8 @@ if(SC2K_DEMO_DIR)
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_state_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+    target_compile_definitions(simcity2000_funding_tests PRIVATE
+        SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
 endif()
 
 # Optional Mac/DOS city under the source tree. SC2K_MAC_CITY in the

@@ -42,6 +42,7 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
         return false;
     }
     candidate.treasury = SignedWord(Word(city, 5));
+    candidate.policeStrengthModifier = SignedShort(Word(city, 1039));
     candidate.settings.policies = Word(city, 1000);
     candidate.settings.automaticBudget = Word(city, 1020);
     candidate.settings.autoGoto = Word(city, 1021);

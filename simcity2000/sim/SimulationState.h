@@ -72,6 +72,7 @@ public:
     std::array<std::int16_t, 50> bondInterestRates{};
     std::int32_t bondInterestRateSum = 0; // sum of active rates, not debt currency
     std::array<AccountingRecord, 16> accounts{};
+    std::int16_t policeStrengthModifier = 0; // MISC1039, native factor is modifier+5
 };
 
 } // namespace sc2k::sim

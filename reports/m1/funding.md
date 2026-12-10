@@ -65,9 +65,33 @@ deterministic randomized native conversions without finding a mismatch.
 
 ## Remaining M1-07A work
 
-This slice does not complete the task. Integrate the loaded modifier with typed
-state, verify loaded and new-city/default funding cases, and audit effective
-inputs for the other utility/service consumers before marking M1-07A complete.
+The second slice loads MISC1039 into `policeStrengthModifier` with explicit
+signed16 narrowing. State-based funding overloads read current account5/6 rates
+on every evaluation. Tests cover the demo's loaded70/100 rates and modifier0,
+selected-rate changes between evaluations, accepted signed modifier limits,
+failed-load rollback, and preservation of cash/bonds/accruals during repeated
+evaluation. A separate fixture supplies the native default100/100 rates and
+modifier0; it does not claim to implement new-city initialization.
+
+The default rates come from signed16 PE entries5/6 at004CE598;00409F06 assigns
+those entries to account rates and resets004B2DDC to0. The extended native probe
+reads those table entries and optionally decodes saved MISC input words:
+
+```powershell
+python tools/probe_win32_funding.py --exe work/win95/simdemo.exe --city work/win95/DEMOCITY.SC2 --out work/m1/funding/loaded-reference.json
+```
+
+All136 cases passed, including four default-input and four demo-input conversions.
+The output records the city hash and labels host-decoded inputs separately;
+neither the native loader nor new-city initializer executes in this probe.
+Output cannot overwrite the supplied city, including an existing hard link.
+Same-path and disposable hard-link rejection checks passed without changing
+input bytes. Full Debug and Release suites pass all15 checks; the final added
+modifier-limit assertions also pass in the focused Debug Funding test.
+Independent review found no actionable errors in this integration slice.
+
+This work does not complete the task. Audit effective inputs for the other
+utility/service consumers before marking M1-07A complete.
 The absence of direct accounting reads in the currently inspected power/water
 entries is not a complete proof that their entire call graphs ignore funding.
 No budget settlement, service map evolution or live simulation is claimed here.

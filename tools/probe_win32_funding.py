@@ -19,6 +19,7 @@ from unicorn.x86_const import (
 )
 
 from probe_win32_dispatch import HASH, put
+from cityfile import parse_city, rle_decode
 
 
 STOP = 0x45b83a
@@ -95,6 +96,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--city', type=Path, help='optional loaded MISC funding inputs')
     args = parser.parse_args()
     root = Path('work/m1').resolve()
     out = args.out.resolve()
@@ -102,6 +104,8 @@ def main():
         raise ValueError('reference output must stay under work/m1')
     if out == args.exe.resolve():
         raise ValueError('output cannot overwrite the executable')
+    if args.city and (out == args.city.resolve() or (out.exists() and out.samefile(args.city))):
+        raise ValueError('output cannot overwrite the input city')
     digest = hashlib.sha256(args.exe.read_bytes()).hexdigest()
     if digest != HASH:
         raise ValueError('expected pinned original Win95 simdemo.exe')
@@ -119,8 +123,33 @@ def main():
                     cases.append(first)
         for x, y in ((-1, 0), (128, 0), (0, -1), (0, 128)):
             cases.append(capture(pe, service, 70, 0, True, x, y))
+    # New-city selected rates originate in the signed16 default table. The
+    # initializer sets the modifier to0; it is not executed by this block probe.
+    for service, account in (('police', 5), ('fire', 6)):
+        rate = struct.unpack('<h', pe.get_data(0xce598 + account * 2, 2))[0]
+        for powered in (False, True):
+            case = capture(pe, service, rate, 0, powered)
+            case['input_kind'] = 'default-table-rate; initializer not executed'
+            cases.append(case)
+    city_hash = None
+    if args.city:
+        _, chunks = parse_city(args.city)
+        chunk = next(chunk for chunk in chunks if chunk['id'] == 'MISC')
+        data = args.city.read_bytes()
+        city_hash = hashlib.sha256(data).hexdigest()
+        start = chunk['offset'] + 8
+        misc = rle_decode(data[start:start + chunk['size']])
+        words = struct.unpack('>1200I', misc)
+        for service, account in (('police', 5), ('fire', 6)):
+            rate = signed(words[479 + account * 27 + 1], 32)
+            modifier = signed(words[1039], 16)
+            for powered in (False, True):
+                case = capture(pe, service, rate, modifier, powered)
+                case['input_kind'] = 'host-decoded saved MISC words; loader not executed'
+                cases.append(case)
     report = {'exe_sha256': digest, 'scope': 'bounded native conversion blocks',
               'callee_substitutions': [], 'full_coverage_executed': False,
+              'city_sha256': city_hash,
               'instruction_bound': 100, 'cases': cases}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

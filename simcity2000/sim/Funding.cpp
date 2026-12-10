@@ -1,8 +1,18 @@
 #include "sim/Funding.h"
+#include "sim/SimulationState.h"
 
 #include <limits>
 
 namespace sc2k::sim {
+std::int16_t PoliceStrength(const SimulationState& state, bool powered)
+{
+    return PoliceStrength(state.accounts[5].rate, state.policeStrengthModifier, powered);
+}
+
+std::int16_t FireStrength(const SimulationState& state, bool powered)
+{
+    return FireStrength(state.accounts[6].rate, powered);
+}
 namespace {
 std::int16_t Narrow(std::int32_t value)
 {

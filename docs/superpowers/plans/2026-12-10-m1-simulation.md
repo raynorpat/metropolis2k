@@ -502,7 +502,9 @@ not either task's acceptance criteria.
 **Progress:** Native police/fire station conversion blocks captured in128 cases;
 pure conversion functions and reference-vector tests implemented. Signed32 wrap,
 signed16 narrowing and unpowered halving preserve native order. Full task remains
-open for typed modifier/default integration and the remaining consumer audit.
+open for the remaining consumer audit. Typed modifier loading and current-rate
+evaluation are integrated; default-input and demo-input native conversions bring
+the probe to136 cases. These do not claim full loader/new-city execution.
 
 - [ ] Recover the conversions from loaded funding/settings to effective service
   inputs used by utilities, police/fire or other consumers. Distinguish selected

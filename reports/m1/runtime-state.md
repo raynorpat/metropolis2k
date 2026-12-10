@@ -73,6 +73,11 @@ account2 rate is not recalculated from industry rates. Tests failed first on
 missing category loading, then passed for every record, high-bit quantities,
 signed narrowing outside UI ranges, source preservation, rollback and reload.
 
+MISC1039 now loads as the signed16 police strength modifier. Funding integration
+tests cover both signed limits, explicit narrowing, failed-load preservation and
+current-rate evaluation against the supplied demo. See `funding.md` for native
+conversion evidence and the distinction between selected rate and strength.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer
