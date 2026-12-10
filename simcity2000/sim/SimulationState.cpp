@@ -147,6 +147,18 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
         for (std::size_t field = 0; field < notice.bytes.size(); ++field)
             notice.bytes[field] = static_cast<std::uint8_t>(Word(city, 948 + record * 6 + field));
     }
+    candidate.regionalDemand.quantityA = Word(city, 20);
+    candidate.regionalDemand.quantityB = Word(city, 21);
+    candidate.regionalDemand.controlA = static_cast<std::uint16_t>(Word(city, 22));
+    candidate.regionalDemand.controlB = static_cast<std::uint16_t>(Word(city, 23));
+    candidate.regionalDemand.previousSectorTotal = Word(city, 29);
+    for (std::size_t record = 0; record < candidate.regionalDemand.neighbours.size(); ++record) {
+        auto& neighbour = candidate.regionalDemand.neighbours[record];
+        neighbour.kind = static_cast<std::uint16_t>(Word(city, 438 + record * 4));
+        neighbour.quantityA = Word(city, 439 + record * 4);
+        neighbour.quantityB = Word(city, 440 + record * 4);
+        neighbour.quantityC = Word(city, 441 + record * 4);
+    }
     candidate.census.population = Word(city, 1035);
     candidate.census.populationAccumulator = Word(city, 16);
     candidate.demographics.selectedPopulationPercent = Word(city, 17);

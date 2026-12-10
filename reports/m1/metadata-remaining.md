@@ -1,6 +1,6 @@
 # Remaining M1-07 metadata ownership
 
-This is the remaining-work audit after the message-history decoder, not a new
+This is the remaining-work audit after the regional/neighbour decoder, not a new
 scope boundary or completion claim. The binding source is `state-fields.tsv`;
 implemented runtime ownership is in `SimulationState.h/.cpp` and the clock.
 All native assignments must retain a documented owner. Consumer units, valid
@@ -11,9 +11,7 @@ ranges and derived initialization still require their corresponding research.
 | 1..2 | City mode and rotation | low16; reconcile renderer/session ownership |
 | 7..9 | Difficulty, milestone index,004B30D0 | low16,low16,32; consumers/defaults |
 | 14..15 |004B3928 and004B3C18 |32 each; consumers/defaults |
-| 20..23 | Regional quantities and two controls |32,32,low16,low16; demand feedback consumers |
-| 28..29 | Pending event and004B2D94 | low16,32; event/demand feedback |
-| 438..453 | Four neighbour records | low16 plus three32-bit values per record |
+| 28 | Pending event | low16; event consumer recovery |
 | 457..461 | Trailing five entries beside RCI demand | low16 each; only454..456 are currently owned as demand |
 | 911..914 | Settlement latch and three support fields |32,low16,32,32; finance/consumer audit |
 | 1001 |004B31F8 |32; advisory/statistics consumers |
@@ -26,7 +24,8 @@ ranges and derived initialization still require their corresponding research.
 
 Already retained groups include clock inputs, treasury/bonds/accounts, settings,
 population/scan/RCI inputs, demographics, industry records, building tile counts,
-weather, statistics totals, availability and the message-history arrays916..999.
+weather, statistics totals, availability, message-history arrays916..999 and
+regional/neighbour inputs20..23,29,438..453.
 XGRP and XLAB additionally have runtime decoding and recovered initialization.
 This audit does not classify unknown loaded fields as unused or replace them with
 zero. Raw MISC remains preserved, but raw preservation alone does not complete

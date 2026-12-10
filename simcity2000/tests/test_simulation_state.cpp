@@ -725,6 +725,77 @@ int MessageDecode()
     return 0;
 }
 
+std::uint32_t RegionalHash(const sc2k::sim::SimulationState& state)
+{
+    std::uint32_t hash = 2166136261u;
+    const auto word = [&](std::uint32_t value, unsigned bytes) {
+        for (unsigned byte = 0; byte < bytes; ++byte) {
+            hash = (hash ^ (value & 0xff)) * 16777619u;
+            value >>= 8;
+        }
+    };
+    const auto& regional = state.regionalDemand;
+    word(regional.quantityA, 4); word(regional.quantityB, 4);
+    word(regional.controlA, 2); word(regional.controlB, 2);
+    word(regional.previousSectorTotal, 4);
+    for (const auto& neighbour : regional.neighbours) {
+        word(neighbour.kind, 2); word(neighbour.quantityA, 4);
+        word(neighbour.quantityB, 4); word(neighbour.quantityC, 4);
+    }
+    return hash;
+}
+
+int RegionalDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    const std::uint32_t values[] = {0, 0x7fffffffu, 0x80000000u, 0xffffffffu};
+    const std::uint16_t kinds[] = {0, 0x7fff, 0x8000, 0xffff};
+    Word(city, 20, 0xffffffffu);
+    Word(city, 21, 0x80000000u);
+    Word(city, 22, 0x12348000u);
+    Word(city, 23, 0xabcdffffu);
+    Word(city, 29, 0x7fffffffu);
+    for (unsigned record = 0; record < 4; ++record) {
+        Word(city, 438 + record * 4, 0xabcd0000u | kinds[record]);
+        for (unsigned field = 0; field < 3; ++field)
+            Word(city, 439 + record * 4 + field, values[(record + field) % 4]);
+    }
+    Word(city, 437, 0x8000u); // Previous bond-record boundary.
+    Word(city, 454, 0x7fffu); // Following RCI-demand boundary.
+    const auto input = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(error.empty() && city.misc == input);
+    const auto& regional = state.regionalDemand;
+    CHECK(regional.quantityA == 0xffffffffu && regional.quantityB == 0x80000000u);
+    CHECK(regional.controlA == 0x8000u && regional.controlB == 0xffffu);
+    CHECK(regional.previousSectorTotal == 0x7fffffffu);
+    for (unsigned record = 0; record < 4; ++record) {
+        const auto& neighbour = regional.neighbours[record];
+        CHECK(neighbour.kind == kinds[record]);
+        CHECK(neighbour.quantityA == values[record]);
+        CHECK(neighbour.quantityB == values[(record + 1) % 4]);
+        CHECK(neighbour.quantityC == values[(record + 2) % 4]);
+    }
+    CHECK(state.bondInterestRates[49] == -32768 && state.census.demand[0] == 32767);
+    const auto previousHash = RegionalHash(state);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(RegionalHash(state) == previousHash);
+    Word(city, 6, 0);
+    for (unsigned index = 20; index <= 23; ++index) Word(city, index, 0);
+    Word(city, 29, 0);
+    for (unsigned index = 438; index <= 453; ++index) Word(city, index, 0);
+    CHECK(state.Load(city, error));
+    CHECK(regional.quantityA == 0 && regional.quantityB == 0);
+    CHECK(regional.controlA == 0 && regional.controlB == 0 && regional.previousSectorTotal == 0);
+    for (const auto& neighbour : regional.neighbours)
+        CHECK(neighbour.kind == 0 && neighbour.quantityA == 0 && neighbour.quantityB == 0 && neighbour.quantityC == 0);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -747,6 +818,7 @@ int GoldenFiscalState()
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
     CHECK(state.census.population == 9330);
+    CHECK(RegionalHash(state) == 0xd3eb52e5u); // All72 native regional/neighbour input bytes.
     CHECK(MessageHash(state) == 0x88d30269u); // Native30 article bytes and72 notice bytes.
     CHECK(DemographicHash(state) == 0xfb977210u); // All252 native demographic input bytes.
     CHECK(state.statistics.landValue == 40477 && state.statistics.crime == 2253);
@@ -783,7 +855,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || RegionalDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

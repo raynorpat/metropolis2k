@@ -235,6 +235,28 @@ pass all15 CTests; independent review found no actionable defect.
 range and the separate derived-initialization work. Raw retention of those words
 is not treated as completed runtime ownership or an approved zero default.
 
+`RegionalDemandState` retains MISC20..23,29 and the four interleaved neighbour
+records at438..453. Native00459429 reads/updates the first two regional quantities
+and controls and neighbour quantity arrays; the exact physical units and control
+ranges remain explicit domain-recovery work. Native00458959 replaces004B2D94
+with the first derived sector total after reading its prior value. The saved32-bit
+value therefore remains separate from newly derived sector totals. Loading does
+not execute either feedback pass or reconstruct neighbour display strings.
+
+Each neighbour record owns a low16 kind and three full32-bit quantities. The
+native zero-kind label path uses Ocean; other kinds take the resource-label path.
+Core metadata retains the code bits without imposing string-resource bounds or
+inventing physical quantity names. The synthetic decoder test first failed, then
+passed with distinct rotated32-bit boundary values, low16 kind truncation, the
+adjacent bond/demand boundaries, raw-input preservation, failed-load preservation
+and zero reload. All72 loaded regional/neighbour bytes match the freshly verified
+native demo reference through FNV-1aD3EB52E5. The hash packs regional quantitiesA/B
+as little-endian32, controlsA/B as little-endian16, the previous sector total as
+little-endian32, then each neighbour's kind16 and three quantities32 in record
+order. Debug and Release each pass all15 CTests. Independent review found no
+code or test defects; its documentation follow-up is reflected in this provenance
+and MISC29's updated field-inventory attribution.
+
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water and scratch values must follow the recovered initializer

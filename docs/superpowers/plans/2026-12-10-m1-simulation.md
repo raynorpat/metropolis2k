@@ -534,6 +534,15 @@ native demo bytes verify the decoder. `reports/m1/metadata-remaining.md` enumera
 the remaining saved-field groups and distinguishes derived initialization; M1-07
 remains open for that full remaining scope.
 
+**Regional/neighbour slice implemented:** MISC20..23,29 and four records at438..453
+retain full regional quantities, low16 controls, the previous first-sector total
+and neighbour kind/quantity values. No feedback pass or label/resource lookup runs
+during Load. Boundary/order/transaction/reload cases and all72 original loaded
+bytes verify this owner; quantity units/control ranges remain later research.
+M1-08 may proceed independently while the remaining M1-07 inputs are recovered;
+building definitions are required for utilities and census, and do not depend on
+completion of unrelated message/advisory metadata.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

@@ -73,6 +73,25 @@ struct IndustryRecord
     std::uint32_t quantity = 0; // native sector scan units, not currency or a percentage
 };
 
+struct NeighbourRecord
+{
+    std::uint16_t kind = 0; // Native low16 code;0 follows the Ocean label path.
+    std::uint32_t quantityA = 0;
+    std::uint32_t quantityB = 0;
+    std::uint32_t quantityC = 0; // Consumer units remain under recovery.
+};
+
+struct RegionalDemandState
+{
+    std::uint32_t quantityA = 0; // MISC20, native004B3528
+    std::uint32_t quantityB = 0; // MISC21, native004B3C14
+    // Stored low16 control bits. Consumer signedness/ranges are separate contracts.
+    std::uint16_t controlA = 0; // MISC22, native004B3538
+    std::uint16_t controlB = 0; // MISC23, native004B2DBC
+    std::uint32_t previousSectorTotal = 0; // MISC29, native004B2D94; later sector0 total
+    std::array<NeighbourRecord, 4> neighbours{}; // MISC438..453, interleaved
+};
+
 struct NoticeRecord
 {
     // Native8-byte record: two low16 fields followed by four low8 fields.
@@ -138,6 +157,7 @@ public:
     CensusState census;
     DemographicState demographics;
     MessageHistory messages;
+    RegionalDemandState regionalDemand;
     WeatherState weather;
     StatisticsTotals statistics;
     AvailabilityState availability;
