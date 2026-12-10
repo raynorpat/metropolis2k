@@ -159,6 +159,7 @@ public:
     MessageHistory messages;
     RegionalDemandState regionalDemand;
     WeatherState weather;
+    std::int16_t waterLevel = 0; // MISC912, native water-surface elevation levels; loading only narrows.
     StatisticsTotals statistics;
     AvailabilityState availability;
     // XGRP, signed native samples; absent chunk has explicit allocator zeros.

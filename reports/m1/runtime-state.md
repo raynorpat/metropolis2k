@@ -262,3 +262,15 @@ ancillary histories/defaults and additional derived initialization. Initial
 power/water and scratch values must follow the recovered initializer
 order; the fiscal loader does not silently supply them. No claim of complete
 M1-07 acceptance or city evolution follows from this slice.
+
+
+## Water-surface level
+
+MISC912 now loads transactionally into signed16 `SimulationState::waterLevel`.
+Native0045551F sign-extends004B3418 for pump supply; terrain writers also use
+this global to set ALTM water-height bits. Editor increase/decrease routines
+0043954C/004395AE constrain edits to0..31, but loading only narrows low16 bits.
+The decoder therefore preserves negative and out-of-editor-range saved values.
+The native demo load snapshot contains4. Tests cover both signed boundaries,
+high-bit truncation, failed-load preservation, zero reload and the demo value.
+This establishes an input owner, not the complete post-load water initializer.

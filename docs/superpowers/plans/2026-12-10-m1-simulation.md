@@ -1416,3 +1416,14 @@ M1-06 retains all 21 recognized chunks with optional presence and passes full
 Debug/Release tests; see reports/m1/chunk-retention.md. Next is M1-07 typed runtime
 metadata initialization. Canonical scratch policy remains M1-09; domain arithmetic and
 unexecuted guards retain their assigned later research gates.
+
+
+### Further M1-07/08 progress: water inputs
+
+Typed signed16 MISC912 water-surface level and the eligible-tile first-pass
+pump/desalination/tank/demand contributions are implemented. The read-only query
+returns the tank flag-clear effect for later phase-ordered application. Native
+execution across3088 repeated cases matches the C++ checksum465C0A2D. Debug and
+Release each pass17 tests; independent review found no correctness issues.
+See `reports/m1/buildings.md` and `runtime-state.md`. M1-07/08 remain open;
+network traversal, allocation and storage refill are not implemented by this slice.

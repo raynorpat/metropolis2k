@@ -206,9 +206,76 @@ int PlantPower()
     return 0;
 }
 
+int WaterInputs()
+{
+    using Catalog = sc2k::sim::BuildingCatalog;
+    sc2k::sim::CityModel city;
+    city.xbld[129] = 0xeb;
+    city.xbit[129] = 0x50;
+    const auto stored = Catalog::WaterContribution(city, 1, 1, 15, 4);
+    CHECK(stored && stored->supply == 100 && stored->demand == 0 && stored->storageCapacity == 100);
+    CHECK(stored->clearXbitBits == 0x10 && city.xbit[129] == 0x50);
+    for (int outside : {-1, 128, INT_MIN, INT_MAX}) {
+        CHECK(!Catalog::WaterContribution(city, outside, 0, 15, 4));
+        CHECK(!Catalog::WaterContribution(city, 0, outside, 15, 4));
+    }
+    const auto patternValue = [](int pattern, int index) -> unsigned {
+        if (pattern == 0) return 0;
+        if (pattern == 1) return 4;
+        if (pattern == 2) return 5;
+        const unsigned mixed[] = {0, 4, 5, 1, 0xc4, 0xc5, 0xff, 0x84, 0x85};
+        return mixed[index];
+    };
+    std::uint32_t hash = 2166136261u;
+    unsigned count = 0;
+    const auto byte = [&](unsigned value) { hash = (hash ^ (value & 0xff)) * 16777619u; };
+    const auto word = [&](std::uint32_t value) { for (unsigned shift = 0; shift < 32; shift += 8) byte(value >> shift); };
+    const auto run = [&](int tile, unsigned flags, unsigned weather, int level,
+                         int x, int y, int pattern) -> int {
+        city.xbit.fill(0);
+        city.xbld.fill(0);
+        // Independent native fixture offsets, not the production TileIndex.
+        for (int dx = -1; dx <= 1; ++dx)
+            for (int dy = -1; dy <= 1; ++dy)
+                if (x + dx >= 0 && x + dx < 128 && y + dy >= 0 && y + dy < 128)
+                    city.xbit[(x + dx) * 128 + y + dy] = static_cast<std::uint8_t>(patternValue(pattern, (dx + 1) * 3 + dy + 1));
+        city.xbit[x * 128 + y] = static_cast<std::uint8_t>(flags);
+        city.xbld[x * 128 + y] = static_cast<std::uint8_t>(tile);
+        const auto bits = city.xbit;
+        const auto buildings = city.xbld;
+        const auto effect = Catalog::WaterContribution(city, x, y, static_cast<std::uint8_t>(weather), static_cast<std::int16_t>(level));
+        CHECK(effect && city.xbit == bits && city.xbld == buildings);
+        word(effect->supply); word(effect->demand); word(effect->storageCapacity);
+        byte(flags & ~effect->clearXbitBits);
+        ++count;
+        return 0;
+    };
+    for (int tile = 0; tile < 256; ++tile)
+        for (unsigned flags : {0, 0x40, 0x10, 0x50})
+            if (run(tile, flags, 15, 4, 64, 64, 3)) return 1;
+    for (int tile : {0xdc, 0xfa, 0xeb})
+        for (unsigned flags = 0; flags < 256; ++flags)
+            if (run(tile, flags, 255, 31, 64, 64, 0)) return 1;
+    const int positions[9][2] = {{64, 64}, {0, 0}, {127, 0}, {0, 127}, {127, 127},
+        {0, 64}, {127, 64}, {64, 0}, {64, 127}};
+    for (int level : {0, 1, 15, 31, -1, -32768, 32767})
+        for (unsigned weather : {0, 1, 15, 254, 255})
+            for (const auto& position : positions)
+                for (int pattern = 0; pattern < 4; ++pattern)
+                    if (run(0xdc, 0x40 | (patternValue(pattern, 4) & 5), weather, level,
+                            position[0], position[1], pattern)) return 1;
+    for (const auto& position : positions)
+        for (int pattern = 0; pattern < 4; ++pattern)
+            if (run(0xfa, 0x40 | (patternValue(pattern, 4) & 5), 255, -32768,
+                    position[0], position[1], pattern)) return 1;
+    CHECK(count == 3088);
+    CHECK(hash == 0x465c0a2du); // Native supply/demand/storage/flags, 3088 cases.
+    return 0;
+}
+
 int main()
 {
-    if (OriginLimits() || NativeOrigins() || ZoneDefinitions() || PlantPower()) return 1;
+    if (OriginLimits() || NativeOrigins() || ZoneDefinitions() || PlantPower() || WaterInputs()) return 1;
     const sc2k::sim::BuildingCatalog catalog;
     for (int id : {-1, 256, INT_MIN, INT_MAX}) CHECK(!catalog.FootprintSize(id));
 

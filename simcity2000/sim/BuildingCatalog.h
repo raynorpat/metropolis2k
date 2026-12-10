@@ -16,6 +16,13 @@ struct ZoneBuildingDefinition
     ZoneBuildingState state;
     int baseScanWeight; // Native census units; state/zone/anchor eligibility is separate.
 };
+struct WaterTileContribution
+{
+    std::uint32_t supply = 0;
+    std::uint32_t demand = 0;
+    std::uint32_t storageCapacity = 0;
+    std::uint8_t clearXbitBits = 0; // Deferred native effect; query itself is read-only.
+};
 struct FootprintOrigin { int x, y, size; };
 
 class BuildingCatalog
@@ -33,6 +40,10 @@ public:
     // an occupied building, valid footprint, capacity or facility classification.
     // Table-backed IDs return unavailable when original data was not supplied.
     std::optional<int> FootprintSize(int tileId) const;
+    // Eligible visited tile's first-pass water inputs, including clipped3x3
+    // water-class samples. Caller owns traversal and applying the returned effect.
+    static std::optional<WaterTileContribution> WaterContribution(const CityModel& city,
+        int x, int y, std::uint8_t weatherC, std::int16_t waterLevel);
     // Zone-building IDs0x70..0xC5. Other IDs or missing original data return none.
     std::optional<ZoneBuildingDefinition> ZoneBuilding(int tileId) const;
 

@@ -796,6 +796,29 @@ int RegionalDecode()
     return 0;
 }
 
+int WaterLevelDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    const std::uint32_t inputs[] = {0, 0x12347fff, 0xabcd8000, 0xffffffff, 0xabcd0005};
+    const int expected[] = {0, 32767, -32768, -1, 5};
+    for (unsigned index = 0; index < 5; ++index) {
+        Word(city, 912, inputs[index]);
+        const auto input = city.misc;
+        CHECK(state.Load(city, error));
+        CHECK(state.waterLevel == expected[index] && error.empty() && city.misc == input);
+    }
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.waterLevel == 5);
+    Word(city, 6, 0);
+    Word(city, 912, 0);
+    CHECK(state.Load(city, error) && state.waterLevel == 0);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -818,6 +841,7 @@ int GoldenFiscalState()
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
     CHECK(state.census.population == 9330);
+    CHECK(state.waterLevel == 4); // Native MISC912, signed16.
     CHECK(RegionalHash(state) == 0xd3eb52e5u); // All72 native regional/neighbour input bytes.
     CHECK(MessageHash(state) == 0x88d30269u); // Native30 article bytes and72 notice bytes.
     CHECK(DemographicHash(state) == 0xfb977210u); // All252 native demographic input bytes.
@@ -855,7 +879,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || RegionalDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || RegionalDecode() || WaterLevelDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

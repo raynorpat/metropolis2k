@@ -13,7 +13,7 @@ ranges and derived initialization still require their corresponding research.
 | 14..15 |004B3928 and004B3C18 |32 each; consumers/defaults |
 | 28 | Pending event | low16; event consumer recovery |
 | 457..461 | Trailing five entries beside RCI demand | low16 each; only454..456 are currently owned as demand |
-| 911..914 | Settlement latch and three support fields |32,low16,32,32; finance/consumer audit |
+| 911,913..914 | Settlement latch and two support fields |32 each; finance/consumer audit |
 | 1001 |004B31F8 |32; advisory/statistics consumers |
 | 1002..1017 | Sixteen sector counts | low16 each; distinguish these from eight scan totals |
 | 1018 |004B301C | low16; consumer audit |
@@ -25,7 +25,7 @@ ranges and derived initialization still require their corresponding research.
 Already retained groups include clock inputs, treasury/bonds/accounts, settings,
 population/scan/RCI inputs, demographics, industry records, building tile counts,
 weather, statistics totals, availability, message-history arrays916..999 and
-regional/neighbour inputs20..23,29,438..453.
+regional/neighbour inputs20..23,29,438..453, and signed water-surface level912.
 XGRP and XLAB additionally have runtime decoding and recovered initialization.
 This audit does not classify unknown loaded fields as unused or replace them with
 zero. Raw MISC remains preserved, but raw preservation alone does not complete

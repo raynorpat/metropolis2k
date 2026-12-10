@@ -356,3 +356,28 @@ complete test runs without original table assets as well as with them. Debug and
 Release each pass all17 CTests, and independent review found no actionable issue.
 M1-08 still requires remaining facility/transport classifications, water inputs,
 complete ownership and remaining census contracts.
+
+
+## Eligible-tile water inputs
+
+`BuildingCatalog::WaterContribution` recovers00455478..004556D0 in0045539D,
+after traversal eligibility and before visited marking. PumpDC requires powered
+XBIT40, contributes `(weatherC >> 1) + signed16(waterLevel)*5`, then10 for each
+inclusive, clipped3x3 sample with `XBIT &5 ==4`. DesalinationFA requires power
+and contributes20 per sample with `XBIT &5 ==5`. TankEB supplies100 when bit10
+was set and always contributes100 storage capacity. The query returns bit10 as
+a deferred clear request, preserving its input city. IDs below70 andF4 have no
+demand; other ordinary eligible tiles contribute one demand. Negative loaded
+water levels retain native unsigned32 wrapping. These are per eligible tile
+inputs, not complete facility capacities or a water-network implementation.
+
+`tools/probe_win32_water_inputs.py` executes the original block without call
+substitutions, with instruction, stack, write and row-access guards. All3088
+cases ran twice identically; FNV-1a465C0A2D covers supply, demand and storage
+as little-endian32 followed by the native post-effect XBIT byte. Cases cover all
+byte IDs, all pump/desalination/tank flags, weather and signed-level extremes,
+and clipped edge/corner neighborhoods. C++ failed against the empty helper,
+then matched this native checksum while preserving input arrays. Debug and
+Release each pass all17 CTests; asset-free catalog/state/layer checks also pass.
+Independent review found no correctness findings. Traversal eligibility, visited
+marking, allocation, storage refill and their phase order remain later work.

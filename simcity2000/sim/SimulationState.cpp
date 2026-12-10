@@ -124,6 +124,7 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     candidate.availability.masks[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(SignedShort(Word(city, 30))));
     candidate.availability.specialAreaState = static_cast<std::uint8_t>(Word(city, 915));
     candidate.policeStrengthModifier = SignedShort(Word(city, 1039));
+    candidate.waterLevel = SignedShort(Word(city, 912));
     candidate.weather.supportA = static_cast<std::uint8_t>(Word(city, 24));
     candidate.weather.supportB = static_cast<std::uint8_t>(Word(city, 25));
     candidate.weather.supportC = static_cast<std::uint8_t>(Word(city, 26));

@@ -32,6 +32,38 @@ PlantPowerContribution BuildingCatalog::PowerPlantContribution(int tileId, std::
     }
 }
 
+std::optional<WaterTileContribution> BuildingCatalog::WaterContribution(const CityModel& city,
+    int x, int y, std::uint8_t weatherC, std::int16_t waterLevel)
+{
+    const auto index = TileIndex(x, y);
+    if (!index) return std::nullopt;
+    WaterTileContribution result;
+    const auto tile = city.xbld[*index];
+    const auto flags = city.xbit[*index];
+    if (tile < 0x70 || tile == 0xf4) return result;
+    if (tile == 0xeb) {
+        result.storageCapacity = 100;
+        result.supply = (flags & 0x10) ? 100 : 0;
+        result.clearXbitBits = 0x10;
+        return result;
+    }
+    if (tile == 0xdc || tile == 0xfa) {
+        if (!(flags & 0x40)) return result;
+        if (tile == 0xdc)
+            result.supply = static_cast<std::uint32_t>(static_cast<int>(waterLevel) * 5 + (weatherC >> 1));
+        for (int dx = -1; dx <= 1; ++dx) {
+            for (int dy = -1; dy <= 1; ++dy) {
+                const auto neighbour = TileIndex(x + dx, y + dy);
+                if (neighbour && (city.xbit[*neighbour] & 5) == (tile == 0xdc ? 4 : 5))
+                    result.supply += tile == 0xdc ? 10u : 20u;
+            }
+        }
+        return result;
+    }
+    result.demand = 1;
+    return result;
+}
+
 std::optional<int> BuildingCatalog::FootprintSize(int tileId) const
 {
     if (tileId < 0 || tileId > 0xff) return std::nullopt;
