@@ -368,6 +368,57 @@ std::uint32_t GraphHash(const sc2k::sim::SimulationState& state)
     return hash;
 }
 
+std::uint32_t MaximaHash(const sc2k::sim::GraphSeriesValues& maxima)
+{
+    std::uint32_t hash = 2166136261u;
+    for (auto maximum : maxima) {
+        const auto bits = static_cast<std::uint32_t>(maximum);
+        for (unsigned shift = 0; shift < 32; shift += 8)
+            hash = (hash ^ ((bits >> shift) & 0xffu)) * 16777619u;
+    }
+    return hash;
+}
+
+int GraphMaxima()
+{
+    sc2k::sim::SimulationState state;
+    std::string error = "stale error";
+    sc2k::sim::GraphSeriesValues minima;
+    minima.fill(10);
+    minima[0] = 5;
+    minima[4] = minima[5] = INT_MIN;
+    minima[6] = INT_MAX;
+    state.graphHistory[0][51] = 20;
+    state.graphHistory[1][0] = 999;
+    state.graphHistory[2][10] = INT_MAX;
+    state.graphHistory[3][51] = 1000;
+    state.graphHistory[4].fill(-100);
+    state.graphHistory[4][51] = -2;
+    state.graphHistory[5].fill(INT_MIN);
+    state.graphHistory[15][51] = 123;
+    const auto history = state.graphHistory;
+    CHECK(state.InitializeGraphMaxima(minima, error));
+    CHECK(error.empty() && state.graphMaxima);
+    for (unsigned i = 0; i < 4; ++i) CHECK((*state.graphMaxima)[i] == 20);
+    CHECK((*state.graphMaxima)[4] == -2 && (*state.graphMaxima)[5] == INT_MIN);
+    CHECK((*state.graphMaxima)[6] == INT_MAX && (*state.graphMaxima)[15] == 123);
+    CHECK(state.graphHistory == history);
+    const auto before = state.graphMaxima;
+    CHECK(!state.InitializeGraphMaxima(std::nullopt, error));
+    CHECK(!error.empty() && state.graphMaxima == before && state.graphHistory == history);
+    sc2k::sim::CityModel city;
+    ValidClock(city); // no XGRP: all native history samples start at0
+    CHECK(state.Load(city, error));
+#ifdef SC2K_DEMO_DIR
+    CHECK(sc2k::sim::OriginalGraphMinima());
+    CHECK(state.graphMaxima);
+    CHECK(MaximaHash(*state.graphMaxima) == 0x24dfd0c9u); // native absent-XGRP capture
+#else
+    CHECK(!sc2k::sim::OriginalGraphMinima() && !state.graphMaxima);
+#endif
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -393,6 +444,8 @@ int GoldenFiscalState()
     CHECK(state.weather.supportA == 133 && state.weather.supportB == 6);
     CHECK(state.weather.supportC == 15 && state.weather.condition == 3);
     CHECK(GraphHash(state) == 0xe099901du); // all832 native signed history samples
+    CHECK(state.graphMaxima);
+    CHECK(MaximaHash(*state.graphMaxima) == 0x43753644u); // native loaded-history maxima
     // Original runtime-load-13 snapshots, all256 native counters in LE byte order.
     CHECK(CountHash(state) == 0x8cb6e5ccu);
     state.RecountBuildingTiles(loaded.city);
@@ -407,7 +460,7 @@ int GoldenFiscalState()
 int main()
 {
     if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
-        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GoldenFiscalState()) return 1;
+        BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }

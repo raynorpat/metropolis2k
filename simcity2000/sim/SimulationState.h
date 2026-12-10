@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sim/SimulationClock.h"
+#include "sim/OriginalTables.h"
 
 #include <array>
 #include <cstdint>
@@ -72,6 +73,7 @@ public:
     bool Load(const CityModel& city, std::string& error);
     // Native0042969C, called after initial utilities, never implicitly by Load.
     void RecountBuildingTiles(const CityModel& city);
+    bool InitializeGraphMaxima(const std::optional<GraphSeriesValues>& minima, std::string& error);
 
     SimulationClock clock;
     CitySettings settings;
@@ -80,6 +82,7 @@ public:
     // XGRP, signed native samples; absent chunk has explicit allocator zeros.
     // Retain all52 samples even when a later update shifts a shorter window.
     std::array<std::array<std::int32_t, 52>, 16> graphHistory{};
+    std::optional<GraphSeriesValues> graphMaxima; // unavailable until table-backed initialization
     // MISC124..379 until explicit recount; one count per eligible tile, not anchor.
     std::array<std::int16_t, 256> buildingTileCounts{};
     // Native order: steel/mining, textiles, petrochemical, food, construction,

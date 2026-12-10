@@ -55,6 +55,7 @@ add_library(sc2k_core STATIC
     sim/CityModel.h
     sim/SimulationClock.cpp
     sim/SimulationState.cpp
+    sim/OriginalTables.cpp
     sim/Funding.cpp
     sim/Random.cpp
     render/Dib.cpp
@@ -66,6 +67,36 @@ target_link_libraries(sc2k_core PUBLIC gdi32)
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 set_target_properties(sc2k_core PROPERTIES
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+# Original non-resource tables follow the same caller-supplied asset policy as
+# .rsrc. Availability depends on this configure's successful generation, never
+# on a stale header left behind when SC2K_DEMO_DIR becomes empty.
+if(SC2K_DEMO_DIR)
+    if(NOT Python3_Interpreter_FOUND)
+        message(FATAL_ERROR "Original simulation tables require Python 3.")
+    endif()
+    if(IS_ABSOLUTE "${SC2K_DEMO_DIR}")
+        set(_sc2k_tables_demo "${SC2K_DEMO_DIR}")
+    else()
+        set(_sc2k_tables_demo "${CMAKE_CURRENT_SOURCE_DIR}/../${SC2K_DEMO_DIR}")
+    endif()
+    get_filename_component(_sc2k_tables_demo "${_sc2k_tables_demo}" ABSOLUTE)
+    set(_sc2k_tables_tool "${CMAKE_CURRENT_SOURCE_DIR}/../tools/extract_win32_simulation_tables.py")
+    set(_sc2k_tables_out "${CMAKE_BINARY_DIR}/generated_simulation")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${_sc2k_tables_tool}" "${SC2K_RSC_EXTRACTOR}" "${_sc2k_tables_demo}/simdemo.exe")
+    execute_process(COMMAND "${Python3_EXECUTABLE}" "${_sc2k_tables_tool}"
+        --exe "${_sc2k_tables_demo}/simdemo.exe" --out-dir "${_sc2k_tables_out}"
+        RESULT_VARIABLE _sc2k_tables_result ERROR_VARIABLE _sc2k_tables_error
+        OUTPUT_QUIET)
+    if(NOT _sc2k_tables_result EQUAL 0 OR
+       NOT EXISTS "${_sc2k_tables_out}/SimulationTables.generated.h" OR
+       NOT EXISTS "${_sc2k_tables_out}/manifest.json")
+        message(FATAL_ERROR "Failed to generate original simulation tables:\n${_sc2k_tables_error}")
+    endif()
+    target_include_directories(sc2k_core PRIVATE "${_sc2k_tables_out}")
+    target_compile_definitions(sc2k_core PRIVATE SC2K_HAS_ORIGINAL_TABLES=1)
+endif()
 
 add_subdirectory(app)
 add_subdirectory(tests)

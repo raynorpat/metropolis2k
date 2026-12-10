@@ -145,13 +145,19 @@ failed-load preservation and present-to-absent reload. The supplied demo matches
 all native graph-history bytes through FNV-1a0xE099901D over3328 little-endian
 bytes in runtime-load-13's `graphs-complete` snapshot.
 
-Graph display maxima are not initialized here.00428D50 uses PE minima at004CF180
-and then replaces maxima1..3 with maximum0; those table-backed defaults and
-their derived publication still need their own input/provenance contract.
-No graph advancement or complete M1-07 initialization is claimed by decoding.
-Complete Debug and Release builds and all15 CTests pass. Independent review
-confirmed the3328-byte decode bounds, MISC reader equivalence and both native
-present/absent history references without finding an actionable issue.
+Graph display maxima now follow00428D50: seed from the original PE minima at
+004CF180, scan all52 signed samples, then replace maxima1..3 with maximum0.
+The build-only extraction and availability contract is recorded in
+`reports/m1/original-tables.md`. Initialization follows history loading; without
+supplied tables metadata Load leaves maxima explicitly unavailable. An explicit
+unavailable-table initialization fails without changing history or prior maxima.
+
+Synthetic tests cover signed extremes, sample51, retained minima and independently
+larger series1..3 overridden by maximum0. Loaded demo maxima match native
+FNV-1a0x43753644; absent-XGRP maxima match0x24DFD0C9 over64 little-endian bytes.
+Complete Debug and Release builds and all15 CTests pass. A separate build matrix
+verifies enabled tables, disabled tables with a stale header retained, and rejected
+unsupported input. No graph advancement or complete M1-07 initialization is claimed.
 
 M1-07 remains open for the other counters,
 ancillary histories/defaults and additional derived initialization. Initial

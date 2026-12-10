@@ -4,6 +4,26 @@
 #include <utility>
 
 namespace sc2k::sim {
+bool SimulationState::InitializeGraphMaxima(const std::optional<GraphSeriesValues>& minima, std::string& error)
+{
+    if (!minima) {
+        error = "Original graph minima are unavailable";
+        return false;
+    }
+    auto maxima = *minima;
+    for (std::size_t series = 0; series < graphHistory.size(); ++series) {
+        for (auto sample : graphHistory[series]) {
+            if (maxima[series] < sample)
+                maxima[series] = sample;
+        }
+    }
+    for (std::size_t series = 1; series < 4; ++series)
+        maxima[series] = maxima[0];
+    graphMaxima = maxima;
+    error.clear();
+    return true;
+}
+
 void SimulationState::RecountBuildingTiles(const CityModel& city)
 {
     buildingTileCounts.fill(0);
@@ -113,6 +133,9 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
             account.rateHistory[month] = SignedWord(Word(city, start + 4 + month * 2));
         }
     }
+    const auto minima = OriginalGraphMinima();
+    if (minima && !candidate.InitializeGraphMaxima(minima, error))
+        return false;
     *this = std::move(candidate);
     error.clear();
     return true;

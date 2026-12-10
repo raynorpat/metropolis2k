@@ -34,7 +34,24 @@ Independent review found no actionable issue and confirmed publication is atomic
 per file; current build availability must still depend on complete successful
 generation rather than file existence.
 
-The runtime provider and graph maximum initializer remain the next slice. They
-must preserve state when tables are unavailable, initialize after history loading,
-and reproduce the native first-four-maxima rule. This generator alone does not
-complete M1-07 or change runtime simulation behavior.
+The MFC-free `OriginalGraphMinima` provider now returns the generated table only
+when this configuration successfully generated both artifacts. CMake tracks the
+executable and generator inputs. Removing `SC2K_DEMO_DIR` disables the provider
+even if its old header remains; an unsupported executable fails configuration.
+No extracted values enter tracked source or tests.
+
+`SimulationState` initializes maxima after decoding history: seed each signed32
+maximum from its original minimum, scan all52 samples, then overwrite maxima1..3
+with maximum0. Explicit initialization without tables fails without modifying
+history or prior maxima. Metadata loading without assets still succeeds with
+maxima explicitly unavailable; the later complete session initializer must require
+its original inputs.
+
+Synthetic tests cover sample51, signed limits, minimum retention and the final
+first-four override even when series1..3 independently contain larger values.
+Native loaded and absent-XGRP captures match maxima FNV-1a hashes0x43753644 and
+0x24DFD0C9 respectively (64 little-endian bytes). Full Debug and Release builds
+pass all15 CTests. A separate configure/build/test matrix passes with assets and
+without assets while retaining the generated header; an unsupported image is
+rejected without changing that header. M1-07 remains open for other runtime state
+and initialization. No graph advancement is implemented by this slice.
