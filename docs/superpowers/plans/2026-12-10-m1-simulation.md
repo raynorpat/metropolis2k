@@ -627,6 +627,13 @@ pass16 CTests;15 extractor checks and the separate availability matrix pass.
 This accessor does not classify occupancy or validate footprints. Corner/origin,
 classification and capacity/population/job contracts keep M1-08 open.
 
+**Origin-query slice implemented:** `QueryOrigin` matches3880 native cases,
+including276 unsafe native reads mapped to unavailable and all1920 controlled
+interiors. The original corner provider is hash-verified and ignored. Read-only
+queries use checked tile coordinates and retain native ordered marker mutations;
+no footprint-ownership validation or occupancy classification is implied. Those
+contracts and remaining domain lookups keep M1-08 open.
+
 - [ ] Recover classifications and table sources required for plants, pumps,
   stations, transport, zones and occupied buildings; identify anchors, rotations,
   per-building versus per-tile values and reserved IDs.
@@ -644,6 +651,14 @@ terrain, zone and building bits are preserved by classification accessors.
 
 **Files:** `simcity2000/sim/MapLayers.h/.cpp`, `simcity2000/tests/test_map_layers.cpp`,
 `reports/m1/layers.md`.
+
+**Progress:** Native allocator and captured row pointers confirm tile index
+x*128+y, matching the renderer without a transpose.1280 row bindings across all15
+captured tile/statistics planes confirm row strides and native orientation.
+`TileIndex` now checks128-tile coordinates before arithmetic; asymmetric impulses,
+corners and signed out-of-range cases pass. Catalog origin queries use this
+mapping and match the native fixture matrix. Tile-to-coarse rounding, buffered
+versus in-place references and scratch lifetime/defaults remain open.
 
 - [ ] Recover 128-, 64- and 32-cell mapping, orientation, rounding, edge rules
   and the source/destination/scratch relationship for each layer.

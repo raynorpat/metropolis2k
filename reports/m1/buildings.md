@@ -103,8 +103,9 @@ and permits writes only to the stack and the two16-bit coordinate arguments.
 The XZON fixture therefore remains read-only throughout the query.
 
 Its fixture rows follow the native pointer-array first coordinate and byte-offset
-second coordinate. This is a native helper fixture, not an asserted conversion
-from `CityModel` renderer coordinates; M1-09 still owns the file/native axis mapping.
+second coordinate. The coordinate follow-up in `layers.md` now confirms that these
+axes match `CityModel` and the renderer directly through x*128+y. Coarse statistics
+conversion and scratch lifetime remain separate M1-09 work.
 The four corner markers are read from the caller-supplied original table, with
 single-tile fixtures using the native all-corners marker. Controlled interior
 fixtures test every tile query and all16 low zone nibbles at every rotation.
@@ -182,4 +183,48 @@ pass. A separate configure/build/test matrix passes catalog/state checks with
 supplied assets, then without assets while retaining the generated size header.
 Independent review recomputed both native hashes and found no actionable issue.
 M1-08 remains open for corner/origin queries, classifications and domain lookups;
-M1-09 still owns file/native coordinate mapping needed by layer-based consumers.
+The tile-coordinate mapping is now confirmed in `layers.md`; coarse statistics
+conversions and scratch lifetime remain M1-09 work.
+
+## Catalog origin query implemented
+
+`BuildingCatalog::QueryOrigin` now performs the read-only engine query over the
+current tile ID and XZON corner markers. It caches the original corner table
+alongside sizes. The new provider checks the32-byte corner table's independent
+hash, encoding and4x4 shape before publishing ignored generated output. No table
+values are committed.
+
+The query retains transport parity rounding, single-tile returns, the ordered
+coordinate-mutating3/4-size marker search, and final corner-to-origin adjustment.
+Every initial/candidate coordinate is checked through `TileIndex`; an unsafe
+native read returns unavailable. Invalid initial coordinates, rotations outside
+0..3, missing required data or a final out-of-grid origin also return unavailable.
+These bounds rules provide defined reconstruction behavior where the original
+could read outside its logical planes. Known transport branches still work
+without supplied table assets.
+
+This is an origin query, not a validated footprint/ownership lookup. Like the
+native helper, it does not check neighbouring tile IDs and can return coordinates
+for incomplete marker layouts. Facility/occupancy classification and complete
+footprint ownership remain later M1-08 work; callers must not infer those solely
+from a successful query.
+
+C++ tests reproduce all3880 captured native cases with explicit native fixture
+offsets. They match FNV-1a9EF665DD over a status byte (1 for unsafe/unavailable;
+0 followed by returned size,x,y as little-endian signed16). Exactly276 cases
+return unavailable; all1920 controlled interiors normalize to the expected
+minimum-first/maximum-second coordinate. XZON/XBLD inputs remain unchanged. A
+separate native32-byte corner-provider FNV7E15F185 prevents a provider permutation
+from changing both fixture and query consistently. Invalid-coordinate/rotation
+and missing-table cases cover the reconstruction API's bounds contract.
+
+The extractor and query tests each failed first, then passed after implementation.
+The shared tile-coordinate helper also passed its own failing-first test.
+Independent review found no actionable issues in the translation, native search
+ordering, bounds policy, provider, coordinate mapping or fixture construction.
+
+Full Debug and Release builds each pass all17 CTests. The16 extractor checks
+pass. A separate matrix passes catalog/state/layer tests with supplied assets,
+then without them while retaining the generated corner header. A final test-only
+corner-provider identity assertion also passes the catalog test in Debug and
+Release; the previously verified runtime code did not change for that addition.

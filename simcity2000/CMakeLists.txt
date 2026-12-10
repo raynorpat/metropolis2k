@@ -55,6 +55,7 @@ add_library(sc2k_core STATIC
     sim/CityModel.h
     sim/SimulationClock.cpp
     sim/SimulationState.cpp
+    sim/MapLayers.cpp
     sim/BuildingCatalog.cpp
     sim/OriginalTables.cpp
     sim/Funding.cpp

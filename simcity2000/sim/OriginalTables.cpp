@@ -29,4 +29,12 @@ std::optional<BuildingSizes> OriginalBuildingSizes()
     return std::nullopt;
 #endif
 }
+std::optional<CornerMarkers> OriginalCornerMarkers()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return generated::kCornerMarkers;
+#else
+    return std::nullopt;
+#endif
+}
 } // namespace sc2k::sim

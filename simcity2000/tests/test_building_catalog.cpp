@@ -1,4 +1,5 @@
 #include "sim/BuildingCatalog.h"
+#include "sim/CityModel.h"
 
 #include <climits>
 #include <cstdio>
@@ -7,8 +8,127 @@
 #define CHECK(condition) do { if (!(condition)) { \
     std::fprintf(stderr, "FAIL catalog:%d: %s\n", __LINE__, #condition); return 1; } } while (0)
 
+int OriginLimits()
+{
+    const sc2k::sim::BuildingCatalog catalog;
+    sc2k::sim::CityModel city;
+    city.xbld[63 * 128 + 62] = 0x49;
+    for (int rotation = 0; rotation < 4; ++rotation) {
+        const auto origin = catalog.QueryOrigin(city, 63, 62, rotation);
+        CHECK(origin && origin->x == 62 && origin->y == 63 && origin->size == 2);
+    }
+    for (int outside : {-1, 128, INT_MIN, INT_MAX}) {
+        CHECK(!catalog.QueryOrigin(city, outside, 0, 0));
+        CHECK(!catalog.QueryOrigin(city, 0, outside, 0));
+    }
+    CHECK(!catalog.QueryOrigin(city, 63, 62, -1));
+    CHECK(!catalog.QueryOrigin(city, 63, 62, 4));
+#ifndef SC2K_DEMO_DIR
+    city.xbld[63 * 128 + 62] = 0x70;
+    CHECK(!catalog.QueryOrigin(city, 63, 62, 0));
+    CHECK(!sc2k::sim::OriginalCornerMarkers());
+#endif
+    return 0;
+}
+
+int NativeOrigins()
+{
+#ifdef SC2K_DEMO_DIR
+    const auto corners = sc2k::sim::OriginalCornerMarkers();
+    const auto sizes = sc2k::sim::OriginalBuildingSizes();
+    CHECK(corners && sizes);
+    // The fixture also uses this provider. Check its32 native bytes separately
+    // so a consistent provider permutation cannot change both input and query.
+    std::uint32_t cornerHash = 2166136261u;
+    for (auto marker : *corners) {
+        cornerHash = (cornerHash ^ (marker & 0xff)) * 16777619u;
+        cornerHash = (cornerHash ^ (marker >> 8)) * 16777619u;
+    }
+    CHECK(cornerHash == 0x7e15f185u);
+    const sc2k::sim::BuildingCatalog catalog;
+    sc2k::sim::CityModel city;
+    enum class Layout { Empty, Corners, Missing, Repeated, AllBits };
+    std::uint32_t hash = 2166136261u;
+    unsigned total = 0, unavailable = 0;
+    const auto byte = [&](unsigned value) { hash = (hash ^ (value & 0xff)) * 16777619u; };
+    const auto word = [&](int value) { byte(static_cast<unsigned>(value)); byte(static_cast<unsigned>(value) >> 8); };
+    const auto run = [&](int tile, int rotation, int qx, int qy, int ox, int oy,
+                         int size, int zone, Layout layout, bool controlled) -> int {
+        city.xzon.fill(0);
+        city.xbld.fill(0);
+        // Fixture offsets follow independently recovered native row-pointer order.
+        // Do not call the production index helper while constructing this input.
+        if (layout == Layout::Empty) {
+            city.xbld[qx * 128 + qy] = static_cast<std::uint8_t>(tile);
+        } else {
+            for (int dx = 0; dx < size; ++dx)
+                for (int dy = 0; dy < size; ++dy) {
+                    city.xzon[(ox + dx) * 128 + oy + dy] = static_cast<std::uint8_t>(zone);
+                    city.xbld[(ox + dx) * 128 + oy + dy] = static_cast<std::uint8_t>(tile);
+                }
+            if (size == 1 && layout == Layout::Corners) {
+                city.xzon[ox * 128 + oy] |= 0xf0;
+            } else {
+                const int positions[4][2] = {{ox, oy}, {ox + size - 1, oy},
+                    {ox + size - 1, oy + size - 1}, {ox, oy + size - 1}};
+                for (int corner = 0; corner < 4; ++corner) {
+                    unsigned marker = (*corners)[rotation * 4 + corner];
+                    if (layout == Layout::Missing && corner == 0) marker = 0;
+                    else if (layout == Layout::Repeated) marker = (*corners)[rotation * 4];
+                    else if (layout == Layout::AllBits) marker = 0xf0;
+                    city.xzon[positions[corner][0] * 128 + positions[corner][1]] =
+                        static_cast<std::uint8_t>(zone | marker);
+                }
+            }
+        }
+        const auto sourceZones = city.xzon;
+        const auto sourceBuildings = city.xbld;
+        const auto result = catalog.QueryOrigin(city, qx, qy, rotation);
+        CHECK(city.xzon == sourceZones && city.xbld == sourceBuildings);
+        if (controlled) CHECK(result && result->size == size && result->x == ox && result->y == oy + size - 1);
+        ++total;
+        if (!result) { byte(1); ++unavailable; }
+        else { byte(0); word(result->size); word(result->x); word(result->y); }
+        return 0;
+    };
+    for (int rotation = 0; rotation < 4; ++rotation)
+        for (int tile = 0; tile < 256; ++tile)
+            if (run(tile, rotation, 64, 64, 0, 0, 0, 0, Layout::Empty, false)) return 1;
+    for (int size = 1; size <= 4; ++size) {
+        int tile = -1;
+        for (unsigned index = 0; index < sizes->size(); ++index)
+            if ((*sizes)[index] == size) { tile = 0x70 + static_cast<int>(index); break; }
+        CHECK(tile >= 0);
+        for (int rotation = 0; rotation < 4; ++rotation) {
+            for (int zone = 0; zone < 16; ++zone)
+                for (int dx = 0; dx < size; ++dx)
+                    for (int dy = 0; dy < size; ++dy)
+                        if (run(tile, rotation, 60 + dx, 60 + dy, 60, 60, size, zone, Layout::Corners, true)) return 1;
+            const int edges[4][2] = {{0, 0}, {128 - size, 0}, {0, 128 - size}, {128 - size, 128 - size}};
+            for (const auto& edge : edges)
+                for (int dx = 0; dx < size; ++dx)
+                    for (int dy = 0; dy < size; ++dy)
+                        if (run(tile, rotation, edge[0] + dx, edge[1] + dy, edge[0], edge[1], size, 7, Layout::Corners, false)) return 1;
+            for (auto layout : {Layout::Missing, Layout::Repeated, Layout::AllBits})
+                for (int dx = 0; dx < size; ++dx)
+                    for (int dy = 0; dy < size; ++dy)
+                        if (run(tile, rotation, 60 + dx, 60 + dy, 60, 60, size, 5, layout, false)) return 1;
+        }
+    }
+    const int parities[6][2] = {{0, 0}, {1, 1}, {126, 126}, {127, 127}, {62, 63}, {63, 62}};
+    for (int tile : {0x49, 0x50, 0x61, 0x6b})
+        for (int rotation = 0; rotation < 4; ++rotation)
+            for (const auto& query : parities)
+                if (run(tile, rotation, query[0], query[1], 0, 0, 0, 0, Layout::Empty, false)) return 1;
+    CHECK(total == 3880 && unavailable == 276);
+    CHECK(hash == 0x9ef665ddu); // Native status byte, then returned signed16 size/x/y LE.
+#endif
+    return 0;
+}
+
 int main()
 {
+    if (OriginLimits() || NativeOrigins()) return 1;
     const sc2k::sim::BuildingCatalog catalog;
     for (int id : {-1, 256, INT_MIN, INT_MAX}) CHECK(!catalog.FootprintSize(id));
 

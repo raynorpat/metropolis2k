@@ -33,8 +33,8 @@ inline constexpr std::size_t kXrogSize = 1024;
 inline constexpr std::size_t kXgrpSize = 3328;
 
 // Plain-data model shared by the loaders, renderer and (later) simulation.
-// ALTM stores one big-endian uint16 elevation per tile; the remaining tile
-// arrays store one byte per tile in row-major order. MISC is kept raw because
+// ALTM holds decoded elevation words; byte tile planes retain file order.
+// Both use native index x*128+y, matching the renderer. MISC is kept raw because
 // its fields are consumed by later simulation work.
 struct CityModel
 {

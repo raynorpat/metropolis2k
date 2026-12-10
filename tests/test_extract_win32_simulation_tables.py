@@ -97,3 +97,21 @@ def test_native_building_sizes_and_provenance(tmp_path):
     assert manifest['tables']['building_sizes'] == {
         'va': '004D0548', 'rva': '000D0548', 'count': 144, 'bytes': 288,
         'type': 'signed16-le', 'first_id': 112, 'sha256': expected}
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_corner_markers_and_provenance(tmp_path):
+    out = tmp_path / 'generated_simulation'
+    x.generate(DEMO, out)
+    header = (out / 'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match = re.search(r'kCornerMarkers\s*=\s*\{([^}]+)\}', header)
+    assert match is not None
+    values = [int(value.strip()) for value in match.group(1).split(',')]
+    expected = 'f8047e76ddbd5451d68d989b720bcccf95e8acee15962db4a783f7fa06620203'
+    assert len(values) == 16
+    assert hashlib.sha256(struct.pack('<16H', *values)).hexdigest() == expected
+    manifest = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['tables']['corner_markers'] == {
+        'va': '004C3F08', 'rva': '000C3F08', 'count': 16, 'bytes': 32,
+        'type': 'unsigned16-le', 'rotations': 4, 'corners_per_rotation': 4,
+        'sha256': expected}
