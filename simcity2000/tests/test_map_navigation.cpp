@@ -9,6 +9,7 @@ int RunMapNavigationTests()
 {
     sc2k::ui::MapNavigation n;
     n.Resize(800, 600);
+    CHECK(n.Viewport().background == 130); // Original PALETTERGB(55,23,0).
     CHECK(n.Viewport().zoom == sc2k::render::Zoom::Medium);
     CHECK(n.Viewport().originX == 392 && n.Viewport().originY == -188);
     n.Pan(30, -20);

@@ -15,6 +15,7 @@ public:
 
     BOOL InitInstance() override;
     int ExitInstance() override;
+    int DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId) override;
     sc2k::data::PaletteResult palette;
     sc2k::data::SpriteBankResult large, smallmed, special;
     sc2k::data::TextBankResult text;
@@ -22,10 +23,12 @@ public:
 
 private:
     bool LoadAssets();
+    bool CheckStartup(CDocument* document);
     afx_msg void OnLoadCity();
     CMultiDocTemplate* cityTemplate_ = nullptr; // owned by MFC's document manager
     std::filesystem::path dataDirectory_;
     int exitCode_ = 0;
+    bool smokeTest_ = false;
     DECLARE_MESSAGE_MAP()
 };
 

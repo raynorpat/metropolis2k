@@ -1446,6 +1446,58 @@ clean-room C++ name inferred from behaviour).
   uncommitted decompiler helpers and `reports/decomp_failures.tsv` were not
   changed or included with Task 9.
 
+### M0 verification and original comparison (Task 10 complete, 2026-12-10)
+
+- Launch checks: `--smoke-test` follows actual MFC initialization, bank loading
+  and city-template document/view creation, then renders that document into a
+  640×480 DIB. It checks the view/child-frame types, seven original menus,
+  16,384 visited tiles, drawn sprites and at least 16 colors before emitting
+  `SC2K startup/render OK` and exiting 0. Failures emit stderr and exit 1.
+  It does not exercise interactive WM_PAINT; Task 9's desktop checks cover that.
+- `tools/smoke_win32_launch.py` launches from a different working directory,
+  requires the marker and exit status, and bounds the child at ten seconds.
+  Missing/corrupt-city cases copy EXE/runtime data into disposable temp
+  directories, preserving the built runtime copy. The three launch cases are
+  registered when SC2K_DEMO_DIR/Python are configured. With the seven existing
+  suites, all ten tests pass in Debug and Release.
+- Review/fix: MFC can call `AfxMessageBox` for document/frame creation failure
+  (`docmulti.cpp`), bypassing app-local error formatting. Smoke mode overrides
+  `CWinApp::DoMessageBox`, recording failure and returning Cancel without UI;
+  normal mode delegates to MFC. Routing missing-city failure through MFC without
+  the override timed out; adding the override made the same black-box check
+  pass with exit 1. The positive smoke test also failed against the old EXE.
+- Original setup: `0x0041ECC3` requires nonempty REGISTRATION/MAYOR NAME via
+  `CWinApp::GetProfileString`; otherwise it shows the not-registered message.
+  `0x00476077` selects registry company Maxis, and `0x004785A5`/`0x004789B2`
+  resolve PATHS/HOME, DATA, GRAPHICS and other directories. The original profile
+  at `HKCU\Software\Maxis\SimCity 2000 Win95 Demo` was exported, temporarily
+  supplied with a comparison mayor/asset paths, and restored exactly after the
+  original exited. Before/after exports matched. Local exports remain ignored;
+  system display settings and original EXE bytes were unchanged. The original
+  warned that non-256-color displays affect some animations; only static M0
+  appearance was compared.
+- Visual comparison: loaded the original DEMOCITY, paused it, expanded its
+  frame and used its centering tool to inspect both city clusters. Terrain
+  grid/slopes, exposed earth/water edges, shorelines, river, trees, buildings
+  and bridges agree at M0 scope. File, Speed, Options, Disasters, Windows,
+  Newspaper and Help match the extracted menu layout. Viewport origin/scale
+  and UI chrome differ; this is not a pixel-aligned screenshot test. Tool/status
+  panels, labels, traffic/animation and simulation remain M1/M2/M4 work.
+- Parity correction: `0x004243E4` assigns map background `0x02001737`
+  (PALETTERGB, RGB 55,23,0), exactly PAL_MSTR entry 130. `MapNavigation` now
+  selects 130 instead of black; its new assertion failed first and then passed.
+  The updated interactive Release frame was inspected with the brown background.
+- Palette attribution is resolved: `0x00424F08` gets PATHS/GRAPHICS, appends
+  the `pal_mstr.bmp` literal at `0x004CF164`, calls `CDib::LoadBMP` (`0x00465921`),
+  then obtains palette objects from that DIB. This closes Task 6's uncertainty.
+- Build/hygiene: complete Debug/Release builds pass. Dumpbin confirms PE32 x86
+  and neither imports MFC/CRT DLLs. The original simdemo.exe SHA-256 remains
+  `4AA2E3A2C11CEA2CEB0A2475042623BDCDDBBC631D4FC874BF51FADB4FD58FF0`.
+  Tracked files contain no work/build assets, extracted resource payloads,
+  original EXE or demo archive. Earlier uncommitted decompiler helpers and
+  `reports/decomp_failures.tsv` edits remain untouched. All six M0 technical
+  criteria are checked in the spec; human review remains the M1 entry gate.
+
 ### Text bank (Task 7, 2026-12-09)
 
 - Index and lookup (observation). `TextBank::GetText` (`0x004248BA`) is the

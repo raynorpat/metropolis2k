@@ -45,3 +45,21 @@ add_test(NAME TextBank COMMAND simcity2000_tests text)
 add_test(NAME Render COMMAND simcity2000_tests render)
 add_test(NAME MapRenderer COMMAND simcity2000_tests map)
 add_test(NAME MapNavigation COMMAND simcity2000_tests navigation)
+
+# Real MFC startup against the executable-relative runtime copy. The launcher
+# bounds each child process and isolates negative fixtures from that copy.
+if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
+    foreach(_case IN ITEMS success missing-city corrupt-city)
+        if(_case STREQUAL "success")
+            set(_name LaunchSmoke)
+        elseif(_case STREQUAL "missing-city")
+            set(_name LaunchSmokeMissingCity)
+        else()
+            set(_name LaunchSmokeCorruptCity)
+        endif()
+        add_test(NAME ${_name} COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/smoke_win32_launch.py"
+            --exe "$<TARGET_FILE:simcity2000>" --case "${_case}")
+        set_tests_properties(${_name} PROPERTIES TIMEOUT 25)
+    endforeach()
+endif()

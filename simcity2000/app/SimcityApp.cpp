@@ -5,6 +5,9 @@
 #include "SimcityDoc.h"
 #include "SimcityView.h"
 #include "resource.h"
+#include <algorithm>
+#include <array>
+#include <cstdio>
 #include <vector>
 
 CSimcityApp theApp;
@@ -12,6 +15,19 @@ CSimcityApp theApp;
 BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
     ON_COMMAND(ID_CITY_LOAD, &CSimcityApp::OnLoadCity)
 END_MESSAGE_MAP()
+
+int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
+{
+    // Includes messages raised by MFC itself, e.g. failed document/frame
+    // creation. Self-checks must never leave CTest waiting for a modal UI.
+    if (smokeTest_) {
+        exitCode_ = 1;
+        std::fprintf(stderr, "%s\n", prompt);
+        std::fflush(stderr);
+        return IDCANCEL;
+    }
+    return CWinApp::DoMessageBox(prompt, type, promptId);
+}
 
 void CSimcityApp::ReportFailure(const CString& message)
 {
@@ -51,6 +67,9 @@ bool CSimcityApp::LoadAssets()
 
 BOOL CSimcityApp::InitInstance()
 {
+    CString arguments(m_lpCmdLine);
+    arguments.Trim();
+    smokeTest_ = arguments.CompareNoCase("--smoke-test") == 0;
     if (!CWinApp::InitInstance()) return FALSE;
     std::vector<wchar_t> path(32768);
     const DWORD length = ::GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
@@ -89,21 +108,63 @@ BOOL CSimcityApp::InitInstance()
     // Loader errors use this frame as their modal owner. Show it before
     // opening a document so startup failures cannot hide behind an invisible
     // owner.
-    frame->ShowWindow(m_nCmdShow);
+    if (!smokeTest_) frame->ShowWindow(m_nCmdShow);
     if (!frame->LoadAccelTable(MAKEINTRESOURCE(IDR_ACCELERATOR))) {
         ReportFailure("The original accelerator table (resource 2) is missing.");
         frame->DestroyWindow();
         return FALSE;
     }
     const CString demoPath((dataDirectory_ / "DEMOCITY.SC2").c_str());
-    if (!cityTemplate_->OpenDocumentFile(demoPath)) {
+    auto* document = cityTemplate_->OpenDocumentFile(demoPath, !smokeTest_);
+    if (!document) {
         if (!exitCode_) ReportFailure("Unable to create the demo city document/view.");
         frame->DestroyWindow();
         return FALSE;
     }
+    if (smokeTest_) {
+        CheckStartup(document);
+        frame->DestroyWindow();
+        return FALSE; // ExitInstance returns the self-check's status.
+    }
     if (auto* child = frame->MDIGetActive()) frame->MDIMaximize(child);
     frame->UpdateWindow();
     return TRUE;
+}
+
+bool CSimcityApp::CheckStartup(CDocument* document)
+{
+    auto fail = [this](const char* message) { ReportFailure(message); return false; };
+    auto* city = DYNAMIC_DOWNCAST(CSimcityDoc, document);
+    if (!city || !city->Ready() || city->GetDocTemplate() != cityTemplate_)
+        return fail("Startup check: the demo city document is not ready.");
+    POSITION position = city->GetFirstViewPosition();
+    auto* view = position ? city->GetNextView(position) : nullptr;
+    if (!view || !view->IsKindOf(RUNTIME_CLASS(CSimcityView)) || !::IsWindow(view->GetSafeHwnd()) ||
+        !view->GetParentFrame()->IsKindOf(RUNTIME_CLASS(CMyMDIChildWnd)))
+        return fail("Startup check: the MDI document/view was not created.");
+    auto* menu = m_pMainWnd->GetMenu();
+    if (!menu || menu->GetMenuItemCount() != 7 || !menu->GetSubMenu(4) ||
+        menu->GetSubMenu(4)->GetMenuState(ID_CITY_MAP, MF_BYCOMMAND) == UINT(-1))
+        return fail("Startup check: the original main/Windows menus are missing.");
+    // Render the actual MFC-loaded document with the same runtime banks as
+    // the interactive view. This works even without a visible desktop window.
+    sc2k::render::Dib dib;
+    if (!dib.Create(640, 480, palette)) return fail("Startup check: DIB creation failed.");
+    sc2k::ui::MapNavigation navigation;
+    navigation.Resize(640, 480);
+    const auto rendered = sc2k::render::MapRenderer::Render(city->City(), dib, large,
+        smallmed, navigation.Viewport(), special);
+    if (!rendered) return fail(rendered.error.c_str());
+    std::array<bool, 256> colors{};
+    for (int y = 0; y < dib.Height(); ++y)
+        for (int x = 0; x < dib.Width(); ++x) colors[dib.Pixels()[y * dib.Stride() + x]] = true;
+    const auto count = std::count(colors.begin(), colors.end(), true);
+    if (rendered.tilesVisited != sc2k::sim::kTileCount || rendered.spritesDrawn == 0 || count < 16)
+        return fail("Startup check: the rendered demo frame is empty or uniform.");
+    std::printf("SC2K startup/render OK: %zu tiles, %zu sprites, %lld colors\n",
+        rendered.tilesVisited, rendered.spritesDrawn, static_cast<long long>(count));
+    std::fflush(stdout);
+    return true;
 }
 
 void CSimcityApp::OnLoadCity()

@@ -122,9 +122,31 @@ Functions that cannot be attributed stay out of M0 rather than being guessed.
 
 ## Acceptance criteria for M0
 
-1. `cmake --build` produces `simcity2000.exe` on Win32 x86 with static MFC and MBCS.
-2. Launching the exe opens the MFC frame and menu bar.
-3. The app loads `DEMOCITY.SC2` and renders the isometric demo city map.
-4. Menus open; `File -> Exit` (Quit) exits cleanly.
-5. Unit, golden, headless render, and launch smoke tests pass.
-6. No original game data or extracted copyrighted resources are committed to the repository.
+1. [x] `cmake --build` produces `simcity2000.exe` on Win32 x86 with static MFC and MBCS.
+2. [x] Launching the exe opens the MFC frame and menu bar.
+3. [x] The app loads `DEMOCITY.SC2` and renders the isometric demo city map.
+4. [x] Menus open; `File -> Exit` (Quit) exits cleanly.
+5. [x] Unit, golden, headless render, and launch smoke tests pass.
+6. [x] No original game data or extracted copyrighted resources are committed to the repository.
+
+Verified 2026-12-10 with the caller-supplied demo directory: complete Debug and
+Release builds and all ten CTest cases pass. `dumpbin` confirms PE32 x86 and
+neither build imports MFC or CRT DLLs. Interactive startup/navigation/menus and
+clean exit were checked in Task 9; Task 10 compared the running original's
+paused DEMOCITY map with the reconstruction and corrected the outside-map
+background to PAL_MSTR index 130 (RGB 55,23,0).
+
+`--smoke-test` creates the real MFC document/view/template objects, loads runtime
+assets and the demo city, renders that document to an offscreen DIB, checks its
+tile count and nonuniform output, and exits without entering the interactive
+message loop. Smoke failures, including MFC-owned message boxes, become stderr
+diagnostics and exit status 1. CTest also checks missing and corrupt cities in
+isolated temporary runtime copies; each child has a 10-second timeout. Normal
+interactive errors continue to use message boxes.
+
+The original's per-game HKCU registration/path profile was backed up for the
+comparison and restored exactly afterward; its executable remained unchanged.
+The visual check covers M0 map geometry, static palette and menu layout, not
+pixel-registered or full-game parity. Original tool/status panels, labels,
+traffic/animation, simulation progression and viewport/input timing remain in
+M1–M4. Human review of this runnable M0 remains the entry gate for M1.

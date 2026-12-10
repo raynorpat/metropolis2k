@@ -329,14 +329,14 @@ are not claimed by Task 9.
 **Description:** Add a launch smoke test for `simcity2000.exe` (e.g., `--smoke-test` flag that runs MFC `InitInstance`, loads `DEMOCITY.SC2`, renders one frame, and exits with code 0) registered in CTest. Perform a manual side-by-side visual check against `simdemo.exe` for the M0 map screen, verify `git status` contains no copyrighted game data or extracted resources, and reconcile `docs/superpowers/specs/2026-12-09-win32-mfc-reconstruction-design.md` and `docs/findings.md` with what was built.
 
 **Acceptance criteria:**
-- [ ] Full `ctest --test-dir build -C Release --output-on-failure` passes (unit, golden, headless render, and launch smoke test) (maps to M0 AC #5).
-- [ ] Side-by-side check against `simdemo.exe` confirms map geometry, palette, and menu layout match M0 expectations.
-- [ ] All 6 M0 acceptance criteria in the spec are verified and checked off; no copyrighted assets are tracked by git (maps to M0 AC #1–#6).
-- [ ] Spec and `docs/findings.md` reconciled with any discovered Win32/MFC nuances.
+- [x] Full `ctest --test-dir build -C Release --output-on-failure` passes (unit, golden, headless render, and launch smoke test) (maps to M0 AC #5).
+- [x] Side-by-side check against `simdemo.exe` confirms map geometry, palette, and menu layout match M0 expectations.
+- [x] All 6 M0 acceptance criteria in the spec are verified and checked off; no copyrighted assets are tracked by git (maps to M0 AC #1–#6).
+- [x] Spec and `docs/findings.md` reconciled with any discovered Win32/MFC nuances.
 
 **Verification:**
-- [ ] `cmake --build build --config Release` and `ctest --test-dir build -C Release --output-on-failure` pass.
-- [ ] `git status` and `git diff --stat` confirm clean repo hygiene.
+- [x] `cmake --build build --config Release` and `ctest --test-dir build -C Release --output-on-failure` pass.
+- [x] `git status` and `git diff --stat` confirm clean repo hygiene.
 
 **Dependencies:** Task 9  
 **Files likely touched:** `simcity2000/app/SimcityApp.cpp`, `simcity2000/CMakeLists.txt`, `docs/findings.md`, `docs/superpowers/specs/2026-12-09-win32-mfc-reconstruction-design.md`  
@@ -345,11 +345,38 @@ are not claimed by Task 9.
 ---
 
 #### Checkpoint 3: M0 Foundation Exit Gate (After Tasks 8–10)
-- [ ] `simcity2000.exe` builds cleanly on Win32 x86 with static MFC and MBCS
-- [ ] Launches, loads `DEMOCITY.SC2`, renders isometric city map, menus work, `File -> Exit` exits cleanly
-- [ ] All unit, golden, headless render, and launch smoke tests pass
-- [ ] Zero copyrighted data or extracted resources committed
+- [x] `simcity2000.exe` builds cleanly on Win32 x86 with static MFC and MBCS
+- [x] Launches, loads `DEMOCITY.SC2`, renders isometric city map, menus work, `File -> Exit` exits cleanly
+- [x] All unit, golden, headless render, and launch smoke tests pass
+- [x] Zero copyrighted data or extracted resources committed
 - [ ] Human review & sign-off before drafting the detailed M1 implementation plan
+
+**Task 10 complete (2026-12-10):** `LaunchSmoke` runs `--smoke-test` from a
+different working directory, requiring exit 0 and an explicit startup/render
+success marker. It checks the actual MFC-loaded city document, view/child-frame
+types, original menus and a nonuniform 640×480 DIB. Missing/corrupt-city launch
+cases use disposable runtime copies and require diagnostic exit 1 without
+dialogs. Each child is limited to ten seconds; CTest allows 25 seconds. The
+positive test initially timed out against the old executable. Review found an
+additional MFC-originated dialog path; centralized `DoMessageBox` suppression
+was verified RED→GREEN through the missing-city test. Both full builds and all
+ten tests pass. Neither configuration imports MFC/CRT DLLs.
+
+The running original was temporarily configured under its own HKCU game
+profile, loaded DEMOCITY and paused for comparison. Terrain slopes/elevation,
+shorelines, river/bridges, trees, buildings and seven top-level menus agree at
+M0 scope. The comparison found the black-versus-brown outside-map background:
+`0x004243E4` initializes PALETTERGB(55,23,0), PAL_MSTR entry 130. A failing
+navigation assertion preceded the correction; the updated interactive Release
+frame was rechecked. The original profile was restored exactly against its
+registry export, and its EXE hash still matches provenance. This is visual M0
+comparison, not pixel-registration or M4 certification. Tool/status panels,
+labels and animation remain outside M0. Existing uncommitted decompiler helpers
+and failure-ledger edits remain untouched; no original assets/profile exports
+are tracked.
+
+**M0 is ready for human review.** The sign-off above remains open before any
+M1 detailed plan is drafted.
 
 ---
 
