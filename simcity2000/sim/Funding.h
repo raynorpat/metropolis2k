@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <array>
 
 namespace sc2k::sim {
 
@@ -14,5 +15,14 @@ std::int16_t FireStrength(std::int32_t rate, bool powered);
 // Read the current selected account rate on every evaluation; no cached strength.
 std::int16_t PoliceStrength(const SimulationState& state, bool powered);
 std::int16_t FireStrength(const SimulationState& state, bool powered);
+
+// Native demographic coefficients in account7/8/9 order. Counts are signed16
+// tile totals for building IDs D1/D6/D9, not pre-divided facility counts.
+// These precede policy/demographic updates and have no established people unit.
+std::array<std::int32_t, 3> DemographicCoefficients(
+    const std::array<std::int16_t, 3>& countsD1D6D9,
+    const std::array<std::int32_t, 3>& rates7To9);
+std::array<std::int32_t, 3> DemographicCoefficients(
+    const SimulationState& state, const std::array<std::int16_t, 3>& countsD1D6D9);
 
 } // namespace sc2k::sim

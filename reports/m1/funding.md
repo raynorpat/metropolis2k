@@ -148,6 +148,37 @@ Independent review matched the utility listing to the PE, checked the three
 coefficient outputs against disassembly and replayed all54 cases twice without
 finding an error. No production C++ changed in this audit increment.
 
-M1-07A stays open: implement and test these additional service conversions from
-the captured cases, then reconcile the remaining consumer/ownership audit.
+`DemographicCoefficients` now implements all three conversions with explicit
+unsigned low32 multiplication and signed decoding before /100. The value-input
+API takes counts in D1/D6/D9 order and rates in account7/8/9 order. Its state
+overload reads current selected rates, while the caller supplies current tile
+counts. It does not create a competing building inventory or derive demographic
+units from the coefficients.
+
+The original reads these rates at phase21 inside00459429, after00458959's
+census work, when the nonzero-population branch reaches the conversion block.
+The zero-population branch clears its demographic arrays instead. The helper
+does not implement that branch selection; it exposes only the captured arithmetic
+for the consuming pass. This differs from phase2's per-eligible-station reads.
+
+The new test failed first against stub conversions, then passed for original
+literal output vectors spanning zero/incomplete footprints, independent rates,
+negative counts, signed limits, wrap and truncation. Loaded-rate evaluation,
+rate changes between calls and preservation of cash/bonds/accruals are covered.
+The existing station tests also remain green after sharing the explicit signed32
+decoder. Complete Debug and Release builds and all15 CTests pass.
+Independent review found no actionable code defects and confirmed that this
+increment does not establish complete M1-07A acceptance.
+
+M1-07A stays open for reconciliation of the remaining consumer/ownership audit.
+In particular,00440A94 reads selected account5..9 rates while updating native
+object/support records and resets/updates the police modifier004B2DDC. These
+effects must be attributed under the phase/support research in M1-30 before any
+claim that the complete simulation is wired. The pure conversion API does not
+replace that producer or advance the underlying records.
+The schedule evidence already places00440A94 under00463EEC's January/latch
+settlement branch at phase0. Initial MISC loading, this periodic modifier producer
+and phase2 modifier consumption are separate events. Consumer inventory must
+still show which remaining selected-rate effects feed early inputs and which
+are periodic feedback; assigning an owner alone does not prove that distinction.
 No budget settlement, service map evolution or live simulation is claimed here.

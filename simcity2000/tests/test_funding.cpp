@@ -31,6 +31,9 @@ int LoadedFunding()
     Word(city, 615, 70); // police account5 rate
     Word(city, 642, 100); // fire account6 rate
     Word(city, 616, 987); // police accrual, not strength
+    Word(city, 669, 0); // account7 rate
+    Word(city, 696, 33); // account8 rate
+    Word(city, 723, 100); // account9 rate
     Word(city, 1039, 0xabcdffffu); // explicit signed16 narrowing to -1
     sc2k::sim::SimulationState state;
     std::string error;
@@ -41,15 +44,21 @@ int LoadedFunding()
         CHECK(sc2k::sim::PoliceStrength(state, false) == 70);
         CHECK(sc2k::sim::FireStrength(state, true) == 250);
         CHECK(sc2k::sim::FireStrength(state, false) == 125);
+        const std::array<std::int32_t, 3> expected{0, 14, 100};
+        CHECK(sc2k::sim::DemographicCoefficients(state, {18, 27, 32}) == expected);
     }
     CHECK(state.treasury == -123 && state.bondCount == 2 && state.bondInterestRateSum == 30);
     CHECK(state.bondInterestRates[0] == 10 && state.bondInterestRates[1] == 20);
     CHECK(state.accounts[5].rate == 70 && state.accounts[5].accrual == 987);
+    CHECK(state.accounts[7].rate == 0 && state.accounts[8].rate == 33 && state.accounts[9].rate == 100);
     CHECK(state.clock.ElapsedSteps() == 0);
     state.accounts[5].rate = 33;
     state.accounts[6].rate = 50;
     CHECK(sc2k::sim::PoliceStrength(state, true) == 66);
     CHECK(sc2k::sim::FireStrength(state, true) == 125);
+    state.accounts[7].rate = 100;
+    const std::array<std::int32_t, 3> changed{50, 14, 100};
+    CHECK(sc2k::sim::DemographicCoefficients(state, {18, 27, 32}) == changed);
     Word(city, 1039, 0x8000u);
     Word(city, 6, 51);
     CHECK(!state.Load(city, error));
@@ -97,13 +106,40 @@ int DemoFunding()
 #endif
     return 0;
 }
+
+int DemographicReferences()
+{
+    struct Case {
+        std::array<std::int16_t, 3> counts;
+        std::array<std::int32_t, 3> rates;
+        std::array<std::int32_t, 3> expected;
+    };
+    // Literal outputs from original block00459BCF..00459C68, not C++ formula copies.
+    const Case cases[] = {
+        {{0, 0, 0}, {100, 100, 100}, {0, 0, 0}},
+        {{8, 8, 15}, {100, 100, 100}, {0, 0, 0}},
+        {{9, 9, 16}, {0, 0, 0}, {0, 0, 0}},
+        {{9, 9, 16}, {33, 33, 33}, {8, 4, 16}},
+        {{9, 9, 16}, {100, 100, 100}, {25, 15, 50}},
+        {{18, 27, 32}, {33, 33, 33}, {16, 14, 33}},
+        {{18, 27, 32}, {0, 33, 100}, {0, 14, 100}},
+        {{-1, -9, -16}, {100, 100, 100}, {0, -15, -50}},
+        {{-32768, 32767, 32767}, {33, 33, 33}, {-30030, 18018, 33775}},
+        {{-32768, 32767, 32767}, {INT_MIN, INT_MAX, -1}, {0, -546, -1023}},
+        {{9, 9, 16}, {INT_MIN, INT_MAX, -1}, {-21474836, 21474836, 0}},
+        {{18, 27, 32}, {INT_MIN, INT_MAX, -1}, {0, 21474836, -1}},
+    };
+    for (const auto& value : cases)
+        CHECK(sc2k::sim::DemographicCoefficients(value.counts, value.rates) == value.expected);
+    return 0;
+}
 } // namespace
 
 // Expected values captured from original conversion instructions by
 // tools/probe_win32_funding.py, before the native coverage call.
 int main()
 {
-    if (LoadedFunding() || DemoFunding()) return 1;
+    if (DemographicReferences() || LoadedFunding() || DemoFunding()) return 1;
     struct Case { int rate; short modifier; short powered; short unpowered; };
     const Case cases[] = {
         {0, 0, 0, 0}, {1, 0, 2, 1}, {33, 0, 82, 41},

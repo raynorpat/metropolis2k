@@ -14,6 +14,12 @@ std::int16_t FireStrength(const SimulationState& state, bool powered)
     return FireStrength(state.accounts[6].rate, powered);
 }
 namespace {
+std::int32_t SignedWord(std::uint32_t value)
+{
+    return value <= 0x7fffffffu ? static_cast<std::int32_t>(value)
+        : -1 - static_cast<std::int32_t>(std::numeric_limits<std::uint32_t>::max() - value);
+}
+
 std::int16_t Narrow(std::int32_t value)
 {
     const auto low = static_cast<std::uint16_t>(value);
@@ -26,9 +32,7 @@ std::int16_t Strength(std::int32_t rate, std::int32_t factor, bool powered)
     // Native IMUL keeps low32 bits before signed division. Unsigned arithmetic
     // reproduces that wrap without C++ signed-overflow undefined behavior.
     const auto product = static_cast<std::uint32_t>(rate) * static_cast<std::uint32_t>(factor);
-    const auto signedProduct = product <= 0x7fffffffu ? static_cast<std::int32_t>(product)
-        : -1 - static_cast<std::int32_t>(std::numeric_limits<std::uint32_t>::max() - product);
-    auto strength = signedProduct / 2;
+    auto strength = SignedWord(product) / 2;
     // Native unpowered path sign-extends AX before its second division. Powered
     // path narrows only when the signed16 coverage argument is consumed.
     if (!powered)
@@ -45,5 +49,30 @@ std::int16_t PoliceStrength(std::int32_t rate, std::int16_t modifier, bool power
 std::int16_t FireStrength(std::int32_t rate, bool powered)
 {
     return Strength(rate, 5, powered);
+}
+
+std::array<std::int32_t, 3> DemographicCoefficients(
+    const std::array<std::int16_t, 3>& countsD1D6D9,
+    const std::array<std::int32_t, 3>& rates7To9)
+{
+    constexpr std::array<std::int32_t, 3> footprint{9, 9, 16};
+    constexpr std::array<std::uint32_t, 3> factor{25, 15, 50};
+    std::array<std::int32_t, 3> result{};
+    for (std::size_t i = 0; i < result.size(); ++i) {
+        // Divide the signed tile count first, preserving incomplete footprints.
+        // Native low32 multiplication precedes the final signed /100.
+        const auto buildings = countsD1D6D9[i] / footprint[i];
+        const auto product = static_cast<std::uint32_t>(buildings)
+            * static_cast<std::uint32_t>(rates7To9[i]) * factor[i];
+        result[i] = SignedWord(product) / 100;
+    }
+    return result;
+}
+
+std::array<std::int32_t, 3> DemographicCoefficients(
+    const SimulationState& state, const std::array<std::int16_t, 3>& countsD1D6D9)
+{
+    return DemographicCoefficients(countsD1D6D9,
+        {state.accounts[7].rate, state.accounts[8].rate, state.accounts[9].rate});
 }
 } // namespace sc2k::sim

@@ -507,7 +507,9 @@ evaluation are integrated; default-input and demo-input native conversions bring
 the probe to136 cases. These do not claim full loader/new-city execution.
 The utility computational call audit found no selected-rate multiplier in power
 or water; additional native account7/8/9 coefficients are captured in54 cases
-and remain to be implemented. See `reports/m1/funding.md`.
+and implemented with literal reference-vector and current-rate tests. Full
+Debug/Release suites pass15 checks. Remaining consumer/ownership reconciliation
+keeps the task open; see `reports/m1/funding.md`.
 
 - [ ] Recover the conversions from loaded funding/settings to effective service
   inputs used by utilities, police/fire or other consumers. Distinguish selected
