@@ -50,6 +50,8 @@ add_library(sc2k_core STATIC
     data/Palette.h
     data/SpriteBank.cpp
     data/SpriteBank.h
+    data/TextBank.cpp
+    data/TextBank.h
     sim/CityModel.h
 )
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

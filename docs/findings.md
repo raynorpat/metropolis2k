@@ -1287,3 +1287,40 @@ clean-room C++ name inferred from behaviour).
   exact palette-load call path is still unattributed (`PAL_MSTR` is not a
   literal string); `CDib::LoadBMP` remains a hypothesis, although the
   `PAL_MSTR.BMP` file layout itself is confirmed.
+
+### Text bank (Task 7, 2026-12-09)
+
+- Index and lookup (observation). `TextBank::GetText` (`0x004248BA`) is the
+  whole loader and lookup: it builds `TEXT_`/`DATA_` + `.IDX`/`.DAT` names from
+  `PATHS`, opens the pair through MFC `CFile`, reads the whole `.IDX` into
+  memory, and linearly scans 8-byte little-endian records `(id u32, data
+  offset u32)`. There is no count, magic or header: `TEXT_USA.IDX` is 1,352
+  bytes = 169 records. The scan stops at the first matching ID (`break` after
+  assigning the offset); the demo IDs are unique, so first-vs-last is not
+  observable there. IDs are not sorted (record 69 is id 1222, record 70 is id
+  128), which rules out a binary search. The first records are id 500 -> 0,
+  1000 -> 160, 1001 -> 363 and 1002 -> 511; all 169 offsets are strictly
+  increasing.
+- Text spans (observation). For record *i* the loader seeks to its offset and
+  copies up to the next record's offset; the last record ends at
+  `TEXT_USA.DAT` EOF. It does not search for a NUL. Only the `TEXT` branch
+  appends one NUL after the span (the `DATA` branch does not). `TEXT_USA.DAT`
+  is 42,974 bytes and has no terminator after ordinary texts: id 500 is 160
+  bytes, ids 1001/1002 end with `\r\n`, and the last id 3003 ends at EOF. A few
+  texts do contain embedded NUL bytes (ids 1102, 1314, 1511 and 1685; 27 bytes
+  total), for example `DISPA\0\0\0\0\0\0\x02TCH` instead of `DISPATCH`. The
+  reconstructed loader therefore preserves the exact span, including embedded
+  NULs, rather than truncating at the first NUL.
+- Encoding and ID range (observation). The text is byte-oriented MBCS/CP-1252:
+  the only byte >= 0x80 is one `0xA8` in id 1012. IDs run from 128 to 3003.
+  Unlike the Mac `TEXT` resources, this Win32 file contains no id 4444 or 4446;
+  the M2 note that names those IDs refers to the Mac resource set, not the
+  Win32 `TEXT_USA` pair. `DATA_USA.IDX`/`DATA_USA.DAT` use the same 8-byte
+  record shape (6 records) but hold binary tables, not text, and remain out of
+  scope.
+- Validation (observation). `TEXT_USA.IDX` loads with 169 entries and
+  `TEXT_USA.DAT` is 42,974 bytes. Golden checks assert the exact full text for
+  ids 500, 1000, 1001 and 1002, the out-of-order id 128, and the absence of
+  4444/9999. The loader rejects a missing/unreadable either file, an empty
+  index, an index size that is not a multiple of 8, an empty data file, a
+  record offset at or past data EOF, and offsets that are equal or decreasing.

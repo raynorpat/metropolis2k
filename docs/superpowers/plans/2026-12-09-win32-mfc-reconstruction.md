@@ -184,13 +184,15 @@ Task 1: Provenance, .gitignore & demo extraction
 **Description:** Verify `TEXT_USA.IDX` / `TEXT_USA.DAT` indexing in `simdemo.exe` (recording the loader function in `reports/win32_functions.tsv`) and implement pure-C++ `TextBank` lookup by numeric text ID with strict bounds and truncation checks.
 
 **Acceptance criteria:**
-- [ ] `TextBank` loads `TEXT_USA.IDX` (1,352 B) + `TEXT_USA.DAT` (42,974 B) and returns text strings by ID.
-- [ ] Missing IDs return not-found cleanly; truncated index/data files fail the load with a structured error.
-- [ ] Unit and golden tests pass for known demo text IDs and error cases (maps to M0 AC #5).
+- [x] `TextBank` loads `TEXT_USA.IDX` (1,352 B) + `TEXT_USA.DAT` (42,974 B) and returns text strings by ID.
+- [x] Missing IDs return not-found cleanly; truncated index/data files fail the load with a structured error.
+- [x] Unit and golden tests pass for known demo text IDs and error cases (maps to M0 AC #5).
 
 **Verification:**
-- [ ] Write failing unit/golden tests first, then implement `TextBank`.
-- [ ] `ctest --test-dir build -C Debug -R TextBank --output-on-failure` passes.
+- [x] Write failing unit/golden tests first, then implement `TextBank`.
+- [x] `ctest --test-dir build -C Debug -R TextBank --output-on-failure` passes.
+
+**Task 7 evidence (2026-12-09):** The TDD red run failed all 12 initial text-bank checks; the finished loader passes 13 checks in Debug and Release. Ghidra/REA decompilation of `0x004248BA` shows the whole loader/lookup: `TEXT_`/`DATA_` + `.IDX`/`.DAT` names from `PATHS`, the MFC `CFile` pair, a whole-file index read and a linear scan of 8-byte little-endian `(id u32, offset u32)` records that stops at the first match. There is no count/header; `TEXT_USA.IDX` is 169 records. Each text runs from its offset to the next record's offset (last to DAT EOF), with a NUL appended only for `TEXT` mode; the loader does not search for a terminator. IDs are not sorted (1222 is followed by 128), confirming the scan. The reconstructed `TextBank` stores the exact span, including embedded NULs (ids 1102, 1314, 1511, 1685), and exposes `GetText(id)` returning a found flag plus `string_view`. Golden checks assert `indexSize` 1,352, `dataSize` 42,974, 169 entries, the exact full strings for ids 500/1000/1001/1002, the out-of-order id 128, and missing ids 4444/9999. Synthetic error tests cover missing index/data files, empty index, non-multiple-of-8 index, empty data, a data file truncated before a referenced offset, an offset at/past EOF, and equal/decreasing offsets. The ledger row for `0x004248BA` now records the confirmed index, lookup and end-of-text semantics.
 
 **Dependencies:** Task 2, Task 3  
 **Files likely touched:** `simcity2000/data/TextBank.h`, `simcity2000/data/TextBank.cpp`, `simcity2000/tests/test_text_bank.cpp`  

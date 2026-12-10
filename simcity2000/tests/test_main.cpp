@@ -1,7 +1,7 @@
 // Plain C++ test harness for the SimCity 2000 reconstruction. It has no MFC or
 // third-party dependency so it can run headless. argv[1] selects a suite
-// (city, palette, sprites) or defaults to all; CTest uses the selectors so a
-// failure names the loader that broke.
+// (city, palette, sprites, text) or defaults to all; CTest uses the selectors
+// so a failure names the loader that broke.
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -9,6 +9,7 @@
 int RunCityFileTests();
 int RunPaletteTests();
 int RunSpriteBankTests();
+int RunTextBankTests();
 
 namespace {
 
@@ -29,11 +30,13 @@ int main(int argc, char** argv)
                             std::strcmp(selector, "palette") == 0;
     const bool runSprites = std::strcmp(selector, "all") == 0 ||
                             std::strcmp(selector, "sprites") == 0;
+    const bool runText = std::strcmp(selector, "all") == 0 ||
+                         std::strcmp(selector, "text") == 0;
 
-    if (!runCity && !runPalette && !runSprites) {
+    if (!runCity && !runPalette && !runSprites && !runText) {
         std::fprintf(stderr,
-                     "unknown test suite '%s' (expected all, city, palette or "
-                     "sprites)\n",
+                     "unknown test suite '%s' (expected all, city, palette, "
+                     "sprites or text)\n",
                      selector);
         return 2;
     }
@@ -57,6 +60,8 @@ int main(int argc, char** argv)
         failures += RunPaletteTests();
     if (runSprites)
         failures += RunSpriteBankTests();
+    if (runText)
+        failures += RunTextBankTests();
 
     if (failures != 0)
         return Fail("one or more test suites failed");
