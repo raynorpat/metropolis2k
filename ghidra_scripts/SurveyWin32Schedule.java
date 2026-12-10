@@ -1,5 +1,6 @@
 // Read-only-project survey of the Win95 simulation's structural entry points.
-// Args: <ignored output directory>. Run with -readOnly -noanalysis.
+// Args: <ignored output directory> [hex-entry ...]. Default: dispatch survey.
+// Run with -readOnly -noanalysis.
 // Missing functions may be defined transiently; project changes are discarded.
 import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileResults;
@@ -48,7 +49,13 @@ public class SurveyWin32Schedule extends GhidraScript {
         if (!HASH.equalsIgnoreCase(currentProgram.getExecutableSHA256()))
             throw new IllegalStateException("Expected original Win95 simdemo.exe SHA-256");
         String[] args = getScriptArgs();
-        if (args.length != 1) throw new IllegalArgumentException("Expected output directory");
+        if (args.length < 1) throw new IllegalArgumentException("Expected output directory");
+        long[] entries = ENTRIES;
+        if (args.length > 1) {
+            entries = new long[args.length - 1];
+            for (int i = 1; i < args.length; ++i)
+                entries[i - 1] = Long.parseLong(args[i].replaceFirst("^0[xX]", ""), 16);
+        }
         Path out = Paths.get(args[0]);
         Files.createDirectories(out.resolve("decomp"));
         Files.createDirectories(out.resolve("listing"));
@@ -59,7 +66,7 @@ public class SurveyWin32Schedule extends GhidraScript {
             functions.println("entry\tname\tmax_address\ttransient_definition\tdecompiled");
             calls.println("caller\tsite\traw_target\tresolved_target\tinstruction");
             data.println("caller\tsite\tdata_address\treference_type");
-            for (long value : ENTRIES) {
+            for (long value : entries) {
                 monitor.checkCancelled();
                 Address entry = toAddr(value);
                 Function function = getFunctionAt(entry);
