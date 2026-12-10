@@ -5,6 +5,7 @@
 
 #include "data/CityFile.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -174,6 +175,114 @@ Bytes MakeCityWithMiscPayload(const Bytes& miscPayload, bool withCnam = false)
 Bytes MakeMinimalCity(bool withCnam = false)
 {
     return MakeCityWithMiscPayload(ZeroRunRle(sc2k::sim::kMiscSize), withCnam);
+}
+
+struct RetainedLayer
+{
+    const char* id;
+    std::size_t size;
+    bool raw;
+    const std::uint8_t* (*data)(const sc2k::sim::CityModel&);
+};
+
+#define LAYER(id, member, size, raw) \
+    {id, sc2k::sim::size, raw, [](const sc2k::sim::CityModel& city) { \
+        return city.member ? city.member->data() : nullptr; }}
+const RetainedLayer kRetainedLayers[] = {
+    LAYER("CNAM", cnam, kCnamSize, true),
+    LAYER("XUND", xund, kTileCount, false),
+    LAYER("XTXT", xtxt, kTileCount, false),
+    LAYER("XLAB", xlab, kXlabSize, false),
+    LAYER("XMIC", xmic, kXmicSize, false),
+    LAYER("XTHG", xthg, kXthgSize, false),
+    LAYER("XTRF", xtrf, kXtrfSize, false),
+    LAYER("XPLT", xplt, kXpltSize, false),
+    LAYER("XVAL", xval, kXvalSize, false),
+    LAYER("XCRM", xcrm, kXcrmSize, false),
+    LAYER("XPLC", xplc, kXplcSize, false),
+    LAYER("XFIR", xfir, kXfirSize, false),
+    LAYER("XPOP", xpop, kXpopSize, false),
+    LAYER("XROG", xrog, kXrogSize, false),
+    LAYER("XGRP", xgrp, kXgrpSize, false),
+};
+#undef LAYER
+
+Bytes LayerPattern(std::size_t size, unsigned seed)
+{
+    Bytes bytes(size);
+    for (std::size_t i = 0; i < size; ++i)
+        bytes[i] = static_cast<std::uint8_t>(i * 37 + seed);
+    return bytes;
+}
+
+Bytes LiteralRle(const Bytes& bytes)
+{
+    Bytes encoded;
+    for (std::size_t start = 0; start < bytes.size(); start += 127) {
+        const auto size = std::min<std::size_t>(127, bytes.size() - start);
+        encoded.push_back(static_cast<std::uint8_t>(size));
+        encoded.insert(encoded.end(), bytes.begin() + start, bytes.begin() + start + size);
+    }
+    return encoded;
+}
+
+bool TestRetainedLayersAndPresence()
+{
+    // Missing, present-zero and distinct patterned payloads are different inputs.
+    for (unsigned mode = 0; mode < 3; ++mode) {
+        Bytes chunks;
+        AppendChunk(chunks, "MISC", ZeroRunRle(sc2k::sim::kMiscSize));
+        AppendStandardChunks(chunks);
+        if (mode) {
+            unsigned seed = 17;
+            for (const auto& layer : kRetainedLayers) {
+                const Bytes payload = mode == 1 ? Bytes(layer.size, 0) : LayerPattern(layer.size, seed);
+                AppendChunk(chunks, layer.id, layer.raw ? payload : LiteralRle(payload));
+                seed += 11;
+            }
+        }
+        TempFile file(WrapForm(chunks));
+        CHECK(file.valid());
+        const auto result = CityFile::Load(file.path());
+        CHECK(result.ok);
+        unsigned seed = 17;
+        for (const auto& layer : kRetainedLayers) {
+            const auto* data = layer.data(result.city);
+            if (!mode) {
+                CHECK(data == nullptr);
+            } else {
+                CHECK(data != nullptr);
+                const Bytes expected = mode == 1 ? Bytes(layer.size, 0) : LayerPattern(layer.size, seed);
+                if (!std::equal(expected.begin(), expected.end(), data)) {
+                    std::fprintf(stderr, "retained payload differs: %s\n", layer.id);
+                    return false;
+                }
+            }
+            seed += 11;
+        }
+    }
+    return true;
+}
+
+bool TestLateLayerFailureIsTransactional()
+{
+    Bytes chunks;
+    AppendChunk(chunks, "MISC", ZeroRunRle(sc2k::sim::kMiscSize));
+    AppendStandardChunks(chunks);
+    for (const auto& layer : kRetainedLayers) {
+        const Bytes payload = LayerPattern(layer.size, 51);
+        AppendChunk(chunks, layer.id, std::string(layer.id) == "XGRP" ? Bytes{0} :
+                    layer.raw ? payload : LiteralRle(payload));
+    }
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+    const auto result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "XGRP");
+    for (const auto& layer : kRetainedLayers)
+        CHECK(layer.data(result.city) == nullptr);
+    CHECK(result.city.name.empty());
+    return true;
 }
 
 bool TestMinimalContainerWithoutCnam()
@@ -531,6 +640,31 @@ bool GoldenTiles(const sc2k::sim::CityModel& city)
     return true;
 }
 
+bool GoldenRetainedLayers(const sc2k::sim::CityModel& city)
+{
+    // FNV-1a32 of complete decoded payloads, independently calculated from the
+    // supplied Win95 city (SHA-256 9c4c6e36...fe42da4), not from this loader.
+    const std::uint32_t expected[] = {
+        0xe6e84c96u, 0x427ae127u, 0x3f203338u, 0xcbb1fbb6u, 0xc3a25340u,
+        0x24accf97u, 0x4c078e11u, 0x1b4b0ce5u, 0x2862bac8u, 0x15be1faau,
+        0xc5de2ee0u, 0xb7e6e909u, 0xcf270729u, 0xf0067aadu, 0x70ae79b9u,
+    };
+    static_assert(std::size(expected) == std::size(kRetainedLayers));
+    for (std::size_t index = 0; index < std::size(kRetainedLayers); ++index) {
+        const auto& layer = kRetainedLayers[index];
+        const auto* data = layer.data(city);
+        CHECK(data != nullptr);
+        std::uint32_t checksum = 2166136261u;
+        for (std::size_t i = 0; i < layer.size; ++i)
+            checksum = (checksum ^ data[i]) * 16777619u;
+        if (checksum != expected[index]) {
+            std::fprintf(stderr, "golden retained layer differs: %s\n", layer.id);
+            return false;
+        }
+    }
+    return true;
+}
+
 bool TestGoldenWin95()
 {
 #ifdef SC2K_DEMO_DIR
@@ -552,6 +686,7 @@ bool TestGoldenWin95()
     CHECK(result.city.name == "DEMOCITY");
     CHECK(result.city.altm.size() == 128 * 128);
     CHECK(result.city.xter.size() == 128 * 128);
+    CHECK(GoldenRetainedLayers(result.city));
     return GoldenTiles(result.city);
 #else
     std::printf("SKIP: SC2K_DEMO_DIR is not defined\n");
@@ -604,6 +739,8 @@ int RunCityFileTests()
         bool (*run)();
     };
     const TestCase tests[] = {
+        {"retained layers and presence", TestRetainedLayersAndPresence},
+        {"late layer failure is transactional", TestLateLayerFailureIsTransactional},
         {"minimal container without CNAM", TestMinimalContainerWithoutCnam},
         {"minimal container with CNAM", TestMinimalContainerWithCnam},
         {"optional pad after odd chunk", TestOptionalPadAfterOddChunk},

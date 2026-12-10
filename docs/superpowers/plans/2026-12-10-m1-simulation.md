@@ -6,7 +6,7 @@
 
 **Date:** 2026-12-10
 **Status:** Approved by the user on 2026-12-10; execution started. No new simulation passes implemented yet.
-**Task count:** 45 total: 5 completed, 40 remaining, including early funding task M1-07A.
+**Task count:** 45 total: 6 completed, 39 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -445,11 +445,11 @@ an explicit record of unexecuted paths or environment substitutions.
 **Files:** `simcity2000/sim/CityModel.h`, `simcity2000/data/CityFile.cpp`,
 `simcity2000/tests/test_city_file.cpp`.
 
-- [ ] Add failing `CityFile` cases proving XUND and required statistics/ancillary
+- [x] Add failing `CityFile` cases proving XUND and required statistics/ancillary
   chunks survive decoding, using distinct nonzero bytes and missing-chunk cases.
-- [ ] Add fixed-size storage and presence information for the fields identified
+- [x] Add fixed-size storage and presence information for the fields identified
   by M1-04. Preserve current validation and explicit initialization behavior.
-- [ ] Verify golden demo layer contents and transactional failure on malformed
+- [x] Verify golden demo layer contents and transactional failure on malformed
   input. Original chunks excluded from storage have a documented reason.
 
 **Accept:** Validated data needed by simulation is retained without changing
@@ -1243,6 +1243,7 @@ are research questions assigned to tasks, not unanswered user-preference questio
 
 M1-05 capture foundation is complete; see reports/m1/oracle.md. Native load/RNG,
 ordinary/month/year dispatch and adverse-load references pass independent review.
-The next task is M1-06: retain required simulation chunks and presence without
-inventing defaults. Canonical scratch policy remains M1-09; domain arithmetic and
+M1-06 retains all 21 recognized chunks with optional presence and passes full
+Debug/Release tests; see reports/m1/chunk-retention.md. Next is M1-07 typed runtime
+metadata initialization. Canonical scratch policy remains M1-09; domain arithmetic and
 unexecuted guards retain their assigned later research gates.

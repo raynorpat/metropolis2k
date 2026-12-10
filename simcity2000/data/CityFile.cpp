@@ -259,6 +259,8 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
                                        std::to_string(spec->uncompressedSize));
                 }
                 if (id == "CNAM") {
+                    auto& nameBytes = city.cnam.emplace();
+                    std::copy(payload, payload + sim::kCnamSize, nameBytes.begin());
                     ParseCityName(payload, city.name);
                 } else if (id == "ALTM") {
                     // ALTM is 128x128 big-endian uint16 elevations.
@@ -292,6 +294,34 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
                 } else if (id == "XBIT") {
                     std::copy(decoded.begin(), decoded.end(), city.xbit.begin());
                     seenXbit = true;
+                } else if (id == "XUND") {
+                    std::copy(decoded.begin(), decoded.end(), city.xund.emplace().begin());
+                } else if (id == "XTXT") {
+                    std::copy(decoded.begin(), decoded.end(), city.xtxt.emplace().begin());
+                } else if (id == "XLAB") {
+                    std::copy(decoded.begin(), decoded.end(), city.xlab.emplace().begin());
+                } else if (id == "XMIC") {
+                    std::copy(decoded.begin(), decoded.end(), city.xmic.emplace().begin());
+                } else if (id == "XTHG") {
+                    std::copy(decoded.begin(), decoded.end(), city.xthg.emplace().begin());
+                } else if (id == "XTRF") {
+                    std::copy(decoded.begin(), decoded.end(), city.xtrf.emplace().begin());
+                } else if (id == "XPLT") {
+                    std::copy(decoded.begin(), decoded.end(), city.xplt.emplace().begin());
+                } else if (id == "XVAL") {
+                    std::copy(decoded.begin(), decoded.end(), city.xval.emplace().begin());
+                } else if (id == "XCRM") {
+                    std::copy(decoded.begin(), decoded.end(), city.xcrm.emplace().begin());
+                } else if (id == "XPLC") {
+                    std::copy(decoded.begin(), decoded.end(), city.xplc.emplace().begin());
+                } else if (id == "XFIR") {
+                    std::copy(decoded.begin(), decoded.end(), city.xfir.emplace().begin());
+                } else if (id == "XPOP") {
+                    std::copy(decoded.begin(), decoded.end(), city.xpop.emplace().begin());
+                } else if (id == "XROG") {
+                    std::copy(decoded.begin(), decoded.end(), city.xrog.emplace().begin());
+                } else if (id == "XGRP") {
+                    std::copy(decoded.begin(), decoded.end(), city.xgrp.emplace().begin());
                 }
             }
         }
