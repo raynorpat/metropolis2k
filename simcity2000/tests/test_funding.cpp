@@ -34,6 +34,8 @@ int LoadedFunding()
     Word(city, 669, 0); // account7 rate
     Word(city, 696, 33); // account8 rate
     Word(city, 723, 100); // account9 rate
+    for (unsigned account = 10; account < 16; ++account)
+        Word(city, 479 + account * 27 + 1, 33);
     Word(city, 1039, 0xabcdffffu); // explicit signed16 narrowing to -1
     sc2k::sim::SimulationState state;
     std::string error;
@@ -46,6 +48,15 @@ int LoadedFunding()
         CHECK(sc2k::sim::FireStrength(state, false) == 125);
         const std::array<std::int32_t, 3> expected{0, 14, 100};
         CHECK(sc2k::sim::DemographicCoefficients(state, {18, 27, 32}) == expected);
+        for (unsigned account = 10; account < 16; ++account) {
+            const auto rule = account == 11 ? sc2k::sim::MaintenanceRule::EvenCoordinates
+                : account == 12 ? sc2k::sim::MaintenanceRule::WeatherSensitive
+                : sc2k::sim::MaintenanceRule::Ordinary;
+            CHECK(sc2k::sim::MaintenanceFunding(state.accounts[account].rate, rule, 0, 0, 0)
+                == sc2k::sim::MaintenanceDecision::DrawRequired);
+            CHECK(sc2k::sim::MaintenanceFunding(state.accounts[account].rate, rule, 0, 0, 0, 41)
+                == sc2k::sim::MaintenanceDecision::AllowDecline);
+        }
     }
     CHECK(state.treasury == -123 && state.bondCount == 2 && state.bondInterestRateSum == 30);
     CHECK(state.bondInterestRates[0] == 10 && state.bondInterestRates[1] == 20);
@@ -100,6 +111,12 @@ int DemoFunding()
     CHECK(sc2k::sim::PoliceStrength(state, false) == 87);
     CHECK(sc2k::sim::FireStrength(state, true) == 250);
     CHECK(sc2k::sim::FireStrength(state, false) == 125);
+    for (unsigned account = 10; account < 16; ++account) {
+        CHECK(state.accounts[account].rate == 100);
+        CHECK(sc2k::sim::MaintenanceFunding(state.accounts[account].rate,
+            sc2k::sim::MaintenanceRule::Ordinary, 0, 0, 0)
+            == sc2k::sim::MaintenanceDecision::Preserve);
+    }
     CHECK(state.treasury == 967006 && state.bondCount == 0);
 #else
     std::printf("SKIP: demo funding (SC2K_DEMO_DIR not configured)\n");
@@ -133,13 +150,48 @@ int DemographicReferences()
         CHECK(sc2k::sim::DemographicCoefficients(value.counts, value.rates) == value.expected);
     return 0;
 }
+
+int MaintenanceReferences()
+{
+    using sc2k::sim::MaintenanceFunding;
+    using Rule = sc2k::sim::MaintenanceRule;
+    using Decision = sc2k::sim::MaintenanceDecision;
+    // Original seed1 yields CRT draw41. These expected decisions are native
+    // maintenance-reference cases; no scan eligibility or mutation is simulated.
+    CHECK(MaintenanceFunding(33, Rule::Ordinary, 0, 0, 0) == Decision::DrawRequired);
+    CHECK(MaintenanceFunding(33, Rule::Ordinary, 0, 0, 0, 41) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(50, Rule::Ordinary, 0, 0, 0, 41) == Decision::Preserve);
+    CHECK(MaintenanceFunding(41, Rule::Ordinary, 0, 0, 0, 41) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(1, Rule::Ordinary, 0, 0, 0, 0) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0, Rule::Ordinary, 0, 0, 0, 0) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(1, Rule::Ordinary, 0, 0, 0, 100) == Decision::Preserve);
+    CHECK(MaintenanceFunding(50, Rule::Ordinary, 0, 0, 0, 99) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(50, Rule::WeatherSensitive, 0, 0, 0, 99) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0, Rule::Ordinary, 0, 0, 0, 41) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(101, Rule::Ordinary, 0, 0, 0) == Decision::DrawRequired);
+    CHECK(MaintenanceFunding(101, Rule::Ordinary, 0, 0, 0, 41) == Decision::Preserve);
+    CHECK(MaintenanceFunding(100, Rule::Ordinary, 0, 0, 0) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0x12340064, Rule::WeatherSensitive, 0, 0, 255) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0x10000, Rule::Ordinary, 0, 0, 0, 41) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(0x8000, Rule::Ordinary, 0, 0, 0, 41) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(0x7fff, Rule::Ordinary, 0, 0, 0, 41) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0, Rule::EvenCoordinates, 1, 0, 0) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0, Rule::EvenCoordinates, 0, 1, 0) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0, Rule::EvenCoordinates, 1, 1, 0) == Decision::Preserve);
+    CHECK(MaintenanceFunding(0, Rule::EvenCoordinates, 0, 0, 0) == Decision::DrawRequired);
+    CHECK(MaintenanceFunding(50, Rule::WeatherSensitive, 0, 0, 0, 41) == Decision::Preserve);
+    CHECK(MaintenanceFunding(50, Rule::WeatherSensitive, 0, 0, 25, 41) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(66, Rule::WeatherSensitive, 0, 0, 25, 41) == Decision::AllowDecline);
+    CHECK(MaintenanceFunding(99, Rule::WeatherSensitive, 0, 0, 255, 41) == Decision::AllowDecline);
+    return 0;
+}
 } // namespace
 
 // Expected values captured from original conversion instructions by
 // tools/probe_win32_funding.py, before the native coverage call.
 int main()
 {
-    if (DemographicReferences() || LoadedFunding() || DemoFunding()) return 1;
+    if (DemographicReferences() || LoadedFunding() || DemoFunding() || MaintenanceReferences()) return 1;
     struct Case { int rate; short modifier; short powered; short unpowered; };
     const Case cases[] = {
         {0, 0, 0, 0}, {1, 0, 2, 1}, {33, 0, 82, 41},

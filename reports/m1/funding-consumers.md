@@ -1,8 +1,10 @@
-# Funding consumer inventory (in progress)
+# Funding consumer inventory and output ownership
 
 This audit distinguishes selected-rate arithmetic from accounting amounts,
-forecasts and periodic support-state production. It does not establish complete
-M1-07A acceptance. The target is the hash-pinned Win95 executable in `oracle.md`.
+forecasts and periodic support-state production. Together with `funding.md` and
+the native conversion/predicate references, it supports M1-07A acceptance. It does
+not establish complete indirect-alias or downstream pass recovery. The target is
+the hash-pinned Win95 executable in `oracle.md`.
 
 ## Reproduction and coverage gap
 
@@ -96,8 +98,8 @@ required later work; they are not discarded as presentation effects.
 | 00463EEC | Accounting products, accruals, forecast/inventory lines, settlement and policies | M1-30..34 |
 
 This table is a distinction ledger, not a claim that every indirect read or every
-function in the reference export has been fully recovered. Remaining amount-only
-and lifetime users must also be reconciled with the complete inventory.
+function in the reference export has been fully recovered. The accompanying
+53-function ledger also attributes the amount-only and lifetime users.
 
 ## Modifier lifetime
 
@@ -127,7 +129,7 @@ sum/count quotient with a CRT random draw, stores a narrowed record+6 value and
 contributes to the new004B3030 aggregate. Resetting the global at entry must not
 erase this prior-value dependency.
 
-## Next gate
+## Later caller integration
 
 The53-function ledger now includes amount-only, lifetime and allocation users.
 It also exposes another effective funding path:00429D26 reads the low16 rate
@@ -138,15 +140,17 @@ use `draw %100`, and one includes the current weather quantity with `%50`.
 One surface branch also requires even coordinates and an earlier feedback-RNG
 gate. Their resulting mutations and random-call order must be retained.
 
-Capture those maintenance funding gates before closing M1-07A; connect their
-mutations during tile-scan/support implementation. The existence of later
+The maintenance oracle now captures1001 predicate cases with native CRT counts
+and state, and `MaintenanceFunding` implements explicit draw requests and
+decisions. Connect their mutations during tile-scan/support implementation. The existence of later
 infrastructure expense accounting is not an implementation of maintenance.
 Continue tracing XMIC/support output feedback as needed by those consumers.
-No additional C++ behavior changed in this audit.
+The original attribution audit changed no C++ behavior; the subsequent Funding
+increment implements the pure maintenance predicates, not those mutations.
 Independent review reproduced241/23, caught the XMIC slot-count correction and
 an unnecessary probe dependency, and confirmed the modifier/forecast distinctions.
 Both issues were corrected; the inventory was rerun successfully afterward.
 The attribution follow-up passed independent review:241 operands,53 function
 rows and1782 verified instructions agree with the regenerated inventory. The
-remaining maintenance funding gates are a behavioral recovery requirement,
-not an unresolved function-address gap.
+maintenance mutation/caller integration remains a behavioral requirement,
+not an unresolved function-address gap or a substitute for budget accounting.

@@ -1,4 +1,10 @@
-# Effective funding inputs (M1-07A, in progress)
+# Effective funding inputs (M1-07A complete)
+
+M1-07A's early pure funding-input contract is complete. Police/fire strengths,
+demographic coefficients and maintenance allocation predicates have native
+reference evidence, tested loaded/default inputs and explicit read cadence.
+The consumers' full map, demographic, maintenance and accounting updates remain
+the later plan tasks; this completion does not claim a running city simulation.
 
 The first implemented conversions are pure police and fire station strengths.
 They read native selected rates, not monthly accrual or settled currency. Their
@@ -63,7 +69,7 @@ Complete Debug and Release builds and all15 CTests pass. Independent review
 confirmed the conversion order against PE disassembly and exercised800 additional
 deterministic randomized native conversions without finding a mismatch.
 
-## Remaining M1-07A work
+## Loaded and default input integration
 
 The second slice loads MISC1039 into `policeStrengthModifier` with explicit
 signed16 narrowing. State-based funding overloads read current account5/6 rates
@@ -167,25 +173,79 @@ negative counts, signed limits, wrap and truncation. Loaded-rate evaluation,
 rate changes between calls and preservation of cash/bonds/accruals are covered.
 The existing station tests also remain green after sharing the explicit signed32
 decoder. Complete Debug and Release builds and all15 CTests pass.
-Independent review found no actionable code defects and confirmed that this
-increment does not establish complete M1-07A acceptance.
+Independent review found no actionable defects in these coefficients. Final
+M1-07A acceptance also includes the maintenance contract documented below.
 
-M1-07A stays open for reconciliation of the remaining consumer/ownership audit.
-In particular,00440A94 reads selected account5..9 rates while updating native
+The consumer/ownership audit distinguishes periodic feedback from these early
+pure inputs.00440A94 reads selected account5..9 rates while updating native
 object/support records and resets/updates the police modifier004B2DDC. These
 effects must be attributed under the phase/support research in M1-30 before any
 claim that the complete simulation is wired. The pure conversion API does not
 replace that producer or advance the underlying records.
 The schedule evidence already places00440A94 under00463EEC's January/latch
 settlement branch at phase0. Initial MISC loading, this periodic modifier producer
-and phase2 modifier consumption are separate events. Consumer inventory must
-still show which remaining selected-rate effects feed early inputs and which
-are periodic feedback; assigning an owner alone does not prove that distinction.
+and phase2 modifier consumption are separate events. The consumer inventory
+records these output and ownership distinctions rather than using task ownership
+alone as evidence of behavior.
 No budget settlement, service map evolution or live simulation is claimed here.
 
 The concrete inventory and modifier-producer audit is now tracked in
 `funding-consumers.md`. An independent scan exposed23 accounting-pointer uses
 missing from Ghidra's direct-reference export. Supplementary PE-checked surveys
 now attribute all241 encoded uses across53 functions. The audit also identifies
-maintenance funding gates in00429D26 that still need native cases before the
-consumer audit can close M1-07A.
+maintenance funding gates in00429D26. The maintenance increment below supplies
+predicate cases and the pure decision contract; full scan integration is later work.
+
+## Maintenance allocation predicates
+
+`00429D26` reads the low signed16 bits of selected accounts10..15 during its
+staggered tile scans (phases3..18). The funding predicate is reached only after
+tile/underground eligibility and an earlier feedback-RNG gate. The captured
+blocks do not replace those prerequisites or the subsequent mutation logic.
+
+| Accounts | Native predicate entry | Funding rule |
+| --- | --- | --- |
+| 10 /13 | 0042A143 /0042A135 | Ordinary |
+| 11 | 00429F37 | Preserve immediately when either coordinate is odd; otherwise ordinary |
+| 12 | 0042A0CD | Weather-sensitive |
+| 14 /15 | 0042AC1B /00429EC4 | Ordinary |
+
+All rules preserve immediately at signed16 rate100 without a CRT draw.
+Otherwise ordinary preservation requires `(CRT draw %100) < selectedRate`;
+weather-sensitive preservation requires `(CRT draw %50) + unsigned weatherByte
+< selectedRate`, using004B3A0C. Equality permits decline. Rates above100 still
+consume a draw, even where the comparison necessarily preserves. Native loading
+and these predicates do not clamp arbitrary saved rates to0..100.
+
+```powershell
+python tools/probe_win32_maintenance.py --exe work/win95/simdemo.exe --out work/m1/funding/maintenance-reference.json
+```
+
+The probe executes native selected-rate loads, conditional branches and the
+original CRT random arithmetic. Its sole substitution is0047F4AB returning an
+emulated scratch TLS pointer. It verifies the decision, number of CRT draws and
+updated CRT state, stopping before mutation or an additional mutation draw.
+Only stack and CRT-state writes are allowed, with100-instruction bounds. This
+is a bounded predicate oracle, not a full tile-scan or original Windows run.
+All1001 cases passed twice, including strict equality boundaries, high-word
+narrowing, seven CRT seeds, all six accounts and weather/parity variants.
+The final seeds produce native draws0,99,100, distinguishing optional zero draws
+and the `%50`/`%100` boundary behavior.
+
+`MaintenanceFunding` exposes `Preserve`, `DrawRequired` and `AllowDecline`.
+The caller requests a CRT draw only after `DrawRequired`, then reevaluates with
+that value; the helper itself changes no RNG, city or accounting state. It does
+not determine tile eligibility or promise that a later mutation succeeds.
+The three rules intentionally share the arithmetic used by the six accounts;
+the consuming scan must select the correct account/rule from the native tile
+classification and retain the original feedback gate and mutation order.
+
+Tests first failed against a stub predicate and then passed. They cover rate100
+short circuits, low16 signed narrowing, odd-coordinate exits, weather effects,
+strict comparison boundaries and explicit draw requests. Loaded-rate checks
+exercise all six accounts; the demo and native default table entries10..15 are
+all100 and preserve without a draw. Full Debug/Release suites pass15 checks;
+the final added boundary/loaded assertions also pass focused Funding verification
+in both configurations. Independent code and acceptance review found no defect
+and confirmed closure of the original M1-07A checklist without requiring later
+consumer mutation wiring to be mislabeled complete.

@@ -6,7 +6,7 @@
 
 **Date:** 2026-12-10
 **Status:** Approved by the user on 2026-12-10; execution started. No new simulation passes implemented yet.
-**Task count:** 45 total: 6 completed, 39 remaining, including early funding task M1-07A.
+**Task count:** 45 total: 7 completed, 38 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -499,30 +499,28 @@ not either task's acceptance criteria.
 **Files:** `simcity2000/sim/Funding.h/.cpp`, `simcity2000/tests/test_funding.cpp`,
 `reports/m1/funding.md`.
 
-**Progress:** Native police/fire station conversion blocks captured in128 cases;
-pure conversion functions and reference-vector tests implemented. Signed32 wrap,
-signed16 narrowing and unpowered halving preserve native order. Full task remains
-open for the remaining consumer audit. Typed modifier loading and current-rate
-evaluation are integrated; default-input and demo-input native conversions bring
-the probe to136 cases. These do not claim full loader/new-city execution.
-The utility computational call audit found no selected-rate multiplier in power
-or water; additional native account7/8/9 coefficients are captured in54 cases
-and implemented with literal reference-vector and current-rate tests. Full
-Debug/Release suites pass15 checks. Remaining consumer/ownership reconciliation
-keeps the task open; see `reports/m1/funding.md`.
-The direct-reference/encoded-address audit in `reports/m1/funding-consumers.md`
-identified23 additional accounting uses missing from the analysis reference
-export. Supplementary native surveys now attribute all241 encoded uses across53
-functions. Remaining maintenance funding gates in00429D26 require original cases
-and consumer integration; do not conflate infrastructure expense with maintenance.
+**Status:** Complete as the early pure funding-input contract. Native references
+cover136 station conversions,54 demographic coefficients and1001 maintenance
+predicates, including CRT draw counts/states. The241 encoded accounting/modifier
+uses are attributed across53 functions; the utility computation audit found no
+selected-rate capacity multiplier. Loaded/default/current-rate tests, signed
+limits, explicit draw requests and accounting side-effect checks pass. Debug and
+Release suites pass15 checks, with final focused Funding assertions also passing.
+Independent implementation and acceptance review found no actionable issue.
+See `reports/m1/funding.md` and `reports/m1/funding-consumers.md`.
 
-- [ ] Recover the conversions from loaded funding/settings to effective service
+Full coverage/demographic map updates, periodic support production, accounting
+and maintenance mutations remain later tasks. M1-36/39 explicitly retain scan
+eligibility, preceding feedback gates, map side effects and complete RNG order;
+this task's completion does not claim those consumers are connected.
+
+- [x] Recover the conversions from loaded funding/settings to effective service
   inputs used by utilities, police/fire or other consumers. Distinguish selected
   allocation, effective strength and accrued expense; record original read cadence.
-- [ ] Capture original conversion cases, then add failing `Funding` cases for
+- [x] Capture original conversion cases, then add failing `Funding` cases for
   loaded/default settings, zero/full/intermediate funding and original limits.
   Implement those conversions without performing budget settlement.
-- [ ] Verify reference strengths/inputs and prove repeated evaluation has no
+- [x] Verify reference strengths/inputs and prove repeated evaluation has no
   treasury/debt side effect. Consumers use this contract before M1-30/31 adds
   periodic accounting and policy feedback.
 
@@ -1015,6 +1013,9 @@ growth pass receives the correct phase version of each sector's demand.
   road/service access, utility requirements, demand/value thresholds and RNG calls.
 - [ ] Recover footprint/anchor writes, occupancy/population/job changes,
   abandonment/decline/rubble rules, delays and any normal-city special-building paths.
+- [ ] Recover infrastructure/underground maintenance eligibility and mutations
+  in the shared staggered scan. Reuse M1-07A's captured funding predicates;
+  retain preceding feedback gates, coordinate rules and conditional CRT draws.
 - [ ] Capture one accepted and rejected candidate per sector, footprint-edge
   rejection, a shortage-driven decline, recovery and rubble behavior where reachable.
 
@@ -1055,7 +1056,7 @@ passes. Population/jobs and inventory changes are accounted for exactly once.
 
 #### M1-39: Implement abandonment, recovery and rubble transitions
 
-**Depends on:** M1-17/20/35/36/38. **Scope:** medium.
+**Depends on:** M1-07A/17/20/35/36/38. **Scope:** medium.
 
 **Files:** `Growth.cpp`, `BuildingMutation.cpp`, `simcity2000/tests/test_growth.cpp`.
 
@@ -1063,6 +1064,10 @@ passes. Population/jobs and inventory changes are accounted for exactly once.
   recovery and rubble paths with exact original counters and RNG states.
 - [ ] Implement transitions using the shared mutation rules, including occupied
   population/job changes and stale service/counter cleanup.
+- [ ] Implement recovered infrastructure/underground maintenance decline using
+  M1-07A's decision API, with original map side effects and complete random-state
+  checks. Split a separate support implementation first if these mutations are
+  too large to verify with zone decline; they cannot disappear as UI-only work.
 - [ ] Verify repeated shortages do not repeatedly subtract the same occupants
   or leave impossible footprints; preserve recovered recovery delays.
 

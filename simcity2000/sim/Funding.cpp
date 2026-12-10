@@ -75,4 +75,22 @@ std::array<std::int32_t, 3> DemographicCoefficients(
     return DemographicCoefficients(countsD1D6D9,
         {state.accounts[7].rate, state.accounts[8].rate, state.accounts[9].rate});
 }
+
+MaintenanceDecision MaintenanceFunding(std::int32_t rate, MaintenanceRule rule,
+    std::int16_t x, std::int16_t y, std::uint8_t weather,
+    std::optional<std::uint16_t> draw)
+{
+    if (rule == MaintenanceRule::EvenCoordinates &&
+        ((static_cast<std::uint16_t>(x) & 1u) || (static_cast<std::uint16_t>(y) & 1u)))
+        return MaintenanceDecision::Preserve;
+    const auto selected = Narrow(rate);
+    if (selected == 100)
+        return MaintenanceDecision::Preserve;
+    if (!draw)
+        return MaintenanceDecision::DrawRequired;
+    const bool weatherSensitive = rule == MaintenanceRule::WeatherSensitive;
+    const auto threshold = static_cast<int>(*draw % (weatherSensitive ? 50u : 100u))
+        + (weatherSensitive ? weather : 0);
+    return threshold < selected ? MaintenanceDecision::Preserve : MaintenanceDecision::AllowDecline;
+}
 } // namespace sc2k::sim

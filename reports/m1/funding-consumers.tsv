@@ -38,7 +38,7 @@ function	encoded_operands	classification	observed_output_or_use	owner
 00425B5A	1	lifetime	Allocate/free accounting storage	M1-07/10
 004266A2	6	defaults/new-city	Initial account/rate/bond state; modifier reset	M1-07/30
 0042812B	6	load	MISC accounts and signed modifier	M1-07
-00429D26	6	maintenance	Read low16 account10..15 rates for stochastic tile/underground decline	M1-24/36/40; explicit maintenance support required
+00429D26	6	maintenance	Read low16 account10..15 rates for stochastic tile/underground decline	M1-07A predicates; M1-24/36/39/40 maintenance mutations
 0043391C	5	inventory	Increment service accounting amounts during tile scan	M1-23/30/33
 00440501	2	support-create	Initialize XMIC record fields from service rates and random helper	M1-08/36 support
 00440A94	25	periodic-support	Update XMIC slots1..149 and shared support/modifier state	M1-30..34 support
