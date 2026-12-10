@@ -163,13 +163,15 @@ Task 1: Provenance, .gitignore & demo extraction
 **Description:** Verify the exact Win95 `LARGE.DAT`, `SMALLMED.DAT`, and `SPECIAL.DAT` index and pixel-encoding format in Ghidra (`simdemo.exe`), record the functions in `reports/win32_functions.tsv`, and implement pure-C++ `Palette` (`PAL_MSTR.BMP` 256-color `RGBQUAD` table) and `SpriteBank` loaders with bounds/truncation checks and structured error results.
 
 **Acceptance criteria:**
-- [ ] `Palette` loads `PAL_MSTR.BMP` into 256 RGBQUAD entries and rejects missing/non-8-bit/truncated BMPs.
-- [ ] `SpriteBank` parses `LARGE.DAT`, `SMALLMED.DAT`, and `SPECIAL.DAT`, decodes indexed 8-bit sprites by sprite ID, and rejects truncated files or out-of-range offsets without partial loads.
-- [ ] Unit and golden tests pass for all three banks (sprite count, first sprite dimensions, pixel decode sanity, truncation failure) (maps to M0 AC #5).
+- [x] `Palette` loads `PAL_MSTR.BMP` into 256 RGBQUAD entries and rejects missing/non-8-bit/truncated BMPs.
+- [x] `SpriteBank` parses `LARGE.DAT`, `SMALLMED.DAT`, and `SPECIAL.DAT`, decodes indexed 8-bit sprites by sprite ID, and rejects truncated files or out-of-range offsets without partial loads.
+- [x] Unit and golden tests pass for all three banks (sprite count, first sprite dimensions, pixel decode sanity, truncation failure) (maps to M0 AC #5).
 
 **Verification:**
-- [ ] Write failing unit/golden tests first, then implement `Palette` and `SpriteBank`.
-- [ ] `ctest --test-dir build -C Debug -R SpriteBank --output-on-failure` passes.
+- [x] Write failing unit/golden tests first, then implement `Palette` and `SpriteBank`.
+- [x] `ctest --test-dir build -C Debug -R SpriteBank --output-on-failure` passes.
+
+**Task 6 evidence (2026-12-09):** TDD red run failed all 8 palette checks and the first SpriteBank decode before implementation; the finished loaders pass 8 palette and 17 sprite-bank checks in Debug and Release. Ghidra recovered the index at `0x004297EE` (big-endian count plus 10-byte `(id u16, offset u32, height u16, width u16)` records) and the decoder at `0x00471F56` (with clipped/mirrored variants dispatched by `0x00471B67`). The stream is `(count u8, command u8)` pairs: 0 no-op, 1 next row, 2 end, 3 skip, 4 literal indices padded to an even length; the encoder starts one row above the sprite. Transparency is positional, not index 0: skipped pixels stay unwritten while literal zero bytes are real colours, so sprites expose a per-pixel mask. Validated counts/first sprites are `LARGE.DAT` 501 / id 1256 32x17, `SMALLMED.DAT` 904 / id 14 8x5, `SPECIAL.DAT` 50 / id 701 64x42; every record consumes its stored span exactly, including the two-byte gap before `SPECIAL.DAT` data. Golden FNVs over pixels+mask match for the first, middle and last sprite of each bank, and duplicate IDs (LARGE 1204/1183, SMALLMED 334/335/834/835/6) resolve last-wins like the original table at `0x004B3DB8`. Error tests cover missing files, short/truncated indexes, offsets inside the index or past EOF, non-increasing offsets, zero dimensions, truncated literals/end markers and unknown commands, all returning no partial bank. `PAL_MSTR.BMP` is a 101x101 uncompressed 8-bit BMP with 256 palette entries; the loader rejects non-`BM`, non-8-bit, partial-palette and truncated palette/pixel data. The binary's exact palette-load call path remains unattributed.
 
 **Dependencies:** Task 2, Task 3  
 **Files likely touched:** `simcity2000/data/Palette.h`, `simcity2000/data/Palette.cpp`, `simcity2000/data/SpriteBank.h`, `simcity2000/data/SpriteBank.cpp`, `simcity2000/tests/test_sprite_bank.cpp`  

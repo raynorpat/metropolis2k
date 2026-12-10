@@ -2,7 +2,10 @@
 # locally (not inherited from app/) so the harness also avoids CRT DLLs.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-add_executable(simcity2000_tests test_main.cpp test_city_file.cpp)
+add_executable(simcity2000_tests
+    test_main.cpp
+    test_city_file.cpp
+    test_sprite_bank.cpp)
 target_link_libraries(simcity2000_tests PRIVATE sc2k_core)
 
 # Resolve the caller-supplied demo directory once so the golden tests get an
@@ -32,3 +35,5 @@ target_compile_definitions(simcity2000_tests PRIVATE
     SC2K_MAC_CITY_DEFAULT="${_sc2k_mac_city_default}")
 
 add_test(NAME CityFile COMMAND simcity2000_tests)
+add_test(NAME Palette COMMAND simcity2000_tests)
+add_test(NAME SpriteBank COMMAND simcity2000_tests)

@@ -5,6 +5,8 @@
 #include <cstdio>
 
 int RunCityFileTests();
+int RunPaletteTests();
+int RunSpriteBankTests();
 
 namespace {
 
@@ -32,6 +34,10 @@ int main()
 
     if (RunCityFileTests() != 0)
         return Fail("CityFile tests failed");
+    if (RunPaletteTests() != 0)
+        return Fail("Palette tests failed");
+    if (RunSpriteBankTests() != 0)
+        return Fail("SpriteBank tests failed");
 
     std::puts("simcity2000_tests: all checks passed");
     return 0;

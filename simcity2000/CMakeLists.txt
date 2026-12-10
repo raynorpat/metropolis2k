@@ -46,6 +46,10 @@ enable_testing()
 add_library(sc2k_core STATIC
     data/CityFile.cpp
     data/CityFile.h
+    data/Palette.cpp
+    data/Palette.h
+    data/SpriteBank.cpp
+    data/SpriteBank.h
     sim/CityModel.h
 )
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

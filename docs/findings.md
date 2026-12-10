@@ -1197,7 +1197,9 @@ clean-room C++ name inferred from behaviour).
   not binary symbols; only their addresses and behavior are proven.
 - `PAL_MSTR` / `PAL_MAC` / `PAL_LOAD` do not occur as literal strings. Palette
   loading probably goes through `CDib::LoadBMP` with a path assembled at
-  runtime, or through the `.rsrc` palette resource; Task 4/6 must confirm it.
+  runtime, or through the `.rsrc` palette resource; Task 6 confirmed the
+  `PAL_MSTR.BMP` file layout and implemented a strict 8-bit BMP loader, but the
+  binary's exact palette-load path remains unattributed.
 - `nCode = 0xFFFFFFFF` in `AFX_MSGMAP_ENTRY` is accepted as a sentinel but its
   exact MFC 3.x meaning was not investigated.
 
@@ -1223,3 +1225,48 @@ clean-room C++ name inferred from behaviour).
   must remove it and verify `m_hMenuWindow`, the MDI child list, and menu
   updates.
 
+### Sprite banks and master palette (Task 6, 2026-12-09)
+
+- Bank index (observation). `SpriteBank::Load` (`0x004297EE`) reads a
+  big-endian `uint16` sprite count and then `count` 10-byte records. The record
+  is `(id u16, data offset u32, height u16, width u16)`, not the
+  index-plus-flags layout guessed in the task brief; 10 bytes cannot hold both
+  a flags word and a 32-bit offset. The decompiled loader copies the 8 bytes at
+  record `+2` into an 8-byte table entry at global `0x004B3DB8` indexed by
+  sprite ID, and later reads `{pixel pointer, height, width}` from
+  `+0/+4/+6`. Cross-check: `0x0042EE48` subtracts table `+4` from a vertical
+  isometric coordinate and `+6` from a horizontal one. The three demo banks
+  validate the layout: `LARGE.DAT` 501 records at data offset 5,012,
+  `SMALLMED.DAT` 904 at 9,044, and `SPECIAL.DAT` 50 at 504 (two bytes past its
+  502-byte index).
+- Decoder (observation). The pixel decoder is `0x00471F56` (and its clipped and
+  mirrored variants `0x00472007`, `0x0047208C`, `0x004721D8`, `0x0047232C`,
+  `0x004723DC`, dispatched by `0x00471B67`). The stream is a sequence of
+  `(count u8, command u8)` pairs: command 0 is a no-op, 1 advances one row,
+  2 ends the sprite, 3 skips `count` transparent pixels, and 4 copies `count`
+  literal palette indices with the source payload padded to an even length.
+  The encoder starts one row above the sprite, so the first command 1 selects
+  row 0; decoding with an initial row of -1 makes every record in all three
+  banks fit exactly `width x height`, with the final `(0,2)` pair as the end
+  marker and no trailing bytes.
+- Transparency (observation). Transparency is positional, not an index rule:
+  skipped pixels are never written, while literal bytes are written even when
+  they are zero (41,465 of 493,670 literal pixels in `LARGE.DAT` are zero), so
+  index 0 is a real palette colour. The loader therefore returns a per-pixel
+  opacity mask alongside the indexed pixels.
+- Duplicate IDs (observation). `LARGE.DAT` repeats IDs 1204 and 1183 and
+  `SMALLMED.DAT` repeats 334, 335, 834, 835 and 6 with different spans; the
+  original table overwrites by ID, so `SpriteBankResult::Find` returns the last
+  record in index order while `sprites` preserves every record.
+- Validation (observation). Across the three demo banks every record decodes
+  with no unknown command and the stored span equals the consumed bytes
+  exactly: 501/904/50 records; first sprites `LARGE` id 1256 32x17,
+  `SMALLMED` id 14 8x5, `SPECIAL` id 701 64x42. The first decoded pixels are
+  zero only because the top-left corner is transparent; opaque counts are
+  288/544, 24/40 and 1,440/2,688.
+- Palette (observation). `PAL_MSTR.BMP` is a 101x101 uncompressed 8-bit BMP
+  with `biClrUsed = 256`, palette offset 54, pixel offset 1,078 and a complete
+  10,504-byte pixel area. Entry 0 is `(0,0,0)`, entry 1 `(128,0,0)`, entry 50
+  `(211,207,59)` and entry 255 `(255,255,255)`. The loader rejects missing
+  files, non-`BM` files, non-8-bit BMPs, partial palettes and truncated
+  palette/pixel data.
