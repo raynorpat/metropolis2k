@@ -5,8 +5,8 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** Draft for user review; no remaining simulation passes implemented by this plan.
-**Task count:** 45 total: 2 completed, 43 remaining, including early funding task M1-07A.
+**Status:** Approved by the user on 2026-12-10; execution started. No new simulation passes implemented yet.
+**Task count:** 45 total: 3 completed, 42 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -234,7 +234,12 @@ This does not imply save serialization.
 - Scratch buffers, counters and RNG state belong to the session or explicitly
   scoped pass context. Tile scan order and original RNG call counts are part
   of the contract. UI paints, menu updates and additional map views consume no
-  simulation RNG values.
+  accidental simulation RNG values. M1-03 found deliberate RNG draws inside
+  scheduled budget/UI wrappers and advisory/event paths. Preserve required
+  compatibility draws at the model/event boundary even when presentation/audio
+  is deferred. Original environment guards (such as iconic state suppressing
+  budget presentation) are explicit recorded inputs/policy, not invisible reasons
+  to compare different random histories. Replay invariance assumes equal policy.
 - Passes use the recovered signedness, narrowing, saturation and wrap behavior.
   Wider intermediates may prevent host-language undefined behavior but must
   reproduce original results. Preserve original in-place versus buffered updates.
@@ -375,15 +380,16 @@ numbered IDs are retained for stable references.
 #### M1-03: Recover the full normal-city dispatch contract
 
 **Depends on:** M1-01/02. **Scope:** research, small.
+**Status:** Complete 2026-12-10; [structural schedule and evidence](../../../reports/m1/schedule.md).
 
-- [ ] Statically recover the dispatcher, direct scheduled entries and nested
+- [x] Statically recover the dispatcher, direct scheduled entries and nested
   cadence/decision guards. Classify entries by state-changing subsystem or
   UI-only responsibility; leave internal algorithms to their named later
   recovery tasks rather than recovering the whole simulation here.
-- [ ] Write `reports/m1/schedule.md`: structural phase table, guards, direct
+- [x] Write `reports/m1/schedule.md`: structural phase table, guards, direct
   state accesses and an indexed worklist assigning unresolved internal routines
   to later domain tasks, including entries in phases 0 and 22–24.
-- [ ] Verify static control flow for a 25-phase cycle starting at loaded phase
+- [x] Verify static control flow for a 25-phase cycle starting at loaded phase
   10 and month/year guards. List runtime checks for M1-05. Update the attribution
   ledger only for roles already proven.
 
@@ -866,6 +872,11 @@ transposed or stale-until-reload layer survives the integrated cycle.
 
 - [ ] Trace receipts, service expenses, infrastructure costs, debt/interest,
   annual settlement, auto-budget/loan rules and any required decisions.
+- [ ] Attribute supporting macro/regional, weather-transition, availability,
+  advisory/event-queue and history state reached by phases 0/21/22/24 in the
+  M1-03 schedule worklist. Retain required non-UI effects. Split extra support
+  implementations before growth if they exceed M1-35/40's scope; none are
+  silently deferred merely because their entry also updates a window.
 - [ ] Recover RCI demand inputs, caps, smoothing, tax effects and random calls;
   distinguish displayed demand from the value used for growth.
 - [ ] Capture one normal period, an annual crossing, low-funds/debt cases and
@@ -1069,7 +1080,8 @@ only as needed, `reports/m1/replay-baselines.md`.
   demo cases must complete their full requested step counts. Resolve supported
   routine choices through recorded scripts rather than treating them as success stops.
 - [ ] Verify repeated runs match canonical reports; compare semantic state after
-  equal completed steps under Turtle/Llama/Cheetah/Swallow and pause/resume scripts.
+  equal completed steps under Turtle/Llama/Cheetah/Swallow and pause/resume scripts,
+  with the same explicit legacy callback/environment policy.
 - [ ] Detect population/jobs/inventory inconsistency, stale utility flags,
   impossible footprints, integer overflow, stuck phase/counters and non-finite
   floating-point values only where the recovered model actually uses floats.
@@ -1179,7 +1191,8 @@ interpretation of the same field or random stream.
   independently evidenced original terminal condition, without crashes, corrupt
   state or leaks. Routine unresolved decisions do not satisfy this criterion.
 - [ ] Replays are deterministic; speed, rendering and view count do not change
-  semantic simulation outcomes after equal steps and identical decision inputs.
+  semantic simulation outcomes after equal steps, identical decision inputs
+  and the same declared legacy callback/environment policy.
 - [ ] Utility, census, statistics and financial invariants hold; local reference
   cases match the original, and material integrated differences are resolved.
 - [ ] The live map displays committed building evolution; pause, speed, multiple
@@ -1228,5 +1241,6 @@ third-party runtime dependency is needed. Original runtime RNG initialization,
 default automatic-finance options and exact meanings of remaining phase calls
 are research questions assigned to tasks, not unanswered user-preference questions.
 
-The first concrete action after plan approval is M1-03. Do not start by writing
+M1-03 is complete. The next task is M1-04: recover persistent fields and load-time
+initialization, using the structural entry/owner worklist. Do not start by writing
 an assumed power BFS or by redoing the completed clock work.

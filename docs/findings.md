@@ -1601,3 +1601,36 @@ framework sources and scope/limitations are linked in the live-clock design.
 SetTimer uses the original fallback scheduling path; exact multimedia-timer
 timing is not claimed. Raw MISC stays the loaded snapshot; growth, budget,
 utilities, random call order, simulation dispatch and save writing are pending.
+
+## M1-03: structural dispatch recovery (2026-12-10)
+
+The full M1 plan was approved and execution began with the structural survey.
+`reports/m1/schedule.md` records the phase order, caller/nested guards, state
+bindings, unresolved worklist and M1-05 runtime-capture requirements;
+`schedule-calls.tsv` accounts for all 48 root call sites and 30 distinct targets.
+
+The original order is power at phase 1, combined statistics at phase 2,
+16 interleaved residue-class tile scans at phases 3–18, traffic decay at 19,
+water at 20, aggregation/support/history at 21, milestone/terminal conditions
+at 22, view publication at 23 and advisory/random-event selection at 24.
+Phase 0 includes budget/accounting and conditional newspaper paths before
+clearing eight 32-bit scan accumulators. This is not a schedule of independent
+passes that may be reordered by implementation convenience.
+
+The ledger's old `00429D26` per-tile-redraw hypothesis was corrected: the
+routine scans tile residues with stride four and changes model/counter state.
+The phase-0 budget path consumes feedback randomness, and the last phase
+updates advisory state before its random-event guard. UI deferral therefore
+needs explicit compatibility effects/policy, now recorded in the approved plan.
+The scenario countdown is a 16-bit decrement despite overlapping decompiler
+globals. Two shared utility traversal helpers use a 512-slot ring that discards
+the oldest coordinate on collision; detailed allocation remains domain research.
+
+`SurveyWin32Schedule.java` ran read-only over 46 functions; all decompiled.
+Every exported instruction matched the original PE: 9,233 instructions,
+32,488 bytes. `probe_win32_dispatch.py` checked original dispatcher instructions
+for 25 phases and 20 guard cases with all callees stubbed. Independent review
+added fixed month/season/year assertions and annual-guard negative cases.
+Repeated JSON outputs were identical and wrong-target hash rejection passed.
+These verify structure, not original pass execution or whole-city evolution.
+No application behavior changed; M1-04 state/load recovery is next.

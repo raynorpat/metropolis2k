@@ -386,7 +386,7 @@ is satisfied.
 Each milestone below begins only after the previous milestone's exit gate is signed off, and gets its own detailed task-by-task implementation plan following the same binary-as-spec Ghidra workflow.
 
 ### M1: Simulation
-- **Detailed milestone plan:** [M1 simulation plan](2026-12-10-m1-simulation.md) covers the remaining state, dispatch, utilities, statistics, finance/demand, evolution and validation work; status is draft for user review.
+- **Detailed milestone plan:** [M1 simulation plan](2026-12-10-m1-simulation.md) was approved on 2026-12-10. M1-03 structural dispatch recovery is complete; M1-04 state/load initialization recovery is next.
 - **Clock foundation and live integration complete (2026-12-10):** [Task 1](2026-12-10-m1-clock.md) records the headless clock/random core; the [live integration plan](2026-12-10-m1-live-clock.md) records document ownership, timer/idle scheduling, speed commands, date captions and lifecycle checks. City mutation passes remain subsequent M1 work.
 - **Goal:** Monthly simulation tick, zoning, building growth, power/water distribution, land value, crime, and pollution.
 - **Entry gate:** M0 Exit Gate passed; `sim/CityModel` holds the M0 tile/metadata arrays and will be extended with all M1 simulation arrays from `.sc2`.
