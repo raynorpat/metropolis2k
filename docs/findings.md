@@ -1288,7 +1288,7 @@ clean-room C++ name inferred from behaviour).
   literal string); `CDib::LoadBMP` remains a hypothesis, although the
   `PAL_MSTR.BMP` file layout itself is confirmed.
 
-### Renderer foundations (Task 8, 2026-12-10)
+### Renderer (Task 8 complete, 2026-12-10)
 
 - Implemented the first Task 8 slice: an MFC-free top-down 8-bit GDI DIB and
   a clipped decoded-sprite blitter. The DIB owns its bitmap/DC, restores the
@@ -1322,19 +1322,68 @@ clean-room C++ name inferred from behaviour).
   baseline minus the selected sprite height. `0x0042EE48` is a separate path
   with more overlay/underground state; do not assume it is the normal map
   renderer simply because it also computes an isometric position.
-- Remaining work: `MapRenderer`, projection tests, and the demo-city offscreen
-  test are not implemented. Before drawing multi-tile buildings, recover the
-  initialization of `0x004B0918` (tested against `XZON & 0xf0` to select a
-  building anchor), the orientation state, and the active render dispatch.
-  The tile routines also draw boundary dirt/water stacks, zone sprites,
-  mirrored transport, and multi-tile terrain underneath buildings; a blanket
-  `sprite = XBLD + zoomBase` per tile would not reproduce their behavior.
+- Dispatch/zoom (observation): `0x0042D4E5` sets up the render buffer and clipping
+  state and dispatches normal above-ground rendering to `0x00431D76` (small),
+  `0x00430FC2` (medium), or `0x0042FC8C` (large) from view offset `+0x140`.
+  Small uses `0x00431EC7` per tile, spacing 4/2, elevation step 3 and sprite base
+  0. Medium uses 8/4, step 6, base 500; large uses 16/8, step 12, base 1000.
+- Anchors/indexing (observation): dispatch sets `0x004B0918` from the u16 table
+  at `0x004C3F00`, indexed by orientation `0x004B202C`. That orientation is
+  initialized to zero by `0x00429038` and loaded from MISC word 2 by
+  `0x0042812B`. The mask table begins `0x80,0x10,0x20,0x40`; default orientation
+  therefore emits multi-tile sprites only at `XZON & 0x80` anchors. `XBIT & 2`
+  mirrors transport and building sprites. Large building baseline adjustment is
+  `sprite.width/4 - tileHalfHeight`. The file planes are addressed as
+  `x*128+y`, matching the original pointer-to-column layout. Corrected earlier
+  candidate-ledger evidence: plane `0x004B2B58` is XTER; `0x004B2DF0` is XZON.
+- Terrain/transport (observation): the terrain lookup at `0x004CF4B0` selects
+  slope/surface IDs 256..290 before zoom base addition. Bare flat zones use
+  `290+zone+base`. Front edges stack sprite `269+base` for ground and
+  `284+base` for water. Building IDs 1..28 draw over terrain/zone; ordinary
+  transport 29..111 uses `building+base`, with a one-elevation-step correction
+  on slope 13. The small routine only redraws terrain under such transport on
+  slope 13. IDs 97..107 emit at their corner anchor and add half-height to the
+  baseline; medium/large first draw four neighboring terrain sprites, while
+  small uses the ground included in its transport sprite.
+- Supplemental bank (observation): `0x004243E4` calls the bank loader three
+  times. Inspection of SPECIAL's index confirms IDs 573..607, 698..707 and
+  751..755, filling all the medium building IDs omitted from SMALLMED. The
+  first demo-city run failed on missing ID 595, identifying the incomplete
+  asset set rather than a need for a guessed fallback. `MapRenderer` now loads
+  the supplemental table before the selected primary bank, preserving
+  last-wins primary precedence and lifetime only for the duration of a call.
+- Implementation: `MapRenderer` handles normal above-ground rendering in the
+  default orientation. Projection uses 64-bit arithmetic; sprites are clipped
+  before narrowing to the blitter's integer API. Invalid zoom/terrain, uncreated
+  targets, malformed banks/sprites, missing required IDs, and transport
+  footprints crossing map bounds return error strings. Failed draws may leave
+  a partial frame, as documented by the API. Rotation, underground/overlays,
+  traffic/power markers, moving objects, and animation remain M2 work; the MFC
+  window integration remains Task 9.
 - Verification: `Render` failed against the initial stubs, then all five CTest
   suites passed in both Debug and Release. The GDI round trip checks actual
   colors and orientation through a 32-bit destination; the sprite test checks
   all visible pixels and row padding across clipped/mirrored placements.
-  Independent review found no actionable correctness defects. No new original
-  assets or decompiled C are included in the source changes.
+  `MapRenderer` tests also failed against the stubs before implementation. Seven
+  cases now cover projection/packed elevations, three zooms, terrain/zones,
+  same- and different-diagonal occlusion, transport mirroring, anchor exclusion,
+  four underlays, special-bank fallback/precedence, small transport ground,
+  exposed dirt/water walls, extreme pan coordinates, invalid inputs, and the
+  real demo. At 1024×768 small/medium/large frames contain 276,344 / 551,146 /
+  769,205 non-background pixels and >16 colors; translating the viewport by
+  (17,11) preserves every overlapping pixel. All six CTest suites pass in both
+  Debug and Release, and both complete builds succeed. Independent review
+  found no concrete implementation defect; the transport/bank proof gap it
+  raised is addressed by focused synthetic tests. No new original assets or
+  decompiled C are included in source changes.
+- Local visual verification: previews at `work/demo_zoom_{0,1,2}.png` were
+  inspected for terrain, water, city structures and clipping. To regenerate
+  inspection images, set `SC2K_RENDER_OUTPUT_DIR` to an existing git-ignored
+  directory and run `build/bin/Debug/simcity2000_tests.exe map`; the test writes
+  RGB PPMs. An explicit `SC2K_DEMO_DIR` environment variable overrides the
+  configured test asset directory; a configured-but-missing asset fails the
+  test instead of skipping it. Original-versus-reconstruction runtime parity
+  remains Task 10, not established by these offscreen checks.
 
 ### Text bank (Task 7, 2026-12-09)
 

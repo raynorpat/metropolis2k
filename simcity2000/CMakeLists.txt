@@ -55,6 +55,7 @@ add_library(sc2k_core STATIC
     sim/CityModel.h
     render/Dib.cpp
     render/TileBlitter.cpp
+    render/MapRenderer.cpp
 )
 target_link_libraries(sc2k_core PUBLIC gdi32)
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

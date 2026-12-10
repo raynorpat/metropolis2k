@@ -216,12 +216,12 @@ Task 1: Provenance, .gitignore & demo extraction
 
 **Acceptance criteria:**
 - [x] `Dib` creates a top-down 8-bit `CreateDIBSection` and blits cleanly to any `HDC` via `BitBlt`.
-- [ ] `MapRenderer` projects 128×128 tiles in isometric back-to-front order with elevation and supports pan offset and zoom level selection (`LARGE.DAT` / `SMALLMED.DAT`).
-- [ ] Headless render test in `simcity2000_tests` loads `DEMOCITY.SC2`, renders one frame to an offscreen `Dib`, and asserts non-empty, non-uniform pixel output (maps to M0 AC #3, #5).
+- [x] `MapRenderer` projects 128×128 tiles in isometric back-to-front order with elevation and supports pan offset and zoom level selection (`LARGE.DAT` / `SMALLMED.DAT`).
+- [x] Headless render test in `simcity2000_tests` loads `DEMOCITY.SC2`, renders one frame to an offscreen `Dib`, and asserts non-empty, non-uniform pixel output (maps to M0 AC #3, #5).
 
 **Verification:**
-- [ ] Write failing headless render test and projection unit tests first, then implement.
-- [ ] `ctest --test-dir build -C Debug -R MapRenderer --output-on-failure` passes.
+- [x] Write failing headless render test and projection unit tests first, then implement.
+- [x] `ctest --test-dir build -C Debug -R MapRenderer --output-on-failure` passes.
 
 **Dependencies:** Task 5, Task 6  
 **Files likely touched:** `simcity2000/render/Dib.h`, `simcity2000/render/Dib.cpp`, `simcity2000/render/TileBlitter.h`, `simcity2000/render/TileBlitter.cpp`, `simcity2000/render/MapRenderer.h`, `simcity2000/render/MapRenderer.cpp`, `simcity2000/tests/test_map_renderer.cpp`  
@@ -239,11 +239,29 @@ the initial stubs, then passed with all five suites in Debug and Release. An
 independent adversarial review found no actionable defects; GDI allocation
 failure injection and handle-count stress coverage remain unexercised.
 
-**Resume at Task 8's second slice:** implement `MapRenderer` and its projection
-and demo-city offscreen tests, then proceed to Task 9. Do not mark Task 8 complete
-yet. Recovered rendering evidence and remaining attribution questions are in
-`docs/findings.md`, under "Renderer foundations". The original uncommitted
-Ghidra helpers and `reports/decomp_failures.tsv` changes were preserved.
+**Task 8 complete (2026-12-10):** `MapRenderer` implements the original default
+orientation's diagonal painter order, packed ground/water elevations, terrain
+slopes, exposed boundary faces, zones, mirrored transport and building anchors,
+three zoom levels, and viewport translation with overflow-safe coordinates.
+The original startup loads `SPECIAL.DAT` as well as `SMALLMED.DAT`/`LARGE.DAT`;
+the medium renderer needs SPECIAL's otherwise absent transport/building IDs.
+The API accepts that supplemental bank, with the selected primary bank winning
+duplicate IDs. Its `MapRenderer` CTest suite contains seven cases: projection,
+terrain/zoom, buildings/order, transport footprint, boundary/pan, errors, and
+demo-city rendering. All six initially present cases failed against the stubs
+before implementation; the completed suite and all five existing suites pass
+in Debug and Release. All app and test targets build in both configurations.
+
+At 1024×768 the demo test observes small/medium/large non-background pixel counts
+276,344 / 551,146 / 769,205 and verifies >16 colors, all 16,384 visited tiles,
+and exact pixel translation under pan. Local previews at
+`work/demo_zoom_{0,1,2}.png` were visually inspected; assets/previews remain
+git-ignored. This is an offscreen reconstruction check, not Task 10's
+side-by-side sign-off against the running original. An independent same-model
+adversarial review found no concrete implementation defects; its transport and
+bank-coverage finding is addressed by focused fixtures. The next task is Task 9
+(MFC document/view integration). Existing uncommitted Ghidra helpers and
+`reports/decomp_failures.tsv` changes remain untouched.
 
 ---
 

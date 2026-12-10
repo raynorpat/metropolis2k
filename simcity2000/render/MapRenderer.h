@@ -1,0 +1,54 @@
+#pragma once
+
+#include "data/SpriteBank.h"
+#include "render/Dib.h"
+#include "sim/CityModel.h"
+#include <cstdint>
+#include <string>
+
+namespace sc2k::render {
+
+enum class Zoom { Small, Medium, Large };
+
+struct Viewport
+{
+    Zoom zoom = Zoom::Large;
+    // Screen position of the unraised (0,0) tile's left/bottom baseline.
+    // Increasing either origin pans the whole map in that screen direction.
+    int originX = 0;
+    int originY = 0;
+    std::uint8_t background = 0;
+};
+
+struct ScreenPoint { std::int64_t x = 0, y = 0; };
+
+struct MapRenderResult
+{
+    bool ok = false;
+    std::size_t tilesVisited = 0;
+    std::size_t spritesDrawn = 0; // intersecting sprite rectangles, before mask
+    std::string error;
+    explicit operator bool() const noexcept { return ok; }
+};
+
+class MapRenderer
+{
+public:
+    // The file's first grid coordinate is the major index: x * 128 + y.
+    // ALTM contains packed ground and water elevations, not one scalar height.
+    static ScreenPoint Project(int x, int y, std::uint16_t altm,
+                               std::uint8_t terrain, const Viewport& viewport);
+
+    // Normal above-ground map, default orientation. Banks are borrowed for
+    // this call only. Small/medium use SMALLMED.DAT; large uses LARGE.DAT.
+    // SPECIAL.DAT supplies medium transport/buildings absent from SMALLMED.
+    // The optional empty special bank is useful with self-contained banks.
+    // Failure returns an error; the target may contain a partial frame.
+    static MapRenderResult Render(const sim::CityModel& city, Dib& target,
+                                  const data::SpriteBankResult& large,
+                                  const data::SpriteBankResult& smallmed,
+                                  const Viewport& viewport,
+                                  const data::SpriteBankResult& special = {});
+};
+
+} // namespace sc2k::render

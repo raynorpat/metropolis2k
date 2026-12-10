@@ -1,0 +1,335 @@
+#include "data/CityFile.h"
+#include "render/MapRenderer.h"
+
+#include <algorithm>
+#include <array>
+#include <climits>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <vector>
+
+namespace {
+using namespace sc2k;
+using render::Dib;
+using render::MapRenderer;
+using render::Viewport;
+using render::Zoom;
+
+#define CHECK(condition) do { if (!(condition)) { \
+    std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #condition); \
+    return false; } } while (0)
+
+std::size_t Tile(int x, int y) { return x * 128 + y; }
+data::PaletteResult TestPalette()
+{
+    data::PaletteResult p;
+    p.ok = true;
+    return p;
+}
+
+data::Sprite Solid(int id, int width, int height, unsigned char color)
+{
+    data::Sprite s;
+    s.id = static_cast<std::uint16_t>(id);
+    s.width = width;
+    s.height = height;
+    s.pixels.assign(static_cast<std::size_t>(width) * height, color);
+    s.mask.assign(s.pixels.size(), 1);
+    return s;
+}
+
+data::SpriteBankResult Bank(int base)
+{
+    data::SpriteBankResult b;
+    b.ok = true;
+    b.sprites = {Solid(base + 256, 1, 1, 40),
+                 Solid(base + 257, 1, 1, 41),
+                 Solid(base + 270, 1, 1, 42),
+                 Solid(base + 291, 1, 1, 43),
+                 Solid(base + 269, 1, 1, 44),
+                 Solid(base + 284, 1, 1, 45)};
+    return b;
+}
+
+unsigned char Pixel(const Dib& d, int x, int y)
+{
+    return d.Pixels()[y * d.Stride() + x];
+}
+
+bool Projection()
+{
+    Viewport v{Zoom::Large, 100, 200};
+    auto p = MapRenderer::Project(3, 1, 2, 0, v);
+    CHECK(p.x == 132 && p.y == 208);
+    p = MapRenderer::Project(3, 1, 2 | (5 << 5), 0x10, v);
+    CHECK(p.x == 132 && p.y == 172);
+    // High ALTM flags do not become hundreds of elevation levels.
+    p = MapRenderer::Project(3, 1, 0xfc02, 0, v);
+    CHECK(p.y == 208);
+    v.zoom = Zoom::Medium;
+    p = MapRenderer::Project(3, 1, 2, 0, v);
+    CHECK(p.x == 116 && p.y == 204);
+    v.zoom = Zoom::Small;
+    p = MapRenderer::Project(3, 1, 2, 0, v);
+    CHECK(p.x == 108 && p.y == 202);
+    v = {Zoom::Large, INT_MAX, INT_MIN};
+    p = MapRenderer::Project(127, 0, 31, 0, v);
+    CHECK(p.x == std::int64_t(INT_MAX) + 2032);
+    CHECK(p.y == std::int64_t(INT_MIN) + 644);
+    return true;
+}
+
+bool TerrainAndZoom()
+{
+    sim::CityModel city;
+    city.xter[Tile(1, 0)] = 1;
+    city.xter[Tile(0, 1)] = 0x10;
+    city.altm[Tile(0, 1)] = 1 | (2 << 5);
+    city.xzon[Tile(2, 0)] = 1;
+    auto large = Bank(1000);
+    auto medium = Bank(500);
+    const auto bankSmall = Bank(0);
+    medium.sprites.insert(medium.sprites.end(), bankSmall.sprites.begin(), bankSmall.sprites.end());
+    Dib d;
+    CHECK(d.Create(256, 256, TestPalette()));
+    for (Zoom zoom : {Zoom::Small, Zoom::Medium, Zoom::Large}) {
+        const int scale = zoom == Zoom::Large ? 4 : zoom == Zoom::Medium ? 2 : 1;
+        const Viewport v{zoom, 100, 100, 77};
+        auto r = MapRenderer::Render(city, d, large, medium, v);
+        CHECK(r.ok && r.tilesVisited == sim::kTileCount && r.spritesDrawn > 0);
+        CHECK(Pixel(d, 100, 99) == 40);
+        CHECK(Pixel(d, 100 + 4 * scale, 100 + 2 * scale - 1) == 41);
+        CHECK(Pixel(d, 100 - 4 * scale, 100 - 4 * scale - 1) == 42);
+        CHECK(Pixel(d, 100 + 8 * scale, 100 + 4 * scale - 1) == 43);
+        CHECK(Pixel(d, 0, 0) == 77);
+    }
+    return true;
+}
+
+bool BuildingsAndOrder()
+{
+    sim::CityModel city;
+    auto bank = Bank(1000);
+    bank.sprites.push_back(Solid(1112, 64, 64, 7));
+    bank.sprites.push_back(Solid(1113, 64, 64, 9));
+    // These occupy the same diagonal; (1,0) must be painted after (0,1).
+    city.xbld[Tile(0, 1)] = 112;
+    city.xzon[Tile(0, 1)] = 0x80;
+    city.xbld[Tile(1, 0)] = 113;
+    city.xzon[Tile(1, 0)] = 0x80;
+    // A non-anchor footprint must never add a duplicate building.
+    city.xbld[Tile(0, 0)] = 112;
+    city.xzon[Tile(0, 0)] = 0x10;
+    Dib d;
+    CHECK(d.Create(256, 256, TestPalette()));
+    CHECK(MapRenderer::Render(city, d, bank, {}, {Zoom::Large, 100, 100}));
+    CHECK(Pixel(d, 120, 60) == 9);
+    CHECK(Pixel(d, 90, 60) == 7);
+    CHECK(Pixel(d, 105, 50) == 0);
+    bank.sprites.push_back(Solid(1114, 64, 64, 11));
+    city.xbld[Tile(0, 2)] = 114;
+    city.xzon[Tile(0, 2)] = 0x80;
+    CHECK(MapRenderer::Render(city, d, bank, {}, {Zoom::Large, 100, 100}));
+    CHECK(Pixel(d, 120, 80) == 11); // later diagonal occludes both earlier tiles
+    // XBIT bit 1 mirrors single-tile transport sprites, preserving mask.
+    city = {};
+    city.xbld[0] = 29;
+    city.xbit[0] = 2;
+    auto road = Solid(1029, 3, 1, 0);
+    road.pixels = {5, 6, 7};
+    bank.sprites.push_back(road);
+    CHECK(MapRenderer::Render(city, d, bank, {}, {Zoom::Large, 100, 100}));
+    CHECK(Pixel(d, 100, 99) == 7 && Pixel(d, 102, 99) == 5);
+    return true;
+}
+
+bool TransportFootprint()
+{
+    sim::CityModel city;
+    auto medium = Bank(500);
+    auto special = data::SpriteBankResult{};
+    special.ok = true;
+    // Isolate the four terrain underlays with one-pixel sprites; the bridge
+    // mask is transparent except at its leftmost pixel on the final row.
+    auto bridge = Solid(597, 32, 8, 50);
+    std::fill(bridge.mask.begin(), bridge.mask.end(), 0);
+    bridge.mask[7 * 32] = 1;
+    special.sprites.push_back(bridge);
+    special.sprites.push_back(Solid(756, 1, 1, 99));
+    const auto bankSmall = Bank(0);
+    medium.sprites.insert(medium.sprites.end(), bankSmall.sprites.begin(), bankSmall.sprites.end());
+    bridge.id = 97;
+    bridge.width = 16;
+    bridge.height = 4;
+    bridge.pixels.assign(64, 51);
+    bridge.mask.assign(64, 0);
+    bridge.mask[3 * 16] = 1;
+    medium.sprites.push_back(bridge);
+    city.xbld[Tile(1, 1)] = 97;
+    city.xzon[Tile(1, 1)] = 0x80;
+    city.xter[Tile(1, 1)] = 1;
+    city.xter[Tile(1, 0)] = 0x10;
+    city.xter[Tile(2, 0)] = 1;
+    city.xter[Tile(2, 1)] = 0x10;
+    Dib d;
+    CHECK(d.Create(256, 256, TestPalette()));
+    // Hide those neighboring footprint tiles as non-anchor bridge segments.
+    for (auto i : {Tile(1, 0), Tile(2, 0), Tile(2, 1)}) city.xbld[i] = 97;
+    CHECK(MapRenderer::Render(city, d, {}, medium, {Zoom::Medium, 100, 100}, special));
+    CHECK(Pixel(d, 100, 99) == 40); // SMALLMED overrides a duplicate SPECIAL ID
+    CHECK(Pixel(d, 100, 107) == 41);
+    CHECK(Pixel(d, 108, 103) == 42);
+    CHECK(Pixel(d, 116, 107) == 41);
+    CHECK(Pixel(d, 108, 111) == 42);
+    CHECK(Pixel(d, 100, 111) == 50);
+    CHECK(MapRenderer::Render(city, d, {}, medium, {Zoom::Small, 100, 100}));
+    CHECK(Pixel(d, 100, 105) == 51);
+    // Small bridge sprites include their ground; medium uses four underlays.
+    CHECK(Pixel(d, 100, 103) == 0);
+    auto large = Bank(1000);
+    bridge = Solid(1097, 64, 16, 52);
+    std::fill(bridge.mask.begin(), bridge.mask.end(), 0);
+    bridge.mask[15 * 64] = 1;
+    large.sprites.push_back(bridge);
+    CHECK(MapRenderer::Render(city, d, large, {}, {Zoom::Large, 100, 100}));
+    CHECK(Pixel(d, 100, 115) == 41 && Pixel(d, 116, 107) == 42);
+    CHECK(Pixel(d, 132, 115) == 41 && Pixel(d, 116, 123) == 42);
+    CHECK(Pixel(d, 100, 123) == 52);
+    return true;
+}
+
+bool BoundaryAndPan()
+{
+    sim::CityModel city;
+    auto bank = Bank(1000);
+    // Bottom edge exposes dirt layers, then water layers when XBIT says water.
+    city.altm[Tile(127, 0)] = 2 | (3 << 5);
+    city.xter[Tile(127, 0)] = 0x10;
+    city.xbit[Tile(127, 0)] = 4;
+    Dib d;
+    CHECK(d.Create(100, 100, TestPalette()));
+    CHECK(MapRenderer::Render(city, d, bank, {}, {Zoom::Large, -2012, -936}));
+    CHECK(Pixel(d, 20, 79) == 44 && Pixel(d, 20, 67) == 44);
+    CHECK(Pixel(d, 20, 55) == 45);
+    CHECK(Pixel(d, 20, 43) == 42);
+    CHECK(MapRenderer::Render(city, d, bank, {}, {Zoom::Large, INT_MAX, INT_MIN, 77}));
+    for (int y = 0; y < d.Height(); ++y)
+        for (int x = 0; x < d.Width(); ++x) CHECK(Pixel(d, x, y) == 77);
+    return true;
+}
+
+bool Errors()
+{
+    sim::CityModel city;
+    Dib d;
+    auto bank = Bank(1000);
+    CHECK(!MapRenderer::Render(city, d, bank, {}, {}));
+    CHECK(d.Create(32, 32, TestPalette()));
+    CHECK(!MapRenderer::Render(city, d, {}, {}, {}));
+    CHECK(!MapRenderer::Render(city, d, bank, {}, {static_cast<Zoom>(99)}));
+    auto r = MapRenderer::Render(city, d, bank, {}, {Zoom::Medium});
+    CHECK(!r && !r.error.empty());
+    bank.sprites[0].mask.clear();
+    r = MapRenderer::Render(city, d, bank, {}, {});
+    CHECK(!r && !r.error.empty());
+    bank = Bank(1000);
+    city.xter[0] = 0xff;
+    r = MapRenderer::Render(city, d, bank, {}, {});
+    CHECK(!r && !r.error.empty());
+    city = {};
+    city.xbld[0] = 1; // missing the required building sprite
+    r = MapRenderer::Render(city, d, bank, {}, {});
+    CHECK(!r && r.error.find("1001") != std::string::npos);
+    city = {};
+    city.xbld[0] = 97;
+    city.xzon[0] = 0x80;
+    r = MapRenderer::Render(city, d, bank, {}, {});
+    CHECK(!r && r.error.find("boundary") != std::string::npos);
+    return true;
+}
+
+bool DemoCity()
+{
+    std::filesystem::path dir;
+    if (const char* env = std::getenv("SC2K_DEMO_DIR")) dir = env;
+#ifdef SC2K_DEMO_DIR
+    else dir = SC2K_DEMO_DIR;
+#endif
+    if (dir.empty()) {
+        std::puts("SKIP: demo-city renderer needs SC2K_DEMO_DIR");
+        return true;
+    }
+    auto city = data::CityFile::Load(dir / "DEMOCITY.SC2");
+    auto palette = data::Palette::Load(dir / "PAL_MSTR.BMP");
+    auto large = data::SpriteBank::Load(dir / "LARGE.DAT");
+    auto smallmed = data::SpriteBank::Load(dir / "SMALLMED.DAT");
+    auto special = data::SpriteBank::Load(dir / "SPECIAL.DAT");
+    CHECK(city && palette && large && smallmed && special);
+    Dib d;
+    CHECK(d.Create(1024, 768, palette));
+    for (Zoom zoom : {Zoom::Small, Zoom::Medium, Zoom::Large}) {
+        const int scale = zoom == Zoom::Large ? 4 : zoom == Zoom::Medium ? 2 : 1;
+        const Viewport v{zoom, 512 - 4 * scale, 384 - 128 * scale, 0};
+        auto r = MapRenderer::Render(city.city, d, large, smallmed, v, special);
+        if (!r) std::fprintf(stderr, "demo render: %s\n", r.error.c_str());
+        CHECK(r && r.tilesVisited == sim::kTileCount && r.spritesDrawn > 1000);
+        std::array<bool, 256> colors{};
+        std::size_t changed = 0;
+        for (int y = 0; y < d.Height(); ++y) {
+            for (int x = 0; x < d.Width(); ++x) {
+                const auto c = Pixel(d, x, y);
+                colors[c] = true;
+                if (c != v.background) ++changed;
+            }
+        }
+        CHECK(changed > 20000);
+        CHECK(std::count(colors.begin(), colors.end(), true) > 16);
+        // Optional local inspection artifact; copyrighted pixels stay outside
+        // tracked source. No output files are produced in normal test runs.
+        if (const char* output = std::getenv("SC2K_RENDER_OUTPUT_DIR")) {
+            const auto path = std::filesystem::path(output) /
+                ("demo_zoom_" + std::to_string(static_cast<int>(zoom)) + ".ppm");
+            std::ofstream image(path, std::ios::binary);
+            CHECK(image.good());
+            image << "P6\n" << d.Width() << ' ' << d.Height() << "\n255\n";
+            for (int y = 0; y < d.Height(); ++y) {
+                for (int x = 0; x < d.Width(); ++x) {
+                    const auto& c = palette.colors[Pixel(d, x, y)];
+                    const char rgb[] = {static_cast<char>(c.r), static_cast<char>(c.g),
+                                        static_cast<char>(c.b)};
+                    image.write(rgb, sizeof(rgb));
+                }
+            }
+            CHECK(image.good());
+        }
+        // Panning must be a translation of the same city, including clipping.
+        std::vector<unsigned char> pixels(d.Pixels(), d.Pixels() + d.Stride() * d.Height());
+        Viewport moved = v;
+        moved.originX += 17;
+        moved.originY += 11;
+        CHECK(MapRenderer::Render(city.city, d, large, smallmed, moved, special));
+        for (int y = 11; y < d.Height(); ++y)
+            for (int x = 17; x < d.Width(); ++x)
+                CHECK(Pixel(d, x, y) == pixels[(y - 11) * d.Stride() + x - 17]);
+        std::printf("demo render zoom %d: %zu sprites, %zu non-background pixels\n",
+                    static_cast<int>(zoom), r.spritesDrawn, changed);
+    }
+    return true;
+}
+} // namespace
+
+int RunMapRendererTests()
+{
+    struct Test { const char* name; bool (*run)(); };
+    const Test tests[] = {{"projection", Projection}, {"terrain and zoom", TerrainAndZoom},
+        {"buildings and painter order", BuildingsAndOrder}, {"transport footprint", TransportFootprint},
+        {"boundary and pan", BoundaryAndPan},
+        {"errors", Errors}, {"demo city", DemoCity}};
+    int failures = 0;
+    for (const auto& t : tests) {
+        if (!t.run()) { std::fprintf(stderr, "MapRenderer FAILED: %s\n", t.name); ++failures; }
+    }
+    return failures;
+}
