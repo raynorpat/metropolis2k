@@ -1,0 +1,40 @@
+# Original simulation table input (M1-07 foundation)
+
+`tools/extract_win32_simulation_tables.py` reuses the existing stdlib PE reader
+to supply graph minima from the caller's original Win95 executable. No extracted
+table values are committed. Output must be in a `generated_simulation` directory,
+which is ignored even when a build tree is outside the default `build` folder.
+
+```powershell
+python tools/extract_win32_simulation_tables.py --exe work/win95/simdemo.exe --out-dir build/generated_simulation
+python -m pytest tests/test_extract_win32_simulation_tables.py tests/test_extract_win32_rsrc.py -q
+```
+
+The generator validates the original executable SHA-256
+`4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0`,
+image base00400000, and64 bytes at VA004CF180/RVA000CF180. The16 signed32
+little-endian minima have independent native table SHA-256
+`b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06`.
+This is the table read by00428D50; it is not inferred from the loaded demo's
+history values or the graph allocator's earlier defaults.
+
+After all validation it emits `SimulationTables.generated.h` and `manifest.json`.
+The manifest records source identity, image base, table address, shape, encoding
+and byte hash. Complete temporary files are prepared before replacement. Invalid
+input leaves existing outputs unchanged; output/source aliases are rejected.
+Build availability must follow successful current generation, never stale-header
+existence when assets are removed or extraction fails.
+
+The four new tests first failed against the unimplemented generator, then passed.
+Together with the existing resource extractor tests,13 checks pass. Native table
+identity is checked by hashing the emitted signed values, not by committing a
+copy of the table in a test fixture. Source/output protection and rejection without
+altering old outputs are also covered. Both generated files were confirmed ignored.
+Independent review found no actionable issue and confirmed publication is atomic
+per file; current build availability must still depend on complete successful
+generation rather than file existence.
+
+The runtime provider and graph maximum initializer remain the next slice. They
+must preserve state when tables are unavailable, initialize after history loading,
+and reproduce the native first-four-maxima rule. This generator alone does not
+complete M1-07 or change runtime simulation behavior.

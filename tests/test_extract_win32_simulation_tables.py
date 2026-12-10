@@ -1,0 +1,65 @@
+"""Original-table identity, provenance and source/output protection."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import struct
+
+import pytest
+import extract_win32_simulation_tables as x
+
+ROOT = Path(__file__).resolve().parents[1]
+DEMO = ROOT / 'work/win95/simdemo.exe'
+EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
+MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
+
+
+def test_rejected_image_preserves_existing_outputs(tmp_path):
+    source = tmp_path / 'simdemo.exe'
+    source.write_bytes(b'unsupported image')
+    out = tmp_path / 'generated_simulation'
+    out.mkdir()
+    header = out / 'SimulationTables.generated.h'
+    manifest = out / 'manifest.json'
+    header.write_text('previous header', encoding='utf-8')
+    manifest.write_text('previous manifest', encoding='utf-8')
+    with pytest.raises(ValueError, match='SHA-256'):
+        x.generate(source, out)
+    assert header.read_text(encoding='utf-8') == 'previous header'
+    assert manifest.read_text(encoding='utf-8') == 'previous manifest'
+    assert source.read_bytes() == b'unsupported image'
+
+
+def test_requires_ignored_output_directory(tmp_path):
+    with pytest.raises(ValueError, match='generated_simulation'):
+        x.generate(tmp_path / 'unused.exe', tmp_path / 'source')
+    assert not (tmp_path / 'source').exists()
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_graph_minima_and_provenance(tmp_path):
+    out = tmp_path / 'generated_simulation'
+    x.generate(DEMO, out)
+    header = (out / 'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match = re.search(r'kGraphMinima\s*=\s*\{([^}]+)\}', header)
+    assert match is not None
+    values = [int(value.strip()) for value in match.group(1).split(',')]
+    assert len(values) == 16
+    assert hashlib.sha256(struct.pack('<16i', *values)).hexdigest() == MINIMA_HASH
+    manifest = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['exe_sha256'] == EXE_HASH
+    assert manifest['image_base'] == '00400000'
+    table = manifest['tables']['graph_minima']
+    assert table == {'va': '004CF180', 'rva': '000CF180', 'count': 16,
+                     'bytes': 64, 'type': 'signed32-le', 'sha256': MINIMA_HASH}
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_never_overwrites_supplied_image(tmp_path):
+    out = tmp_path / 'generated_simulation'
+    out.mkdir()
+    source = out / 'SimulationTables.generated.h'
+    source.write_bytes(DEMO.read_bytes())
+    with pytest.raises(ValueError, match='overwrite'):
+        x.generate(source, out)
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == EXE_HASH

@@ -1,0 +1,75 @@
+"""Generate original simulation table data into ignored generated_simulation/.
+
+Uses only stdlib and the existing PE reader. The caller supplies the original
+Win95 executable. Generated table values are game assets and must not be committed.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import tempfile
+
+from extract_win32_rsrc import PEImage
+
+EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
+MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
+
+
+def generate(exe: Path, out_dir: Path):
+    exe, out_dir = exe.resolve(), out_dir.resolve()
+    if out_dir.name != 'generated_simulation':
+        raise ValueError('table output directory must be named generated_simulation')
+    header = out_dir / 'SimulationTables.generated.h'
+    manifest = out_dir / 'manifest.json'
+    for target in (header, manifest):
+        if target.resolve() == exe or (target.exists() and target.samefile(exe)):
+            raise ValueError('generated output cannot overwrite the supplied executable')
+    payload = exe.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != EXE_HASH:
+        raise ValueError('unsupported executable SHA-256; expected pinned Win95 demo')
+    image = PEImage(payload)
+    pe_offset = struct.unpack_from('<I', payload, 0x3c)[0]
+    image_base = struct.unpack_from('<I', payload, pe_offset + 24 + 28)[0]
+    if image_base != 0x400000:
+        raise ValueError('expected original image base00400000')
+    table = image.read_rva(0x4cf180 - image_base, 64)
+    if len(table) != 64 or hashlib.sha256(table).hexdigest() != MINIMA_HASH:
+        raise ValueError('original graph minima length/hash mismatch')
+    values = struct.unpack('<16i', table)
+    header_text = ('// Generated from caller-supplied original data. Do not commit.\n'
+                   '#pragma once\n#include <array>\n#include <cstdint>\n'
+                   'namespace sc2k::sim::generated {\n'
+                   'inline constexpr std::array<std::int32_t, 16> kGraphMinima = {'
+                   + ', '.join(str(value) for value in values) + '};\n}\n')
+    provenance = {'exe_sha256': EXE_HASH, 'image_base': f'{image_base:08X}',
+                  'tables': {'graph_minima': {'va': '004CF180', 'rva': '000CF180',
+                      'count': 16, 'bytes': 64, 'type': 'signed32-le', 'sha256': MINIMA_HASH}}}
+    manifest_text = json.dumps(provenance, indent=2) + '\n'
+    # Validate both payloads and all identities before touching previous outputs.
+    # Publish only complete files; build availability follows successful generation,
+    # not the mere existence of either file after an interrupted build.
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pending = []
+    try:
+        for target, text in ((header, header_text), (manifest, manifest_text)):
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='\n',
+                    dir=out_dir, prefix='simulation-tables-', suffix='.tmp', delete=False) as stream:
+                temporary = Path(stream.name)
+                pending.append((temporary, target))
+                stream.write(text)
+        for temporary, target in pending:
+            temporary.replace(target)
+    finally:
+        for temporary, _ in pending:
+            temporary.unlink(missing_ok=True)
+    return header, manifest
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--exe', type=Path, required=True)
+    parser.add_argument('--out-dir', type=Path, required=True)
+    args = parser.parse_args()
+    generate(args.exe, args.out_dir)
+    print('Generated original graph minima and provenance (no table values committed)')

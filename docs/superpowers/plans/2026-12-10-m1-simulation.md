@@ -481,6 +481,23 @@ XGRP now decodes all16x52 signed samples, with explicit native zero defaults whe
 absent and original demo snapshot verification. Table-backed graph maxima and
 the remaining derived initialization stay open.
 
+**Table-data continuation:** Reuse the existing stdlib PE reader to generate the
+graph minima from the hash-pinned supplied executable into ignored build output,
+with source/table provenance. Do not commit extracted values. First verify the
+generator against the native table hash and rejection/overwrite cases. Then add
+an MFC-free original-table provider and explicit graph maximum initialization:
+start from the minima, scan signed history samples, and copy maximum0 to1..3.
+Builds without supplied assets must expose unavailable table data, not invented
+zero minima. Verify synthetic maxima and loaded/absent original cases before
+closing this initializer slice. This foundation can serve M1-08's later tables;
+all remaining M1-07 acceptance stays unchanged.
+Availability must follow successful current generation/configuration, never
+stale-header existence. Validate the image base, exact table length and independent
+table hash before publishing outputs; rejection preserves previous outputs.
+Unavailable-table initialization must preserve existing runtime state. Initialize
+maxima only after history loading, and verify sample51, signed extremes and the
+final1..3 copy overriding independently larger series maxima.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC
