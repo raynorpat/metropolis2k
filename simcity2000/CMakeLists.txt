@@ -40,5 +40,17 @@ find_package(Python3 COMPONENTS Interpreter QUIET)
 set(SC2K_RSC_EXTRACTOR "${CMAKE_CURRENT_SOURCE_DIR}/../tools/extract_win32_rsrc.py")
 
 enable_testing()
+
+# MFC-free core shared by the app and the headless tests. The static runtime
+# property keeps it link-compatible with both targets, which pin the same CRT.
+add_library(sc2k_core STATIC
+    data/CityFile.cpp
+    data/CityFile.h
+    sim/CityModel.h
+)
+target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+set_target_properties(sc2k_core PROPERTIES
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 add_subdirectory(app)
 add_subdirectory(tests)

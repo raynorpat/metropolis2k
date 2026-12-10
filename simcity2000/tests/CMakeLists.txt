@@ -2,7 +2,33 @@
 # locally (not inherited from app/) so the harness also avoids CRT DLLs.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-add_executable(simcity2000_tests test_main.cpp)
+add_executable(simcity2000_tests test_main.cpp test_city_file.cpp)
+target_link_libraries(simcity2000_tests PRIVATE sc2k_core)
 
-# Harness smoke check only; real loader tests replace it in Task 5 onward.
-add_test(NAME harness_smoke COMMAND simcity2000_tests)
+# Resolve the caller-supplied demo directory once so the golden tests get an
+# absolute path. Relative paths are resolved against the repository root
+# (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.
+set(_sc2k_test_demo_dir "")
+if(SC2K_DEMO_DIR)
+    if(IS_ABSOLUTE "${SC2K_DEMO_DIR}")
+        set(_sc2k_test_demo_dir "${SC2K_DEMO_DIR}")
+    else()
+        set(_sc2k_test_demo_dir
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../${SC2K_DEMO_DIR}")
+    endif()
+    get_filename_component(_sc2k_test_demo_dir
+        "${_sc2k_test_demo_dir}" ABSOLUTE)
+    file(TO_CMAKE_PATH "${_sc2k_test_demo_dir}" _sc2k_test_demo_dir)
+    target_compile_definitions(simcity2000_tests PRIVATE
+        SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+endif()
+
+# Optional Mac/DOS city under the source tree. SC2K_MAC_CITY in the
+# environment overrides this; the test skips if neither exists.
+set(_sc2k_mac_city_default
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../work/extracted/SimCity 2000 Demo Folder/Demo City")
+file(TO_CMAKE_PATH "${_sc2k_mac_city_default}" _sc2k_mac_city_default)
+target_compile_definitions(simcity2000_tests PRIVATE
+    SC2K_MAC_CITY_DEFAULT="${_sc2k_mac_city_default}")
+
+add_test(NAME CityFile COMMAND simcity2000_tests)

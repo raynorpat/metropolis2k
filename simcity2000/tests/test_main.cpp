@@ -1,8 +1,10 @@
-// Plain C++ harness smoke check for the SimCity 2000 reconstruction. This is
-// not format coverage: real loader/golden tests replace it in Task 5 onward. It
-// has no MFC or third-party dependency so it can run headless.
+// Plain C++ test harness for the SimCity 2000 reconstruction. It has no MFC or
+// third-party dependency so it can run headless; the format tests live in the
+// companion test_*.cpp files.
 #include <cstdint>
 #include <cstdio>
+
+int RunCityFileTests();
 
 namespace {
 
@@ -28,6 +30,9 @@ int main()
     if (sizeof(std::uint32_t) != 4)
         return Fail("uint32_t is not 4 bytes");
 
-    std::puts("harness_smoke: placeholder checks OK (real loader tests arrive in Task 5)");
+    if (RunCityFileTests() != 0)
+        return Fail("CityFile tests failed");
+
+    std::puts("simcity2000_tests: all checks passed");
     return 0;
 }

@@ -1,0 +1,503 @@
+// CityFile loader tests: minimal synthetic containers for error paths plus
+// golden checks against the caller-supplied demo cities. Golden tests skip
+// cleanly when the original data is absent so the repository stays free of
+// copyrighted assets.
+
+#include "data/CityFile.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
+#include <vector>
+
+namespace {
+
+using Bytes = std::vector<std::uint8_t>;
+namespace fs = std::filesystem;
+using sc2k::data::CityFile;
+using sc2k::data::CityFileResult;
+
+#define CHECK(condition)                                                        \
+    do {                                                                        \
+        if (!(condition)) {                                                     \
+            std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__,        \
+                         #condition);                                           \
+            return false;                                                       \
+        }                                                                       \
+    } while (0)
+
+class TempFile
+{
+public:
+    explicit TempFile(const Bytes& bytes)
+    {
+        static unsigned counter = 0;
+        path_ = fs::temp_directory_path() /
+                ("sc2k_city_test_" + std::to_string(++counter) + ".sc2");
+        std::ofstream out(path_, std::ios::binary | std::ios::trunc);
+        if (out) {
+            out.write(reinterpret_cast<const char*>(bytes.data()),
+                      static_cast<std::streamsize>(bytes.size()));
+        }
+        valid_ = static_cast<bool>(out);
+    }
+
+    ~TempFile()
+    {
+        std::error_code ec;
+        fs::remove(path_, ec);
+    }
+
+    TempFile(const TempFile&) = delete;
+    TempFile& operator=(const TempFile&) = delete;
+
+    bool valid() const { return valid_; }
+    const fs::path& path() const { return path_; }
+
+private:
+    fs::path path_;
+    bool valid_ = false;
+};
+
+void AppendBe32(Bytes& out, std::uint32_t value)
+{
+    out.push_back(static_cast<std::uint8_t>((value >> 24) & 0xFF));
+    out.push_back(static_cast<std::uint8_t>((value >> 16) & 0xFF));
+    out.push_back(static_cast<std::uint8_t>((value >> 8) & 0xFF));
+    out.push_back(static_cast<std::uint8_t>(value & 0xFF));
+}
+
+void AppendText(Bytes& out, const char* text, std::size_t size)
+{
+    out.insert(out.end(), text, text + size);
+}
+
+// Chunks in these files chain directly, with no IFF pad byte even when the
+// stored size is odd (confirmed against both demo cities).
+void AppendChunk(Bytes& out, const char* id, const Bytes& payload)
+{
+    AppendText(out, id, 4);
+    AppendBe32(out, static_cast<std::uint32_t>(payload.size()));
+    out.insert(out.end(), payload.begin(), payload.end());
+}
+
+// Literal-free RLE: runs of a single zero byte, up to the documented maximum
+// repeat count. Used to build compact synthetic city chunks.
+Bytes ZeroRunRle(std::size_t count)
+{
+    Bytes out;
+    while (count > 0) {
+        const std::size_t run = count < 127 ? count : 127;
+        if (run == 1) {
+            // Control byte 128 is not a valid repeat code, so encode a single
+            // trailing zero as a one-byte literal run instead.
+            out.push_back(0x01);
+            out.push_back(0);
+        } else {
+            out.push_back(static_cast<std::uint8_t>(run + 127));
+            out.push_back(0);
+        }
+        count -= run;
+    }
+    return out;
+}
+
+// Literal-only zero runs; 4,800 zeros encode to an odd number of stored bytes,
+// which lets the container test exercise optional IFF padding.
+Bytes LiteralZeroRle(std::size_t count)
+{
+    Bytes out;
+    while (count > 0) {
+        const std::size_t run = count < 126 ? count : 126;
+        out.push_back(static_cast<std::uint8_t>(run));
+        out.insert(out.end(), run, 0);
+        count -= run;
+    }
+    return out;
+}
+
+Bytes WrapForm(const Bytes& chunks)
+{
+    Bytes file;
+    AppendText(file, "FORM", 4);
+    AppendBe32(file, static_cast<std::uint32_t>(4 + chunks.size()));
+    AppendText(file, "SCDH", 4);
+    file.insert(file.end(), chunks.begin(), chunks.end());
+    return file;
+}
+
+void AppendStandardChunks(Bytes& chunks)
+{
+    AppendChunk(chunks, "ALTM", Bytes(sc2k::sim::kAltmSize, 0));
+    AppendChunk(chunks, "XTER", ZeroRunRle(sc2k::sim::kTileCount));
+    AppendChunk(chunks, "XBLD", ZeroRunRle(sc2k::sim::kTileCount));
+    AppendChunk(chunks, "XZON", ZeroRunRle(sc2k::sim::kTileCount));
+    AppendChunk(chunks, "XBIT", ZeroRunRle(sc2k::sim::kTileCount));
+}
+
+Bytes MakeCityWithMiscPayload(const Bytes& miscPayload, bool withCnam = false)
+{
+    Bytes chunks;
+    if (withCnam) {
+        Bytes cnam(sc2k::sim::kCnamSize, 0);
+        cnam[0] = 0x1F;
+        const char name[] = "TESTCITY";
+        for (std::size_t i = 0; i < sizeof(name) - 1; ++i)
+            cnam[i + 1] = static_cast<std::uint8_t>(name[i]);
+        AppendChunk(chunks, "CNAM", cnam);
+    }
+    AppendChunk(chunks, "MISC", miscPayload);
+    AppendStandardChunks(chunks);
+    return WrapForm(chunks);
+}
+
+Bytes MakeMinimalCity(bool withCnam = false)
+{
+    return MakeCityWithMiscPayload(ZeroRunRle(sc2k::sim::kMiscSize), withCnam);
+}
+
+bool TestMinimalContainerWithoutCnam()
+{
+    const Bytes bytes = MakeMinimalCity(false);
+    TempFile file(bytes);
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    if (!result.ok)
+        std::fprintf(stderr, "minimal city load failed: %s\n",
+                     result.error.Format().c_str());
+    CHECK(result.ok);
+    CHECK(result.city.chunkCount == 6);
+    CHECK(result.city.name.empty());
+    CHECK(result.city.altm[0] == 0);
+    CHECK(result.city.xter[0] == 0);
+    CHECK(result.city.xbld[0] == 0);
+    CHECK(result.city.xzon[0] == 0);
+    CHECK(result.city.xbit[0] == 0);
+    CHECK(result.city.misc[0] == 0);
+    return true;
+}
+
+bool TestMinimalContainerWithCnam()
+{
+    const Bytes bytes = MakeMinimalCity(true);
+    TempFile file(bytes);
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    if (!result.ok)
+        std::fprintf(stderr, "CNAM city load failed: %s\n",
+                     result.error.Format().c_str());
+    CHECK(result.ok);
+    CHECK(result.city.chunkCount == 7);
+    CHECK(result.city.name == "TESTCITY");
+    return true;
+}
+
+bool TestOptionalPadAfterOddChunk()
+{
+    const Bytes miscPayload = LiteralZeroRle(sc2k::sim::kMiscSize);
+    CHECK(miscPayload.size() % 2 == 1);
+
+    Bytes chunks;
+    AppendChunk(chunks, "MISC", miscPayload);
+    chunks.push_back(0); // strict IFF pad byte after the odd-sized chunk
+    AppendStandardChunks(chunks);
+
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    if (!result.ok)
+        std::fprintf(stderr, "padded city load failed: %s\n",
+                     result.error.Format().c_str());
+    CHECK(result.ok);
+    CHECK(result.city.chunkCount == 6);
+    CHECK(result.city.misc[0] == 0);
+    return true;
+}
+
+bool TestRleLiteralAndRepeat()
+{
+    Bytes payload;
+    payload.push_back(0x02); // two literal bytes
+    payload.push_back(0x11);
+    payload.push_back(0x22);
+    payload.push_back(0x83); // repeat the next byte 4 times (131 - 127)
+    payload.push_back(0x33);
+    const Bytes rest = ZeroRunRle(sc2k::sim::kMiscSize - 6);
+    payload.insert(payload.end(), rest.begin(), rest.end());
+
+    TempFile file(MakeCityWithMiscPayload(payload));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    if (!result.ok)
+        std::fprintf(stderr, "RLE city load failed: %s\n",
+                     result.error.Format().c_str());
+    CHECK(result.ok);
+    CHECK(result.city.misc[0] == 0x11);
+    CHECK(result.city.misc[1] == 0x22);
+    CHECK(result.city.misc[2] == 0x33);
+    CHECK(result.city.misc[3] == 0x33);
+    CHECK(result.city.misc[4] == 0x33);
+    CHECK(result.city.misc[5] == 0x33);
+    CHECK(result.city.misc[6] == 0x00);
+    return true;
+}
+
+bool TestInvalidRleZero()
+{
+    TempFile file(MakeCityWithMiscPayload(Bytes{0x00}));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "MISC");
+    CHECK(result.error.offset == 0x0c);
+    CHECK(result.error.message.find("RLE") != std::string::npos);
+    return true;
+}
+
+bool TestTruncatedRleLiteral()
+{
+    TempFile file(MakeCityWithMiscPayload(Bytes{0x05, 0x01, 0x02}));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "MISC");
+    CHECK(result.error.message.find("literal") != std::string::npos);
+    return true;
+}
+
+bool TestTruncatedRleRepeat()
+{
+    TempFile file(MakeCityWithMiscPayload(Bytes{0xFF}));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "MISC");
+    CHECK(result.error.message.find("repeat") != std::string::npos);
+    return true;
+}
+
+bool TestMismatchedUncompressedSize()
+{
+    TempFile file(MakeCityWithMiscPayload(ZeroRunRle(sc2k::sim::kMiscSize - 1)));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "MISC");
+    CHECK(result.error.message.find("4800") != std::string::npos);
+    return true;
+}
+
+bool TestMalformedFormSize()
+{
+    Bytes bytes = MakeMinimalCity(false);
+    bytes[7] = static_cast<std::uint8_t>(bytes[7] + 1);
+    TempFile file(bytes);
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.offset == 4);
+    CHECK(result.error.message.find("FORM") != std::string::npos);
+    return true;
+}
+
+bool TestWrongFormType()
+{
+    Bytes bytes = MakeMinimalCity(false);
+    bytes[8] = 'X';
+    TempFile file(bytes);
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.offset == 8);
+    CHECK(result.error.message.find("SCDH") != std::string::npos);
+    return true;
+}
+
+bool TestTooShort()
+{
+    TempFile file(Bytes{'F', 'O', 'R', 'M'});
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.message.find("FORM") != std::string::npos);
+    return true;
+}
+
+bool TestTruncatedChunkHeader()
+{
+    const Bytes chunks{'M', 'I', 'S', 'C'};
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.offset == 0x0c);
+    CHECK(result.error.message.find("chunk header") != std::string::npos);
+    return true;
+}
+
+bool TestTruncatedChunkPayload()
+{
+    Bytes chunks;
+    AppendText(chunks, "MISC", 4);
+    AppendBe32(chunks, 100);
+    chunks.push_back(1);
+    chunks.push_back(2);
+    chunks.push_back(3);
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "MISC");
+    CHECK(result.error.offset == 0x0c);
+    CHECK(result.error.message.find("truncated") != std::string::npos);
+    return true;
+}
+
+bool TestMissingFile()
+{
+    const fs::path missing =
+        fs::temp_directory_path() / "sc2k_city_test_missing_file.sc2";
+    std::error_code ec;
+    fs::remove(missing, ec);
+
+    const CityFileResult result = CityFile::Load(missing);
+    CHECK(!result.ok);
+    CHECK(result.error.message.find("open") != std::string::npos);
+    return true;
+}
+
+bool GoldenTiles(const sc2k::sim::CityModel& city)
+{
+    // Values derived from the Win95/Mac demo city, not guessed.
+    CHECK(city.altm[0] == 4);
+    CHECK(city.altm[1] == 4);
+    CHECK(city.altm[7738] == 3206);
+    CHECK(city.xter[28] == 38);
+    CHECK(city.xbld[15] == 6);
+    CHECK(city.xbit[28] == 4);
+    CHECK(city.misc[0] == 0);
+    CHECK(city.misc[1] == 0);
+    CHECK(city.misc[2] == 1);
+    CHECK(city.misc[3] == 0x22);
+    return true;
+}
+
+bool TestGoldenWin95()
+{
+#ifdef SC2K_DEMO_DIR
+    const fs::path path = fs::path(SC2K_DEMO_DIR) / "DEMOCITY.SC2";
+    std::error_code ec;
+    if (!fs::exists(path, ec)) {
+        std::printf("SKIP: Win95 demo city not found at %s\n",
+                    path.string().c_str());
+        return true;
+    }
+
+    const CityFileResult result = CityFile::Load(path);
+    if (!result.ok) {
+        std::fprintf(stderr, "Win95 golden load failed: %s\n",
+                     result.error.Format().c_str());
+        return false;
+    }
+    CHECK(result.city.chunkCount == 21);
+    CHECK(result.city.name == "DEMOCITY");
+    CHECK(result.city.altm.size() == 128 * 128);
+    CHECK(result.city.xter.size() == 128 * 128);
+    return GoldenTiles(result.city);
+#else
+    std::printf("SKIP: SC2K_DEMO_DIR is not defined\n");
+    return true;
+#endif
+}
+
+fs::path MacCityPath()
+{
+    if (const char* env = std::getenv("SC2K_MAC_CITY")) {
+        if (*env)
+            return fs::path(env);
+    }
+#ifdef SC2K_MAC_CITY_DEFAULT
+    return fs::path(SC2K_MAC_CITY_DEFAULT);
+#else
+    return {};
+#endif
+}
+
+bool TestGoldenMacDos()
+{
+    const fs::path path = MacCityPath();
+    std::error_code ec;
+    if (path.empty() || !fs::exists(path, ec)) {
+        std::printf("SKIP: Mac/DOS demo city not found%s%s\n",
+                    path.empty() ? "" : " at ",
+                    path.empty() ? "" : path.string().c_str());
+        return true;
+    }
+
+    const CityFileResult result = CityFile::Load(path);
+    if (!result.ok) {
+        std::fprintf(stderr, "Mac/DOS golden load failed: %s\n",
+                     result.error.Format().c_str());
+        return false;
+    }
+    CHECK(result.city.chunkCount == 20);
+    CHECK(result.city.name.empty());
+    return GoldenTiles(result.city);
+}
+
+} // namespace
+
+int RunCityFileTests()
+{
+    struct TestCase
+    {
+        const char* name;
+        bool (*run)();
+    };
+    const TestCase tests[] = {
+        {"minimal container without CNAM", TestMinimalContainerWithoutCnam},
+        {"minimal container with CNAM", TestMinimalContainerWithCnam},
+        {"optional pad after odd chunk", TestOptionalPadAfterOddChunk},
+        {"RLE literal and repeat", TestRleLiteralAndRepeat},
+        {"invalid RLE code 0", TestInvalidRleZero},
+        {"truncated RLE literal", TestTruncatedRleLiteral},
+        {"truncated RLE repeat", TestTruncatedRleRepeat},
+        {"mismatched uncompressed size", TestMismatchedUncompressedSize},
+        {"malformed FORM size", TestMalformedFormSize},
+        {"wrong FORM type", TestWrongFormType},
+        {"file too short", TestTooShort},
+        {"truncated chunk header", TestTruncatedChunkHeader},
+        {"truncated chunk payload", TestTruncatedChunkPayload},
+        {"missing file", TestMissingFile},
+        {"golden Win95 DEMOCITY.SC2", TestGoldenWin95},
+        {"golden Mac/DOS DEMOCITY.SC2", TestGoldenMacDos},
+    };
+
+    int failures = 0;
+    for (const TestCase& test : tests) {
+        if (!test.run()) {
+            std::fprintf(stderr, "cityfile: FAILED %s\n", test.name);
+            ++failures;
+        }
+    }
+
+    std::printf("cityfile: %zu tests, %d failed\n", std::size(tests), failures);
+    return failures == 0 ? 0 : 1;
+}

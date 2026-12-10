@@ -17,6 +17,7 @@ target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
 set_target_properties(simcity2000 PROPERTIES VS_GLOBAL_CharacterSet MultiByte)
+target_link_libraries(simcity2000 PRIVATE sc2k_core)
 
 # Resource generation is separate from the runtime data copy: it needs the
 # caller-supplied simdemo.exe, not just the .DAT/.SC2 files.  Running at

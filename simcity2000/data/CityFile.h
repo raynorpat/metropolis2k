@@ -1,0 +1,41 @@
+#pragma once
+
+#include "sim/CityModel.h"
+
+#include <cstddef>
+#include <filesystem>
+#include <string>
+
+namespace sc2k::data {
+
+// Structured loader error: which chunk failed, where it starts in the file, and
+// a human-readable reason. Container-level failures leave chunkId empty.
+struct CityFileError
+{
+    std::string chunkId;
+    std::size_t offset = 0;
+    std::string message;
+
+    // "chunk 'MISC' at 0x34: ..." (or without the chunk prefix). The app layer
+    // can show this directly in a message box.
+    std::string Format() const;
+};
+
+struct CityFileResult
+{
+    bool ok = false;
+    sim::CityModel city;
+    CityFileError error;
+
+    explicit operator bool() const noexcept { return ok; }
+};
+
+// Loads SimCity 2000 .sc2 city files. The API never throws: both container and
+// chunk failures are reported through CityFileResult::error.
+class CityFile
+{
+public:
+    static CityFileResult Load(const std::filesystem::path& path);
+};
+
+} // namespace sc2k::data

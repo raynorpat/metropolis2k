@@ -142,13 +142,15 @@ Task 1: Provenance, .gitignore & demo extraction
 **Description:** Define plain-data `CityModel` structures in `sim/` (128×128 tile arrays for `ALTM`, `XTER`, `XBLD`, `XZON`, `XBIT`, `MISC` metadata, optional `CNAM` city name) and implement `data/CityFile` (pure C++, no MFC) to parse big-endian `FORM`/`SCDH` containers, optional raw `CNAM` (32 B), raw `ALTM` (32,768 B), and RLE-decoded chunks with structured error reporting (`chunk_id`, `offset`, `message`).
 
 **Acceptance criteria:**
-- [ ] `CityFile` loads Win95 `DEMOCITY.SC2` (67,514 B, with `CNAM`) and Mac/DOS `DEMOCITY.SC2` (67,436 B, without `CNAM`) into a validated `CityModel`.
-- [ ] Malformed headers, truncated chunks, invalid RLE codes (`0`, truncated literal/repeat), and mismatched uncompressed sizes return structured errors without throwing unhandled exceptions or popping UI.
-- [ ] Unit and golden tests pass in `simcity2000_tests` (chunk count, dimensions 128×128, city name, first tile values) (maps to M0 AC #3, #5).
+- [x] `CityFile` loads Win95 `DEMOCITY.SC2` (67,514 B, with `CNAM`) and Mac/DOS `DEMOCITY.SC2` (67,436 B, without `CNAM`) into a validated `CityModel`.
+- [x] Malformed headers, truncated chunks, invalid RLE codes (`0`, truncated literal/repeat), and mismatched uncompressed sizes return structured errors without throwing unhandled exceptions or popping UI.
+- [x] Unit and golden tests pass in `simcity2000_tests` (chunk count, dimensions 128×128, city name, first tile values) (maps to M0 AC #3, #5).
 
 **Verification:**
-- [ ] Write failing unit tests for RLE edge cases, missing/corrupt files, and `DEMOCITY.SC2` golden values first (TDD), then implement until green.
-- [ ] `ctest --test-dir build -C Debug -R CityFile --output-on-failure` passes.
+- [x] Write failing unit tests for RLE edge cases, missing/corrupt files, and `DEMOCITY.SC2` golden values first (TDD), then implement until green.
+- [x] `ctest --test-dir build -C Debug -R CityFile --output-on-failure` passes.
+
+**Task 5 evidence (2026-12-09):** TDD red run failed all 15 initial checks against a stub; the finished loader passes 16 checks (15 plus an optional-IFF-pad case) in Debug and Release. Win95 `DEMOCITY.SC2` reports 21 chunks, `CNAM` name `DEMOCITY`, `ALTM[0] = 4`, `ALTM[7738] = 3206`, `XTER[28] = 38`, `XBLD[15] = 6`, `XBIT[28] = 4`; Mac/DOS `Demo City` reports 20 chunks, no name, and the same tile values. Container/RLE errors cover malformed `FORM` size/type, short files, truncated chunk headers/payloads, RLE control `0`, truncated literal/repeat, and uncompressed-size mismatches, with `chunkId`/`offset`/`message` populated. Note: both demo files chain chunks directly with no IFF pad byte after odd stored sizes; the loader follows that and only consumes a zero pad byte when a known chunk header follows it.
 
 **Dependencies:** Task 3  
 **Files likely touched:** `simcity2000/sim/CityModel.h`, `simcity2000/data/CityFile.h`, `simcity2000/data/CityFile.cpp`, `simcity2000/tests/test_city_file.cpp`, `simcity2000/CMakeLists.txt`  
