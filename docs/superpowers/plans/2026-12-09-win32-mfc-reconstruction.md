@@ -121,13 +121,15 @@ Task 1: Provenance, .gitignore & demo extraction
 **Description:** Write a Python tool (`tools/extract_win32_rsrc.py`) that parses `simdemo.exe`'s `.rsrc` section and emits a compilable `.rc` script plus extracted `.ico`/`.cur`/`.bmp`/custom-type-240 payloads into `build/generated_rsrc/`, preserving original resource IDs. Commit only the extractor and clean-room `simcity2000/resources/resource.h` IDs; wire CMake to run the extractor from `-DSC2K_DEMO_DIR` and compile the generated `.rc` with `rc.exe` into `simcity2000.exe`.
 
 **Acceptance criteria:**
-- [ ] Generated `.rc` compiles cleanly with MSVC `rc.exe` into `simcity2000.exe` (menus, dialogs, string tables, icons, cursors, bitmaps, accelerators, and custom type 240 preserved as raw `RCDATA`/type 240).
-- [ ] Launching `simcity2000.exe` displays the original menu bar and application icon (maps to M0 AC #2, #4).
-- [ ] No extracted `.rc`, `.ico`, `.cur`, `.bmp`, or string-table text is committed to git (maps to M0 AC #6).
+- [x] Generated `.rc` compiles cleanly with MSVC `rc.exe` into `simcity2000.exe` (menus, dialogs, string tables, icons, cursors, bitmaps, accelerators, and custom type 240 preserved as raw `RCDATA`/type 240).
+- [x] Launching `simcity2000.exe` displays the original menu bar and application icon (maps to M0 AC #2, #4).
+- [x] No extracted `.rc`, `.ico`, `.cur`, `.bmp`, or string-table text is committed to git (maps to M0 AC #6).
 
 **Verification:**
-- [ ] Unit test (pytest) for `tools/extract_win32_rsrc.py` on synthetic PE `.rsrc` fixture passes.
-- [ ] `cmake --build build --config Debug` links the compiled `.res` into `simcity2000.exe`.
+- [x] Unit test (pytest) for `tools/extract_win32_rsrc.py` on synthetic PE `.rsrc` fixture passes.
+- [x] `cmake --build build --config Debug` links the compiled `.res` into `simcity2000.exe`.
+
+**Task 4 evidence (2026-12-09):** `tools/extract_win32_rsrc.py` (stdlib-only PE32/resource-directory reader) emits `build/generated_rsrc/simcity2000.rc` plus 143 extracted payloads. `rc.exe` compiles the script with zero errors/warnings; the resulting exe contains 101 cursors, 35 dialog templates, 84 string tables, 35 bitmaps, 10 icons, 5 icon groups, 101 cursor groups, 7 menus, 1 accelerator table, and the 81-byte custom type-240 payload. A resource-only DLL comparison against `simdemo.exe` matched all 7 menus, all 1,048 strings, all 35 dialogs (style, font, controls, text), the accelerator table byte-for-byte, and every icon/cursor/bitmap load. The only deliberate omission is RT_VERSION (884 B), which is extracted to `version_1.bin` but not emitted because `rc.exe` requires a parsed `VERSIONINFO` tree; the generated `.rc` records this in a warning comment. Group icon/cursor IDs and all menu/dialog/string/bitmap/custom IDs are preserved; `rc.exe` reassigns only the internal RT_ICON/RT_CURSOR image IDs referenced from each preserved group (the groups themselves were verified to load). A fresh configure/build in both Debug and Release succeeded, and a programmatic launch check saw the visible frame, the seven original top-level menus (`&File`, `&Speed`, `&Options`, `&Disasters`, `&Windows`, `&Newspaper`, `&Help`), and non-null `WM_GETICON` handles before a clean `WM_CLOSE` exit (code 0). No generated asset is tracked.
 
 **Dependencies:** Task 2, Task 3  
 **Files likely touched:** `tools/extract_win32_rsrc.py`, `tests/test_extract_win32_rsrc.py`, `simcity2000/resources/resource.h`, `simcity2000/CMakeLists.txt`  

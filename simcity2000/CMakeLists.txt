@@ -33,6 +33,12 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(SC2K_DEMO_DIR "" CACHE STRING
     "Directory containing extracted Win95 demo files (simdemo.exe, DEMOCITY.SC2, *.DAT, PAL_MSTR.BMP)")
 
+# The resource extractor lives beside the simcity2000/ project directory.  It
+# is only invoked when SC2K_DEMO_DIR contains simdemo.exe; a missing demo does
+# not fail configure (the app then builds without embedded resources).
+find_package(Python3 COMPONENTS Interpreter QUIET)
+set(SC2K_RSC_EXTRACTOR "${CMAKE_CURRENT_SOURCE_DIR}/../tools/extract_win32_rsrc.py")
+
 enable_testing()
 add_subdirectory(app)
 add_subdirectory(tests)

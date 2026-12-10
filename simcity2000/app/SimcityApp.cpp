@@ -1,6 +1,7 @@
 #include "SimcityApp.h"
 
 #include "MainFrame.h"
+#include "resource.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -17,10 +18,29 @@ BOOL CSimcityApp::InitInstance()
     // the two CMultiDocTemplate objects (resource IDs 3 and 0x4D) and the
     // document/view wiring recovered by Task 2.
     auto* pFrame = new CMainFrame;
-    if (!pFrame->Create(NULL, _T("SimCity 2000")))
+
+    // Attach the extracted Win32 menu when the resources are available (the
+    // SC2K_DEMO_DIR build embeds them; a resource-free configure still runs).
+    LPCTSTR menu_name = nullptr;
+    if (::FindResource(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDR_MAINFRAME),
+                       RT_MENU) != nullptr)
+    {
+        menu_name = MAKEINTRESOURCE(IDR_MAINFRAME);
+    }
+
+    if (!pFrame->Create(nullptr, _T("SimCity 2000"), WS_OVERLAPPEDWINDOW,
+                        CFrameWnd::rectDefault, nullptr, menu_name))
     {
         delete pFrame;
         return FALSE;
+    }
+
+    if (HICON icon = static_cast<HICON>(::LoadImage(
+            AfxGetInstanceHandle(), MAKEINTRESOURCE(IDR_MAINFRAME_ICON),
+            IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED)))
+    {
+        pFrame->SetIcon(icon, TRUE);
+        pFrame->SetIcon(icon, FALSE);
     }
 
     m_pMainWnd = pFrame;
