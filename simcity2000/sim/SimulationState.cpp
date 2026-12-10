@@ -51,6 +51,12 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     candidate.settings.newspaperSubscription = Word(city, 1025);
     candidate.settings.newspaperExtra = Word(city, 1026);
     candidate.settings.newspaperSelection = static_cast<std::uint16_t>(Word(city, 1027));
+    candidate.census.population = Word(city, 1035);
+    candidate.census.populationAccumulator = Word(city, 16);
+    for (std::size_t i = 0; i < candidate.census.scanTotals.size(); ++i)
+        candidate.census.scanTotals[i] = Word(city, 380 + i);
+    for (std::size_t i = 0; i < candidate.census.demand.size(); ++i)
+        candidate.census.demand[i] = SignedShort(Word(city, 454 + i));
     candidate.bondCount = count;
     for (std::size_t i = 0; i < candidate.bondInterestRates.size(); ++i) {
         candidate.bondInterestRates[i] = SignedShort(Word(city, 388 + i));

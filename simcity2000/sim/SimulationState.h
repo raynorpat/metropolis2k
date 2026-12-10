@@ -34,9 +34,21 @@ struct AccountingRecord
     std::array<std::int32_t, 12> rateHistory{};
 };
 
+struct CensusState
+{
+    std::uint32_t population = 0; // people; saved independently of scan totals
+    std::uint32_t populationAccumulator = 0; // native wrapping sum of census populations
+    // Native scan units: census converts the sum of slots1..6 to people by *10.
+    // Slot7 and the individual sector meanings require the scan-pass contract.
+    std::array<std::uint32_t, 8> scanTotals{};
+    // First three entries of MISC454..461, native signed demand scale.
+    // The census pass clamps its new results to -2000..2000; loading only narrows.
+    std::array<std::int16_t, 3> demand{};
+};
+
 // M1-07 grows this typed runtime owner incrementally. Load currently initializes
-// fiscal metadata and saved settings; it does not claim complete native post-load utilities,
-// census/demand, scratch or availability initialization.
+// fiscal metadata, settings and saved census inputs. It does not claim complete
+// native post-load utilities, derived census, scratch or availability initialization.
 class SimulationState
 {
 public:
@@ -44,6 +56,7 @@ public:
 
     SimulationClock clock;
     CitySettings settings;
+    CensusState census;
     std::int32_t treasury = 0; // city currency, including negative balances
     std::uint32_t bondCount = 0;
     std::array<std::int16_t, 50> bondInterestRates{};

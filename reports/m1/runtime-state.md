@@ -50,7 +50,22 @@ selection narrowing, unchanged input, rejection rollback and replacing existing
 settings with a successfully loaded all-zero set. Complete Debug and Release
 builds and all14 CTests pass for this slice.
 
-M1-07 remains open for the other counters, census/demand metadata,
+The census-input slice adds saved population (word1035), its accumulated sum
+(word16), eight scan words (380..387), and the first three signed16 demand values
+(454..456). Population and scan words preserve all32 bits. Demand explicitly
+narrows through the same two's-complement decoder used for bond records. Loading
+does not perform the census pass, derive sector totals, replace population from
+the scan sum, or clamp saved demand to the pass's -2000..2000 output range.
+The other five values in454..461 are not labeled as RCI demand.
+
+The census-input test failed first on missing population decoding. It now covers
+high-bit population/scan values, all eight scan slots, signed16 demand extremes,
+source preservation, failed-load rollback and replacement on a subsequent valid
+load. The demo population assertion matches the previously captured original
+file-open value9330. Complete Debug and Release builds and all14 CTests pass.
+This verifies metadata decoding, not census evolution or derived initialization.
+
+M1-07 remains open for the other counters, category metadata,
 ancillary histories/defaults and additional derived initialization. Initial
 power/water, availability and scratch values must follow the recovered initializer
 order; the fiscal loader does not silently supply them. No claim of complete

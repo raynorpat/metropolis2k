@@ -464,7 +464,9 @@ terrain interpretation or making every optional historical city invalid.
 **Progress:** Fiscal slice implemented: signed treasury, bounded bond records and
 active interest sum, accounting/history decoding, transactional load and clock
 ownership. Saved settings now retain policy/option words and narrowed newspaper
-selection without bool normalization. Full Debug/Release builds and 14 CTests
+selection without bool normalization. Saved population, population accumulator,
+eight scan totals and the three RCI demand values are decoded independently;
+derived census initialization remains open. Full Debug/Release builds and 14 CTests
 pass. See `reports/m1/runtime-state.md`. Remaining metadata and units/default contracts are
 still open; this does not complete M1-07.
 

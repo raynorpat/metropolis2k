@@ -156,6 +156,43 @@ int SettingsDecode()
     return 0;
 }
 
+int CensusDecode()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    Word(city, 16, 0x80000000u);
+    Word(city, 1035, 0xffffffffu);
+    for (unsigned i = 0; i < 8; ++i) Word(city, 380 + i, 0x80000100u + i);
+    Word(city, 454, 0xabcd8000u);
+    Word(city, 455, 0x12347fffu);
+    Word(city, 456, 0xffffu);
+    Word(city, 457, 123); // not a fourth RCI demand value
+    const auto snapshot = city.misc;
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city, error));
+    CHECK(state.census.population == 0xffffffffu);
+    CHECK(state.census.populationAccumulator == 0x80000000u);
+    for (unsigned i = 0; i < 8; ++i) CHECK(state.census.scanTotals[i] == 0x80000100u + i);
+    CHECK(state.census.demand[0] == -32768);
+    CHECK(state.census.demand[1] == 32767 && state.census.demand[2] == -1);
+    CHECK(city.misc == snapshot);
+    Word(city, 16, 0);
+    Word(city, 1035, 0);
+    Word(city, 380, 0);
+    Word(city, 454, 0);
+    Word(city, 6, 51);
+    CHECK(!state.Load(city, error));
+    CHECK(state.census.population == 0xffffffffu);
+    CHECK(state.census.populationAccumulator == 0x80000000u);
+    CHECK(state.census.scanTotals[0] == 0x80000100u && state.census.demand[0] == -32768);
+    Word(city, 6, 0);
+    CHECK(state.Load(city, error));
+    CHECK(state.census.population == 0 && state.census.populationAccumulator == 0);
+    CHECK(state.census.scanTotals[0] == 0 && state.census.demand[0] == 0);
+    return 0;
+}
+
 int GoldenFiscalState()
 {
 #ifdef SC2K_DEMO_DIR
@@ -177,6 +214,7 @@ int GoldenFiscalState()
     CHECK(state.accounts[3].amount == -16698 && state.accounts[3].accrual == -16754);
     CHECK(state.accounts[5].amount == 3 && state.accounts[5].rate == 70);
     CHECK(state.accounts[5].accrual == 210);
+    CHECK(state.census.population == 9330);
 #else
     std::printf("SKIP: demo fiscal state (SC2K_DEMO_DIR not configured)\n");
 #endif
@@ -186,7 +224,8 @@ int GoldenFiscalState()
 
 int main()
 {
-    if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || GoldenFiscalState()) return 1;
+    if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() ||
+        GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
 }
