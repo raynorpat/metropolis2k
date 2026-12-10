@@ -1,5 +1,6 @@
 #include "sim/BuildingCatalog.h"
 #include "sim/CityModel.h"
+#include "sim/Random.h"
 
 #include <climits>
 #include <cstdio>
@@ -154,9 +155,60 @@ int ZoneDefinitions()
     return 0;
 }
 
+int PlantPower()
+{
+    using Catalog = sc2k::sim::BuildingCatalog;
+    using Status = sc2k::sim::PlantPowerStatus;
+    CHECK(Catalog::PowerPlantContribution(0xc8, 0, 0, 15).status == Status::DrawRequired);
+    const auto zero = Catalog::PowerPlantContribution(0xc8, 0, 0, 15, 0);
+    CHECK(zero.status == Status::Ready && zero.units == 0);
+    CHECK(Catalog::PowerPlantContribution(0xcc, 0, 0, 105).status == Status::InvalidWeather);
+    const auto unaffected = Catalog::PowerPlantContribution(0xc6, 0, 0, 105);
+    CHECK(unaffected.status == Status::Ready && unaffected.units == 40);
+    for (int id : {-1, 256, INT_MIN, INT_MAX})
+        CHECK(Catalog::PowerPlantContribution(id, 0, 0, 15).status == Status::NotPlant);
+    std::uint32_t hash = 2166136261u;
+    unsigned count = 0, invalid = 0, requestedDraws = 0;
+    const auto byte = [&](unsigned value) { hash = (hash ^ (value & 0xff)) * 16777619u; };
+    const auto run = [&](int tile, std::uint16_t altitude, std::uint8_t weatherB,
+                         std::uint8_t weatherC, std::uint32_t seed) -> int {
+        auto contribution = Catalog::PowerPlantContribution(tile, altitude, weatherB, weatherC);
+        if (contribution.status == Status::DrawRequired) {
+            sc2k::sim::Random random(sc2k::sim::RandomState{1, seed, 1});
+            contribution = Catalog::PowerPlantContribution(tile, altitude, weatherB, weatherC, random.Crt());
+            ++requestedDraws;
+        }
+        CHECK(contribution.status != Status::DrawRequired);
+        ++count;
+        if (contribution.status == Status::InvalidWeather) ++invalid;
+        byte(static_cast<unsigned>(contribution.status));
+        if (contribution.status == Status::Ready)
+            for (unsigned shift = 0; shift < 32; shift += 8)
+                byte(static_cast<std::uint32_t>(contribution.units) >> shift);
+        return 0;
+    };
+    for (int tile = 0; tile < 256; ++tile)
+        if (run(tile, 0x1234, 6, 15, 1)) return 1;
+    const std::uint32_t seeds[] = {1, 0, 0xffffffffu, 0x80000000u, 0xa170f641u, 0xf01bf641u};
+    for (std::uint16_t altitude : {0, 1, 15, 31, 0xffe0, 0xffff}) {
+        for (unsigned weatherB = 0; weatherB < 256; weatherB += 8)
+            for (auto seed : seeds)
+                if (run(0xc8, altitude, static_cast<std::uint8_t>(weatherB), 15, seed)) return 1;
+        for (unsigned weatherB : {7, 255})
+            for (auto seed : seeds)
+                if (run(0xc8, altitude, static_cast<std::uint8_t>(weatherB), 15, seed)) return 1;
+    }
+    for (unsigned weatherC = 0; weatherC < 256; ++weatherC)
+        for (auto seed : seeds)
+            if (run(0xcc, 0xffff, 255, static_cast<std::uint8_t>(weatherC), seed)) return 1;
+    CHECK(count == 3016 && invalid == 114 && requestedDraws == 2648);
+    CHECK(hash == 0xc9aac99bu); // Native status; ready contributions as signed32 LE.
+    return 0;
+}
+
 int main()
 {
-    if (OriginLimits() || NativeOrigins() || ZoneDefinitions()) return 1;
+    if (OriginLimits() || NativeOrigins() || ZoneDefinitions() || PlantPower()) return 1;
     const sc2k::sim::BuildingCatalog catalog;
     for (int id : {-1, 256, INT_MIN, INT_MAX}) CHECK(!catalog.FootprintSize(id));
 

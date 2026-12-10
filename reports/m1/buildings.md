@@ -291,3 +291,68 @@ catalog/state/layer matrix passes with assets, then without them while the gener
 zone header remains. Independent review reran the516-case native probe and found
 no actionable issue. M1-08 remains open for facility classifications, capacities,
 complete footprint ownership and remaining population/job contracts.
+
+## Power-plant base contributions
+
+`PowerPlantContribution` now supplies the native base contribution for IDs
+0xC6..0xCF. It is a pure, asset-independent catalog conversion over altitude,
+weather support bytes and an optional caller-owned CRT draw. Static contributions
+come from original instruction immediates; no original data table is copied into
+the source. Units are the traversal's native integer power-budget units per
+eligible visited plant tile, not an inferred physical capacity per whole plant.
+
+The wind branch0xC8 uses `(ALT &31)` plus the remainder of the draw modulo
+`(weatherB >>3)+1`, then divides their nonnegative sum by2. The solar branch0xCC
+uses the signed divisor `(100-weatherC)/10` with truncation toward zero, and adds5
+to the signed remainder of the nonnegative draw. Native IDIV instructions establish
+that arithmetic; weather bytes110..255 have negative nonzero divisors and retain
+their defined native results. The complete zero-divisor range is91..109.
+
+The status protocol distinguishes a non-plant ID, a required draw, invalid weather
+and a ready contribution. A present draw0 and a ready contribution0 are valid.
+Undefined solar inputs are rejected before requesting a draw. The native path had
+already consumed its draw before reaching the zero divisor; no random-state
+matching is claimed after that undefined operation. Future utility/session code
+must handle this explicit input failure, rather than inventing capacity or executing
+an invalid division. Valid wind/solar inputs request exactly one draw; other plant
+branches request none. The helper itself advances no stream and changes no city
+state. Other byte IDs, and arguments outside the byte domain, report NotPlant.
+
+NotPlant describes contribution eligibility only. Eligible non-plant tiles may
+still add native demand during traversal. The caller must retain XBIT eligibility,
+visitation, network connectivity and demand accumulation. Later policy adjustment
+also remains separate:0045854A adds the unadjusted network contribution to
+004B1FB0 before00458550..00458563 conditionally increases the working budget by
+its signed quotient over12. That order and its statistics are not replaced by this
+per-tile helper. Full power recovery/implementation remains M1-14/17.
+
+```powershell
+python tools/probe_win32_plant_power.py --exe work/win95/simdemo.exe --out work/m1/plant-power-native
+```
+
+The probe executes0045833A..004583F2 and original CRT random code00479D15.
+Only the TLS accessor0047F4AB returns a scratch pointer. The adapter supplies no
+random draw or capacity result. Instruction, write and stack bounds are enforced;
+the probe stops before tile marking/queue work and traps a zero ECX before solar
+IDIV. It verifies the native draw count, returned draw and updated32-bit CRT state,
+including the114 zero-divisor cases where the original draw has already occurred.
+The power helper listing's405 instructions (1401 bytes) were freshly matched to
+original PE bytes. Publication controls reject wrong images, non-private paths
+and source/output aliases without changing previous data.
+
+All3016 cases run twice identically: every byte ID, wind altitude/shift-boundary
+inputs and all256 solar support bytes, using six seeds including draws0 and32767.
+The outcomes are246 non-plants,2656 ready contributions and114 trapped undefined
+weather inputs. FNV-1aC9AAC99B covers each status byte followed only for Ready by
+the signed32 little-endian contribution. This is an isolated contribution/RNG
+reference, not a power-network or full-plant oracle.
+
+The C++ test first failed against an empty implementation. A preliminary test-count
+expectation omitted91..99 from the zero-divisor range; the native capture corrected
+that expectation before completion. C++ now matches the full native outcome hash
+and requests2648 draws for defined inputs. The114 undefined inputs reject before
+requests, accounting for their deliberate validation-boundary difference. The
+complete test runs without original table assets as well as with them. Debug and
+Release each pass all17 CTests, and independent review found no actionable issue.
+M1-08 still requires remaining facility/transport classifications, water inputs,
+complete ownership and remaining census contracts.

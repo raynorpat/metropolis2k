@@ -7,6 +7,8 @@
 namespace sc2k::sim {
 
 struct CityModel;
+enum class PlantPowerStatus : std::uint8_t { NotPlant = 0, DrawRequired = 1, InvalidWeather = 2, Ready = 3 };
+struct PlantPowerContribution { PlantPowerStatus status; int units = 0; };
 enum class ZoneBuildingState : std::uint8_t { Developed = 0, Construction = 1, Abandoned = 2 };
 struct ZoneBuildingDefinition
 {
@@ -20,6 +22,12 @@ class BuildingCatalog
 {
 public:
     BuildingCatalog();
+
+    // Base native power units per eligible visited tile, before network/policy
+    // totals. Pure conversion: the caller owns eligibility and CRT draw order.
+    // InvalidWeather rejects the solar zero divisor before requesting a draw.
+    static PlantPowerContribution PowerPlantContribution(int tileId, std::uint16_t altitude,
+        std::uint8_t weatherB, std::uint8_t weatherC, std::optional<std::uint16_t> draw = std::nullopt);
 
     // Native0044C340 size branch, restricted to byte IDs. A size does not imply
     // an occupied building, valid footprint, capacity or facility classification.

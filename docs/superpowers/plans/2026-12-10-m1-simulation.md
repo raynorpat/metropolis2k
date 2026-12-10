@@ -644,6 +644,15 @@ Debug/Release each pass17 CTests;19 extractor checks and the missing-assets matr
 pass. Facility classifications/capacities, ownership and remaining census units
 keep M1-08 open; the full zone-evolution/census passes remain later tasks.
 
+**Power contribution slice implemented:** Native per-eligible-tile plant inputs
+are available through a pure catalog conversion for0xC6..0xCF.3016 repeated native
+cases verify constants, altitude/weather arithmetic, CRT counts/states and the
+ready-zero/missing-draw distinction. Solar bytes91..109 explicitly reject the
+native zero divisor; negative nonzero divisors retain defined native behavior.
+C++ matches the complete native outcome hash; Debug/Release each pass17 CTests,
+including the catalog test without table assets. Network eligibility, demand,
+traversal and policy totals remain M1-14/17; this is not a completed power pass.
+
 - [ ] Recover classifications and table sources required for plants, pumps,
   stations, transport, zones and occupied buildings; identify anchors, rotations,
   per-building versus per-tile values and reserved IDs.

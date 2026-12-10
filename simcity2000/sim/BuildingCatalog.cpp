@@ -7,6 +7,31 @@ namespace sc2k::sim {
 BuildingCatalog::BuildingCatalog() : sizes_(OriginalBuildingSizes()), corners_(OriginalCornerMarkers()),
     zoneBuildings_(OriginalZoneBuildingTables()) {}
 
+PlantPowerContribution BuildingCatalog::PowerPlantContribution(int tileId, std::uint16_t altitude,
+    std::uint8_t weatherB, std::uint8_t weatherC, std::optional<std::uint16_t> draw)
+{
+    switch (tileId) {
+    case 0xc6: case 0xc7: return {PlantPowerStatus::Ready, 40};
+    case 0xc8:
+        if (!draw) return {PlantPowerStatus::DrawRequired};
+        return {PlantPowerStatus::Ready,
+                (static_cast<int>(altitude & 31) + static_cast<int>(*draw) % ((weatherB >> 3) + 1)) / 2};
+    case 0xc9: return {PlantPowerStatus::Ready, 11};
+    case 0xca: return {PlantPowerStatus::Ready, 48};
+    case 0xcb: return {PlantPowerStatus::Ready, 111};
+    case 0xcc: {
+        const int divisor = (100 - static_cast<int>(weatherC)) / 10;
+        if (divisor == 0) return {PlantPowerStatus::InvalidWeather};
+        if (!draw) return {PlantPowerStatus::DrawRequired};
+        return {PlantPowerStatus::Ready, static_cast<int>(*draw) % divisor + 5};
+    }
+    case 0xcd: return {PlantPowerStatus::Ready, 355};
+    case 0xce: return {PlantPowerStatus::Ready, 555};
+    case 0xcf: return {PlantPowerStatus::Ready, 44};
+    default: return {PlantPowerStatus::NotPlant};
+    }
+}
+
 std::optional<int> BuildingCatalog::FootprintSize(int tileId) const
 {
     if (tileId < 0 || tileId > 0xff) return std::nullopt;
