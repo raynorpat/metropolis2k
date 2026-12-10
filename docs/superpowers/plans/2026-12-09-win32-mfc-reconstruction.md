@@ -6,7 +6,7 @@
 
 ## Overview
 
-Reconstruct the SimCity 2000 for Windows 95 interactive demo (`simdemo.exe`) as readable, buildable Win32 x86 C++ using static MFC (`CMAKE_MFC_FLAG=1`, MBCS) while loading the original demo data files at runtime. This document provides a detailed, task-by-task execution plan for **M0 Foundation** and a structured milestone roadmap for **M1–M4** (each subsequent milestone receives its own detailed implementation plan upon passing the prior milestone's exit gate).
+Reconstruct the SimCity 2000 for Windows 95 interactive demo (`simdemo.exe`) as readable, buildable Win32 x86 C++ using static MFC (`CMAKE_MFC_FLAG=1`, MBCS) while loading the original demo data files at runtime. This document provides a detailed, task-by-task execution plan for **M0 Foundation** and a structured milestone roadmap for **M1â€“M4** (each subsequent milestone receives its own detailed implementation plan upon passing the prior milestone's exit gate).
 
 ## Architecture Decisions
 
@@ -21,22 +21,22 @@ Reconstruct the SimCity 2000 for Windows 95 interactive demo (`simdemo.exe`) as 
 
 ```text
 Task 1: Provenance, .gitignore & demo extraction
-    │
-    ├── Task 2: Ghidra PE import & MFC CRuntimeClass / AFX_MSGMAP survey
-    │       │
-    │       ├── Task 4: Resource extraction pipeline (.rsrc -> build/generated_rsrc/)
-    │       ├── Task 6: Palette & SpriteBank loaders (LARGE/SMALLMED/SPECIAL.DAT)
-    │       └── Task 7: TextBank loader (TEXT_USA.IDX / TEXT_USA.DAT)
-    │
-    └── Task 3: CMake + static MFC Win32 shell + CTest harness
-            │
-            ├── Task 5: sim/ City model & data/CityFile loader (.sc2)
-            │       │
-            │       └── Task 8: render/ Dib, TileBlitter & MapRenderer (depends on 5, 6)
-            │               │
-            │               └── Task 9: MFC shell integration & menus (depends on 2, 3, 4, 8)
-            │                       │
-            │                       └── Task 10: M0 verification, smoke test & spec reconciliation
+    â”‚
+    â”œâ”€â”€ Task 2: Ghidra PE import & MFC CRuntimeClass / AFX_MSGMAP survey
+    â”‚       â”‚
+    â”‚       â”œâ”€â”€ Task 4: Resource extraction pipeline (.rsrc -> build/generated_rsrc/)
+    â”‚       â”œâ”€â”€ Task 6: Palette & SpriteBank loaders (LARGE/SMALLMED/SPECIAL.DAT)
+    â”‚       â””â”€â”€ Task 7: TextBank loader (TEXT_USA.IDX / TEXT_USA.DAT)
+    â”‚
+    â””â”€â”€ Task 3: CMake + static MFC Win32 shell + CTest harness
+            â”‚
+            â”œâ”€â”€ Task 5: sim/ City model & data/CityFile loader (.sc2)
+            â”‚       â”‚
+            â”‚       â””â”€â”€ Task 8: render/ Dib, TileBlitter & MapRenderer (depends on 5, 6)
+            â”‚               â”‚
+            â”‚               â””â”€â”€ Task 9: MFC shell integration & menus (depends on 2, 3, 4, 8)
+            â”‚                       â”‚
+            â”‚                       â””â”€â”€ Task 10: M0 verification, smoke test & spec reconciliation
 ```
 
 ---
@@ -101,11 +101,11 @@ Task 1: Provenance, .gitignore & demo extraction
 
 **Dependencies:** Task 1, Task 2  
 **Files likely touched:** `simcity2000/CMakeLists.txt`, `simcity2000/app/CMakeLists.txt`, `simcity2000/app/SimcityApp.h`, `simcity2000/app/SimcityApp.cpp`, `simcity2000/app/MainFrame.h`, `simcity2000/app/MainFrame.cpp`, `simcity2000/tests/test_main.cpp`
-**Estimated scope:** Medium (5–6 files)
+**Estimated scope:** Medium (5â€“6 files)
 
 ---
 
-#### Checkpoint 1: Toolchain & Binary Ground Truth (After Tasks 1–3)
+#### Checkpoint 1: Toolchain & Binary Ground Truth (After Tasks 1â€“3)
 - [ ] Win32 x86 static-MFC MBCS executable builds in both Debug and Release
 - [ ] Ghidra PE project and initial `reports/win32_functions.tsv` ledger exist
 - [ ] SDI vs MDI confirmed from `simdemo.exe`
@@ -139,12 +139,12 @@ Task 1: Provenance, .gitignore & demo extraction
 
 #### Task 5: `sim/` City model and `data/CityFile` loader
 **Doubt:** yes  
-**Description:** Define plain-data `CityModel` structures in `sim/` (128×128 tile arrays for `ALTM`, `XTER`, `XBLD`, `XZON`, `XBIT`, `MISC` metadata, optional `CNAM` city name) and implement `data/CityFile` (pure C++, no MFC) to parse big-endian `FORM`/`SCDH` containers, optional raw `CNAM` (32 B), raw `ALTM` (32,768 B), and RLE-decoded chunks with structured error reporting (`chunk_id`, `offset`, `message`).
+**Description:** Define plain-data `CityModel` structures in `sim/` (128Ã—128 tile arrays for `ALTM`, `XTER`, `XBLD`, `XZON`, `XBIT`, `MISC` metadata, optional `CNAM` city name) and implement `data/CityFile` (pure C++, no MFC) to parse big-endian `FORM`/`SCDH` containers, optional raw `CNAM` (32 B), raw `ALTM` (32,768 B), and RLE-decoded chunks with structured error reporting (`chunk_id`, `offset`, `message`).
 
 **Acceptance criteria:**
 - [x] `CityFile` loads Win95 `DEMOCITY.SC2` (67,514 B, with `CNAM`) and Mac/DOS `DEMOCITY.SC2` (67,436 B, without `CNAM`) into a validated `CityModel`.
 - [x] Malformed headers, truncated chunks, invalid RLE codes (`0`, truncated literal/repeat), and mismatched uncompressed sizes return structured errors without throwing unhandled exceptions or popping UI.
-- [x] Unit and golden tests pass in `simcity2000_tests` (chunk count, dimensions 128×128, city name, first tile values) (maps to M0 AC #3, #5).
+- [x] Unit and golden tests pass in `simcity2000_tests` (chunk count, dimensions 128Ã—128, city name, first tile values) (maps to M0 AC #3, #5).
 
 **Verification:**
 - [x] Write failing unit tests for RLE edge cases, missing/corrupt files, and `DEMOCITY.SC2` golden values first (TDD), then implement until green.
@@ -200,7 +200,7 @@ Task 1: Provenance, .gitignore & demo extraction
 
 ---
 
-#### Checkpoint 2: Resources & Data Layer (After Tasks 4–7)
+#### Checkpoint 2: Resources & Data Layer (After Tasks 4â€“7)
 - [ ] Generated `.rc` compiles and links cleanly; zero extracted assets in git
 - [ ] `CityFile`, `Palette`, `SpriteBank`, and `TextBank` unit & golden tests all pass in Debug and Release
 - [ ] Ledger `reports/win32_functions.tsv` updated with all attributed loader functions
@@ -216,7 +216,7 @@ Task 1: Provenance, .gitignore & demo extraction
 
 **Acceptance criteria:**
 - [x] `Dib` creates a top-down 8-bit `CreateDIBSection` and blits cleanly to any `HDC` via `BitBlt`.
-- [x] `MapRenderer` projects 128×128 tiles in isometric back-to-front order with elevation and supports pan offset and zoom level selection (`LARGE.DAT` / `SMALLMED.DAT`).
+- [x] `MapRenderer` projects 128Ã—128 tiles in isometric back-to-front order with elevation and supports pan offset and zoom level selection (`LARGE.DAT` / `SMALLMED.DAT`).
 - [x] Headless render test in `simcity2000_tests` loads `DEMOCITY.SC2`, renders one frame to an offscreen `Dib`, and asserts non-empty, non-uniform pixel output (maps to M0 AC #3, #5).
 
 **Verification:**
@@ -225,7 +225,7 @@ Task 1: Provenance, .gitignore & demo extraction
 
 **Dependencies:** Task 5, Task 6  
 **Files likely touched:** `simcity2000/render/Dib.h`, `simcity2000/render/Dib.cpp`, `simcity2000/render/TileBlitter.h`, `simcity2000/render/TileBlitter.cpp`, `simcity2000/render/MapRenderer.h`, `simcity2000/render/MapRenderer.cpp`, `simcity2000/tests/test_map_renderer.cpp`  
-**Estimated scope:** Medium (6–7 files; split `Dib`/`TileBlitter` from `MapRenderer` if projection logic grows complex)
+**Estimated scope:** Medium (6â€“7 files; split `Dib`/`TileBlitter` from `MapRenderer` if projection logic grows complex)
 
 **Task 8 progress (2026-12-10):** The first planned slice is implemented:
 `render/Dib` owns a top-down indexed DIB and memory DC, converts the master
@@ -252,7 +252,7 @@ demo-city rendering. All six initially present cases failed against the stubs
 before implementation; the completed suite and all five existing suites pass
 in Debug and Release. All app and test targets build in both configurations.
 
-At 1024×768 the demo test observes small/medium/large non-background pixel counts
+At 1024Ã—768 the demo test observes small/medium/large non-background pixel counts
 276,344 / 551,146 / 769,205 and verifies >16 colors, all 16,384 visited tiles,
 and exact pixel translation under pan. Local previews at
 `work/demo_zoom_{0,1,2}.png` were visually inspected; assets/previews remain
@@ -285,7 +285,7 @@ bank-coverage finding is addressed by focused fixtures. The next task is Task 9
 
 **Dependencies:** Task 4, Task 7, Task 8  
 **Files likely touched:** `simcity2000/app/SimcityApp.cpp`, `simcity2000/app/MainFrame.cpp`, `simcity2000/app/SimcityDoc.h`, `simcity2000/app/SimcityDoc.cpp`, `simcity2000/app/SimcityView.h`, `simcity2000/app/SimcityView.cpp`, `simcity2000/ui/CommandHandlers.cpp`  
-**Estimated scope:** Medium (5–7 files)
+**Estimated scope:** Medium (5â€“7 files)
 
 ---
 
@@ -331,7 +331,7 @@ are not claimed by Task 9.
 **Acceptance criteria:**
 - [x] Full `ctest --test-dir build -C Release --output-on-failure` passes (unit, golden, headless render, and launch smoke test) (maps to M0 AC #5).
 - [x] Side-by-side check against `simdemo.exe` confirms map geometry, palette, and menu layout match M0 expectations.
-- [x] All 6 M0 acceptance criteria in the spec are verified and checked off; no copyrighted assets are tracked by git (maps to M0 AC #1–#6).
+- [x] All 6 M0 acceptance criteria in the spec are verified and checked off; no copyrighted assets are tracked by git (maps to M0 AC #1â€“#6).
 - [x] Spec and `docs/findings.md` reconciled with any discovered Win32/MFC nuances.
 
 **Verification:**
@@ -340,11 +340,11 @@ are not claimed by Task 9.
 
 **Dependencies:** Task 9  
 **Files likely touched:** `simcity2000/app/SimcityApp.cpp`, `simcity2000/CMakeLists.txt`, `docs/findings.md`, `docs/superpowers/specs/2026-12-09-win32-mfc-reconstruction-design.md`  
-**Estimated scope:** Small (3–4 files)
+**Estimated scope:** Small (3â€“4 files)
 
 ---
 
-#### Checkpoint 3: M0 Foundation Exit Gate (After Tasks 8–10)
+#### Checkpoint 3: M0 Foundation Exit Gate (After Tasks 8â€“10)
 - [x] `simcity2000.exe` builds cleanly on Win32 x86 with static MFC and MBCS
 - [x] Launches, loads `DEMOCITY.SC2`, renders isometric city map, menus work, `File -> Exit` exits cleanly
 - [x] All unit, golden, headless render, and launch smoke tests pass
@@ -354,12 +354,12 @@ are not claimed by Task 9.
 **Task 10 complete (2026-12-10):** `LaunchSmoke` runs `--smoke-test` from a
 different working directory, requiring exit 0 and an explicit startup/render
 success marker. It checks the actual MFC-loaded city document, view/child-frame
-types, original menus and a nonuniform 640×480 DIB. Missing/corrupt-city launch
+types, original menus and a nonuniform 640Ã—480 DIB. Missing/corrupt-city launch
 cases use disposable runtime copies and require diagnostic exit 1 without
 dialogs. Each child is limited to ten seconds; CTest allows 25 seconds. The
 positive test initially timed out against the old executable. Review found an
 additional MFC-originated dialog path; centralized `DoMessageBox` suppression
-was verified RED→GREEN through the missing-city test. Both full builds and all
+was verified REDâ†’GREEN through the missing-city test. Both full builds and all
 ten tests pass. Neither configuration imports MFC/CRT DLLs.
 
 The running original was temporarily configured under its own HKCU game
@@ -381,12 +381,12 @@ is satisfied.
 
 ---
 
-## Roadmap: Milestones M1–M4
+## Roadmap: Milestones M1â€“M4
 
 Each milestone below begins only after the previous milestone's exit gate is signed off, and gets its own detailed task-by-task implementation plan following the same binary-as-spec Ghidra workflow.
 
 ### M1: Simulation
-- **Detailed milestone plan:** [M1 simulation plan](2026-12-10-m1-simulation.md) was approved on 2026-12-10. M1-03 structural dispatch recovery is complete; M1-04 state/load initialization recovery is next.
+- **Detailed milestone plan:** [M1 simulation plan](2026-12-10-m1-simulation.md) was approved on 2026-12-10. M1-04 static state/load inventory is complete; M1-05 original-pass reference capture is in progress.
 - **Clock foundation and live integration complete (2026-12-10):** [Task 1](2026-12-10-m1-clock.md) records the headless clock/random core; the [live integration plan](2026-12-10-m1-live-clock.md) records document ownership, timer/idle scheduling, speed commands, date captions and lifecycle checks. City mutation passes remain subsequent M1 work.
 - **Goal:** Monthly simulation tick, zoning, building growth, power/water distribution, land value, crime, and pollution.
 - **Entry gate:** M0 Exit Gate passed; `sim/CityModel` holds the M0 tile/metadata arrays and will be extended with all M1 simulation arrays from `.sc2`.
@@ -400,11 +400,11 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** Demo city evolves over simulated months/years with plausible values verified by automated tick tests and live rendering.
 
 ### M2: Tools and UI
-- **Goal:** Full interactive demo UI—tool palette, status bar, dialogs (budget, disasters, newspaper, query/graphs), map controls (rotation, underground, overlays), and scenario behavior.
+- **Goal:** Full interactive demo UIâ€”tool palette, status bar, dialogs (budget, disasters, newspaper, query/graphs), map controls (rotation, underground, overlays), and scenario behavior.
 - **Entry gate:** M1 Exit Gate passed.
 - **Ghidra attribution targets:** Tool palette window & hit-testing, tile editing (bulldoze, zone, road/rail/power/water placement, cost checks), dialog classes (`CDialog` subclasses and `DoDataExchange`/message maps), newspaper generator, underground/overlay renderers, scenario/demo triggers.
 - **Planned workstreams:**
-  1. **Viewport controls & rendering modes:** 90° map rotation, underground view (`XUND`), data overlays (power, water, crime, pollution, land value), animated palette cycling.
+  1. **Viewport controls & rendering modes:** 90Â° map rotation, underground view (`XUND`), data overlays (power, water, crime, pollution, land value), animated palette cycling.
   2. **Tool palette & tile editing:** Floating/docked tool palette, cursor changes, drag-to-build / bulldoze with treasury validation and dirty-rect redraw.
   3. **Status bar & info dialogs:** Date/cash/population/demand bar, Query tool, Budget dialog, Graphs/Neighbors/City Map windows.
   4. **Disasters & Newspaper:** Fire/flood/riot/monster triggers, disaster state updates, newspaper dialog reading `TEXT_USA` / article templates.
@@ -442,4 +442,4 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 | Static MFC x86 component missing from local Visual Studio install | High | Verify in Task 3 immediately before writing loaders or UI code. |
 | Win95 `LARGE.DAT`/`SMALLMED.DAT`/`SPECIAL.DAT` format differs from DOS `.HED`/`.DAT` | High | Verify directly against `simdemo.exe` disassembly in Task 2/Task 6 and lock down with golden tests before building `MapRenderer`. |
 | Accidental commit of copyrighted assets or extracted `.rsrc` art | High | Enforce `.gitignore` in Task 1, generate all resources into `build/generated_rsrc/`, and check `git status` at every checkpoint. |
-| Accepted trade-off: M1–M4 are roadmap-level until M0 exits | Low | Keeps M0 focused and avoids speculative task breakdown before `simdemo.exe` disassembly reveals exact M1–M4 class boundaries. |
+| Accepted trade-off: M1â€“M4 are roadmap-level until M0 exits | Low | Keeps M0 focused and avoids speculative task breakdown before `simdemo.exe` disassembly reveals exact M1â€“M4 class boundaries. |

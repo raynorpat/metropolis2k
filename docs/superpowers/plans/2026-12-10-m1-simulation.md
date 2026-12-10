@@ -6,7 +6,7 @@
 
 **Date:** 2026-12-10
 **Status:** Approved by the user on 2026-12-10; execution started. No new simulation passes implemented yet.
-**Task count:** 45 total: 3 completed, 42 remaining, including early funding task M1-07A.
+**Task count:** 45 total: 4 completed, 41 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -88,8 +88,8 @@ statistics layers, building definitions and runtime state ownership.
 | ALTM/XTER/XBLD/XZON/XBIT | Retained, renderer uses existing model | Preserve encoding; add evidence-backed accessors for simulation |
 | MISC | 4,800 raw bytes | Decode required typed fields with offsets, widths, signedness and units documented |
 | XUND | Validated, discarded | Retain for underground connectivity; establish actual water semantics |
-| XTRF/XPLT/XVAL/XCRM | Each validates to 4,096 bytes | Retain; verify 64×64 indexing and full-map mapping before using it |
-| XPLC/XFIR/XPOP | Each validates to 1,024 bytes | Retain; verify 32×32 indexing, scaling and interpretation |
+| XTRF/XPLT/XVAL/XCRM | Each validates to 4,096 bytes | Retain; verify 64Ã—64 indexing and full-map mapping before using it |
+| XPLC/XFIR/XPOP | Each validates to 1,024 bytes | Retain; verify 32Ã—32 indexing, scaling and interpretation |
 | XROG | Validated, discarded | Attribute its simulation consumers before deciding whether to retain/use it |
 | XMIC/XTHG/XGRP and other ancillary chunks | Validated, discarded | Retain those required by recovered passes; justify exclusions explicitly |
 | Building definitions and occupancy | No simulation interface | Recover footprints, anchors, capacities, population/jobs and eligibility data |
@@ -110,10 +110,10 @@ that nonzero phase; do not restart every loaded city at phase zero.
 | 0 | `004091CB`, `00463C4E`, `00463EEC`; conditional `00467A2B` / `00470B2E` | Date display confirmed; remaining side effects require recovery |
 | 1 | `00458117` | Consumer/state audit required |
 | 2 | `0045AD35` | Consumer/state audit required |
-| 3–6 | `00429D26(0, 0..3)` | Arguments/order confirmed; meaning not assigned here |
-| 7–10 | `00429D26(1, 0..3)` | Same |
-| 11–14 | `00429D26(2, 0..3)` | Same; phase 12 also refreshes derived calendar fields |
-| 15–18 | `00429D26(3, 0..3)` | Same |
+| 3â€“6 | `00429D26(0, 0..3)` | Arguments/order confirmed; meaning not assigned here |
+| 7â€“10 | `00429D26(1, 0..3)` | Same |
+| 11â€“14 | `00429D26(2, 0..3)` | Same; phase 12 also refreshes derived calendar fields |
+| 15â€“18 | `00429D26(3, 0..3)` | Same |
 | 19 | `00449DD0` | Consumer/state audit required |
 | 20 | `00454F2E` | Consumer/state audit required |
 | 21 | `00458959`, `00459429`, `0040F3DC` | Ordered calls confirmed; roles require recovery |
@@ -360,7 +360,7 @@ files in addition to the substantive files listed per task.
 
 ## 6. Ordered tasks
 
-Each unchecked implementation task uses RED → GREEN → REFACTOR: add the named
+Each unchecked implementation task uses RED â†’ GREEN â†’ REFACTOR: add the named
 failing case first, confirm the intended failure, implement the recorded rule,
 verify the focused suite, then commit the coherent change. Research tasks verify
 their evidence against the original instead of manufacturing a failing unit test.
@@ -388,7 +388,7 @@ numbered IDs are retained for stable references.
   recovery tasks rather than recovering the whole simulation here.
 - [x] Write `reports/m1/schedule.md`: structural phase table, guards, direct
   state accesses and an indexed worklist assigning unresolved internal routines
-  to later domain tasks, including entries in phases 0 and 22–24.
+  to later domain tasks, including entries in phases 0 and 22â€“24.
 - [x] Verify static control flow for a 25-phase cycle starting at loaded phase
   10 and month/year guards. List runtime checks for M1-05. Update the attribution
   ledger only for roles already proven.
@@ -401,12 +401,12 @@ not require every subsystem formula. It is the first remaining task.
 
 **Depends on:** M1-03. **Scope:** research, medium.
 
-- [ ] Audit `0042812B`, load/reset routines and pass consumers for MISC and
+- [x] Audit `0042812B`, load/reset routines and pass consumers for MISC and
   ancillary fields: money, debt, tax/funding, demand, population/jobs, occupancy,
   utilities, counters, settings and histories used by the normal schedule.
-- [ ] Write `reports/m1/state-fields.tsv` and `state-initialization.md`, including
+- [x] Write `reports/m1/state-fields.tsv` and `state-initialization.md`, including
   byte order, width, signedness, units, valid range, ownership and reset policy.
-- [ ] Verify against decoded demo bytes and static loader/reset writes; list
+- [x] Verify against decoded demo bytes and static loader/reset writes; list
   runtime post-load checks for M1-05. Classify
   every required value as loaded, derived, table-backed, transient or external;
   distinguish absent chunks from present zero data.
@@ -1141,20 +1141,20 @@ evidence requires updating the contract before more implementation.
 
 | After tasks | Required review/result |
 |---|---|
-| 03–05 | Dispatch/state/oracle evidence is reproducible; no invented subsystem formulas |
-| 06–08, including 07A | Retained/typed state, effective funding and building identity agree with original load behavior |
-| 09–11 | Mapping and session ownership are sound; order/phase tests pass |
-| 12–14 | Runner and MFC share engine; power contract is ready to implement |
-| 15–17 | Live session power pass matches capacity/allocation/flag references |
-| 18–20 | Water and power-loss dependencies match original phase lag |
-| 21–23 | Census and service layers are correct at native resolution |
-| 24–26 | Traffic/pollution outputs and RNG effects match original cases |
-| 27–29 | Land value/crime integrated statistics cycle matches references |
-| 30–32 | Financial contracts, policy/funding and receipts are independently checked |
-| 33–35 | Costs/settlement/decisions reconcile and demand is ready for growth |
-| 36–38 | Candidate order and atomic multi-tile growth are verified |
-| 39–41 | Decline and feedback work; committed mutations reach every live view |
-| 42–44 | Long replay, runtime behavior and final acceptance evidence are complete |
+| 03â€“05 | Dispatch/state/oracle evidence is reproducible; no invented subsystem formulas |
+| 06â€“08, including 07A | Retained/typed state, effective funding and building identity agree with original load behavior |
+| 09â€“11 | Mapping and session ownership are sound; order/phase tests pass |
+| 12â€“14 | Runner and MFC share engine; power contract is ready to implement |
+| 15â€“17 | Live session power pass matches capacity/allocation/flag references |
+| 18â€“20 | Water and power-loss dependencies match original phase lag |
+| 21â€“23 | Census and service layers are correct at native resolution |
+| 24â€“26 | Traffic/pollution outputs and RNG effects match original cases |
+| 27â€“29 | Land value/crime integrated statistics cycle matches references |
+| 30â€“32 | Financial contracts, policy/funding and receipts are independently checked |
+| 33â€“35 | Costs/settlement/decisions reconcile and demand is ready for growth |
+| 36â€“38 | Candidate order and atomic multi-tile growth are verified |
+| 39â€“41 | Decline and feedback work; committed mutations reach every live view |
+| 42â€“44 | Long replay, runtime behavior and final acceptance evidence are complete |
 
 At each checkpoint: run focused affected suites, the complete Debug suite and
 the Release build; run the complete Release suite before milestone acceptance
@@ -1171,13 +1171,13 @@ interpretation of the same field or random stream.
 
 | Requirement | Primary tasks/evidence |
 |---|---|
-| Calendar/speeds/random behavior retained | Completed 01/02; regression throughout 10–13/42 |
+| Calendar/speeds/random behavior retained | Completed 01/02; regression throughout 10â€“13/42 |
 | Original normal-city dispatch and numeric order | 03/05/11; final complete coverage audit 44 |
-| Required persisted/runtime state initialized | 04/06–10 |
-| Power and water service evolve correctly | 14–20; integrated 40/42 |
-| All requested statistics layers refresh | 21–29; integrated 40/42 |
-| Treasury/funding/debt and RCI demand evolve | 07A, 30–35; year and decision cases 42/43 |
-| Growth, occupancy, abandonment/rubble | 36–40; visible publication 41 |
+| Required persisted/runtime state initialized | 04/06â€“10 |
+| Power and water service evolve correctly | 14â€“20; integrated 40/42 |
+| All requested statistics layers refresh | 21â€“29; integrated 40/42 |
+| Treasury/funding/debt and RCI demand evolve | 07A, 30â€“35; year and decision cases 42/43 |
+| Growth, occupancy, abandonment/rubble | 36â€“40; visible publication 41 |
 | Deterministic headless multi-year runs | 12/42; provenance/original comparison 05/43 |
 | Live shared-view behavior and clean lifecycle | 13/41/43; existing launch checks |
 | Human-reviewed M1 exit | 44 |
@@ -1241,6 +1241,7 @@ third-party runtime dependency is needed. Original runtime RNG initialization,
 default automatic-finance options and exact meanings of remaining phase calls
 are research questions assigned to tasks, not unanswered user-preference questions.
 
-M1-03 is complete. The next task is M1-04: recover persistent fields and load-time
-initialization, using the structural entry/owner worklist. Do not start by writing
-an assumed power BFS or by redoing the completed clock work.
+M1-04 static state/load inventory is complete; see reports/m1/state-initialization.md
+and state-dependencies.tsv. M1-05 is in progress: the first native integer-pass
+capture works, while full post-load capture and scratch provenance remain open.
+Do not substitute assumed utility behavior or redo the completed clock work.
