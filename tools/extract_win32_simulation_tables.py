@@ -13,6 +13,7 @@ import tempfile
 from extract_win32_rsrc import PEImage
 
 EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
+BUILDING_SIZE_HASH = '2121b2e0b7a982f645d92ced57479da17ee69324317f7e6b18ba02c152545018'
 AVAILABILITY_HASH = '6fffc1a840c587e3e5222307ff97878bcf8de18f0a3ba589bf3f95640c96bb49'
 MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 
@@ -42,18 +43,27 @@ def generate(exe: Path, out_dir: Path):
     if len(availability) != 72 or hashlib.sha256(availability).hexdigest() != AVAILABILITY_HASH:
         raise ValueError('original availability masks length/hash mismatch')
     masks = struct.unpack('<18I', availability)
+    size_table = image.read_rva(0x4d0548 - image_base, 288)
+    if len(size_table) != 288 or hashlib.sha256(size_table).hexdigest() != BUILDING_SIZE_HASH:
+        raise ValueError('original building sizes length/hash mismatch')
+    sizes = struct.unpack('<144h', size_table)
     header_text = ('// Generated from caller-supplied original data. Do not commit.\n'
                    '#pragma once\n#include <array>\n#include <cstdint>\n'
                    'namespace sc2k::sim::generated {\n'
                    'inline constexpr std::array<std::int32_t, 16> kGraphMinima = {'
                    + ', '.join(str(value) for value in values) + '};\n'
                    'inline constexpr std::array<std::uint32_t, 18> kAvailabilityMasks = {'
-                   + ', '.join(str(value) for value in masks) + '};\n}\n')
+                   + ', '.join(str(value) for value in masks) + '};\n'
+                   'inline constexpr std::array<std::int16_t, 144> kBuildingSizes = {'
+                   + ', '.join(str(value) for value in sizes) + '};\n}\n')
     provenance = {'exe_sha256': EXE_HASH, 'image_base': f'{image_base:08X}',
                   'tables': {'graph_minima': {'va': '004CF180', 'rva': '000CF180',
                       'count': 16, 'bytes': 64, 'type': 'signed32-le', 'sha256': MINIMA_HASH},
                       'availability_masks': {'va': '004D13F0', 'rva': '000D13F0',
-                      'count': 18, 'bytes': 72, 'type': 'unsigned32-le', 'sha256': AVAILABILITY_HASH}}}
+                      'count': 18, 'bytes': 72, 'type': 'unsigned32-le', 'sha256': AVAILABILITY_HASH},
+                      'building_sizes': {'va': '004D0548', 'rva': '000D0548',
+                      'count': 144, 'bytes': 288, 'type': 'signed16-le',
+                      'first_id': 112, 'sha256': BUILDING_SIZE_HASH}}}
     manifest_text = json.dumps(provenance, indent=2) + '\n'
     # Validate both payloads and all identities before touching previous outputs.
     # Publish only complete files; build availability follows successful generation,

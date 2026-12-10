@@ -62,3 +62,13 @@ VA004D13F0/RVA000D13F0:18 unsigned32 little-endian entries,72 bytes, SHA-256
 Both tables are validated before publishing either generated artifact. The new
 table identity/provenance test brings the extractor checks to14 passing tests.
 The availability initializer and slot5 exception are recorded in `availability.md`.
+
+M1-08 now also supplies144 signed16 building sizes for IDs0x70..0xFF from
+VA004D0548/RVA000D0548,288 bytes, SHA-256
+`2121b2e0b7a982f645d92ced57479da17ee69324317f7e6b18ba02c152545018`.
+The manifest includes the first ID112; earlier data at apparent base004D0468 is
+not extracted as dimensions. All three tables are validated before publication.
+The15 extractor tests pass, including shape/provenance and existing source/output
+protection. `BuildingCatalog` caches the optional original table once; missing
+assets remain explicit despite stale generated output. See `buildings.md` for
+native behavior references and the scope of the implemented size-only accessor.

@@ -1,7 +1,7 @@
 # Building catalog recovery (M1-08 in progress)
 
 This records footprint-source and native query evidence, not a complete catalog. Building classifications, capacity/population/job
-contracts, supported identifiers and an implemented catalog remain open.
+contracts, origin/ownership queries and the complete catalog remain open.
 
 The target is the supplied Win95 demo, SHA-256
 `4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0`.
@@ -27,7 +27,7 @@ For IDs0x70..0xFF the helper reads signed16 at004D0468 +2*ID. This is the
 288-byte subrange starting at004D0548:144 signed16 entries, all observed values
 in1..4 in the pinned image. Its SHA-256 is
 `2121b2e0b7a982f645d92ced57479da17ee69324317f7e6b18ba02c152545018`.
-The future generator should retain this precise ID base and subrange provenance.
+The build generator now retains this precise ID base and subrange provenance.
 
 Do not extract004D0468 as a homogeneous256-entry size table. Earlier addresses
 are used differently:0044D293 indexes32-bit direction values from004D0468 and
@@ -79,8 +79,8 @@ each consumer retains its own recovered per-tile/per-building units.
 
 The native query evidence gate below covers all byte IDs and controlled
 1x1/2x2/3x3/4x4 footprints across rotations/query positions, separating transport
-rounding, safe/unsafe border reads and malformed-marker observations. Next extend
-the ignored original-table provider and add failing catalog tests before implementation.
+rounding, safe/unsafe border reads and malformed-marker observations. The size-provider/catalog slice below now uses those references. Corner-table
+provision and origin/ownership queries remain the next geometry work.
 Classifications and capacity/population/job tables still need independent sources.
 
 Independent source review corrected the placement-versus-growth XZON distinction
@@ -145,10 +145,41 @@ source/output alias protection. The alias regression first failed against the
 unguarded publisher using a temporary copy of the supplied image, then passed
 after the guard was added. It isolates real filesystem publication from emulation.
 Native output records remain under ignored `work/m1`; no original tables or full
-reference vectors are committed. Catalog code/tests and further classification,
-capacity/population/job recovery remain the next implementation work.
+reference vectors are committed. Catalog origin/ownership code/tests and further classification,
+capacity/population/job recovery remain open.
 
 Independent review reran the complete latest query matrix to a separate ignored
 reference directory: all3880 repeated cases and the output file matched byte for
 byte. It also verified all three publication guards. No actionable issues remain
 in this probe slice. No C++ runtime behavior changes in this research commit.
+
+## Catalog size lookup implemented
+
+`BuildingCatalog::FootprintSize` now implements the native size branch for byte
+IDs. Arguments outside0..255 return unavailable instead of narrowing into another
+ID. The two transport intervals return2, other IDs below0x70 return1, and higher
+IDs read the verified144-entry table using ID minus0x70. A size does not classify
+an ID as occupied, establish a valid footprint, or prescribe facility capacity.
+No city layers, zone bits or random streams are read or modified by this lookup.
+
+The catalog caches `OriginalBuildingSizes` once at construction. The generator
+extracts only the288-byte subrange above, checks its independent byte hash, and
+records `first_id:112` in the manifest. No table values are committed. Without
+supplied tables, high-ID lookups remain unavailable while the native lower-ID
+code branches remain usable. Availability follows successful current CMake
+configuration, never the existence of an old generated header.
+
+The extractor test first failed on the missing generated table, then passed.
+The catalog test first failed against an unavailable stub, then passed against
+independently executed native query outputs. All112 lower-ID sizes match
+FNV-1a03DD09D6 over224 little-endian bytes; all256 byte-ID sizes matchAF7F579D
+over512 bytes. These are behavior references from the `byte-ids` probe family,
+not a second committed copy of the table. Tests also reject negative,256 and
+signed-int-extreme arguments and verify every high ID is unavailable without assets.
+
+Full Debug and Release builds each pass all16 CTests. The15 extractor tests
+pass. A separate configure/build/test matrix passes catalog/state checks with
+supplied assets, then without assets while retaining the generated size header.
+Independent review recomputed both native hashes and found no actionable issue.
+M1-08 remains open for corner/origin queries, classifications and domain lookups;
+M1-09 still owns file/native coordinate mapping needed by layer-based consumers.

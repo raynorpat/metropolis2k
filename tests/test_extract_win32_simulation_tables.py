@@ -80,3 +80,20 @@ def test_native_availability_masks_and_provenance(tmp_path):
     assert manifest['tables']['availability_masks'] == {
         'va': '004D13F0', 'rva': '000D13F0', 'count': 18, 'bytes': 72,
         'type': 'unsigned32-le', 'sha256': expected}
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_building_sizes_and_provenance(tmp_path):
+    out = tmp_path / 'generated_simulation'
+    x.generate(DEMO, out)
+    header = (out / 'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match = re.search(r'kBuildingSizes\s*=\s*\{([^}]+)\}', header)
+    assert match is not None
+    values = [int(value.strip()) for value in match.group(1).split(',')]
+    expected = '2121b2e0b7a982f645d92ced57479da17ee69324317f7e6b18ba02c152545018'
+    assert len(values) == 144
+    assert hashlib.sha256(struct.pack('<144h', *values)).hexdigest() == expected
+    manifest = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['tables']['building_sizes'] == {
+        'va': '004D0548', 'rva': '000D0548', 'count': 144, 'bytes': 288,
+        'type': 'signed16-le', 'first_id': 112, 'sha256': expected}

@@ -21,4 +21,12 @@ std::optional<AvailabilityMasks> OriginalAvailabilityMasks()
     return std::nullopt;
 #endif
 }
+std::optional<BuildingSizes> OriginalBuildingSizes()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return generated::kBuildingSizes;
+#else
+    return std::nullopt;
+#endif
+}
 } // namespace sc2k::sim

@@ -618,6 +618,15 @@ native axes; file/model axis mapping remains M1-09. Table-provider extension,
 catalog implementation and classification/capacity/population/job sources remain open. Per-tile utility
 capacity must not be silently converted to per-anchor capacity.
 
+**Size lookup slice implemented:** `BuildingCatalog::FootprintSize` matches all256
+native byte-ID size results. It rejects arguments outside the byte domain, uses
+native lower-ID code branches and caches the optional verified high-ID table.
+No extracted table is committed. Missing assets leave high-ID sizes unavailable,
+including after reconfiguration with a stale generated header. Debug/Release each
+pass16 CTests;15 extractor checks and the separate availability matrix pass.
+This accessor does not classify occupancy or validate footprints. Corner/origin,
+classification and capacity/population/job contracts keep M1-08 open.
+
 - [ ] Recover classifications and table sources required for plants, pumps,
   stations, transport, zones and occupied buildings; identify anchors, rotations,
   per-building versus per-tile values and reserved IDs.
