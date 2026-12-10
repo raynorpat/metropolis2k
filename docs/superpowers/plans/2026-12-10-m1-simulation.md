@@ -605,6 +605,15 @@ inputs. They do not depend on later accounting that itself consumes statistics.
 **Files:** `simcity2000/sim/BuildingCatalog.h/.cpp`, `simcity2000/tests/test_building_catalog.cpp`,
 `reports/m1/buildings.md`.
 
+**Progress:** Initial footprint sources audited in `reports/m1/buildings.md`.
+The size helper reads only144 signed16 entries for IDs0x70..0xFF; earlier bytes
+at the same apparent table base include other data such as movement vectors.
+Two transport ranges have an explicit2x2 path. Rotation corner markers use
+four16-bit entries per row. Four helper listings match966 native instructions.
+Native footprint probes, table-provider extension, catalog implementation and
+classification/capacity/population/job sources remain open. Per-tile utility
+capacity must not be silently converted to per-anchor capacity.
+
 - [ ] Recover classifications and table sources required for plants, pumps,
   stations, transport, zones and occupied buildings; identify anchors, rotations,
   per-building versus per-tile values and reserved IDs.
