@@ -52,6 +52,26 @@ def generate(exe: Path, out_dir: Path):
     if len(corner_table) != 32 or hashlib.sha256(corner_table).hexdigest() != CORNER_HASH:
         raise ValueError('original corner markers length/hash mismatch')
     corners = struct.unpack('<16H', corner_table)
+    zone_headers, zone_metadata = [], {}
+    for symbol, key, va, count, code, kind, digest, extra in [
+        ('kZoneBuildingClasses', 'zone_building_classes', 0x4cf2e0, 86, 'h', 'signed16-le',
+         '536e81ee027ea5acf525e7c8d9b42d80b314fc9cb6befbf0d42d6900b879f0b2', {'first_id': 112}),
+        ('kZoneBuildingStates', 'zone_building_states', 0x4cf390, 86, 'B', 'unsigned8',
+         '288bcf5c66055ccefdba5017bd4de6d73e7e42b1894562d1504fd4b0b00e5b59', {'first_id': 112}),
+        ('kCensusScanWeights', 'census_scan_weights', 0x4cf438, 5, 'h', 'signed16-le',
+         'f4d6080157d2239d280c31a62dcf89cc9b70f1e387d81e9561c9360d6a7c4487', {}),
+    ]:
+        byte_count = count * struct.calcsize('<' + code)
+        raw = image.read_rva(va - image_base, byte_count)
+        if len(raw) != byte_count or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError('original ' + key + ' length/hash mismatch')
+        decoded = struct.unpack('<' + str(count) + code, raw)
+        cpp_type = 'std::int16_t' if code == 'h' else 'std::uint8_t'
+        zone_headers.append('inline constexpr std::array<' + cpp_type + ', ' + str(count) + '> '
+                            + symbol + ' = {' + ', '.join(str(value) for value in decoded) + '};\n')
+        zone_metadata[key] = dict(va=f'{va:08X}', rva=f'{va - image_base:08X}',
+                                 count=count, bytes=byte_count, type=kind, sha256=digest, **extra)
+
     header_text = ('// Generated from caller-supplied original data. Do not commit.\n'
                    '#pragma once\n#include <array>\n#include <cstdint>\n'
                    'namespace sc2k::sim::generated {\n'
@@ -62,7 +82,8 @@ def generate(exe: Path, out_dir: Path):
                    'inline constexpr std::array<std::int16_t, 144> kBuildingSizes = {'
                    + ', '.join(str(value) for value in sizes) + '};\n'
                    'inline constexpr std::array<std::uint16_t, 16> kCornerMarkers = {'
-                   + ', '.join(str(value) for value in corners) + '};\n}\n')
+                   + ', '.join(str(value) for value in corners) + '};\n'
+                   + ''.join(zone_headers) + '}\n')
     provenance = {'exe_sha256': EXE_HASH, 'image_base': f'{image_base:08X}',
                   'tables': {'graph_minima': {'va': '004CF180', 'rva': '000CF180',
                       'count': 16, 'bytes': 64, 'type': 'signed32-le', 'sha256': MINIMA_HASH},
@@ -74,6 +95,7 @@ def generate(exe: Path, out_dir: Path):
                       'corner_markers': {'va': '004C3F08', 'rva': '000C3F08',
                       'count': 16, 'bytes': 32, 'type': 'unsigned16-le',
                       'rotations': 4, 'corners_per_rotation': 4, 'sha256': CORNER_HASH}}}
+    provenance['tables'].update(zone_metadata)
     manifest_text = json.dumps(provenance, indent=2) + '\n'
     # Validate both payloads and all identities before touching previous outputs.
     # Publish only complete files; build availability follows successful generation,

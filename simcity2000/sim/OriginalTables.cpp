@@ -37,4 +37,12 @@ std::optional<CornerMarkers> OriginalCornerMarkers()
     return std::nullopt;
 #endif
 }
+std::optional<ZoneBuildingTables> OriginalZoneBuildingTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return ZoneBuildingTables{generated::kZoneBuildingClasses, generated::kZoneBuildingStates, generated::kCensusScanWeights};
+#else
+    return std::nullopt;
+#endif
+}
 } // namespace sc2k::sim

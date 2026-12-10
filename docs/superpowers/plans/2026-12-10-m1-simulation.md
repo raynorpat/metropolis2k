@@ -614,8 +614,9 @@ The native query probe now repeats3880 cases: all byte IDs/rotations, controlled
 footprints/zone nibbles, transport parity, malformed markers and borders. All1920
 controlled interior queries normalize correctly;276 border queries trap native
 out-of-grid reads and supply no invented coordinates. The read-only fixture uses
-native axes; file/model axis mapping remains M1-09. Table-provider extension,
-catalog implementation and classification/capacity/population/job sources remain open. Per-tile utility
+native axes, now confirmed against file/model order in the coordinate follow-up.
+Catalog geometry is implemented below; classification/capacity/population/job
+contracts remain open. Per-tile utility
 capacity must not be silently converted to per-anchor capacity.
 
 **Size lookup slice implemented:** `BuildingCatalog::FootprintSize` matches all256
@@ -633,6 +634,15 @@ interiors. The original corner provider is hash-verified and ignored. Read-only
 queries use checked tile coordinates and retain native ordered marker mutations;
 no footprint-ownership validation or occupancy classification is implied. Those
 contracts and remaining domain lookups keep M1-08 open.
+
+**Zone-building definition slice implemented:** All86 IDs0x70..0xC5 have native
+growth-class/state/base-scan-weight lookups. The growth class remains separate
+from physical size; scan units and caller eligibility remain explicit. Three
+original tables are hash-verified into ignored output.516 repeated native class/
+weight/state-counter cases and all86 C++ definitions verify the relationship.
+Debug/Release each pass17 CTests;19 extractor checks and the missing-assets matrix
+pass. Facility classifications/capacities, ownership and remaining census units
+keep M1-08 open; the full zone-evolution/census passes remain later tasks.
 
 - [ ] Recover classifications and table sources required for plants, pumps,
   stations, transport, zones and occupied buildings; identify anchors, rotations,

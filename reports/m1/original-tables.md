@@ -76,7 +76,14 @@ native behavior references and the scope of the implemented size-only accessor.
 The catalog origin slice additionally supplies16 unsigned16 corner markers from
 VA004C3F08/RVA000C3F08:32 bytes, four rotations by four corners, SHA-256
 `f8047e76ddbd5451d68d989b720bcccf95e8acee15962db4a783f7fa06620203`.
-All four tables validate before output publication.16 extractor checks pass.
+All recovered tables validate before output publication.16 extractor checks pass.
 `OriginalCornerMarkers` follows the same current-configuration availability gate;
 the catalog caches it once. C++ additionally checks its32 native byte values by
 FNV7E15F185 independently of the fixture built from that provider.
+
+The zone-building slice adds three tables documented with individual hashes in
+`buildings.md`:86 signed16 growth classes at004CF2E0,86 state bytes at004CF390,
+and5 signed16 census base weights at004CF438. The catalog caches them together
+through `OriginalZoneBuildingTables`. All seven table payloads validate before
+publishing either artifact.19 extractor checks pass. Native branch references
+also verify the class/state/weight relationship independently of extraction.

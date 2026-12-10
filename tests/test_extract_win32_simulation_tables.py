@@ -115,3 +115,26 @@ def test_native_corner_markers_and_provenance(tmp_path):
         'va': '004C3F08', 'rva': '000C3F08', 'count': 16, 'bytes': 32,
         'type': 'unsigned16-le', 'rotations': 4, 'corners_per_rotation': 4,
         'sha256': expected}
+
+
+@pytest.mark.parametrize('symbol,key,va,rva,count,code,kind,digest,extra', [
+    ('kZoneBuildingClasses', 'zone_building_classes', '004CF2E0', '000CF2E0', 86, 'h', 'signed16-le',
+     '536e81ee027ea5acf525e7c8d9b42d80b314fc9cb6befbf0d42d6900b879f0b2', {'first_id': 112}),
+    ('kZoneBuildingStates', 'zone_building_states', '004CF390', '000CF390', 86, 'B', 'unsigned8',
+     '288bcf5c66055ccefdba5017bd4de6d73e7e42b1894562d1504fd4b0b00e5b59', {'first_id': 112}),
+    ('kCensusScanWeights', 'census_scan_weights', '004CF438', '000CF438', 5, 'h', 'signed16-le',
+     'f4d6080157d2239d280c31a62dcf89cc9b70f1e387d81e9561c9360d6a7c4487', {}),
+])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_zone_building_tables(tmp_path, symbol, key, va, rva, count, code, kind, digest, extra):
+    out = tmp_path / 'generated_simulation'
+    x.generate(DEMO, out)
+    header = (out / 'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match = re.search(symbol + r'\s*=\s*\{([^}]+)\}', header)
+    assert match is not None
+    values = [int(value.strip()) for value in match.group(1).split(',')]
+    payload = struct.pack('<' + str(count) + code, *values)
+    assert len(values) == count and hashlib.sha256(payload).hexdigest() == digest
+    manifest = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['tables'][key] == dict(va=va, rva=rva, count=count, bytes=len(payload),
+                                         type=kind, sha256=digest, **extra)

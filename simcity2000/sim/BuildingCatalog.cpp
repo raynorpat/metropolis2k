@@ -4,7 +4,8 @@
 
 namespace sc2k::sim {
 
-BuildingCatalog::BuildingCatalog() : sizes_(OriginalBuildingSizes()), corners_(OriginalCornerMarkers()) {}
+BuildingCatalog::BuildingCatalog() : sizes_(OriginalBuildingSizes()), corners_(OriginalCornerMarkers()),
+    zoneBuildings_(OriginalZoneBuildingTables()) {}
 
 std::optional<int> BuildingCatalog::FootprintSize(int tileId) const
 {
@@ -14,6 +15,15 @@ std::optional<int> BuildingCatalog::FootprintSize(int tileId) const
     if (tileId < 0x70) return 1;
     if (!sizes_) return std::nullopt;
     return (*sizes_)[static_cast<std::size_t>(tileId - 0x70)];
+}
+
+std::optional<ZoneBuildingDefinition> BuildingCatalog::ZoneBuilding(int tileId) const
+{
+    if (tileId < 0x70 || tileId >= 0xc6 || !zoneBuildings_) return std::nullopt;
+    const auto index = static_cast<std::size_t>(tileId - 0x70);
+    const int growthClass = zoneBuildings_->growthClasses[index];
+    return ZoneBuildingDefinition{growthClass, static_cast<ZoneBuildingState>(zoneBuildings_->states[index]),
+                                  zoneBuildings_->scanWeights[static_cast<std::size_t>(growthClass)]};
 }
 
 std::optional<FootprintOrigin> BuildingCatalog::QueryOrigin(const CityModel& city, int x, int y, int rotation) const

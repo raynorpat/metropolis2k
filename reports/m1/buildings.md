@@ -228,3 +228,66 @@ pass. A separate matrix passes catalog/state/layer tests with supplied assets,
 then without them while retaining the generated corner header. A final test-only
 corner-provider identity assertion also passes the catalog test in Debug and
 Release; the previously verified runtime code did not change for that addition.
+
+## Zone-building definitions and census base weights
+
+`ZoneBuilding(id)` now supplies definitions for the86 IDs0x70..0xC5 used by the
+zone-evolution path of00429D26. It returns a native growth class, developed/
+construction/abandoned state, and a base census scan weight. Other IDs and missing
+original table data return unavailable. These definitions do not classify service
+facilities or validate neighbouring footprint ownership.
+
+Three independent original data sources are retained in ignored generated output:
+
+| Table | Native address | Shape/encoding | SHA-256 |
+| --- | --- | --- | --- |
+| Growth classes |004CF2E0|86 signed16 LE, first ID0x70|536e81ee027ea5acf525e7c8d9b42d80b314fc9cb6befbf0d42d6900b879f0b2|
+| States |004CF390|86 unsigned bytes, first ID0x70|288bcf5c66055ccefdba5017bd4de6d73e7e42b1894562d1504fd4b0b00e5b59|
+| Census base weights |004CF438|5 signed16 LE, indexed by growth class|f4d6080157d2239d280c31a62dcf89cc9b70f1e387d81e9561c9360d6a7c4487|
+
+Growth class is not physical side length: two native classes use2x2 footprints
+with distinct base weights, while another class uses3x3 footprints. The state
+branch has70 developed,8 construction and8 abandoned IDs. Native state0 adds its
+base weight to the selected zone's scan slot; state1 skips that contribution;
+state2 adds the weight to slot7. These are pre-RNG effects, not the complete
+eligibility and evolution contract. The caller separately applies zone and
+rotation-dependent corner-mask rules before reaching this code. Do not apply a
+base weight unconditionally or substitute the footprint size for its lookup key.
+Weights retain native scan units; individual population/job interpretations and
+later aggregate conversion remain census-recovery work.
+
+```powershell
+python tools/probe_win32_zone_buildings.py --exe work/win95/simdemo.exe --out work/m1/zone-building-native
+python -m pytest tests/test_extract_win32_simulation_tables.py tests/test_extract_win32_rsrc.py -q
+```
+
+The probe runs original class-load instructions0042A450..0042A463. It executes
+the isolated base-weight load/add block0042A4DF..0042A4F8 independently of state
+eligibility, then resets counters and runs the actual state branch from0042A4CC.
+It stops at0042A4F8,0042A53A or0042A5AF according to the native branch, before
+random calls or later mutation. It supplies frame/register/counter inputs, not
+asserted class/state/weight outputs, and substitutes no instructions or callees.
+Code/write/stack bounds and per-stage instruction limits are checked. Unsigned32
+counter sentinels verify the native ADD's wraparound as well as the selected slot.
+
+All516 tile/zone cases run twice identically. Their class16/state8/base-weight16
+and eight32-bit counter deltas produce FNV-1a4560135B in little-endian order.
+The probe is an isolated metadata/counter-branch reference; it does not run the
+full tile pass, connectivity gates, random decisions or building transitions.
+The cached tile-pass listing's1142 instructions (3966 bytes) were freshly matched
+to the original executable. Publication controls reject unsupported images,
+non-private output paths and supplied-image aliases while preserving existing data.
+
+C++ tests independently match all86 definitions,430 bytes, through native
+FNV-1a7767918E. They cover every supported ID, unsupported byte IDs, signed-int
+bounds and missing-table builds. The extractor's three new shape/hash/provenance
+cases and the catalog lookup each failed first, then passed after implementation.
+All seven original tables validate before publication; no extracted values are
+committed. Constructor caching and current-configuration availability follow the
+existing provider contract.
+
+Debug and Release each pass all17 CTests;19 extractor checks pass. The separate
+catalog/state/layer matrix passes with assets, then without them while the generated
+zone header remains. Independent review reran the516-case native probe and found
+no actionable issue. M1-08 remains open for facility classifications, capacities,
+complete footprint ownership and remaining population/job contracts.

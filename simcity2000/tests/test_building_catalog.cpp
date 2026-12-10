@@ -126,9 +126,37 @@ int NativeOrigins()
     return 0;
 }
 
+int ZoneDefinitions()
+{
+    const sc2k::sim::BuildingCatalog catalog;
+    for (int id : {-1, 256, INT_MIN, INT_MAX}) CHECK(!catalog.ZoneBuilding(id));
+    for (int id = 0; id < 256; ++id)
+        if (id < 0x70 || id >= 0xc6) CHECK(!catalog.ZoneBuilding(id));
+#ifdef SC2K_DEMO_DIR
+    CHECK(sc2k::sim::OriginalZoneBuildingTables());
+    std::uint32_t hash = 2166136261u;
+    const auto byte = [&](unsigned value) { hash = (hash ^ (value & 0xff)) * 16777619u; };
+    const auto word = [&](int value) { byte(static_cast<unsigned>(value)); byte(static_cast<unsigned>(value) >> 8); };
+    for (int id = 0x70; id < 0xc6; ++id) {
+        const auto definition = catalog.ZoneBuilding(id);
+        CHECK(definition && definition->growthClass >= 1 && definition->growthClass <= 4);
+        CHECK(static_cast<unsigned>(definition->state) <= 2 && definition->baseScanWeight > 0);
+        word(definition->growthClass);
+        byte(static_cast<unsigned>(definition->state));
+        word(definition->baseScanWeight);
+    }
+    // Native class/weight loads and state branches for all86 zone-building IDs.
+    CHECK(hash == 0x7767918eu); //430 bytes: class16,state8,base weight16, little-endian.
+#else
+    CHECK(!sc2k::sim::OriginalZoneBuildingTables());
+    for (int id = 0x70; id < 0xc6; ++id) CHECK(!catalog.ZoneBuilding(id));
+#endif
+    return 0;
+}
+
 int main()
 {
-    if (OriginLimits() || NativeOrigins()) return 1;
+    if (OriginLimits() || NativeOrigins() || ZoneDefinitions()) return 1;
     const sc2k::sim::BuildingCatalog catalog;
     for (int id : {-1, 256, INT_MIN, INT_MAX}) CHECK(!catalog.FootprintSize(id));
 
@@ -155,6 +183,6 @@ int main()
     CHECK(!sc2k::sim::OriginalBuildingSizes());
     for (int id = 112; id < 256; ++id) CHECK(!catalog.FootprintSize(id));
 #endif
-    std::printf("building catalog size tests passed\n");
+    std::printf("building catalog tests passed\n");
     return 0;
 }
