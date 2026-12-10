@@ -14,12 +14,27 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#include <process.h>
+#else
+#include <unistd.h>
+#endif
+
 namespace {
 
 using Bytes = std::vector<std::uint8_t>;
 namespace fs = std::filesystem;
 using sc2k::data::CityFile;
 using sc2k::data::CityFileResult;
+
+long CurrentProcessId()
+{
+#ifdef _WIN32
+    return static_cast<long>(_getpid());
+#else
+    return static_cast<long>(getpid());
+#endif
+}
 
 #define CHECK(condition)                                                        \
     do {                                                                        \
@@ -37,7 +52,8 @@ public:
     {
         static unsigned counter = 0;
         path_ = fs::temp_directory_path() /
-                ("sc2k_city_test_" + std::to_string(++counter) + ".sc2");
+                ("sc2k_city_test_" + std::to_string(CurrentProcessId()) + "_" +
+                 std::to_string(++counter) + ".sc2");
         std::ofstream out(path_, std::ios::binary | std::ios::trunc);
         if (out) {
             out.write(reinterpret_cast<const char*>(bytes.data()),
@@ -221,6 +237,94 @@ bool TestOptionalPadAfterOddChunk()
     return true;
 }
 
+bool TestOddChunkWithoutPad()
+{
+    const Bytes miscPayload = LiteralZeroRle(sc2k::sim::kMiscSize);
+    CHECK(miscPayload.size() % 2 == 1);
+
+    Bytes chunks;
+    AppendChunk(chunks, "MISC", miscPayload);
+    AppendStandardChunks(chunks); // next chunk follows immediately, no pad
+
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    if (!result.ok)
+        std::fprintf(stderr, "unpadded odd city load failed: %s\n",
+                     result.error.Format().c_str());
+    CHECK(result.ok);
+    CHECK(result.city.chunkCount == 6);
+    return true;
+}
+
+bool TestPadBeforeUnknownChunk()
+{
+    const Bytes miscPayload = LiteralZeroRle(sc2k::sim::kMiscSize);
+    CHECK(miscPayload.size() % 2 == 1);
+
+    Bytes chunks;
+    AppendChunk(chunks, "MISC", miscPayload);
+    chunks.push_back(0); // pad before an unknown (but printable) chunk ID
+    AppendChunk(chunks, "ZZZZ", Bytes{4, 3, 2, 1});
+    AppendStandardChunks(chunks);
+
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    if (!result.ok)
+        std::fprintf(stderr, "pad-before-unknown city load failed: %s\n",
+                     result.error.Format().c_str());
+    CHECK(result.ok);
+    CHECK(result.city.chunkCount == 7);
+    CHECK(result.city.misc[0] == 0);
+    return true;
+}
+
+bool TestTrailingPadAfterOddChunk()
+{
+    Bytes chunks;
+    AppendStandardChunks(chunks);
+    AppendChunk(chunks, "MISC", LiteralZeroRle(sc2k::sim::kMiscSize));
+    chunks.push_back(0); // trailing IFF pad after the odd-size final chunk
+
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    if (!result.ok)
+        std::fprintf(stderr, "trailing-pad city load failed: %s\n",
+                     result.error.Format().c_str());
+    CHECK(result.ok);
+    CHECK(result.city.chunkCount == 6);
+    return true;
+}
+
+bool TestMalformedPad()
+{
+    const Bytes miscPayload = LiteralZeroRle(sc2k::sim::kMiscSize);
+    CHECK(miscPayload.size() % 2 == 1);
+
+    Bytes chunks;
+    AppendChunk(chunks, "MISC", miscPayload);
+    const std::size_t padOffset = 12 + 8 + miscPayload.size();
+    chunks.push_back(0);
+    chunks.push_back(1);
+    chunks.push_back(2);
+    chunks.push_back(3);
+
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "MISC");
+    CHECK(result.error.offset == padOffset);
+    CHECK(result.error.message.find("pad") != std::string::npos);
+    return true;
+}
+
 bool TestRleLiteralAndRepeat()
 {
     Bytes payload;
@@ -260,6 +364,19 @@ bool TestInvalidRleZero()
     CHECK(result.error.chunkId == "MISC");
     CHECK(result.error.offset == 0x0c);
     CHECK(result.error.message.find("RLE") != std::string::npos);
+    return true;
+}
+
+bool TestInvalidRle128()
+{
+    TempFile file(MakeCityWithMiscPayload(Bytes{0x80}));
+    CHECK(file.valid());
+
+    const CityFileResult result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "MISC");
+    CHECK(result.error.offset == 0x0c);
+    CHECK(result.error.message.find("128") != std::string::npos);
     return true;
 }
 
@@ -370,6 +487,21 @@ bool TestTruncatedChunkPayload()
     return true;
 }
 
+bool TestFormatSanitizesChunkId()
+{
+    sc2k::data::CityFileError error;
+    error.chunkId = std::string("M\0IS", 4);
+    error.offset = 0x0c;
+    error.message = "truncated chunk header";
+
+    const std::string text = error.Format();
+    CHECK(text.find('\0') == std::string::npos);
+    CHECK(text.find("M?IS") != std::string::npos);
+    CHECK(text.find("0xc") != std::string::npos);
+    CHECK(text == "chunk 'M?IS' at 0xc: truncated chunk header");
+    return true;
+}
+
 bool TestMissingFile()
 {
     const fs::path missing =
@@ -475,8 +607,13 @@ int RunCityFileTests()
         {"minimal container without CNAM", TestMinimalContainerWithoutCnam},
         {"minimal container with CNAM", TestMinimalContainerWithCnam},
         {"optional pad after odd chunk", TestOptionalPadAfterOddChunk},
+        {"odd chunk without pad", TestOddChunkWithoutPad},
+        {"pad before unknown chunk", TestPadBeforeUnknownChunk},
+        {"trailing pad after odd chunk", TestTrailingPadAfterOddChunk},
+        {"malformed pad", TestMalformedPad},
         {"RLE literal and repeat", TestRleLiteralAndRepeat},
         {"invalid RLE code 0", TestInvalidRleZero},
+        {"invalid RLE code 128", TestInvalidRle128},
         {"truncated RLE literal", TestTruncatedRleLiteral},
         {"truncated RLE repeat", TestTruncatedRleRepeat},
         {"mismatched uncompressed size", TestMismatchedUncompressedSize},
@@ -485,6 +622,7 @@ int RunCityFileTests()
         {"file too short", TestTooShort},
         {"truncated chunk header", TestTruncatedChunkHeader},
         {"truncated chunk payload", TestTruncatedChunkPayload},
+        {"Format sanitizes chunk ID", TestFormatSanitizesChunkId},
         {"missing file", TestMissingFile},
         {"golden Win95 DEMOCITY.SC2", TestGoldenWin95},
         {"golden Mac/DOS DEMOCITY.SC2", TestGoldenMacDos},

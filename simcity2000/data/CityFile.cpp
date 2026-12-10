@@ -28,27 +28,27 @@ struct ChunkSpec
 // Uncompressed top-level chunk lengths from the SC2k-docs specification.
 // ALTM and CNAM are stored raw; the rest are RLE-compressed.
 constexpr std::array<ChunkSpec, 21> kAllChunkSpecs{{
-    {"CNAM", 32, true},
-    {"MISC", 4800, false},
-    {"ALTM", 32768, true},
-    {"XTER", 16384, false},
-    {"XBLD", 16384, false},
-    {"XZON", 16384, false},
-    {"XUND", 16384, false},
-    {"XTXT", 16384, false},
-    {"XLAB", 6400, false},
-    {"XMIC", 1200, false},
-    {"XTHG", 480, false},
-    {"XBIT", 16384, false},
-    {"XTRF", 4096, false},
-    {"XPLT", 4096, false},
-    {"XVAL", 4096, false},
-    {"XCRM", 4096, false},
-    {"XPLC", 1024, false},
-    {"XFIR", 1024, false},
-    {"XPOP", 1024, false},
-    {"XROG", 1024, false},
-    {"XGRP", 3328, false},
+    {"CNAM", sim::kCnamSize, true},
+    {"MISC", sim::kMiscSize, false},
+    {"ALTM", sim::kAltmSize, true},
+    {"XTER", sim::kTileCount, false},
+    {"XBLD", sim::kTileCount, false},
+    {"XZON", sim::kTileCount, false},
+    {"XUND", sim::kTileCount, false},
+    {"XTXT", sim::kTileCount, false},
+    {"XLAB", sim::kXlabSize, false},
+    {"XMIC", sim::kXmicSize, false},
+    {"XTHG", sim::kXthgSize, false},
+    {"XBIT", sim::kTileCount, false},
+    {"XTRF", sim::kXtrfSize, false},
+    {"XPLT", sim::kXpltSize, false},
+    {"XVAL", sim::kXvalSize, false},
+    {"XCRM", sim::kXcrmSize, false},
+    {"XPLC", sim::kXplcSize, false},
+    {"XFIR", sim::kXfirSize, false},
+    {"XPOP", sim::kXpopSize, false},
+    {"XROG", sim::kXrogSize, false},
+    {"XGRP", sim::kXgrpSize, false},
 }};
 
 const ChunkSpec* FindSpec(std::string_view id)
@@ -77,13 +77,32 @@ bool StartsWith(const std::vector<std::uint8_t>& bytes, std::size_t offset,
     return std::equal(text.begin(), text.end(), bytes.begin() + offset);
 }
 
-bool LooksLikeKnownChunk(const std::vector<std::uint8_t>& bytes,
-                         std::size_t offset)
+bool PrintableChunkId(const std::vector<std::uint8_t>& bytes,
+                      std::size_t offset)
 {
     if (offset > bytes.size() || bytes.size() - offset < 4)
         return false;
-    return FindSpec(std::string_view(
-               reinterpret_cast<const char*>(bytes.data() + offset), 4)) != nullptr;
+    for (std::size_t i = 0; i < 4; ++i) {
+        const std::uint8_t byte = bytes[offset + i];
+        if (byte < 0x20 || byte > 0x7E)
+            return false;
+    }
+    return true;
+}
+
+// A chunk header is plausible for pad detection when its ID is printable ASCII
+// and its declared payload fits inside the remaining FORM bytes. The ID does
+// not have to be one of the chunks this loader knows how to decode.
+bool LooksLikeChunkHeader(const std::vector<std::uint8_t>& bytes,
+                          std::size_t offset)
+{
+    if (offset > bytes.size() ||
+        bytes.size() - offset < kChunkHeaderSize ||
+        !PrintableChunkId(bytes, offset)) {
+        return false;
+    }
+    return ReadBe32(bytes, offset + 4) <=
+           bytes.size() - offset - kChunkHeaderSize;
 }
 
 std::string Hex(std::size_t value)
@@ -277,15 +296,30 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
             }
         }
 
-        // These files chain chunks directly; no IFF pad byte follows an odd
-        // stored size (verified against both demo cities). Still accept a
-        // strict-IFF zero pad byte when a known chunk header follows it.
+        // IFF convention pads odd-sized chunks to even, but both shipping demo
+        // files chain the next chunk immediately (for example the Mac file's
+        // MISC ends at 0xb8b, where ALTM begins). Detect padding instead of
+        // assuming it: a lone zero at FORM end is a trailing pad; otherwise a
+        // zero byte is consumed only when a complete plausible chunk header
+        // follows it (printable ASCII ID and an in-bounds stored size).
         offset = payloadOffset + storedSize;
         if ((storedSize & 1U) != 0 && offset < bytes.size() &&
-            bytes[offset] == 0 &&
-            !LooksLikeKnownChunk(bytes, offset) &&
-            LooksLikeKnownChunk(bytes, offset + 1)) {
-            ++offset;
+            bytes[offset] == 0) {
+            const std::size_t remaining = bytes.size() - offset;
+            if (remaining == 1) {
+                ++offset; // trailing pad at FORM end
+            } else if (remaining < 1 + kChunkHeaderSize) {
+                return Failure(id, offset,
+                               "malformed zero pad byte at " + Hex(offset) +
+                                   ": only " + std::to_string(remaining - 1) +
+                                   " bytes follow the pad");
+            } else if (LooksLikeChunkHeader(bytes, offset + 1)) {
+                ++offset;
+            } else {
+                return Failure(id, offset,
+                               "malformed zero pad byte at " + Hex(offset) +
+                                   ": no valid chunk header follows the pad");
+            }
         }
     }
 
@@ -316,8 +350,17 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
 std::string CityFileError::Format() const
 {
     std::ostringstream text;
-    if (!chunkId.empty())
-        text << "chunk '" << chunkId << "' ";
+    if (!chunkId.empty()) {
+        text << "chunk '";
+        for (const unsigned char byte : chunkId) {
+            // Keep the raw bytes internally, but never emit NUL/control bytes
+            // into a string that the MFC message box will treat as a C string.
+            text << (byte >= 0x20 && byte <= 0x7E
+                         ? static_cast<char>(byte)
+                         : '?');
+        }
+        text << "' ";
+    }
     text << "at 0x" << std::hex << offset << std::dec << ": " << message;
     return text.str();
 }

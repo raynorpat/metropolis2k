@@ -150,7 +150,7 @@ Task 1: Provenance, .gitignore & demo extraction
 - [x] Write failing unit tests for RLE edge cases, missing/corrupt files, and `DEMOCITY.SC2` golden values first (TDD), then implement until green.
 - [x] `ctest --test-dir build -C Debug -R CityFile --output-on-failure` passes.
 
-**Task 5 evidence (2026-12-09):** TDD red run failed all 15 initial checks against a stub; the finished loader passes 16 checks (15 plus an optional-IFF-pad case) in Debug and Release. Win95 `DEMOCITY.SC2` reports 21 chunks, `CNAM` name `DEMOCITY`, `ALTM[0] = 4`, `ALTM[7738] = 3206`, `XTER[28] = 38`, `XBLD[15] = 6`, `XBIT[28] = 4`; Mac/DOS `Demo City` reports 20 chunks, no name, and the same tile values. Container/RLE errors cover malformed `FORM` size/type, short files, truncated chunk headers/payloads, RLE control `0`, truncated literal/repeat, and uncompressed-size mismatches, with `chunkId`/`offset`/`message` populated. Note: both demo files chain chunks directly with no IFF pad byte after odd stored sizes; the loader follows that and only consumes a zero pad byte when a known chunk header follows it.
+**Task 5 evidence (2026-12-09):** TDD red runs failed the initial stub checks and the later padding/format regressions before the fixes; the finished loader passes 22 checks in Debug and Release. Win95 `DEMOCITY.SC2` reports 21 chunks, `CNAM` name `DEMOCITY`, `ALTM[0] = 4`, `ALTM[7738] = 3206`, `XTER[28] = 38`, `XBLD[15] = 6`, `XBIT[28] = 4`; Mac/DOS `Demo City` reports 20 chunks, no name, and the same tile values. Container/RLE errors cover malformed `FORM` size/type, short files, truncated chunk headers/payloads, RLE control `0`/`128`, truncated literal/repeat, malformed pads, and uncompressed-size mismatches, with `chunkId`/`offset`/`message` populated; `Format()` replaces non-printable ID bytes so the error is safe for `AfxMessageBox`. Both demo files chain chunks directly with no IFF pad after odd stored sizes; the loader detects padding instead of assuming it, and accepts padded odd chunks before known or unknown IDs plus a trailing pad at FORM end.
 
 **Dependencies:** Task 3  
 **Files likely touched:** `simcity2000/sim/CityModel.h`, `simcity2000/data/CityFile.h`, `simcity2000/data/CityFile.cpp`, `simcity2000/tests/test_city_file.cpp`, `simcity2000/CMakeLists.txt`  
@@ -284,7 +284,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 
 ### M1: Simulation
 - **Goal:** Monthly simulation tick, zoning, building growth, power/water distribution, land value, crime, and pollution.
-- **Entry gate:** M0 Exit Gate passed; `sim/CityModel` holds all simulation arrays from `.sc2`.
+- **Entry gate:** M0 Exit Gate passed; `sim/CityModel` holds the M0 tile/metadata arrays and will be extended with all M1 simulation arrays from `.sc2`.
 - **Ghidra attribution targets:** Simulation tick dispatcher, power/water grid propagation, RCI demand and zone growth, land-value/crime/pollution/traffic map passes, budget/treasury update, PRNG (`reports/win32_functions.tsv`).
 - **Planned workstreams:**
   1. **Simulation clock & tick loop:** Monthly/yearly calendar progression, pause/speed states, deterministic PRNG matching `simdemo.exe`.
