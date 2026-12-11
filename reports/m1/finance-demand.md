@@ -254,6 +254,9 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   notice insertion and two undefined IDIV cases. Providers and the bounded
   regional translation are implemented with transactional state/RNG publication;
   full phase integration and the industry/cohort remainder remain open.
+  `industry.md` additionally records200 repeated industry cases across four
+  frame fills,196 defined outputs and the wrapped-denominator fault. Industry
+  tables/translation and cohort recovery are the next gates.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30

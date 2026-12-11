@@ -231,6 +231,8 @@ The population-zero branch clears all three20-cohort arrays. The nonzero branch
 uses building counts and account rates, probabilistic cohort loss/aging/births,
 and reconciles the census increase/decrease counters before recomputing selected
 cohort summaries. The zero branch does not itself clear those saved summaries.
-Full instruction-level recovery, feedback/CRT draw traces, table/resource
-providers, divisor domains and equivalent-boundary captures remain required.
+`industry.md` now captures that industry block through `00459B91`, including
+calendar selection, repeated local modifiers and both draw streams. Its table
+providers and C++ translation remain open. Full cohort recovery, divisor domains
+and equivalent-boundary captures remain required.
 Neither this prefix nor the earlier demand kernel completes M1-30 or phase21.

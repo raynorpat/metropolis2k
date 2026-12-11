@@ -1288,6 +1288,12 @@ defined outputs, preserves state/RNG for both native divide faults, and inserts
 notices through explicit resource/suppression inputs. An original-priority native
 profile additionally verifies the real provider-to-queue connection. Full phase
 integration and the industry/cohort remainder remain open.
+The industry section through `00459B91` is now captured in
+`reports/m1/industry.md`:200 repeated frame-profile cases,196 defined100-byte
+outputs and four instances of the native sector-denominator fault. Repeated
+within-loop modifiers, running-total timing and exact44 feedback draws are
+attributed; original table provision, C++ industry translation and cohorts remain
+open. No additional whole task is completed by this research.
 
 #### M1-31: Implement funding and service-effect state
 
