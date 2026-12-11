@@ -136,9 +136,10 @@ int DemandInputs()
     const auto tables=sc2k::sim::OriginalDemandTables();
     const auto regional=sc2k::sim::OriginalRegionalTables();
     const auto industry=sc2k::sim::OriginalIndustryTables();
+    const auto weather=sc2k::sim::OriginalWeatherTables();
     const auto priorities=sc2k::sim::OriginalNoticePriorities();
 #ifdef SC2K_DEMO_DIR
-    CHECK(tables && regional && industry);
+    CHECK(tables && regional && industry && weather);
     const auto assetDirectory=std::filesystem::path(SC2K_DEMO_DIR);
     const bool noticeInputPresent=std::filesystem::is_regular_file(assetDirectory/"DATA_USA.IDX") &&
         std::filesystem::is_regular_file(assetDirectory/"DATA_USA.DAT");
@@ -160,9 +161,13 @@ int DemandInputs()
     CHECK(hash(regional->coefficients)==0xd2b1e34bu);
     CHECK(hash(industry->targets)==0x395fcaebu);
     CHECK(hash(industry->coefficients)==0xd90a5bd5u);
+    CHECK(hash(weather->transitions)==0x4bfbb3bau);
+    CHECK(hash(weather->supportA)==0xb74a0a74u);
+    CHECK(hash(weather->supportB)==0xdf8a42c0u);
+    CHECK(hash(weather->supportC)==0x37f39dc8u);
     if(priorities)CHECK(hash(*priorities)==0xebfcb157u);
 #else
-    CHECK(!tables && !regional && !industry && !priorities);
+    CHECK(!tables && !regional && !industry && !weather && !priorities);
 #endif
     return 0;
 }

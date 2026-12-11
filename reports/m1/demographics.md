@@ -115,7 +115,8 @@ as do probe Python compilation and diff checks. No additional whole M1 task is
 completed by this function-level increment.
 
 Remaining: recover and compose the rest of00458959's random terrain/rubble,
-advisory, availability and weather effects; then connect music callback,
+advisory and availability effects. `weather.md` now records the original weather
+tail and its isolated kernel. Then connect music callback,
 census/demand, complete demographics and graph history in the original order.
 Phase21 remains unsupported in the schedule until that entire callback succeeds
 with equivalent-boundary evidence. Finance, growth, complete headless runner,

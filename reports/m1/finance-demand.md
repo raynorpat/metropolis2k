@@ -263,6 +263,8 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   four undefined fixture families. `demographics.md` now verifies complete00459429
   composition against23 whole-function outputs, including shared state/RNG and
   late-failure rollback. The rest of phase21 and full phase integration remain.
+  `weather.md` now captures the closing transition with1,156 repeated native
+  cases and an isolated table-backed kernel; preceding tail RNG/effects remain.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30

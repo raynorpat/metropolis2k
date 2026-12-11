@@ -5,6 +5,11 @@
 #include <optional>
 
 namespace sc2k::sim {
+struct WeatherTables
+{
+    std::array<std::uint8_t,384> transitions; // Native004C38F0:48 rows, eight draw buckets
+    std::array<std::uint8_t,12> supportA, supportB, supportC; // 004C3A70/80/90
+};
 struct IndustryTables
 {
     std::array<std::uint32_t,55> targets; // Native004D12E8: five calendar rows of eleven scores
@@ -52,5 +57,6 @@ std::optional<StatisticsTables> OriginalStatisticsTables();
 std::optional<DemandTables> OriginalDemandTables();
 std::optional<RegionalTables> OriginalRegionalTables();
 std::optional<IndustryTables> OriginalIndustryTables();
+std::optional<WeatherTables> OriginalWeatherTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 } // namespace sc2k::sim

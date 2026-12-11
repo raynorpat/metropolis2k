@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<WeatherTables> OriginalWeatherTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return WeatherTables{generated::kWeatherTransitions,generated::kWeatherSupportA,generated::kWeatherSupportB,generated::kWeatherSupportC};
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<IndustryTables> OriginalIndustryTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

@@ -57,6 +57,14 @@ def test_rejected_notice_assets_preserve_outputs(tmp_path,mode):
 
 
 @pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
+    ('kWeatherTransitions','weather_transitions',0x4c38f0,384,'B','unsigned8',
+     '1ec99c8a43657376fa91b17d071cfc3529ff0ab6ab6f4672f41f79ce4bf562aa'),
+    ('kWeatherSupportA','weather_support_a',0x4c3a70,12,'B','unsigned8',
+     '219948cb30b001b5a042a14ce9b66aa568153650616badb6747bc65bc7dadbba'),
+    ('kWeatherSupportB','weather_support_b',0x4c3a80,12,'B','unsigned8',
+     '881298e2456a49b83f61c201fdf49ec6b09b5dbfa204814dc79f9ddb091a10f7'),
+    ('kWeatherSupportC','weather_support_c',0x4c3a90,12,'B','unsigned8',
+     '1abacf12ef7e448927e5ab50182d06f9f93ba4d6383ac4729ffcedb3a813e213'),
     ('kIndustryTargets','industry_targets',0x4d12e8,55,'I','unsigned32-le',
      'ea1792f6adbe96cd28a416b34eb61dbf8d6132df692f4a8f96ff77f731312d44'),
     ('kIndustryCoefficients','industry_coefficients',0x4c2908,4,'d','binary64-le',

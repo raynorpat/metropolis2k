@@ -1320,6 +1320,17 @@ introduced. The remainder of00458959 and full phase21 integration remain open.
 All32 Debug/Release CTests, the asset-free Demographics test and six native-probe
 negative controls pass. Independent static review found no actionable issues.
 
+The closing weather transition `00459181..004591FF` is now captured in
+`reports/m1/weather.md`:1,156 repeated cases cover all48 transition rows, eight
+draw buckets, three unsigned support profiles and four valid combined-row
+aliases. Original transition/support tables are hash-pinned providers; the
+isolated `UpdateWeather` kernel consumes one CRT draw and commits weather/RNG
+together. Out-of-table rows and missing data reject without mutation. The earlier
+terrain/rubble, notice/advisory and scheduled availability tail remains open;
+no whole M1 task or phase21 success is claimed by this kernel.
+All33 Debug/Release CTests,39 extractor checks and asset-free Weather/State checks
+pass. Independent static review found no concrete issue.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.
