@@ -104,6 +104,7 @@ add_library(sc2k_core STATIC
     sim/Advisories.cpp
     sim/Availability.cpp
     sim/BuildingEdits.cpp
+    sim/BuildingMutation.cpp
     sim/Growth.cpp
     sim/BuildingRemoval.cpp
     sim/RemovalRedraw.cpp

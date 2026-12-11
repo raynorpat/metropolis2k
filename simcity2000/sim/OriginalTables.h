@@ -48,6 +48,11 @@ struct GrowthTransportTables
     std::array<std::uint16_t,14> zoneMasks; //004D0400, indexed by raw zone.
     std::array<std::uint8_t,4> continuationMasks; //004D041C.
 };
+struct GrowthBuildingTables
+{
+    // Index = sector*4+class. Bases[20] aliases variants[0] in the source block.
+    std::array<std::int16_t,21> bases,variants; //004CF3E6 and004CF40E.
+};
 struct StatisticsTables
 {
     std::array<std::uint8_t,144> buildingPollution; // IDs70..FF
@@ -83,6 +88,7 @@ std::optional<EventDivisors> OriginalEventDivisors();
 std::optional<PlantRenewalCosts> OriginalPlantRenewalCosts();
 std::optional<SettlementFactors> OriginalSettlementFactors();
 std::optional<GrowthTransportTables> OriginalGrowthTransportTables();
+std::optional<GrowthBuildingTables> OriginalGrowthBuildingTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();

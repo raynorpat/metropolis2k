@@ -2557,3 +2557,18 @@ All86 Debug/Release CTests and61 resource tests pass, with asset-free rejection
 controls and exact native fixture regeneration.
 Candidate weighting/selection, footprint changes, decline and maintenance remain
 before full growth/live enablement. M1-36/37 and overall M1 acceptance remain open.
+
+### Growth renewal, abandonment and F7 mutation
+
+`reports/m1/growth-building-mutation.md` records actual0042B1FD/0042BF8F/0042B630
+through the count-aware tile writer, including native edge/draw order, raw split
+words, complete footprint/anchor/flag changes and atomic validation rejection.
+The37th original table supplies the overlapping base/variant arrays.1112 native
+profiles across four stack fills compare complete tile planes, counters and CRT;
+nonuniform land values and extra seeds distinguish spatial lookup and subdivision
+order. The asset-enabled matrix cannot silently skip missing providers, and15
+validation/resource controls run asset-free. These primitives remain unscheduled:
+promotion/expansion0042B8C7, selection, maintenance and full scan composition must
+follow before growth3..18/live enablement and full-M1 evolution acceptance.
+Full87-test Debug/Release suites and62 resource tests pass, with final focused
+checks in both configurations and asset-free validation controls.

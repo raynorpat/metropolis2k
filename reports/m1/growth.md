@@ -84,3 +84,8 @@ including modes0..13, every destination mask bit, positive transit usage and
 backtracking after queue eviction. The native uninitialized root-cost byte is a
 required explicit input; actual caller policy remains unresolved. Growth selection
 and mutations remain unscheduled, and no whole-scan or live equivalence is claimed.
+
+growth-building-mutation.md adds complete renewal, abandonment/subdivision and
+F7 conversion primitives with count-aware tile writes.1112 native profiles cover
+their maps, counters and random states; selection, expansion and maintenance still
+need composition before the staggered scan is enabled.

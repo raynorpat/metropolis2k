@@ -5,6 +5,17 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<GrowthBuildingTables> OriginalGrowthBuildingTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    const auto& bytes=generated::kGrowthBuildingRules;GrowthBuildingTables tables;
+    const auto word=[&](unsigned i){const unsigned v=bytes[i]|(unsigned(bytes[i+1])<<8);return static_cast<std::int16_t>(v<32768?int(v):int(v)-65536);};
+    for(unsigned i=0;i<21;++i){tables.bases[i]=word(i*2);tables.variants[i]=word(40+i*2);}
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<GrowthTransportTables> OriginalGrowthTransportTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES
