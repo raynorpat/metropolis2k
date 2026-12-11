@@ -1967,3 +1967,15 @@ metrics and output preservation on failure. All52 tests pass Debug/Release;
 the two new tests also pass without assets. See `surface-tile-prefix.md` for
 boundaries. Terrain drawing, other view paths, callbacks and publication still
 gate23; other M1 requirements remain open.
+
+### Continuous surface overlay composition
+
+`reports/m1/surface-sprites.md` records the draw-path audit and composes the
+surface walk, visibility and numeric XTXT dispatch. Original native traversal,
+tile bodies, dispatcher and sprite helpers execute continuously in48 repeated
+reference cases,1495 instructions, FNV8BAF77A1. C++ checks all12 input/output
+fingerprints, including within-diagonal RNG sharing and off-center stale clears.
+Late failures preserve all owners; a valid retry matches the reference. All53
+tests pass Debug/Release, and the new test passes without assets. Other view
+paths, label side-effect auditing, panel callbacks and scheduled publication
+remain before23 can be enabled. Other M1 requirements remain open.

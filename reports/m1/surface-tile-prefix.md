@@ -63,3 +63,7 @@ The remaining terrain-body draw-path audit, underground/statistics paths,
 view-selection rules, panel callbacks and scheduled publication still gate
 phase23. These components are not invoked by arbitrary replacement UI paints,
 and this change does not newly enable a scheduler phase.
+
+The subsequent `surface-sprites.md` increment audits the surface draw-path
+simulation effects and composes its numeric overlays. Remaining view selection,
+callbacks and publication are still separate gates.

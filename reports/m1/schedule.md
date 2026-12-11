@@ -475,3 +475,9 @@ establish visibility/RNG parity or enable23.
 culling prefix. The latter matches384 repeated native cases and333 instructions,
 including partial wall output before culling. Reached terrain drawing, remaining
 view paths/callbacks and scheduled publication still gate23.
+
+`surface-sprites.md` now composes surface visibility and numeric XTXT dispatch
+through the entity/special helpers, with one staged commit for all owners.
+A continuous native walk/tile/dispatcher capture matches48 repeated cases,
+1495 instructions, FNV8BAF77A1. Surface mode with disabled labels is explicit;
+other view paths, label auditing, panel callbacks and publication still gate23.

@@ -145,6 +145,10 @@ add_executable(simcity2000_surface_tile_tests test_surface_tile.cpp)
 target_link_libraries(simcity2000_surface_tile_tests PRIVATE sc2k_core)
 add_test(NAME SurfaceTilePrefix COMMAND simcity2000_surface_tile_tests)
 
+add_executable(simcity2000_surface_sprite_tests test_surface_sprites.cpp)
+target_link_libraries(simcity2000_surface_sprite_tests PRIVATE sc2k_core)
+add_test(NAME SurfaceSprites COMMAND simcity2000_surface_sprite_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.
