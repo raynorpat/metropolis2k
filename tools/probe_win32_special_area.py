@@ -55,8 +55,9 @@ def fixture(case):
     return dict(profile=profile,seed=seed,decision=decision,special=0xa5),building,flags,zones,terrain,underground,altm
 
 
-def execute(pe,case,fill):
-    f,building,flags,zones,terrain,underground,altm=fixture(case);cpu=machine(pe)
+def execute(pe,case,fill,extension=None):
+    f,building,flags,zones,terrain,underground,altm=fixture(case)if extension is None else extension.fixture(pe,case)
+    cpu=machine(pe)
     for a in (BUILD,FLAGS,ZONES,TERRAIN,UNDER):cpu.mem_map(a,0x4000)
     cpu.mem_map(ALTM,0x8000);cpu.mem_map(COUNTS,0x1000);cpu.mem_map(SECTORS,0x1000)
     planes=((BUILD,building),(FLAGS,flags),(ZONES,zones),(TERRAIN,terrain),(UNDER,underground),(ALTM,struct.pack('<16384H',*altm)))
@@ -74,9 +75,12 @@ def execute(pe,case,fill):
     for thunk,target in ((0x40115e,0x46f4dd),(0x4019b0,0x4348fc)):
         if resolve(pe,thunk)!=target:raise ValueError('special-area thunk binding')
         allowed.add(thunk)
+    if extension is not None:
+        extension.setup(cpu,pe,f);allowed.update(extension.allowed(pe))
     visited=set();draws=0;messages=[];effects=[];coordinates=[];writes=0
     def instruction(m,a,n,data):
         nonlocal draws
+        if extension is not None and extension.adapter(m,a):return
         if a in (0x49bd69,0x4348fc):
             sp=m.reg_read(UC_X86_REG_ESP);ret=u32(m,sp)
             if a==0x49bd69:
@@ -87,15 +91,18 @@ def execute(pe,case,fill):
                     returned=f['decision']
                 else:
                     if args[0]not in (0xf1,0xf2,0xf4,0x19b)or args[1]!=0 or len(messages)!=2:raise RuntimeError('special-area follow-up dialog')
-                    effects.append([0,args[0],0]);returned=1
+                    effect=[0,args[0],0];effects.append(effect);returned=1
+                    if extension is not None:extension.special_effect(m,effect)
                 m.reg_write(UC_X86_REG_EAX,returned);adjust=16
             else:
                 x,y=[u32(m,sp+i)&65535 for i in (4,8)]
                 if ret not in (0x40fa78,0x40fca2)or not(0<=x<128 and 0<=y<128):raise RuntimeError('special-area camera request')
-                effects.append([1,x,y]);adjust=4
+                effect=[1,x,y];effects.append(effect);adjust=4
+                if extension is not None:extension.special_effect(m,effect)
             m.reg_write(UC_X86_REG_ESP,sp+adjust);m.reg_write(UC_X86_REG_EIP,ret);return
         if a not in allowed:raise RuntimeError(f'special-area escape {a:08X}')
         visited.add((a,n))
+        if extension is not None:extension.instruction(m,a)
         if a==0x46f4dd:draws+=1
         if a==0x40fbd9:
             frame=m.reg_read(UC_X86_REG_EBP);index=int.from_bytes(m.mem_read(frame-8,2),'little')
@@ -104,20 +111,26 @@ def execute(pe,case,fill):
         nonlocal writes
         ranges=((STACK-0x800,STACK),(ZONES,ZONES+16384),(COUNTS,COUNTS+512),(SECTORS,SECTORS+2),
             (0x4b6780,0x4b6784),(0x4b50e4,0x4b50e5))
+        if extension is not None:ranges+=extension.write_ranges
         if not any(lo<=a and a+n<=hi for lo,hi in ranges):raise RuntimeError(f'special-area write {a:08X}/{n}')
         if ZONES<=a<ZONES+16384:writes+=1
     cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written)
-    cpu.emu_start(START,STOP,count=1000000)
-    if(cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or
-        any(cpu.reg_read(r)!=v for r,v in preserved)or len(messages)not in (1,2)or len(effects)>2):raise RuntimeError('special-area return/frame/effects')
+    entry,stop,returned_sp=(START,STOP,STACK+4)if extension is None else(extension.start,extension.stop,STACK)
+    cpu.emu_start(entry,stop,count=1000000)
+    if(cpu.reg_read(UC_X86_REG_EIP)!=stop or cpu.reg_read(UC_X86_REG_ESP)!=returned_sp or
+        any(cpu.reg_read(r)!=v for r,v in preserved)or len(messages)>2 or(extension is None and len(messages)==0)or len(effects)>2):raise RuntimeError('special-area return/frame/effects')
     for a,b in planes:
         if a!=ZONES and bytes(cpu.mem_read(a,len(b)))!=bytes(b):raise RuntimeError('special-area changed read-only plane')
     output=b''.join(bytes(cpu.mem_read(a,n))for a,n in ((ZONES,16384),(COUNTS,512),(SECTORS,32),(0x4b50e4,1),(0x4b6780,4)))
     output+=struct.pack('<B',len(effects))+b''.join(struct.pack('<Bhh',*e)for e in effects+[[0,0,0]]*(2-len(effects)))
     if len(output)!=PACKET_SIZE:raise RuntimeError('special-area packing')
-    return dict(case=case,fill=f'{fill:02X}',input_sha256=hashlib.sha256(json.dumps(f,sort_keys=True).encode()+b''.join(bytes(b)for _,b in planes)+count_bytes+sector_bytes).hexdigest(),
+    result=dict(case=case,fill=f'{fill:02X}',input_sha256=hashlib.sha256(json.dumps(f,sort_keys=True).encode()+b''.join(bytes(b)for _,b in planes)+count_bytes+sector_bytes).hexdigest(),
         output_fnv1a=fnv(output),draws=draws,messages=messages,effects=effects,zone_writes=writes,sites=coordinates,
-        special=int.from_bytes(cpu.mem_read(0x4b50e4,1),'little')),output,visited
+        special=int.from_bytes(cpu.mem_read(0x4b50e4,1),'little'))
+    if extension is not None:
+        output=extension.output(cpu);result.update(extension.result());result['output_fnv1a']=fnv(output)
+        result['input_sha256']=hashlib.sha256(bytes.fromhex(result['input_sha256'])+extension.input_packet).hexdigest()
+    return result,output,visited
 
 
 def run(exe,out):

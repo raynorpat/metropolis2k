@@ -21,6 +21,7 @@ struct RegionalTables
     std::array<double,4> coefficients; // Native004C28E8..004C2900
 };
 using NoticePriorities = std::array<std::int16_t,80>; // DATA_USA resource1004
+using MilestoneThresholds = std::array<std::uint32_t,11>; // 004CE8D4, ten thresholds and zero sentinel.
 using NoticeDecayRates = std::array<std::uint16_t,80>; // DATA_USA resource1005
 struct DemandTables
 {
@@ -61,4 +62,5 @@ std::optional<IndustryTables> OriginalIndustryTables();
 std::optional<WeatherTables> OriginalWeatherTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
+std::optional<MilestoneThresholds> OriginalMilestoneThresholds();
 } // namespace sc2k::sim

@@ -72,6 +72,8 @@ def test_rejected_notice_assets_preserve_outputs(tmp_path,mode):
 
 
 @pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
+    ('kMilestoneThresholds','milestone_thresholds',0x4ce8d4,11,'I','unsigned32-le',
+     '065da9b561af6461f8104bd6a8b18e9b56c073ac72c48884904bf2548d5801e8'),
     ('kWeatherTransitions','weather_transitions',0x4c38f0,384,'B','unsigned8',
      '1ec99c8a43657376fa91b17d071cfc3529ff0ab6ab6f4672f41f79ce4bf562aa'),
     ('kWeatherSupportA','weather_support_a',0x4c3a70,12,'B','unsigned8',

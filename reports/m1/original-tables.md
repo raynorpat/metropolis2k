@@ -40,6 +40,11 @@ executable and generator inputs. Removing `SC2K_DEMO_DIR` disables the provider
 even if its old header remains; an unsupported executable fails configuration.
 No extracted values enter tracked source or tests.
 
+Milestone progression now adds the11-entry unsigned32 table at004CE8D4 with
+hash-checked generation and an optional provider. See `milestones.md` for its
+natural0..10 domain, sentinel and independent hash. Stale-header behavior and
+the no-committed-original-values policy are unchanged.
+
 `SimulationState` initializes maxima after decoding history: seed each signed32
 maximum from its original minimum, scan all52 samples, then overwrite maxima1..3
 with maximum0. Explicit initialization without tables fails without modifying

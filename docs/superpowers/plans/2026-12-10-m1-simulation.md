@@ -1838,3 +1838,14 @@ and frontend request order, including each request's visible mask5. Full refresh
 reuses the setter without changing prior native outputs. All1296 comparisons
 also run asset-free. The selected-tool reset is an explicit frontend request;
 phase22 milestone/terminal composition and decision continuation remain open.
+
+### Complete milestone progression component
+
+`reports/m1/milestones.md` captures actual0040EE54..0040EEF9 with232 joint profiles
+at four stack fills:928 repeated cases,577 native instructions. A hash-pinned
+11-entry threshold provider and `UpdateMilestoneProgression` preserve strict
+unsigned thresholds, one index increment, notice/setter/reservation/refresh
+ordering and visible request snapshots. Whole output and entry-owner fingerprints
+match; late failures roll back prior index/notice/map/RNG/effect changes. The
+explicit answer is resolved before this component; scenario/bankruptcy handling
+and one-time session decision suspension/continuation still gate phase22.

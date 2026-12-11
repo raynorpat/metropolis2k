@@ -216,6 +216,12 @@ and multi-tile changes were not recovered by the structural probe. Subsequent
 with an explicit initial answer and ordered alert/camera effects. Phase22 still
 needs its surrounding milestone/terminal and session decision boundary.
 
+`milestones.md` now implements the surrounding numerical block0040EE54..0040EEF9
+against928 repeated native cases, with original table data and explicit resolved
+answer. It stages notice/index/maps/RNG and ordered requests together. The
+scenario/bankruptcy tail and one-time session decision continuation still gate
+phase22; no partial successful phase is introduced.
+
 If `004B3944 != 0`, a separate scenario-goal block compares scalar/accounting/
 building-count thresholds at `004B551E..004B554A`. On success it calls
 `0040FE6C(1)`. On failure it decrements the **16-bit** countdown at `004B551C`
