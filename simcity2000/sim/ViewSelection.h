@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include "sim/MarkerSprite.h"
 namespace sc2k::sim {
 enum class ViewRenderPath : std::uint8_t { None,SurfaceSmall,SurfaceMedium,SurfaceLarge,Underground,Statistics };
 struct ViewRenderInputs
@@ -21,4 +22,24 @@ struct ViewRenderSelection
 // Original default surface branch includes zoom values other than0/1; choosing
 // that branch does not validate inputs for the separate numeric draw helper.
 ViewRenderSelection SelectViewRenderPath(const ViewRenderInputs& inputs);
+enum class DirtyRedrawStage : std::uint8_t { Clean, ResourcesUnavailable, ClipRejected, Draw };
+struct DirtyRedrawInputs
+{
+    ViewRenderInputs view;
+    MarkerRectangle dirty,viewClip,client; // Explicit successful GetClientRect snapshot.
+};
+struct DirtyRedrawSelection
+{
+    DirtyRedrawStage stage=DirtyRedrawStage::Clean;
+    bool initializeRequested=false;
+    ViewRenderPath path=ViewRenderPath::None;
+    MarkerRectangle expandedDirty;
+    std::optional<MarkerRectangle> traversalClip,rasterClip; // Absent means not reached/assigned.
+};
+// Structural0042DCFB/00429C65 gates only. No model, RNG, resource or raster work.
+// Empty dirty/view intersection still reaches preparation with an empty traversal
+// rectangle; preparation then uses the client rectangle. Do not skip its numeric
+// draw merely because traversalClip is empty. The full wrapper must subsequently
+// run the selected numeric helper and its own cleanup/reset in original order.
+DirtyRedrawSelection SelectDirtyRedrawPath(const DirtyRedrawInputs& inputs);
 }

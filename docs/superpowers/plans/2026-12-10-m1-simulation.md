@@ -2186,3 +2186,18 @@ no whole-M1 task is newly marked complete.
 Verification for footprint removal: all65 CTests pass in Debug/Release after
 successful builds. Asset-free tests, input/output rejection controls, Python
 compilation and whitespace checks pass.
+
+### Removal callback audit and partial redraw selection
+
+`reports/m1/removal-callbacks-redraw.md` records the timer transport, static
+message-map bindings, idle busy gate and demo-event side effects. Timer waits
+can consume randomness and mutate event/option state, so they are not pure
+pacing boundaries. `SelectDirtyRedrawPath` matches all 528 native structural
+profiles (2112 serialized packets with exact repeats, 182 instructions,
+FNV CE2B10F9), including separate traversal/raster clips and native top adjustment.
+Numeric drawing, cleanup/reset/invalidation and timer reentrancy composition
+remain open. Annual removal and phase 0 remain gated; no whole-M1 task is newly
+marked complete.
+Verification: all 66 CTests pass in Debug/Release after successful builds;
+asset-free selection, negative controls, Python compilation and fresh-context
+review pass.
