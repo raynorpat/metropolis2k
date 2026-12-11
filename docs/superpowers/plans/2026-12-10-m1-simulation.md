@@ -1905,3 +1905,14 @@ latch. XZON participates in redraw detection. Session tests cover blocked pacing
 zero answers, stale/reloaded choices, late failure, and resumed/direct double
 endings. M1-11 remains open for other phases, finance choices and full trace gates;
 phases0/3..18/23/24, headless multi-year and live MFC integration remain open.
+
+### Phase23 redraw RNG compatibility dependency
+
+`reports/m1/marker-sprite.md` establishes that the scheduled view redraw can
+reach shared CRT and feedback streams via XTXT overlay dispatch. Phase23 cannot
+be counted as a no-op publication phase. Complete numeric00451974 special-marker
+selection now matches180 profiles at four fills:720 repeated native cases,
+142 instructions. The MFC-free helper preserves frame/flip draw order, raw water
+bit tests, signed16 positions and dirty rectangles with explicit sprite metrics.
+Full view traversal/visibility, entity-marker compatibility, panel callbacks and
+scheduled publication remain open; phase23 is not enabled by this component.

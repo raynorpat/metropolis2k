@@ -248,7 +248,10 @@ decision/terminal boundary remain open; these components alone do not enable pha
 invokes each view's update slot `+0x98`. The CSimcityView vtable at `004BCD18`
 resolves that slot through thunk `00402581` to `0040AEB7`; update hint 2 takes
 map redraw path `0042D4E5`. Its semantic responsibility is publication/rendering,
-but transitive paint/callback effects must be audited before declaring it RNG-free.
+but this path is not RNG-free: XTXT overlay dispatch0044012B can reach
+00451974 CRT draws or00442FDF feedback draws/stale-marker clearing.
+`marker-sprite.md` captures and implements the former helper; traversal/visibility,
+entity-marker and panel callback compatibility still gate phase23.
 
 Wrappers `0040FE18/2D/42/03/57` call `004076FB` with selectors
 `0x80/0xA0/0x98/0xF6/0x9D`, respectively. The selected helpers invalidate or
