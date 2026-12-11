@@ -5,18 +5,30 @@
 #include <utility>
 
 namespace sc2k::sim {
+AvailabilitySetterEffects SetAvailabilityFeature(SimulationState& state,
+    std::int16_t feature,std::int32_t enabled)
+{
+    AvailabilitySetterEffects effects;
+    const auto raw=state.controls.milestoneIndex;
+    const int milestone=raw<32768u?int(raw):int(raw)-65536;
+    if(feature==4&&(milestone<6||state.availability.unlockedGroupCount==0))return effects;
+    auto& mask=state.availability.masks[5];const auto before=mask;
+    const auto bit=1u<<(static_cast<std::uint16_t>(feature)&31u);
+    const auto after=enabled!=0?before|bit:before&~bit;
+    const auto request=[&](AvailabilitySetterEffectKind kind){effects.events[effects.count++]={kind,mask};};
+    if(enabled==0){request(AvailabilitySetterEffectKind::Selection21);request(AvailabilitySetterEffectKind::Menu);}
+    if((before==0)!=(after==0))request(AvailabilitySetterEffectKind::Mark5);
+    mask=after;request(AvailabilitySetterEffectKind::Menu);return effects;
+}
 bool RefreshAvailability(SimulationState& state,const std::optional<AvailabilityMasks>& base,
                          AvailabilityRefreshEffects& effects,std::string& error)
 {
     if(!state.InitializeAvailability(base,error))return false;
     AvailabilityRefreshEffects candidate{1,false}; // Outer0045A5E2 menu call.
-    const auto raw=state.controls.milestoneIndex;
-    const int milestone=raw<32768u?int(raw):int(raw)-65536;
-    if(milestone>=6&&state.availability.unlockedGroupCount!=0){
-        // The original setter is numeric even though its leaves present UI.
-        candidate.markToolbarItem5=state.availability.masks[5]==0;
-        state.availability.masks[5]|=0x10u;
-        ++candidate.menuRefreshCount;
+    const auto setter=SetAvailabilityFeature(state,4,1);
+    for(unsigned i=0;i<setter.count;++i){
+        if(setter.events[i].kind==AvailabilitySetterEffectKind::Mark5)candidate.markToolbarItem5=true;
+        else if(setter.events[i].kind==AvailabilitySetterEffectKind::Menu)++candidate.menuRefreshCount;
     }
     effects=candidate;error.clear();return true;
 }

@@ -101,6 +101,7 @@ add_test(NAME Advisories COMMAND simcity2000_advisory_tests)
 add_executable(simcity2000_unlock_tests test_unlocks.cpp)
 target_link_libraries(simcity2000_unlock_tests PRIVATE sc2k_core)
 add_test(NAME Unlocks COMMAND simcity2000_unlock_tests)
+add_test(NAME AvailabilitySetter COMMAND simcity2000_unlock_tests setter)
 
 add_executable(simcity2000_tile_evolution_tests test_tile_evolution.cpp)
 target_link_libraries(simcity2000_tile_evolution_tests PRIVATE sc2k_core)

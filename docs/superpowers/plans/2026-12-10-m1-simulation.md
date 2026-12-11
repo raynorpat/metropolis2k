@@ -1828,3 +1828,13 @@ fallback elevation and preserve repeated count edits for overlapping sites.
 Decline sets special state1 without RNG; unsupported missing-XUND acceptance
 rejects transactionally. Milestone/terminal composition and one-time session
 decision suspension/continuation still gate phase22, and broader M1 work remains.
+
+### General milestone availability setter
+
+`reports/m1/availability-setter.md` captures complete numeric004353DD against1296
+repeated native cases. `SetAvailabilityFeature` preserves signed feature aliases,
+raw enabled predicates, exact feature4 gating, zero/nonzero mask transitions
+and frontend request order, including each request's visible mask5. Full refresh
+reuses the setter without changing prior native outputs. All1296 comparisons
+also run asset-free. The selected-tool reset is an explicit frontend request;
+phase22 milestone/terminal composition and decision continuation remain open.

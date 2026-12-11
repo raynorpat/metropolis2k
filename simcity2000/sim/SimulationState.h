@@ -175,7 +175,8 @@ struct AvailabilityState
     // Signed calendar years;0 means already available. Loaded values are not clamped.
     std::array<std::int16_t, 17> years{};
     std::uint8_t specialAreaState = 0;
-    // Slot5 is loaded from MISC30 and survives refreshes. Other masks, additionalMask
+    // Slot5 is loaded from MISC30 and preserved by the initializer prefix;
+    // full refresh/feature setters may change it. Other masks, additionalMask
     // and unlockedGroupCount are unavailable until successful table-backed initialization.
     AvailabilityMasks masks{};
     std::uint16_t additionalMask = 0; // native004D1D18; category labels deferred to M1-08

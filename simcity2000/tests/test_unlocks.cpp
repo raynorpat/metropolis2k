@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <climits>
 
 #define CHECK(c) do{if(!(c)){std::fprintf(stderr,"FAIL unlocks:%d: %s\n",__LINE__,#c);return 1;}}while(0)
 namespace {
@@ -75,5 +76,47 @@ int MissingInputs()
     AvailabilityRefreshEffects presentation{9,true};
     CHECK(!RefreshAvailability(*s,std::nullopt,presentation,error));CHECK(!error.empty());CHECK(Fingerprint(*s,r,effects)==before);CHECK(presentation.menuRefreshCount==9&&presentation.markToolbarItem5);return 0;
 }
+unsigned SetterFingerprint(const SimulationState& s,const AvailabilitySetterEffects& e,unsigned h)
+{
+    const auto add=[&](unsigned v,unsigned n){while(n--){h=(h^(v&255))*16777619u;v>>=8;}};
+    add(s.availability.masks[5],4);add(e.count,1);for(const auto& event:e.events){add(static_cast<unsigned>(event.kind),1);add(event.mask5,4);}return h;
 }
-int main(){return NativeCases()||MissingInputs();}
+int SetterCases()
+{
+    const unsigned expected[]={
+        0xCCF4F074u,0xDB09DB9Bu,0xFB37074Du,0x6827FC29u,0x19692111u,0x721522A1u,0xFBE2D041u,0xCC07E781u,
+        0x6799E26Eu,0xE24E7067u,0x51825555u,0xC92034B9u,0x943601B1u,0x80622DA1u,0xE6AF54C1u,0xF1DADB81u,
+        0x250C1F84u,0xD0A2FF83u,0x82215C3Du,0x86C408E9u,0xA3A70E91u,0x0C3380A1u,0xD16246C1u,0x9265E781u,
+        0xC2D7AE36u,0xCCB32A7Fu,0xA092FEE5u,0x2233AF39u,0x9E9CBF31u,0x0393EAE1u,0x5EA82E41u,0x2297DB81u,
+        0xCCF4F074u,0xDB09DB9Bu,0xFB37074Du,0x6827FC29u,0x19692111u,0x721522A1u,0xFBE2D041u,0xCC07E781u,
+        0x6799E26Eu,0xE24E7067u,0x51825555u,0xC92034B9u,0x943601B1u,0x80622DA1u,0xE6AF54C1u,0xF1DADB81u,
+        0x250C1F84u,0xD0A2FF83u,0x82215C3Du,0x86C408E9u,0xA3A70E91u,0x0C3380A1u,0xD16246C1u,0x9265E781u,
+        0xC2D7AE36u,0xCCB32A7Fu,0xA092FEE5u,0x2233AF39u,0x9E9CBF31u,0x0393EAE1u,0x5EA82E41u,0x2297DB81u,
+        0xCCF4F074u,0x2297DB81u,0xCCF4F074u,0xDB09DB9Bu,0xCCF4F074u,0x19692111u,0x2297DB81u,0x2297DB81u,
+        0x5DD38D45u,0x5DD38D45u,0x5DD38D45u,0x7BE650B5u,0x484AA875u,0x5DD38D45u,0x5DD38D45u,0x5DD38D45u,
+        0x5796F1C5u };
+    const int extras[]={-32768,-257,-256,-255,-32,-28,-1,32767},enabledValues[]={0,1,-1,INT_MIN};
+    const unsigned milestones[]={0,5,6,0xffff,0x8000,0x7fff},groups[]={0,1,0xffff};unsigned h=2166136261u;
+    for(unsigned c=0;c<1296;++c){
+        int feature,enabled;unsigned pattern,milestone=6,group=1;
+        if(c<1152){const auto i=c/16;feature=i<64?int(i):extras[i-64];pattern=(c/4)%4;enabled=enabledValues[c%4];}
+        else {const auto j=c-1152;feature=4;enabled=j%2;pattern=(j/2)%4;milestone=milestones[j/24];group=groups[(j/8)%3];}
+        const unsigned masks[]={0,0xffffffff,1u<<(static_cast<unsigned>(feature)&31),0x12345678};auto s=std::make_unique<SimulationState>();
+        s->availability.masks.fill(0xa5a5a5a5);s->availability.masks[5]=masks[pattern];s->controls.milestoneIndex=static_cast<std::uint16_t>(milestone);s->availability.unlockedGroupCount=static_cast<std::int16_t>(group<32768?int(group):int(group)-65536);s->treasury=-99;
+        const auto effects=SetAvailabilityFeature(*s,static_cast<std::int16_t>(feature),enabled);h=SetterFingerprint(*s,effects,h);
+        CHECK(s->controls.milestoneIndex==milestone&&static_cast<std::uint16_t>(s->availability.unlockedGroupCount)==group&&s->treasury==-99);
+        for(unsigned i=0;i<18;++i)if(i!=5)CHECK(s->availability.masks[i]==0xa5a5a5a5);
+        if(c%16==15){if(h!=expected[c/16]){std::fprintf(stderr,"setter group%u: %08X != %08X\n",c/16,h,expected[c/16]);return 1;}h=2166136261u;}
+    }
+    auto s=std::make_unique<SimulationState>();s->availability.masks[5]=1;
+    const auto clear=SetAvailabilityFeature(*s,0,0);CHECK(clear.count==4&&s->availability.masks[5]==0);
+    CHECK(clear.events[0].kind==AvailabilitySetterEffectKind::Selection21&&clear.events[0].mask5==1);
+    CHECK(clear.events[1].kind==AvailabilitySetterEffectKind::Menu&&clear.events[1].mask5==1);
+    CHECK(clear.events[2].kind==AvailabilitySetterEffectKind::Mark5&&clear.events[2].mask5==1);
+    CHECK(clear.events[3].kind==AvailabilitySetterEffectKind::Menu&&clear.events[3].mask5==0);
+    s->controls.milestoneIndex=5;s->availability.unlockedGroupCount=1;
+    CHECK(SetAvailabilityFeature(*s,4,1).count==0&&s->availability.masks[5]==0);
+    CHECK(SetAvailabilityFeature(*s,36,1).count==2&&s->availability.masks[5]==16);return 0;
+}
+}
+int main(int argc,char** argv){if(argc==2&&std::string(argv[1])=="setter")return SetterCases();return NativeCases()||MissingInputs();}

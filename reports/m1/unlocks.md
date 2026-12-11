@@ -136,3 +136,8 @@ The scheduled kernel now participates in complete00458959 and phase21; see
 an explicit runtime environment and returns presentation requests only from a
 committed step. Frontend consumption remains open.
 This does not complete M1-30 or the M1 exit gate.
+
+`availability-setter.md` now recovers general004353DD, including feature aliases,
+enable/disable behavior, exact feature4 gating and ordered frontend requests
+with mask snapshots. Full refresh reuses it for(4,1), retaining the existing
+native fingerprints. Phase22 composition remains open.

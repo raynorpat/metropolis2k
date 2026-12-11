@@ -3,9 +3,29 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <array>
 namespace sc2k::sim {
 class SimulationState;
 class Random;
+enum class AvailabilitySetterEffectKind : std::uint8_t { Selection21,Mark5,Menu };
+struct AvailabilitySetterEvent
+{
+    AvailabilitySetterEffectKind kind=AvailabilitySetterEffectKind::Selection21;
+    std::uint32_t mask5=0; // Mask visible at the original outgoing request.
+};
+struct AvailabilitySetterEffects
+{
+    std::array<AvailabilitySetterEvent,4> events{};
+    unsigned count=0;
+};
+// Complete numeric004353DD. Every signed16 feature/raw32 enabled value has
+// defined x86 bit semantics: feature&31, and enabled!=0. Only raw feature4 is
+// gated by signed milestone>=6/nonzero group count. Ordered effects retain the
+// mask observed at each call, including the pre-write menu on disabling.
+// Selection21 requests the original frontend tool-selection/reset operation;
+// it is not an instruction to change simulation metadata or silently skip it.
+AvailabilitySetterEffects SetAvailabilityFeature(SimulationState& state,
+    std::int16_t feature,std::int32_t enabled);
 struct AvailabilityRefreshEffects
 {
     unsigned menuRefreshCount=0;
