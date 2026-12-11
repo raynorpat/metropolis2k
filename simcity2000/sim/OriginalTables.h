@@ -12,6 +12,11 @@ struct WeatherTables
     std::array<std::uint8_t,384> transitions; // Native004C38F0:48 rows, eight draw buckets
     std::array<std::uint8_t,12> supportA, supportB, supportC; // 004C3A70/80/90
 };
+struct CityAdviceTables
+{
+    std::array<std::uint32_t,15> resources; // 004D1748, advice codes0..14.
+    std::array<std::uint32_t,3> severeWeatherResources; // 004D1788, conditions9..11.
+};
 struct IndustryTables
 {
     std::array<std::uint32_t,55> targets; // Native004D12E8: five calendar rows of eleven scores
@@ -62,6 +67,7 @@ std::optional<DemandTables> OriginalDemandTables();
 std::optional<RegionalTables> OriginalRegionalTables();
 std::optional<IndustryTables> OriginalIndustryTables();
 std::optional<WeatherTables> OriginalWeatherTables();
+std::optional<CityAdviceTables> OriginalCityAdviceTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();

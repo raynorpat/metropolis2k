@@ -8,6 +8,10 @@ required explicit environments and runtime owners. Phases0,3..18,24 remain gated
 The latest phase23 record is [phase23.md](phase23.md); earlier progress entries
 below describe their respective increments rather than current total coverage.
 
+`city-advice.md` now implements the004623EE prefix through004626D1, including
+notice insertion and status-text assignment intents. The following status refresh
+and event-selection tail are still required; phase24 is not yet enabled.
+
 ## Target and evidence boundary
 
 Target: `work/win95/simdemo.exe`, PE32 image base `00400000`, SHA-256

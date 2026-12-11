@@ -150,6 +150,10 @@ def generate(exe: Path, out_dir: Path):
     corners = struct.unpack('<16H', corner_table)
     zone_headers, zone_metadata = [], {}
     for symbol, key, va, count, code, kind, digest, extra in [
+        ('kCityAdvisoryResources','city_advisory_resources',0x4d1748,15,'I','unsigned32-le',
+         'c44302cd0c819ead94ddcd41bce7089e213ce7c3717b019b4a7577ce58e6b571',{}),
+        ('kSevereWeatherResources','severe_weather_resources',0x4d1788,3,'I','unsigned32-le',
+         '59ec27d7a89005d771233072b1b1083cb126f3659bb7765634c417049ccdcf69',{}),
         ('kMilestoneThresholds','milestone_thresholds',0x4ce8d4,11,'I','unsigned32-le',
          '065da9b561af6461f8104bd6a8b18e9b56c073ac72c48884904bf2548d5801e8',{}),
         ('kWeatherTransitions','weather_transitions',0x4c38f0,384,'B','unsigned8',

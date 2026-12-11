@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<CityAdviceTables> OriginalCityAdviceTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return CityAdviceTables{generated::kCityAdvisoryResources,generated::kSevereWeatherResources};
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<NeighbourNameResources> OriginalNeighbourNameResources()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

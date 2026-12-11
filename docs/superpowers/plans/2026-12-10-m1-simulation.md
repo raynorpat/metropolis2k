@@ -2081,3 +2081,14 @@ The session refuses absent runtime/environment rather than choosing an empty
 headless document. Ordinary paints must consume intents without rerunning the
 numeric helpers. Phase24, phase0 finance, growth3..18, long runs and live MFC
 migration remain open. No full-month or full-M1 completion is claimed.
+
+### Phase24 city-advice prefix
+
+`reports/m1/city-advice.md` supplies004623EE through004626D1, including notice
+insertion and explicit status-resource/clear intents. All128 input/output
+profiles match512 serialized native cases with exact repeats,259 instructions,
+FNV8E8D909D. Signed/unsigned comparisons, account wrapping, one-draw choices and
+late-failure rollback are covered. Original resource IDs use the verified table
+provider. All60 CTests and47 extractor/resource tests pass. Status refresh, event
+selection/location, callbacks and session composition still gate24; no task
+count or whole-M1 completion changes here.

@@ -154,6 +154,9 @@ add_test(NAME MixedViews COMMAND simcity2000_surface_sprite_tests mixed)
 add_executable(simcity2000_phase23_tests test_phase23.cpp)
 target_link_libraries(simcity2000_phase23_tests PRIVATE sc2k_core)
 add_test(NAME Phase23 COMMAND simcity2000_phase23_tests)
+add_executable(simcity2000_city_advice_tests test_city_advice.cpp)
+target_link_libraries(simcity2000_city_advice_tests PRIVATE sc2k_core)
+add_test(NAME CityAdvice COMMAND simcity2000_city_advice_tests)
 
 add_executable(simcity2000_view_selection_tests test_view_selection.cpp)
 target_link_libraries(simcity2000_view_selection_tests PRIVATE sc2k_core)
@@ -200,6 +203,8 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_entity_sprite_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
       target_compile_definitions(simcity2000_map_label_tests PRIVATE
+          SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+      target_compile_definitions(simcity2000_city_advice_tests PRIVATE
           SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_special_area_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
