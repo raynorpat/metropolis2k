@@ -2,10 +2,20 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <map>
 #include <string>
 namespace sc2k::sim {
 using MapLabelRecords=std::array<std::array<std::uint8_t,25>,256>;
 using NeighbourNameRecords=std::array<std::array<std::uint8_t,32>,4>;
+// Resource IDs mapped to already resolved LoadStringA bytes (not UTF-16).
+// Missing IDs in an available source represent a failed/empty string load.
+using NeighbourNameResources=std::map<std::uint32_t,std::string>;
+// Load-time name preparation from0042812B/00423A44. Preserves slot bytes
+// beyond the copied NUL. Unavailable resources are needed only for nonzero
+// kinds. Rejects names that would overflow a native32-byte slot, atomically.
+bool InitializeNeighbourNames(const std::array<std::uint16_t,4>& kinds,
+    const std::optional<NeighbourNameResources>& resources,
+    NeighbourNameRecords& names,std::string& error);
 struct MapLabelEnvironment
 {
     std::uint32_t enabled=0;

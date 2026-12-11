@@ -2026,3 +2026,11 @@ The57-test Debug/Release suite passes, and final lazy-input coverage passes in
 both configurations and without assets. Disabled-view native baselines remain
 unchanged. Runtime name sourcing, enclosing callbacks and session publication
 remain before23 can be enabled. Other M1 requirements remain open.
+
+### Load-time neighbor names
+
+`reports/m1/neighbour-names.md` records the typed four-slot name builder from
+0042812B/00423A44. It consumes resolved ANSI resource results, preserves tails,
+handles signed kind IDs and empty loads, and rejects overflow atomically.
+Resource extraction/resolution and session ownership remain unfinished;
+this core operation alone does not enable phase23 or complete a plan task.
