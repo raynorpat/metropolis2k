@@ -5,6 +5,23 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<EntityDirtyTables> OriginalEntityDirtyTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    static_assert(generated::kEntityDirtyRules.size()==85);
+    EntityDirtyTables tables;std::size_t offset=0;
+    for(auto& value:tables.minimumZoom){
+        const auto raw=static_cast<unsigned>(generated::kEntityDirtyRules[offset])|
+            (static_cast<unsigned>(generated::kEntityDirtyRules[offset+1])<<8);offset+=2;
+        value=static_cast<std::int16_t>(raw<32768?int(raw):int(raw)-65536);
+    }
+    for(auto* field:{&tables.upper,&tables.lower,&tables.halfWidth})
+        for(auto& value:*field)value=generated::kEntityDirtyRules[offset++];
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<PlantRenewalCosts> OriginalPlantRenewalCosts()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

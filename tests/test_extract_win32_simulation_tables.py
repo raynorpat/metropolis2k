@@ -322,3 +322,37 @@ def test_rejected_entity_rules_preserve_outputs(tmp_path,monkeypatch,failure):
     header.write_text('previous header');manifest.write_text('previous manifest')
     with pytest.raises(ValueError,match='entity sprite'):x.generate(DEMO,out)
     assert header.read_text()=='previous header' and manifest.read_text()=='previous manifest'
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_entity_dirty_rules(tmp_path):
+    out=tmp_path/'generated_simulation';x.generate(DEMO,out)
+    header=(out/'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match=re.search(r'kEntityDirtyRules\s*=\s*\{([^}]+)\}',header)
+    assert match is not None
+    raw=bytes(int(v.strip())for v in match.group(1).split(','))
+    sources=[(0x4cff38,34),(0x4d00a0,17),(0x4d00b8,17),(0x4d00d0,17)]
+    image=x.PEImage(DEMO.read_bytes());parts=[image.read_rva(va-0x400000,count)for va,count in sources]
+    digest='f154436e53e33a43f5548430e82082aca026dc7900e507733cf7443f1747d8f4'
+    assert raw==b''.join(parts) and len(raw)==85 and hashlib.sha256(raw).hexdigest()==digest
+    metadata=json.loads((out/'manifest.json').read_text())['tables']['entity_dirty_rules']
+    assert metadata['count']==85 and metadata['bytes']==85 and metadata['sha256']==digest
+    assert [(int(s['va'],16),s['bytes'])for s in metadata['segments']]==sources
+    assert [s['sha256']for s in metadata['segments']]==[hashlib.sha256(p).hexdigest()for p in parts]
+
+
+@pytest.mark.parametrize('failure',['changed','truncated'])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_rejected_entity_dirty_rules_preserve_outputs(tmp_path,monkeypatch,failure):
+    reader=x.PEImage
+    class BrokenRead(reader):
+        def read_rva(self,rva,size):
+            raw=super().read_rva(rva,size)
+            if rva==0xd00a0:
+                return bytes([raw[0]^1])+raw[1:] if failure=='changed' else raw[:-1]
+            return raw
+    monkeypatch.setattr(x,'PEImage',BrokenRead)
+    out=tmp_path/'generated_simulation';out.mkdir()
+    header,manifest=out/'SimulationTables.generated.h',out/'manifest.json'
+    header.write_text('previous header');manifest.write_text('previous manifest')
+    with pytest.raises(ValueError,match='entity dirty'):x.generate(DEMO,out)
+    assert header.read_text()=='previous header' and manifest.read_text()=='previous manifest'

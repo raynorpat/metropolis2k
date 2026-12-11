@@ -21,6 +21,7 @@ MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 DATA_HASH = '4f77c04815c7a09eaa1ca1663b8166d12289a14ac986c1bed082d391fdb8b2ab'
 INDEX_HASH = '954a9ab70926e35847a921391acb82adc29da3fcbfca6f1fa9e27e2dcf09f8d0'
 ENTITY_SPRITE_HASH = '1c4b61d72db1dc7812493479908e711bd8bad8813fe664bb442212c76245e870'
+ENTITY_DIRTY_HASH = 'f154436e53e33a43f5548430e82082aca026dc7900e507733cf7443f1747d8f4'
 NEIGHBOUR_RESOURCE_HASH = '3f7594b02ff4f8e7ff9adbc4370638d241c6e151435d085fb88ffd3355d890b6'
 ENTITY_SPRITE_SEGMENTS = [
     ('base_sprites',0x4cff10,17,'h'),('minimum_zoom',0x4cff38,17,'h'),
@@ -31,6 +32,20 @@ ENTITY_SPRITE_SEGMENTS = [
     ('train_frames',0x4d0018,24,'B'),('train_flips',0x4d0030,24,'B'),
     ('train_x',0x4d0048,24,'B'),('train_y',0x4d0060,24,'h')
 ]+[('part_offsets_'+str(i),0x4d00e8+i*4,2,'h')for i in range(8)]
+
+
+def entity_dirty_rules(image):
+    parts,segments=[],[]
+    for field,va,count,code in [('minimum_zoom',0x4cff38,17,'h'),('upper',0x4d00a0,17,'B'),
+                               ('lower',0x4d00b8,17,'B'),('half_width',0x4d00d0,17,'B')]:
+        size=count*struct.calcsize('<'+code);raw=image.read_rva(va-0x400000,size)
+        if len(raw)!=size:raise ValueError('original entity dirty segment length mismatch')
+        parts.append(raw);segments.append(dict(field=field,va=f'{va:08X}',rva=f'{va-0x400000:08X}',
+            count=count,bytes=size,type='signed16-le' if code=='h' else 'unsigned8',sha256=hashlib.sha256(raw).hexdigest()))
+    packed=b''.join(parts)
+    if len(packed)!=85 or hashlib.sha256(packed).hexdigest()!=ENTITY_DIRTY_HASH:
+        raise ValueError('original entity dirty rules length/hash mismatch')
+    return packed,dict(count=85,bytes=85,type='segmented-rule-bytes',sha256=ENTITY_DIRTY_HASH,segments=segments)
 
 
 def entity_sprite_rules(image):
@@ -212,6 +227,10 @@ def generate(exe: Path, out_dir: Path):
     zone_headers.append('inline constexpr std::array<std::uint8_t,319> kEntitySpriteRules = {'+
                         ', '.join(str(v)for v in entity_rules)+'};\n')
     zone_metadata['entity_sprite_rules']=entity_metadata
+    dirty_rules,dirty_metadata=entity_dirty_rules(image)
+    zone_headers.append('inline constexpr std::array<std::uint8_t,85> kEntityDirtyRules = {'+
+                        ', '.join(str(v)for v in dirty_rules)+'};\n')
+    zone_metadata['entity_dirty_rules']=dirty_metadata
     neighbour_resources,neighbour_metadata=neighbour_name_resources(image)
     zone_headers.append('inline constexpr std::array<std::uint8_t,28843> kNeighbourNameResources = {'+
                         ', '.join(str(v)for v in neighbour_resources)+'};\n')

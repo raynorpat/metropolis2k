@@ -2240,3 +2240,21 @@ No whole-M1 task is newly marked complete.
 Verification: all68 CTests pass after successful Debug/Release builds; the
 asset-free frame test, native controls, Python compilation, whitespace checks
 and fresh-context review pass.
+
+### Entity dirty-region prerequisite
+
+`reports/m1/entity-dirty.md` implements complete00443C05 before the enclosing
+0042E439 tile walk. All544 native input/output profiles match2176 serialized
+cases with exact repeats,237 instructions,FNV2F75467D. Signed-word bounds,
+wrapped clip subtraction, type3 post-visibility extension, dirty sentinel/Union
+semantics and repeated type5/6 length subtraction are preserved. Stateful native
+controls establish22,15,8 minimum-sum values after1/2/3 calls with length7.
+The85-byte original table provider is pinned and asset-gated; the manifest now
+contains32 tables with DATA_USA. All53 Python extractor/resource tests pass,
+including changed/truncated segment rollback. Fresh-context source/provenance
+review passes. Tile metric geometry/composition and unowned high-XTXT entity
+accesses remain open, along with the surrounding removal wrapper, timer
+handling and phase0 integration. No whole-M1 task is newly marked complete.
+Verification: all69 CTests pass after successful Debug/Release builds; asset-free
+provider gating with a valid stale header, all53 Python extractor/resource
+tests, stateful/native mutation controls, compilation and whitespace checks pass.
