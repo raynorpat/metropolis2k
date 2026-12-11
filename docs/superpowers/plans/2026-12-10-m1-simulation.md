@@ -1261,16 +1261,18 @@ or expenses are monthly cash movements is made merely because months exist.
 
 **Partial evidence:** `reports/m1/finance-demand.md` and
 `tools/probe_win32_demand.py` recover the census/RCI arithmetic block through
-`00458D84`, including the original truncating `__ftol`. Ninety repeated native
+`00458D84`, including the original truncating `__ftol`.1,100 repeated native
 fixtures cover two explicitly supplied x87 precision profiles, policy/tax
 effects, caps and demand wrapping. Follow-up original runtime capture observes
 `027F`/FDIVflag0 at nine load sites and52 dispatcher boundaries; exact internal
 arithmetic-entry observation is not claimed. Hash-pinned demand table intervals
 and a typed load/reset owner for `004B2FF0` are implemented, with native byte,
-reload and asset-free checks. Consumer index validation, connection editing,
-opening callback RNG effects,
+reload and asset-free checks. `FinalizeCensusAndDemand` now publishes the bounded
+numeric block transactionally.550 original output fixtures include18 that
+distinguish53-bit from64-bit precision; index, unavailable-input and rounding
+rejection remain explicit. Connection editing, opening callback RNG effects,
 remaining phase21 and finance-period captures remain gates. No whole task is
-completed by this bounded probe, and phase21 remains unsupported.
+completed by this bounded arithmetic slice, and phase21 remains unsupported.
 
 #### M1-31: Implement funding and service-effect state
 

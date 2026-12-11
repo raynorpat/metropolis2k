@@ -65,6 +65,7 @@ add_library(sc2k_core STATIC
     sim/Statistics.cpp
     sim/Coverage.cpp
     sim/Population.cpp
+    sim/Demand.cpp
     sim/Traffic.cpp
     sim/History.cpp
     sim/BuildingCatalog.cpp
@@ -77,6 +78,10 @@ add_library(sc2k_core STATIC
     ui/MapNavigation.cpp
 )
 target_link_libraries(sc2k_core PUBLIC gdi32)
+if(MSVC)
+    # Preserve the recovered operation order and disable FP contraction.
+    set_source_files_properties(sim/Demand.cpp PROPERTIES COMPILE_OPTIONS "/fp:strict")
+endif()
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 set_target_properties(sc2k_core PROPERTIES
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")

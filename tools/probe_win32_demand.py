@@ -16,6 +16,7 @@ from probe_win32_census_history import machine, words, fnv, STACK, SCAN, SECTORS
 from probe_win32_dispatch import HASH, put
 
 START, END = 0x45896e, 0x458d84
+CASE_COUNT = 550
 
 
 def fixture(case):
@@ -39,6 +40,18 @@ def fixture(case):
     elif case == 43:
         for tile in (0xd5, 0xd7, 0xda, 0xf8, 0xdd, 0xde, 0xe0): f['counts'][tile] = -32768
     elif case == 44: f['rates'] = [-1, -2147483648, 0]; f['policy'] = 0xc0003
+    elif case in (45,46,47):
+        # Wrapped Si+1 becomes zero. Observe original masked x87 conversion,
+        # including retention of the old demand when FISTP returns indefinite.
+        f['scan'][1+(case-45)*2]=0xffffffff;f['scan'][2+(case-45)*2]=0
+        f['demand']=[123,-456,789]
+    elif case == 48:
+        f['scan']=[0,0xffffffff,0,0,0,0,0,0];f['old']=0;f['demand']=[123,-456,789]
+    elif case == 49: f['rates']=[0x7fffffff]*3;f['policy']=0x80003
+    elif 50 <= case < CASE_COUNT:
+        # Small rational targets sweep repeating fractions and exact/near
+        # integer truncation boundaries without saturating all demand values.
+        f['scan']=[0,case-49,0,1,0,0,0,0];f['old']=0
     return f
 
 
@@ -95,7 +108,7 @@ def run(exe, out):
     exe, out = exe.resolve(), out.resolve()
     root = Path('work/m1').resolve()
     if not out.is_relative_to(root): raise ValueError('references must stay under work/m1')
-    targets = [out/'demand.json']+[out/f'demand-{cw:04X}-{i}.bin' for cw in (0x027f, 0x037f) for i in range(45)]
+    targets = [out/'demand.json']+[out/f'demand-{cw:04X}-{i}.bin' for cw in (0x027f, 0x037f) for i in range(CASE_COUNT)]
     if any(p.resolve() == exe or (p.exists() and p.samefile(exe)) for p in targets): raise ValueError('cannot overwrite executable')
     if any(not p.resolve().is_relative_to(root) or p.is_symlink() or
            (p.exists() and p.stat().st_nlink != 1) for p in targets):
@@ -104,7 +117,7 @@ def run(exe, out):
     if hashlib.sha256(payload).hexdigest() != HASH: raise ValueError('unsupported executable SHA-256')
     pe = pefile.PE(data=payload); results=[]; outputs=[]; visited=set()
     for control in (0x027f, 0x037f):
-        for case in range(45):
+        for case in range(CASE_COUNT):
             result, output, instructions = execute(pe, case, control)
             if (result, output, instructions) != execute(pe, case, control): raise AssertionError('native repeat differs')
             results.append(result); outputs.append(output); visited.update(instructions)

@@ -1,6 +1,6 @@
 # Finance and RCI demand recovery
 
-Status: bounded arithmetic research only. M1-30 remains open. No finance or full
+Status: bounded arithmetic recovered and translated. M1-30 remains open. No finance or full
 phase21 implementation is claimed, and phase21 remains explicitly unsupported
 by the reconstruction scheduler.
 
@@ -20,28 +20,31 @@ python tools/probe_win32_demand.py --exe work/win95/simdemo.exe --out work/m1/de
 The manifest and 82-byte outputs remain under ignored `work/m1/demand-native`.
 Each output packs scan totals8u32, sector units3u32, population, accumulator,
 decrease, increase, previous-sector total (all u32), account amounts3i32 and
-saved demand3i16, in that order, little endian. Forty-five fixtures run twice
-at each supplied x87 control word `027F` and `037F`: 90 repeatable cases,
+saved demand3i16, in that order, little endian. The550 fixtures run twice
+at each supplied x87 control word `027F` and `037F`:1,100 repeatable cases,
 310 distinct original instructions, three real `__ftol` calls per case.
-Both profiles yield identical exported bytes for these fixtures. This does not
-establish that the profiles are equivalent for every input, nor identify the
-original process's live control word. The FDIV compatibility flag `004D3B9C`
+The first50 fixtures produce identical bytes under both profiles. A further500
+rational-target fixtures distinguish the profiles in18 cases, each by one
+demand point. Case51 yields residential demand-400 at observed `027F`, versus
+-399 at `037F`. Thus the chosen precision is observable, not interchangeable.
+The FDIV compatibility flag `004D3B9C`
 is explicitly supplied as zero; the alternate Pentium compatibility path has
 not been captured here.
 
 Fixtures cover difficulty indices1..3; rates0..22; each of the eight policy
 adjustments separately; combined policies; negative rates; signed previous
 sector totals; positive/negative industry modifiers; capacity-count extremes;
-unsigned census overflow; supplementary account amounts; and demand wrapping.
+unsigned census overflow; supplementary account amounts; demand wrapping;
+masked zero-denominator/infinite/NaN conversion; signed tax-index overflow;
+and repeating fractions around integer truncation boundaries.
 Rate0..22 is an experimental table-read interval, not a proved legal UI domain.
 Output containment, wrong-image and linked-output rejection checks supplement
 native repetition. Independent review found an individual-output link escape;
 publication now checks each target's containment and rejects aliased files.
 The outside-root, wrong-image and temporary hardlink rejection controls pass;
 the hardlink sentinel remains unchanged. Python compilation, diff whitespace
-checks and all26 existing CTests in both Debug and Release pass. This increment
-changes research tooling/documentation only, so those CTests are regression
-checks rather than tests of a translated demand implementation.
+checks passed for the initial research slice. Translation verification is
+recorded below separately from those earlier regression checks.
 
 ## Arithmetic contract
 
@@ -86,8 +89,11 @@ the three wrapped sector totals:
 Actual `__ftol` saves the x87 control word, ORs rounding-control bits with
 `0x0C00`, executes `FISTP` to a signed64 local, restores the original word,
 and returns EDX:EAX. The Ghidra `ROUND` rendering alone is insufficient to
-describe this truncation. Invalid floating conversion and masked divide-by-zero
-behavior still need explicit fixtures before translation.
+describe this truncation. Cases45..48 explicitly cover wrapped zero denominators
+and their infinite/NaN conversion. Native masked `FISTP` returns signed64
+indefinite, whose low16 bits are zero; old demand is then retained before the
+ordinary signed16 clamp. The headless implementation preserves that numeric
+result without deliberately raising a host floating exception.
 
 Selected native output fingerprints, identical for both supplied profiles:
 
@@ -164,7 +170,7 @@ industrial component rates before averaging them. Policy changes are applied
 after the account-rate read, as documented above. New-city `004266A2` stores
 the difficulty selection plus1; loading retains the saved low16 bits without
 validating that domain. Consumer checks and malformed-saved-input behavior
-must remain explicit in the later arithmetic implementation.
+remain explicit in the arithmetic implementation below.
 
 `SimulationState::native004B2FF0` now owns the unsigned16 counter. A successful
 fresh load resets it to zero; a failed load preserves its old value, and building
@@ -179,19 +185,58 @@ exact provenance and reconstructed byte hashes. C++ provider checks verify the
 same native fingerprints, including binary64 bytes after decimal-literal
 compilation, and the asset-free configuration checks explicit unavailability
 despite retained generated output. State tests cover successful/failed reload
-and recount behavior. The16 extractor tests pass. No demand arithmetic or phase21
-execution is enabled by these input changes.
+and recount behavior. The16 extractor tests pass. These input changes alone
+did not enable phase21 execution.
 All26 CTests pass in Debug and Release, the asset-free SimulationState test
 passes, and the combined simulation/resource extractor suite passes25 tests.
 Independent code and documentation review found no actionable issues.
+
+## Census and demand arithmetic implementation
+
+`FinalizeCensusAndDemand` in `sim/Demand.cpp` implements the bounded native block,
+using the existing `FinalizeCensus` integer prefix. It stages a state candidate
+and publishes census totals, account bases, previous-sector total and saved
+demand together. Other accounts, treasury and unrelated state remain unchanged.
+No RNG or clock is owned or consumed by this numeric kernel. The opening callback
+and later phase21 routines remain separate obligations; the scheduler still
+rejects phase21.
+
+The function rejects absent original tables/utilities, difficulty outside0..3,
+effective tax index outside0..22, and non-nearest host rounding before publication.
+Negative effective tax indices still clamp to zero after native wrapping; high
+indices fail explicitly rather than acquiring a guessed native upper clamp.
+These are verified intervals, not claims about all malformed saved inputs.
+The signed64 conversion is checked before C++ casting, and unsigned arithmetic
+retains wrapping at the original integer boundaries. A wrapped zero sector
+denominator gives the native indefinite-result low word zero. Demand addition
+narrows to signed16 before applying the original-2000..2000 clamp.
+
+Binary64 operations preserve the original53-bit order. Demand.cpp alone builds
+with MSVC `/fp:strict`, preserving source ordering/rounding and disabling
+contraction as described in
+[Microsoft's floating-point option documentation](https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-behavior).
+The host must use round-to-nearest; unsupported rounding fails transactionally
+without changing it. FP status-register identity is not an exported kernel
+result. The numerical profile is anchored by the captured original `027F`/flag0
+boundaries above and by fixtures distinguishing53-bit from64-bit precision.
+
+The `Demand` CTest verifies50 complete82-byte native fingerprints plus the
+41,000-byte rational sweep (500 outputs, combined FNV1a `CB864D80`) against
+`027F`. It checks unavailable-input and invalid-index rollback, preservation
+of unrelated fiscal state, and non-nearest rounding rejection. The test was
+written before the kernel and first failed because its API did not exist.
+The asset-free build checks explicit table unavailability with stale generated
+output. Missing production effects are not treated as successful phase21 work.
+Both Debug and Release pass all27 CTests, including the new Demand test. The
+asset-free Demand test and25 simulation/resource extraction checks also pass.
 
 ## Remaining gates
 
 - Preserve the observed `027F`/flag0 runtime profile and explicit distinctions
   from the supplied `037F` experiment. Any claim of exact arithmetic-entry
   observation requires an additional breakpoint at that boundary.
-- Validate consumer difficulty/tax indices against the verified intervals;
-  finish malformed-input and floating-conversion edge contracts before translation.
+- Extend verified input intervals only with additional native producer/consumer
+  evidence; preserve explicit failure for unverified saved indices.
 - Recover the remaining edit-operation lifetime of `004B2FF0`. Native placement paths
   `00452E46`/`0043CC91` increment it when installing XBLD FA after a boundary
   connection purchase, while demolition paths decrement it. This is evidence
