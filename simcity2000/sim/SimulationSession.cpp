@@ -72,15 +72,19 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
         error="Simulation requires verified original table assets";return false;
     }
     auto candidate=std::make_unique<Snapshot>(city,inputs);
-    if (!candidate->state.Load(candidate->city,error) ||
-        !InitializeUtilityState(candidate->city,candidate->state,candidate->scratch,candidate->random,error))
-        return false;
+    if (!candidate->state.Load(candidate->city,error))return false;
+    auto names=neighbourNames_;
+    std::array<std::uint16_t,4> kinds;
+    for(std::size_t i=0;i<kinds.size();++i)kinds[i]=candidate->state.regionalDemand.neighbours[i].kind;
+    if(!InitializeNeighbourNames(kinds,OriginalNeighbourNameResources(),names,error) ||
+       !InitializeUtilityState(candidate->city,candidate->state,candidate->scratch,candidate->random,error))return false;
     candidate->state.RecountBuildingTiles(candidate->city);
     // State::Load retains the metadata prefix. The city-open boundary also
     // executes the numeric milestone/group setter after initialization.
     AvailabilityRefreshEffects output;
     if(!RefreshAvailability(candidate->state,OriginalAvailabilityMasks(),output,error))return false;
     committed_=std::move(candidate);
+    neighbourNames_=names;
     clock_=validatedClock; // Successful reload initializes pacing; ticks never assign a clock copy.
     calendar_=CalendarOf(clock_);failed_=false;failure_={};pending_.reset();stopped_=false;stopCode_.reset();
     effects=output;
@@ -100,6 +104,11 @@ const SimulationState& SimulationSession::State() const
 {
     if (!Ready()) throw std::logic_error("Simulation session is not loaded");
     return committed_->state;
+}
+const NeighbourNameRecords& SimulationSession::NeighbourNames() const
+{
+    if(!Ready())throw std::logic_error("Simulation session is not loaded");
+    return neighbourNames_;
 }
 const StatisticsScratch& SimulationSession::Scratch() const
 {

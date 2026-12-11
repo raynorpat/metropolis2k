@@ -75,6 +75,7 @@ public:
     // Views require Ready and last until successful load/step publication or Reset.
     const CityModel& City() const;
     const SimulationState& State() const;
+    const NeighbourNameRecords& NeighbourNames() const;
     const StatisticsScratch& Scratch() const;
     RandomState RandomStreams() const;
     CalendarSnapshot Calendar() const { return calendar_; }
@@ -101,6 +102,10 @@ private:
     std::optional<std::int16_t> stopCode_;
     SimulationClock clock_; // Sole live pacing owner; never part of a phase candidate.
     CalendarSnapshot calendar_;
+    // Application-lifetime native004B3958 storage, initially zero (.bss).
+    // Successful loads overwrite through NUL only. Reset unloads the city;
+    // it does not recreate this application buffer or erase its retained tails.
+    NeighbourNameRecords neighbourNames_{};
     bool failed_ = false;
     AdvanceResult failure_;
 };

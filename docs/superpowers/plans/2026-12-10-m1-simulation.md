@@ -2044,3 +2044,12 @@ requests match host Windows LoadStringA;1048 nonempty records have packed SHA256
 All45 extractor/resource tests pass, and complete C++ map serialization is
 checked alongside the existing label corpus. Assets remain ignored. The
 session's load/reload name ownership and enclosing callbacks still gate23.
+
+### Session-owned runtime neighbor names
+
+`reports/m1/neighbour-session.md` connects verified name initialization to saved
+city loading. The session owns the native application buffer, retains suffixes
+across reload/unload, and publishes only after all open calculations succeed.
+Distinct-side resource bytes, shorter-name tails and late-name failure rollback
+are covered. DEMOCITY continues to load. The enclosing redraw/panel callbacks
+and phase23 transaction publication remain open; no task count changes here.

@@ -294,6 +294,57 @@ int Phase22Session()
     return 0;
 }
 
+int NeighbourNamesOnLoad()
+{
+    const auto resources=OriginalNeighbourNameResources();if(!resources)return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});
+    SimulationSession session;std::string error;
+    CHECK(session.Load(*city,inputs,error));
+    for(const auto& name:session.NeighbourNames()){
+        CHECK(name[0]=='O'&&name[5]==0);
+        for(unsigned b=6;b<32;++b)CHECK(name[b]==0);
+    }
+    std::array<std::uint16_t,4> longKinds{};std::array<std::string,4> longTexts{};
+    unsigned found=0,overflowKind=0;
+    for(const auto& entry:*resources){
+        const auto kind=static_cast<std::uint16_t>(entry.first-0x223);
+        if(found<4&&kind&&entry.second.size()>6&&entry.second.size()<32){
+            longKinds[found]=kind;longTexts[found]=entry.second;++found;
+        }
+        if(kind&&entry.second.size()>=32)overflowKind=kind;
+    }
+    CHECK(found==4&&overflowKind);
+    for(unsigned i=0;i<4;++i)Word(*city,438+i*4,longKinds[i]);
+    CHECK(session.Load(*city,inputs,error));const auto longNames=session.NeighbourNames();
+    for(unsigned i=0;i<4;++i){
+        for(unsigned b=0;b<longTexts[i].size();++b)CHECK(longNames[i][b]==static_cast<unsigned char>(longTexts[i][b]));
+        CHECK(longNames[i][longTexts[i].size()]==0);
+    }
+    const auto* snapshot=&session.City();const auto streams=session.RandomStreams();
+    const auto steps=session.Calendar().steps;
+    session.SetSpeed(Speed::Pause);session.Heartbeat();
+    for(unsigned i=0;i<4;++i)Word(*city,438+i*4,0);
+    Word(*city,450,overflowKind);AvailabilityRefreshEffects effects{77,true};
+    CHECK(!session.Load(*city,inputs,effects,error)&&!error.empty());
+    CHECK(session.NeighbourNames()==longNames && &session.City()==snapshot);
+    CHECK(effects.menuRefreshCount==77&&effects.markToolbarItem5);
+    CHECK(session.RandomStreams().crt==streams.crt&&session.RandomStreams().feedback==streams.feedback&&session.RandomStreams().game==streams.game);
+    CHECK(session.Calendar().steps==steps);
+    CHECK(session.TryAdvance().status==AdvanceStatus::Paused);
+    Word(*city,450,0);CHECK(session.Load(*city,inputs,error));
+    for(unsigned i=0;i<4;++i){
+        CHECK(session.NeighbourNames()[i][0]=='O'&&session.NeighbourNames()[i][5]==0);
+        for(unsigned b=6;b<32;++b)CHECK(session.NeighbourNames()[i][b]==longNames[i][b]);
+    }
+    for(unsigned i=0;i<4;++i)Word(*city,438+i*4,longKinds[i]);
+    CHECK(session.Load(*city,inputs,error));session.Reset();CHECK(!session.Ready());
+    for(unsigned i=0;i<4;++i)Word(*city,438+i*4,0);
+    CHECK(session.Load(*city,inputs,error));
+    for(unsigned i=0;i<4;++i)for(unsigned b=6;b<32;++b)CHECK(session.NeighbourNames()[i][b]==longNames[i][b]);
+    return 0;
+}
+
 int FullAvailabilityOnLoad()
 {
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});SimulationSession session;std::string error;
@@ -330,6 +381,6 @@ int FullAvailabilityOnLoad()
 
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || FullAvailabilityOnLoad()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }
