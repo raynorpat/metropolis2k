@@ -110,11 +110,11 @@ int main()
     CHECK(!operation->Advance(env,missingResources,effects,error));
     CHECK(operation->Stage()==PlantRemovalStage::Failed&&effects.frame->events.size()==frameEvents);
     CHECK(!operation->Commit(*city,*state,random,runtime,error));
-    // Differential wrapper reference: all seven plants, three receiver zooms,
+    // Differential wrapper reference: all seven plants and FE, three receiver zooms,
     // animated/unanimated and ground/water height choice. The original executes
     // origin resolution, CRT, dirty expansion, mutation and tile writers.
-    for(unsigned profile=0;profile<84;++profile){
-        const unsigned zoom=profile%3,animated=(profile/3)%2,water=(profile/6)%2,building=0xc9+profile/12;
+    for(unsigned profile=0;profile<96;++profile){
+        const unsigned zoom=profile%3,animated=(profile/3)%2,water=(profile/6)%2,building=profile<84?0xc9+profile/12:0xfe;
         *city=CityModel{};*state=SimulationState{};city->xtxt.emplace();city->xthg.emplace();
         for(int dx=0;dx<4;++dx)for(int dy=0;dy<4;++dy)city->xbld[(17+dx)*128+29-dy]=static_cast<std::uint8_t>(building);
         city->altm.fill(3|(9<<5));city->xbit[17*128+29]=water?4:0;

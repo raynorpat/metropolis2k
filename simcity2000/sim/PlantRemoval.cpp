@@ -46,7 +46,7 @@ std::unique_ptr<PlantRemovalOperation> PlantRemovalOperation::Begin(const CityMo
 {
     if(input.x<0||input.x>=128||input.y<0||input.y>=128){error="Plant removal requires owned input coordinates";return {};}
     const auto index=static_cast<unsigned>(input.x*128+input.y);const auto building=city.xbld[index];
-    if(building<0xc9||building>0xcf){error="Plant removal supports only C9..CF";return {};}
+    if((building<0xc9||building>0xcf)&&building!=0xfe){error="Removal supports only C9..CF and FE";return {};}
     const auto origin=catalog.QueryOrigin(city,input.x,input.y,state.controls.rotation);
     if(!origin||origin->size!=4){error="Plant removal requires a resolved size4 footprint";return {};}
     auto operation=std::unique_ptr<PlantRemovalOperation>(new PlantRemovalOperation);auto& next=*operation->impl_;
@@ -61,6 +61,7 @@ std::unique_ptr<PlantRemovalOperation> PlantRemovalOperation::Begin(const CityMo
         const int height=(city.xbit[index]&4)!=0?(altitude&0x3e0)>>5:altitude&31;
         next.baseX=Word((origin->x-origin->y)*(4<<zoom)+environment.tile.view.originX);
         next.baseY=Word((origin->x+origin->y)*(2<<zoom)-height*(3<<zoom)+environment.tile.view.originY);
+        if(building>0xfa)next.runtime.dirty.top=0;
     }
     error.clear();return operation;
 }

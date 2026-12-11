@@ -19,16 +19,18 @@ struct AnnualMicroEffects
     std::array<std::uint32_t,3> draws{}; // Game,CRT,feedback (including the six-bit helper).
     std::array<std::uint32_t,3> removalDraws{}; // Numeric child work; external callback draws are separate.
     std::vector<AnnualMicroNotice> notices; // Original invocation order, including suppressed calls.
+    std::vector<std::uint16_t> dialogs; // Reached external mass-removal messages211/212.
 };
 // Numeric00440A94 paths. Raw XMIC words are decoded/encoded in file byte order.
-// Explicitly rejects reached removal, extra-newspaper callbacks, non-ASCII
-// locale conversion and native arithmetic faults until those contracts exist.
+// Atomic convenience wrapper rejects reached external removal/newspaper/message
+// callbacks, non-ASCII locale conversion and native arithmetic faults. Use the
+// staged operation for actual callback/child continuation.
 // Such failures publish no XMIC/scalar/notice/random/runtime/effect changes.
 // Does not settle cash or enable phase0 on its own.
 bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
     AnnualMicroRuntime& runtime,const std::optional<PlantRenewalCosts>& costs,
     const NoticeInsertionInputs& notices,AnnualMicroEffects& effects,std::string& error);
-enum class AnnualMicroStage : std::uint8_t {Ready,NeedsNewspaper,NeedsCenter,NeedsPlantRemoval,Removing,Complete,Failed,Committed};
+enum class AnnualMicroStage : std::uint8_t {Ready,NeedsNewspaper,NeedsCenter,NeedsMessage,NeedsPlantRemoval,Removing,Complete,Failed,Committed};
 struct AnnualMicroView{std::uint32_t receiverToken=0;bool mainReceiver=false;};
 // Private annual transaction with a source cursor across actual callback/child
 // work. No root owner changes until Commit. Caller must consume actual callback
@@ -50,6 +52,7 @@ public:
     AnnualMicroStage Stage() const;
     const AnnualMicroEffects& Effects() const;
     std::optional<AnnualMicroNotice> PendingNotice() const;
+    std::optional<std::uint16_t> PendingMessage() const; // Native49BD69(id,0,-1).
     std::optional<std::array<std::int16_t,2>> PendingLocation() const;
     CityModel& City(); const CityModel& City() const;
     SimulationState& State(); const SimulationState& State() const;

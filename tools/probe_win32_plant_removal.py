@@ -20,7 +20,7 @@ TEXT,TERRAIN,ALTM,METRICS=(0x3050000+i*0x10000 for i in range(4))
 
 
 def execute(pe,case,fill):
-    zoom=case%3;animated=(case//3)%2;water=(case//6)%2;building=0xc9+case//12
+    zoom=case%3;animated=(case//3)%2;water=(case//6)%2;building=0xc9+case//12 if case<84 else 0xfe
     grid=bytearray(16384)
     for dx in range(4):
         for dy in range(4):grid[(17+dx)*128+29-dy]=building
@@ -94,7 +94,7 @@ def run(exe,out):
     raw=exe.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=HASH:raise ValueError('unsupported executable SHA256')
     pe=pefile.PE(data=raw);rows=[];visited=set()
-    for case in range(84):
+    for case in range(96):
         baseline=None
         for fill in (0,0x5a,0xa5,0xff):
             row,seen=execute(pe,case,fill);again,_=execute(pe,case,fill)

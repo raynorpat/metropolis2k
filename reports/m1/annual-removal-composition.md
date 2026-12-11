@@ -70,9 +70,11 @@ The asset-free AnnualMicro and AnnualPlantRemoval tests pass. The existing203
 annual reference inputs remain unchanged; probe regeneration, exact fixture
 comparison, Python compilation and whitespace checks pass.
 
-Regional FE mass removal remains explicitly unsupported, as do native arithmetic
+At this increment, regional FE mass removal remained explicitly unsupported, as did native arithmetic
 faults and non-ASCII locale conversion. Full UI/newspaper panels and audio remain
 later-milestone presentation work; numeric callback effects must still use the
 current candidate owners. This increment does not enable phase0 or satisfy the
 whole M1 exit condition. The next model route is actual generic FE removal and
 its annual mass-removal continuation, followed by annual/phase0 composition.
+The subsequent `annual-regional-removal.md` records the completed numeric FE
+route and corrected native credit behavior.

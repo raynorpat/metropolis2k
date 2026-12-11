@@ -2447,3 +2447,17 @@ All80 CTests pass after Debug/Release full builds; final focused and asset-free
 checks pass. Regional FE mass removal and annual/phase0 integration remain open.
 Full presentation timing/audio/newspaper panels retain the parent milestone
 deferrals; no whole-M1 completion is claimed.
+
+### Annual regional-removal continuation
+
+`reports/m1/annual-regional-removal.md` completes the numeric FE size4 route and
+annual message211/scan/credit/message212 continuation. The shipped switch entry
+00441681 increments an FE-row counter omitted by Ghidra; current treasury gets
+that cached count*100000 after scanning, independent of actual removed tiles.
+Actual child operations preserve X-major scanning and current candidate edits;
+optional owners remain lazy after messages. Native evidence expands to96 removal
+profiles and five continuous annual profiles (1244 instructions), including
+opposing X/Y scan-order controls and record replacement during a wait.
+All80 CTests pass after full Debug/Release builds, with final focused/asset-free,
+exact fixture regeneration, Python compilation and fresh-context review checks.
+Annual/phase0 integration remains next; full M1 completion remains open.

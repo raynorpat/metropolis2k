@@ -36,12 +36,24 @@ struct AnnualMicroOperation::Impl
     std::int16_t previousModifier=0;std::uint32_t populationPer50=0;
     std::uint16_t crimeSupport=0;std::uint32_t feedback=0;
     bool lowEducation=false,highCrime=false;
-    enum class Cursor{Rows,AfterPlantNotice};Cursor cursor=Cursor::Rows;
+    enum class Cursor{Rows,AfterPlantNotice,RegionalScan,RegionalDone};Cursor cursor=Cursor::Rows;
+    unsigned regionalSlotCount=0,scan=0;
     std::optional<AnnualMicroNotice> pendingNotice;
+    std::optional<std::uint16_t> pendingMessage;
     std::optional<std::array<std::int16_t,2>> pendingLocation;
     std::unique_ptr<PlantRemovalOperation> child;
     void RequireReadable()const{if(stage==AnnualMicroStage::Failed||stage==AnnualMicroStage::Committed)throw std::logic_error("Annual XMIC owners are unavailable");}
     void RequireWorking()const{RequireReadable();if(stage==AnnualMicroStage::Complete)throw std::logic_error("Annual XMIC owners are sealed");}
+    void Message(std::uint16_t id){pendingMessage=id;effects.dialogs.push_back(id);stage=AnnualMicroStage::NeedsMessage;}
+    bool ScanRegional()
+    {
+        for(;scan<128*128;++scan)if(city.xbld[scan]==0xfe){
+            pendingLocation=std::array<std::int16_t,2>{static_cast<std::int16_t>(scan/128),static_cast<std::int16_t>(scan%128)};
+            stage=AnnualMicroStage::NeedsPlantRemoval;return true;
+        }
+        state.treasury=Add(state.treasury,Mul(static_cast<int>(regionalSlotCount),100000));
+        cursor=Cursor::RegionalDone;Message(0x212);return true;
+    }
     bool PlantDecision(const std::optional<PlantRenewalCosts>& costs,std::string& error)
     {
         auto* record=city.xmic->data()+slot*8;
@@ -65,6 +77,8 @@ struct AnnualMicroOperation::Impl
 };
 bool AnnualMicroOperation::Impl::Run(const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,std::string& error)
 {
+    if(cursor==Cursor::RegionalScan)return ScanRegional();
+    if(cursor==Cursor::RegionalDone){stage=AnnualMicroStage::Complete;return true;}
     if(!city.xmic||!state.utilities){error="Annual XMIC requires records and utility runtime";return false;}
     auto& records=*city.xmic;auto& messages=state.messages;auto& next=random;auto& output=effects;
     auto& modifier=state.policeStrengthModifier;
@@ -179,6 +193,7 @@ bool AnnualMicroOperation::Impl::Run(const std::optional<PlantRenewalCosts>& cos
                 r.Age(std::min(v,12));break;
             case 0xf8:{const int draw=lfsr(20);r.Set(2,cap(draw+count(0xf8)*8,150));break;}
             case 0xfb:case 0xfc:case 0xfd:case 0xfe:
+                if(kind==0xfe)++regionalSlotCount;
                 a=cap(W(r.Get(2)*100),std::max(regionalCount,1)*20);
                 v=Mul(Add(Div(Sub(Sub(Sub(60,rate(1)),rate(0)),rate(2)),6),int(r.p[1])-10),200);
                 v=Add(Add(std::min(v,int(a)),r.Get(4)/50),r.Get(4));v=std::min(v,int(r.Get(2)*1000));
@@ -203,7 +218,7 @@ bool AnnualMicroOperation::Impl::Run(const std::optional<PlantRenewalCosts>& cos
         state.utilities->native004B11A0=state.utilities->native004B11A4=state.utilities->native004B1200=0;
         if(lowEducation&&!notice(38,0))return false;
         if(highCrime&&!notice(37,0))return false;
-        if(count(0xfe)/16>300&&feedback>6000000){error="Annual XMIC requires regional mass removal";return false;}
+        if(count(0xfe)/16>300&&feedback>6000000){cursor=Cursor::RegionalScan;Message(0x211);return true;}
     }catch(const std::domain_error& fault){error=fault.what();return false;}
     stage=AnnualMicroStage::Complete;error.clear();return true;
 }
@@ -224,6 +239,7 @@ std::unique_ptr<AnnualMicroOperation> AnnualMicroOperation::Begin(const CityMode
 AnnualMicroStage AnnualMicroOperation::Stage()const{return impl_->stage;}
 const AnnualMicroEffects& AnnualMicroOperation::Effects()const{return impl_->effects;}
 std::optional<AnnualMicroNotice> AnnualMicroOperation::PendingNotice()const{return impl_->pendingNotice;}
+std::optional<std::uint16_t> AnnualMicroOperation::PendingMessage()const{return impl_->pendingMessage;}
 std::optional<std::array<std::int16_t,2>> AnnualMicroOperation::PendingLocation()const{return impl_->pendingLocation;}
 CityModel& AnnualMicroOperation::City(){impl_->RequireWorking();return impl_->child?impl_->child->City():impl_->city;}
 SimulationState& AnnualMicroOperation::State(){impl_->RequireWorking();return impl_->child?impl_->child->State():impl_->state;}
@@ -245,6 +261,7 @@ bool AnnualMicroOperation::ResumeAfterCallback(std::string& error)
 {
     if(impl_->stage==AnnualMicroStage::NeedsNewspaper){impl_->pendingNotice.reset();impl_->stage=AnnualMicroStage::Ready;}
     else if(impl_->stage==AnnualMicroStage::NeedsCenter)impl_->stage=AnnualMicroStage::NeedsPlantRemoval;
+    else if(impl_->stage==AnnualMicroStage::NeedsMessage){impl_->pendingMessage.reset();impl_->stage=AnnualMicroStage::Ready;}
     else{error="Annual XMIC has no pending callback";return false;}
     error.clear();return true;
 }
@@ -287,6 +304,9 @@ bool AnnualMicroOperation::FinishPlantRemoval(std::string& error)
     if(next.stage!=AnnualMicroStage::Removing||!next.child||next.child->Stage()!=PlantRemovalStage::Complete){error="Annual plant child is not complete";return false;}
     if(!next.child->Commit(next.city,next.state,next.random,next.redraw,error))return false;
     next.child.reset();
+    if(next.cursor==Impl::Cursor::RegionalScan){
+        ++next.scan;next.pendingLocation.reset();next.stage=AnnualMicroStage::Ready;error.clear();return true;
+    }
     if(!next.city.xmic){next.stage=AnnualMicroStage::Failed;error="Annual post-removal clear requires current XMIC";return false;}
     (*next.city.xmic)[next.slot*8]=0;++next.slot;next.cursor=Impl::Cursor::Rows;
     next.pendingLocation.reset();next.stage=AnnualMicroStage::Ready;error.clear();return true;
@@ -305,7 +325,8 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,Ann
     DirtyRedrawRuntime redraw;auto work=AnnualMicroOperation::Begin(city,state,random,runtime,redraw,{},error);
     if(!work||!work->Advance(costs,notices,error))return false;
     if(work->Stage()!=AnnualMicroStage::Complete){
-        error=work->Stage()==AnnualMicroStage::NeedsNewspaper?"Annual XMIC warning requires the extra-newspaper callback":"Annual XMIC requires plant removal";
+        error=work->Stage()==AnnualMicroStage::NeedsNewspaper?"Annual XMIC warning requires the extra-newspaper callback":
+            work->Stage()==AnnualMicroStage::NeedsMessage?"Annual XMIC requires regional mass removal callbacks":"Annual XMIC requires plant removal";
         return false;
     }
     return work->Commit(city,state,random,runtime,redraw,effects,error);

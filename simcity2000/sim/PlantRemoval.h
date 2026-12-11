@@ -38,13 +38,14 @@ struct PlantRemovalStepEffects
     std::optional<FootprintRemovalEffects> footprint;
     std::optional<RemovalRedrawEffects> redraw;
 };
-// C9..CF size4 route through0044A2B1. Root owners remain unchanged until Commit.
+// C9..CF and FE size4 routes through0044A2B1. Root owners remain unchanged until Commit.
 // During execution the caller exclusively uses the working owners below for
 // actual rendering/timer dispatch. No unrelated root edits may race publication.
 // Waiting requires all ordered frame intents and the real100ms timer-dispatch
 // wait before ResumeAfterWait. Graphics/external effects cannot be rolled back.
 // Working references must not outlive Advance/Commit calls. Accessors reject
-// sealed Complete/Failed/Committed operations; publication is single-use.
+// sealed Complete/Failed/Committed operations; const views permit Complete.
+// Publication is single-use.
 // This core supplies no MFC timer adapter and is not the general removal wrapper.
 class PlantRemovalOperation
 {

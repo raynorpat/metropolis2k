@@ -125,8 +125,94 @@ int CallbackDecisions()
     CHECK(unsigned(output[18])*256+output[19]==demand);
     return 0;
 }
+int NativeRegional(unsigned profile)
+{
+    std::string error;auto city=std::make_unique<CityModel>();auto state=std::make_unique<SimulationState>();
+    city->xmic.emplace();city->xtxt.emplace();city->xthg.emplace();state->utilities.emplace();
+    for(unsigned slot=1;slot<150;++slot){auto* p=city->xmic->data()+slot*8;
+        p[0]=profile>=3&&slot==1?0xfb:0xfe;p[1]=255;p[2]=0xfd;p[3]=0xe8;p[4]=0xaf;p[5]=0xc8;}
+    if(profile>=3)for(const auto& point:{std::array<int,3>{17,29,61},std::array<int,3>{49,59,62}}){
+        const auto x=point[0],y=point[1];(*city->xtxt)[x*128+y]=static_cast<std::uint8_t>(point[2]);city->xzon[x*128+y-3]=0x10;
+        for(int dx=0;dx<4;++dx)for(int dy=0;dy<4;++dy)city->xbld[(x+dx)*128+y-dy]=0xfe;
+    }
+    state->buildingTileCounts[0xfe]=4816;state->census.population=3000;state->statistics.crime=1000;
+    state->policeStrengthModifier=1;state->utilities->native004B1200=0x12345;
+    for(auto& a:state->accounts)a.rate=80;
+    Random random({7,11,9});AnnualMicroRuntime runtime{0,""};DirtyRedrawRuntime redraw;
+    redraw.dirty={0,-1000,0,0};redraw.diagonalBounds={1000,1000,0,0};
+    auto work=AnnualMicroOperation::Begin(*city,*state,random,runtime,redraw,{123,false},error);CHECK(work);
+    const NoticeInsertionInputs notices{std::nullopt,1,0};CHECK(work->Advance(std::nullopt,notices,error));
+    CHECK(work->Stage()==AnnualMicroStage::NeedsMessage&&work->PendingMessage()==0x211);
+    work->State().treasury=777;if(profile==2)work->City().xmic->fill(0);
+    CHECK(work->ResumeAfterCallback(error)&&work->Advance(std::nullopt,notices,error));
+    BuildingSizes sizes;sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);corners[0]=0x10;
+    BuildingCatalog catalog(sizes,corners,std::nullopt);TileDirtyTables tiles;EntityDirtyTables entities;
+    NeighbourNameRecords names{};EntitySpriteTables sprites;std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});
+    PlantRemovalResources resources{tiles,entities,names,sprites,metrics};PlantRemovalEnvironment env;
+    env.tile.view.clip={-10000,-10000,10000,10000};unsigned children=0,waits=0;
+    while(work->Stage()==AnnualMicroStage::NeedsPlantRemoval){
+        const std::array<std::array<std::int16_t,2>,3> selected{{{17,26},{49,56},{70,16}}};
+        CHECK(children<selected.size()&&work->PendingLocation()==selected[children]);
+        if(children==0)CHECK(OwnerHash(work->City(),work->State(),work->Streams())==AnnualRemovalEntry[profile]);
+        CHECK(work->StartPlantRemoval(123,0,env,catalog,entities,error));PlantRemovalStepEffects step;
+        for(unsigned frame=0;frame<4;++frame){
+            CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&step.frame);++waits;
+            if(profile==4&&waits==1){
+                work->State().treasury=999;work->City().xmic.emplace();(*work->City().xmic)[149*8]=0xab;
+                for(const auto& point:{std::array<int,2>{1,99},std::array<int,2>{70,19}}){
+                    const auto x=point[0],y=point[1];work->City().xzon[x*128+y-3]=0x10;
+                    for(int dx=0;dx<4;++dx)for(int dy=0;dy<4;++dy)work->City().xbld[(x+dx)*128+y-dy]=0xfe;
+                }
+                work->State().buildingTileCounts[0xfe]=4848;
+            }
+            CHECK(work->ResumePlantAfterWait(error));
+        }
+        CHECK(work->AdvancePlantRemoval(env,resources,step,error));++children;
+        if(children==(profile==4?3u:2u))CHECK(OwnerHash(std::as_const(*work).City(),std::as_const(*work).State(),std::as_const(*work).Streams())==AnnualRemovalReturn[profile]);
+        CHECK(work->FinishPlantRemoval(error)&&work->Advance(std::nullopt,notices,error));
+    }
+    CHECK(children==(profile==2?0u:profile==3?2u:3u)&&work->Stage()==AnnualMicroStage::NeedsMessage&&work->PendingMessage()==0x212);
+    CHECK(work->State().treasury==(profile==4?999:777)+(profile==2?149:148)*100000);
+    if(profile==4)CHECK(work->City().xbld[1*128+99]==0xfe&&(*work->City().xmic)[149*8]==0xab);
+    CHECK(work->ResumeAfterCallback(error)&&work->Advance(std::nullopt,notices,error));AnnualMicroEffects effects;
+    CHECK(work->Commit(*city,*state,random,runtime,redraw,effects,error));
+    unsigned hash=OwnerHash(*city,*state,random);
+    const auto add=[&](unsigned value){for(unsigned i=0;i<4;++i)hash=(hash^((value>>(i*8))&255))*16777619u;};
+    add(effects.draws[1]+effects.removalDraws[1]);add(waits);add(static_cast<unsigned>(effects.notices.size()));
+    CHECK(effects.notices.empty()&&effects.dialogs==std::vector<std::uint16_t>({0x211,0x212}));
+    CHECK(random.State().feedback==AnnualRemovalFeedback[profile]&&effects.draws[2]==149);
+    if(hash!=AnnualRemovalExpected[profile])std::fprintf(stderr,"regional%u actual %08X expected %08X\n",profile,hash,AnnualRemovalExpected[profile]);
+    CHECK(hash==AnnualRemovalExpected[profile]);return 0;
+}
+int RegionalContinuation()
+{
+    std::string error;auto city=std::make_unique<CityModel>();auto state=std::make_unique<SimulationState>();
+    city->xmic.emplace();city->xtxt.emplace();city->xthg.emplace();state->utilities.emplace();
+    for(unsigned slot=1;slot<150;++slot){auto* p=city->xmic->data()+slot*8;
+        p[0]=0xfe;p[1]=255;p[2]=0xfd;p[3]=0xe8;p[4]=0xaf;p[5]=0xc8;}
+    state->buildingTileCounts[0xfe]=4816;
+    Random random({7,11,9});AnnualMicroRuntime runtime{0,""};DirtyRedrawRuntime redraw;
+    auto work=AnnualMicroOperation::Begin(*city,*state,random,runtime,redraw,{123,false},error);CHECK(work);
+    const NoticeInsertionInputs notices{std::nullopt,1,0};
+    CHECK(work->Advance(std::nullopt,notices,error));
+    CHECK(work->Stage()==AnnualMicroStage::NeedsMessage&&work->PendingMessage()==0x211);
+    const auto feedback=work->State().feedback.native004B20C4;CHECK(feedback>6000000);
+    work->State().treasury=2147483547;work->City().xmic.reset();work->State().utilities.reset();
+    CHECK(work->ResumeAfterCallback(error)&&work->Advance(std::nullopt,notices,error));
+    CHECK(work->Stage()==AnnualMicroStage::NeedsMessage&&work->PendingMessage()==0x212);
+    CHECK(static_cast<unsigned>(work->State().treasury)==2147483547u+14900000u);
+    work->State().treasury=1234;
+    CHECK(work->ResumeAfterCallback(error)&&work->Advance(std::nullopt,notices,error));
+    CHECK(work->Stage()==AnnualMicroStage::Complete);
+    AnnualMicroEffects effects;CHECK(work->Commit(*city,*state,random,runtime,redraw,effects,error));
+    CHECK(!city->xmic&&!state->utilities&&state->treasury==1234&&effects.draws[2]==149);
+    CHECK(effects.dialogs==std::vector<std::uint16_t>({0x211,0x212}));
+    return 0;
+}
 int main()
 {
+    for(unsigned profile=2;profile<5;++profile)if(NativeRegional(profile)!=0)return 1;
+    if(RegionalContinuation()!=0)return 1;
     for(unsigned profile=0;profile<2;++profile)if(NativeComposition(profile)!=0)return 1;
     if(CallbackDecisions()!=0)return 1;
     std::string error;auto city=std::make_unique<CityModel>();auto state=std::make_unique<SimulationState>();
