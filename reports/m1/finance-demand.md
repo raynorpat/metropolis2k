@@ -267,6 +267,9 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   cases and an isolated table-backed kernel; preceding tail RNG/effects remain.
   `notice-aging.md` additionally implements complete00469DBA with33 repeated
   native cases and original resource1005; advisory/terrain/unlock effects remain.
+  `advisories.md` now implements selection through0045911D against89 repeated
+  native cases, covering all21 reached IDs and the shared insertion contract.
+  Terrain, the signed-year unlock scan and complete-boundary integration remain.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30

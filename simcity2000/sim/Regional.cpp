@@ -34,20 +34,6 @@ int Ratio(std::uint32_t numerator,std::uint32_t denominator,double scale)
     value*=scale;return Signed(Truncate(value));
 }
 unsigned Classify(int ratio){return ratio<45?0u:ratio<60?1u:ratio<75?2u:3u;}
-bool Notice(SimulationState& state,const RegionalNoticeInputs& inputs,unsigned id,std::uint8_t parameter,std::string& error)
-{
-    if(inputs.resourcesUnavailable!=0||inputs.suppressed!=0)return true;
-    if(!inputs.priorities){error="Regional notice priorities are unavailable";return false;}
-    const auto priority=(*inputs.priorities)[id];
-    auto& notices=state.messages.notices;
-    int position=6; // Native shifts slots5..0 into6..1; saved slots7/8 survive.
-    while(position>0&&SignedShort(notices[position-1].words[1])<=priority){
-        notices[position]=notices[position-1];--position;
-    }
-    notices[position]=NoticeRecord{{static_cast<std::uint16_t>(id),static_cast<std::uint16_t>(priority)},
-                                  {parameter,0xff,0xff,0xff}};
-    return true;
-}
 bool Remainder(Random& random,std::uint16_t control,int& remainder,const char* site,std::string& error)
 {
     const int draw=random.Crt();const int divisor=SignedShort(control)*25;
@@ -75,20 +61,20 @@ bool UpdateRegionalState(SimulationState& state,Random& random,const RegionalNot
             if(!Remainder(next,r.controlA,remainder,"00459552",error))return false;
             if(remainder<ratio){
                 ++r.controlA;
-                if(!Notice(*candidate,inputs,9,static_cast<std::uint8_t>(r.controlA),error))return false;
+                if(!InsertNotice(candidate->messages,inputs,9,static_cast<std::uint8_t>(r.controlA),error))return false;
             }
             if(!Remainder(next,r.controlA,remainder,"00459583",error))return false;
             if(remainder>ratio){
                 --r.controlA;
                 if(r.controlA==0)r.controlA=1;
-                else if(!Notice(*candidate,inputs,10,static_cast<std::uint8_t>(r.controlA),error))return false;
+                else if(!InsertNotice(candidate->messages,inputs,10,static_cast<std::uint8_t>(r.controlA),error))return false;
             }
         }
         if(next.Crt()%3==0){
             const auto control=Classify(ratio);
             if(r.controlB!=control){
                 r.controlB=static_cast<std::uint16_t>(control);
-                if(!Notice(*candidate,inputs,7,static_cast<std::uint8_t>(control),error))return false;
+                if(!InsertNotice(candidate->messages,inputs,7,static_cast<std::uint8_t>(control),error))return false;
             }
         }
     }

@@ -6,6 +6,23 @@ namespace sc2k::sim {
 namespace {
 int SignedShort(std::uint16_t value){return value<32768u?int(value):int(value)-65536;}
 }
+bool InsertNotice(MessageHistory& messages,const NoticeInsertionInputs& inputs,
+                  std::int16_t id,std::uint8_t parameter,std::string& error)
+{
+    if(inputs.resourcesUnavailable!=0||inputs.suppressed!=0){error.clear();return true;}
+    if(!inputs.priorities){error="Notice priorities are unavailable";return false;}
+    if(id<0||static_cast<unsigned>(id)>=inputs.priorities->size()){
+        error="Notice priority index is outside the verified original interval";return false;
+    }
+    const auto priority=(*inputs.priorities)[id];auto& notices=messages.notices;
+    int position=6;
+    while(position>0&&SignedShort(notices[position-1].words[1])<=priority){
+        notices[position]=notices[position-1];--position;
+    }
+    notices[position]=NoticeRecord{{static_cast<std::uint16_t>(id),static_cast<std::uint16_t>(priority)},
+                                  {parameter,0xff,0xff,0xff}};
+    error.clear();return true;
+}
 bool AgeNotices(MessageHistory& messages,const std::optional<NoticeDecayRates>& rates,
                 std::uint32_t resourcesUnavailable,std::string& error)
 {

@@ -121,8 +121,8 @@ asset-free Notices/SimulationState checks pass with a stale header retained.
 
 ## Remaining work
 
-Reuse the original notice insertion contract for the unconditional notice1 and
-subsequent probabilistic advisories in00458959. Preserve their conditional CRT
-draw counts and signed/unsigned comparisons before the unlock scan and weather
-transition. The full tail also needs terrain/rubble changes and complete-boundary
+`advisories.md` now implements the unconditional notice1 and subsequent
+probabilistic advisories through a shared insertion contract, with their native
+conditional CRT draws and comparisons. The unlock scan before weather remains
+open. The full tail also needs terrain/rubble changes and complete-boundary
 captures. This isolated aging callee does not complete M1-30 or enable phase21.

@@ -1340,6 +1340,15 @@ scheduled unlock work still prevent full phase21 success and M1-30 completion.
 All34 Debug/Release CTests,40 extractor checks and asset-free Notices/State checks
 pass. Independent review found no actionable findings.
 
+`reports/m1/advisories.md` now captures aging/selection `00458EBA..0045911D` with89
+repeated native cases, all21 notice IDs and exact conditional CRT counts. The
+isolated `UpdateAdvisories` kernel shares insertion with Regional, preserves
+signed graph/share versus unsigned support comparisons and publishes messages/CRT
+together. Separate suppression/resource bypasses remain explicit. Terrain,
+scheduled unlocks and whole-callback integration still prevent M1-30 completion.
+All35 Debug/Release CTests and asset-free Advisory/Regional/Demographics checks
+pass; independent static review found no concrete finding.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.

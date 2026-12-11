@@ -1,17 +1,10 @@
 #pragma once
-#include "sim/OriginalTables.h"
+#include "sim/Notices.h"
 #include <string>
 namespace sc2k::sim {
 class SimulationState;
 class Random;
-struct RegionalNoticeInputs
-{
-    RegionalNoticeInputs(std::optional<NoticePriorities> priorities,std::uint32_t resourcesUnavailable,
-        std::uint32_t suppressed):priorities(priorities),resourcesUnavailable(resourcesUnavailable),suppressed(suppressed){}
-    const std::optional<NoticePriorities> priorities;
-    const std::uint32_t resourcesUnavailable; // Native004B6B74
-    const std::uint32_t suppressed; // Native004B3914
-};
+using RegionalNoticeInputs=NoticeInsertionInputs;
 // Native00459429..004597C0: regional/neighbour updates and reached notices only.
 // Requires explicit notice-resource/environment inputs; callers can supply
 // OriginalNoticePriorities(). No industry/cohort update or full phase21 implied.

@@ -73,6 +73,7 @@ add_library(sc2k_core STATIC
     sim/Demographics.cpp
     sim/Weather.cpp
     sim/Notices.cpp
+    sim/Advisories.cpp
     sim/Traffic.cpp
     sim/History.cpp
     sim/BuildingCatalog.cpp
