@@ -62,3 +62,13 @@ numeric work must remain explicit rather than becoming an empty success policy.
 Current increment: canonical render storage and initialization conflicts are
 implemented and tested. Callback execution and phase0 enablement remain open;
 the cross-phase January and XMIC-only publication tests are not yet satisfied.
+
+Protocol increment completed: configured Session phase0 now auto-drives actual
+numeric children and yields monotonic claimed callback identities. Entry/four
+waits/tail, validated candidate access, failures/reload/reset, captured receiver,
+fresh environment, edited-time publication, pause/pacing preservation and XMIC/
+XUND change detection are covered by integration tests. A real phase23→phase24→
+January removal→edited322→later phase23 sequence covers shared render state.
+See reports/m1/phase0-session.md for scope and82-test verification. Concrete
+headless/live handlers, host cleanup on cancellation and native session-trace
+acceptance remain open; do not equate this protocol with finished adapters.

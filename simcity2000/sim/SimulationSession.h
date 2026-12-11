@@ -11,6 +11,7 @@
 #include "sim/Phase23.h"
 #include "sim/Phase24.h"
 #include "sim/AnnualMicro.h"
+#include "sim/Phase0.h"
 
 #include <memory>
 #include <string>
@@ -39,18 +40,50 @@ struct SimulationInputs
     std::optional<Phase22Runtime> phase22; // Explicit runtime initialization; no implicit scenario/app policy.
     std::optional<Phase23Inputs> phase23;
     std::optional<EventSelectionRuntime> phase24; // Explicit native event coordinates.
-    std::optional<Phase0Inputs> phase0; // Seeds only; phase0 continuation requires its explicit adapter.
+    std::optional<Phase0Inputs> phase0; // Explicit runtime initialization; callback consumer required.
 };
 struct CalendarSnapshot
 {
     std::uint32_t steps = 0;
     unsigned year = 1950, month = 0, phase = 0, season = 0;
 };
+struct Phase0RemovalInput
+{
+    std::uint32_t receiverToken=0;
+    std::uint16_t receiverZoom=0;
+    PlantRemovalEnvironment environment;
+};
+struct Phase0Environment
+{
+    std::optional<bool> minimized;
+    std::optional<AnnualMicroView> annualView;
+    std::optional<Phase0RemovalInput> removal;
+};
 struct SimulationEnvironment
 {
     std::uint32_t playbackState; // Live music-object DWORD, supplied per attempt.
     AdvisoryInputs notices; // Explicit resource and suppression environment.
     std::optional<Phase23Environment> phase23; // Live registered views and app gates, per attempt.
+    std::optional<Phase0Environment> phase0;
+};
+enum class Phase0CallbackKind {Outer,Finance,Annual,PlantEntry,PlantWait,PlantTail};
+struct PendingPhase0Call
+{
+    std::uint64_t id=0;
+    std::uint32_t step=0;
+    Phase0CallbackKind kind=Phase0CallbackKind::Outer;
+    Phase0Stage outer=Phase0Stage::Ready;
+    MonthlyFinanceStage finance=MonthlyFinanceStage::Ready;
+    AnnualMicroStage annual=AnnualMicroStage::Ready;
+    bool claimed=false;
+    std::optional<AnnualMicroView> receiver; // Captured annual target, distinct from fresh active helper view.
+    std::optional<std::uint32_t> music;
+    std::optional<std::int32_t> newspaperSelection;
+    std::optional<AnnualMicroNotice> notice;
+    std::optional<std::uint16_t> message;
+    std::optional<std::array<std::int16_t,2>> location;
+    std::optional<PlantRemovalEntryEffects> entry;
+    std::optional<PlantRemovalStepEffects> removal;
 };
 enum class DecisionKind { SpecialAreaOffer };
 struct PendingDecision
@@ -59,7 +92,7 @@ struct PendingDecision
     std::uint32_t step=0;
     DecisionKind kind=DecisionKind::SpecialAreaOffer;
 };
-enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed, NeedsDecision, Stopped };
+enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed, NeedsDecision, Stopped,NeedsCallback };
 struct AdvanceResult
 {
     AdvanceStatus status = AdvanceStatus::NotLoaded;
@@ -68,6 +101,8 @@ struct AdvanceResult
     bool calendarChanged = false, cityChanged = false;
     bool completed=false; // Includes a valid terminal tick; false for later stopped attempts.
     std::optional<PendingDecision> decision;
+    std::optional<PendingPhase0Call> callback;
+    Phase0Effects phase0Effects; // Completed tick only; transient graphics live in callback payloads.
     Phase22Effects phase22Effects; // Only from this committed tick.
     Phase23Effects phase23Effects; // Numeric frames and ordered callback intents; committed tick only.
     Phase24Effects phase24Effects;
@@ -108,6 +143,24 @@ public:
     std::optional<PendingDecision> PendingChoice() const;
     // Queue a matching answer once. A paused live clock delays continuation.
     bool ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error);
+    std::optional<PendingPhase0Call> PendingPhase0Callback()const;
+    bool ClaimCallback(std::uint64_t id,std::string& error);
+    bool ResolveCallback(std::uint64_t id,std::string& error);
+    bool FailCallback(std::uint64_t id,const std::string& reason,std::string& error);
+    // Borrowed candidate views: require a claimed, unresolved id. Reacquire after
+    // Resolve/advance/reset/reload. Entry/tail graphics permit const views only
+    // and must not dispatch messages or edit already-computed numeric outcomes.
+    CityModel& CallbackCity(std::uint64_t id);const CityModel& CallbackCity(std::uint64_t id)const;
+    SimulationState& CallbackState(std::uint64_t id);const SimulationState& CallbackState(std::uint64_t id)const;
+    Random& CallbackStreams(std::uint64_t id);const Random& CallbackStreams(std::uint64_t id)const;
+    AnnualMicroRuntime& CallbackAnnualRuntime(std::uint64_t id);
+    const AnnualMicroRuntime& CallbackAnnualRuntime(std::uint64_t id)const;
+    DirtyRedrawRuntime& CallbackRedraw(std::uint64_t id);
+    const DirtyRedrawRuntime& CallbackRedraw(std::uint64_t id)const;
+    std::int16_t& CallbackMonth(std::uint64_t id);
+    const std::int16_t& CallbackMonth(std::uint64_t id)const;
+    std::int32_t& CallbackSteps(std::uint64_t id);
+    const std::int32_t& CallbackSteps(std::uint64_t id)const;
     AdvanceResult TryAdvance();
     AdvanceResult TryAdvance(const SimulationEnvironment& environment);
 
@@ -115,11 +168,14 @@ private:
     AdvanceResult TryAdvanceWithEnvironment(const SimulationEnvironment* environment);
     struct Snapshot;
     struct PendingStep;
+    AdvanceResult ContinuePhase0(const SimulationEnvironment* environment);
+    Phase0Operation& RequireCallback(std::uint64_t id,bool writable)const;
     AdvanceResult Publish(std::unique_ptr<Snapshot> candidate,AdvanceResult result);
     AdvanceResult Reject(AdvanceResult result,std::uint32_t checkpoint);
     std::unique_ptr<Snapshot> committed_;
     std::unique_ptr<PendingStep> pending_;
     std::uint64_t nextDecisionId_=1; // Never reset by reload/reset; stale IDs cannot match.
+    std::uint64_t nextCallbackId_=1;
     bool stopped_=false;
     std::optional<std::int16_t> stopCode_;
     HeartbeatRuntime heartbeat_; // Stable owner; never part of a phase candidate.

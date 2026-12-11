@@ -2508,3 +2508,16 @@ The continuation protocol in2026-12-11-phase0-session.md remains next, including
 edited-time publication, one-time non-wait effects, reentrant callback claims,
 XMic change detection and concrete adapter/native trace evidence. Phase0 is
 still gated in the session; this is its shared-owner prerequisite.
+
+### Phase0 session callback continuation
+
+`reports/m1/phase0-session.md` records configured phase0 execution through actual
+owned kernels, monotonically identified claimed callbacks and one final tick
+publication. Entry/frame-wait/tail payloads are consumed separately; no default
+callback success exists. Current candidate views validate the claimed identity;
+captured annual receiver and fresh active helper inputs remain distinct. Tests
+cover edited75→300→next301 time, retained live beats/pause, late rollback, reload/
+reset identities, complete CityModel change detection and phase23→January plant
+removal→later phase23. All82 Debug/Release CTests pass, with final focused and
+asset-free checks. Concrete headless/MFC handlers and end-to-end native session
+trace evidence remain next, followed by growth3..18 and full-M1 exit tests.

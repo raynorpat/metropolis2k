@@ -490,8 +490,155 @@ int FullAvailabilityOnLoad()
 }
 }
 
+int Phase0Continuation()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,299);Word(*city,911,1);Word(*city,1020,1);
+    city->xtxt.emplace();(*city->xmic)[8]=0xe9;
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.phase0.emplace();inputs.phase0->annual={123,"USA"};
+    SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),1,0},OriginalNoticeDecayRates()}};
+    environment.phase0.emplace();environment.phase0->annualView=AnnualMicroView{123,false};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));
+    const auto oldCity=session.City();const auto streams=session.RandomStreams();session.Heartbeat();
+    auto result=session.TryAdvance(environment);
+    CHECK(result.status==AdvanceStatus::NeedsCallback&&result.callback&&!result.completed);
+    const auto first=result.callback->id;CHECK(session.Calendar().steps==299&&session.City().xmic==oldCity.xmic);
+    CHECK(session.ClaimCallback(first,error));CHECK(!session.ClaimCallback(first,error));
+    CHECK(session.TryAdvance(environment).callback->id==first&&session.TryAdvance(environment).callback->claimed);
+    session.CallbackState(first).utilities->native004B1200=0x12345;
+    session.SetSpeed(Speed::Pause);CHECK(session.ResolveCallback(first,error));CHECK(!session.ResolveCallback(first,error));
+    result=session.TryAdvance(environment); // In-flight source call finishes despite Pause.
+    CHECK(result.status==AdvanceStatus::NeedsCallback&&result.callback->id!=first);
+    CHECK(result.callback->kind==Phase0CallbackKind::Finance);
+    const auto second=result.callback->id;CHECK(session.ClaimCallback(second,error));
+    CHECK(session.ResolveCallback(second,error));result=session.TryAdvance(environment);
+    CHECK(result.status==AdvanceStatus::Advanced&&result.completed&&result.step==300&&result.cityChanged);
+    CHECK(session.Calendar().steps==300&&session.CurrentSpeed()==Speed::Pause);
+    CHECK((*session.City().xmic)[14]==0x23&&(*session.City().xmic)[15]==0x45);
+    CHECK(result.phase0Effects.finance.settled&&session.RandomStreams().game==streams.game);
+    CHECK(!session.PendingPhase0Callback()&&!session.ResolveCallback(first,error));
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::Paused);
+    return 0;
+}
+int Phase0CallbackEdges()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,74);Word(*city,1025,1);city->xtxt.emplace();
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.phase0.emplace();inputs.phase0->annual={123,"USA"};
+    SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),1,0},OriginalNoticeDecayRates()}};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));session.Heartbeat();
+    auto result=session.TryAdvance(environment);auto id=result.callback->id;
+    bool denied=false;try{session.CallbackState(id);}catch(const std::logic_error&){denied=true;}CHECK(denied);
+    CHECK(session.ClaimCallback(id,error)&&session.ResolveCallback(id,error));result=session.TryAdvance(environment);
+    CHECK(result.callback->outer==Phase0Stage::NeedsNewspaperConstruct);id=result.callback->id;
+    CHECK(session.ClaimCallback(id,error));session.CallbackState(id).settings.newspaperSelection=0xffff;
+    CHECK(session.ResolveCallback(id,error));result=session.TryAdvance(environment);
+    CHECK(result.callback->outer==Phase0Stage::NeedsNewspaperShow&&result.callback->newspaperSelection==-1);id=result.callback->id;
+    CHECK(session.ClaimCallback(id,error));session.CallbackSteps(id)=225;
+    session.Heartbeat();session.SetSpeed(Speed::Pause);
+    CHECK(session.TryAdvance(environment).callback->claimed&&session.ResolveCallback(id,error));result=session.TryAdvance(environment);
+    CHECK(result.callback->outer==Phase0Stage::NeedsNewspaperDestroy);id=result.callback->id;
+    CHECK(session.ClaimCallback(id,error));session.CallbackSteps(id)=300;
+    session.CallbackCity(id).xund.emplace();(*session.CallbackCity(id).xund)[1]=7;
+    CHECK(session.ResolveCallback(id,error));result=session.TryAdvance(environment);
+    CHECK(result.completed&&result.step==300&&result.phase==0&&result.cityChanged&&session.Calendar().steps==300);
+    session.SetSpeed(Speed::Cheetah); // The beat supplied during the callback survives publication.
+    result=session.TryAdvance(environment);CHECK(result.completed&&result.step==301&&result.phase==1);
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();result=session.TryAdvance(environment);id=result.callback->id;
+    CHECK(session.ClaimCallback(id,error));const auto cash=session.State().treasury;const auto crt=session.RandomStreams().crt;
+    session.CallbackState(id).treasury=12345;session.CallbackStreams(id).Crt();session.Heartbeat();session.SetSpeed(Speed::Pause);
+    auto invalid=std::make_unique<CityModel>(*city);Word(*invalid,6,51);
+    CHECK(!session.Load(*invalid,inputs,error)&&session.PendingPhase0Callback()->id==id&&session.PendingPhase0Callback()->claimed);
+    CHECK(session.FailCallback(id,"injected handler failure",error));CHECK(!session.ResolveCallback(id,error));
+    result=session.TryAdvance(environment);CHECK(result.status==AdvanceStatus::Failed&&!result.completed&&!result.callback);
+    CHECK(session.Calendar().steps==74&&session.State().treasury==cash&&session.RandomStreams().crt==crt&&session.CurrentSpeed()==Speed::Pause);
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();result=session.TryAdvance(environment);const auto cancelled=result.callback->id;
+    CHECK(cancelled>id&&session.ClaimCallback(cancelled,error));
+    CHECK(session.Load(*city,inputs,error)&&!session.PendingPhase0Callback());CHECK(!session.ResolveCallback(cancelled,error));
+    denied=false;try{session.CallbackState(cancelled);}catch(const std::logic_error&){denied=true;}CHECK(denied);
+    session.Heartbeat();result=session.TryAdvance(environment);CHECK(result.callback->id>cancelled);
+    CHECK(session.ClaimCallback(result.callback->id,error));session.Reset();CHECK(!session.ResolveCallback(result.callback->id,error));
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::NotLoaded);
+    // Negative edited time is rejected at the final boundary, after all actual
+    // numeric work, without publishing the candidate or tentative clock.
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();result=session.TryAdvance(environment);
+    for(unsigned n=0;n<4;++n){CHECK(result.status==AdvanceStatus::NeedsCallback);id=result.callback->id;CHECK(session.ClaimCallback(id,error));
+        if(result.callback->outer==Phase0Stage::NeedsNewspaperDestroy)session.CallbackSteps(id)=-1;
+        CHECK(session.ResolveCallback(id,error));result=session.TryAdvance(environment);}
+    CHECK(result.status==AdvanceStatus::Failed&&session.Calendar().steps==74&&!result.completed&&result.phase0Effects.callbacks.empty());
+    return 0;
+}
+int Phase0RemovalProtocol()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,297);Word(*city,911,1);Word(*city,1020,1);Word(*city,1024,1);
+    city->xbld.fill(0);city->xbit.fill(0);city->xtxt.emplace();(*city->xtxt)[17*128+29]=52;
+    (*city->xmic)[8]=0xc9;(*city->xmic)[9]=50;
+    for(int dx=0;dx<4;++dx)for(int dy=0;dy<4;++dy)city->xbld[(17+dx)*128+29-dy]=0xc9;
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.phase0.emplace();inputs.phase0->annual={123,"USA"};
+    inputs.phase23.emplace();inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});
+    inputs.phase24.emplace();
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),1,0},OriginalNoticeDecayRates()}};
+    env.phase0.emplace();env.phase0->annualView=AnnualMicroView{999,false};env.phase0->removal.emplace();
+    env.phase0->removal->receiverToken=123;env.phase0->removal->environment.tile.view.clip={-10000,-10000,10000,10000};
+    env.phase23.emplace();env.phase23->views={{true,true,false,0,0,{-10000,-10000,10000,10000}}};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));session.Heartbeat();
+    unsigned entry=0,waits=0,tail=0,loops=0,noticeResources=1;
+    const auto advance=[&](){SimulationEnvironment fresh{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),noticeResources,0},OriginalNoticeDecayRates()}};
+        fresh.phase0=env.phase0;fresh.phase23=env.phase23;return session.TryAdvance(fresh);};
+    auto result=advance();
+    CHECK(result.completed&&result.phase==23&&result.step==298);
+    CHECK(session.Phase0State()->redraw.dirty.bottom==session.Phase23State()->dirty.bottom);
+    session.Heartbeat();result=advance();CHECK(result.completed&&result.phase==24&&result.step==299);
+    session.Heartbeat();result=advance();
+    while(result.status==AdvanceStatus::NeedsCallback){
+        CHECK(++loops<20);const auto call=*result.callback;CHECK(session.ClaimCallback(call.id,error));
+        CHECK(advance().callback->id==call.id&&advance().callback->claimed);
+        if(call.kind==Phase0CallbackKind::Finance&&call.finance==MonthlyFinanceStage::NeedsTitle){
+            CHECK(!call.receiver);env.phase0->annualView=AnnualMicroView{123,false};
+            if(OriginalNoticePriorities())noticeResources=0;
+        }
+        if(call.kind==Phase0CallbackKind::PlantEntry){++entry;CHECK(call.entry&&call.receiver->receiverToken==123);
+            const auto& readOnly=std::as_const(session);CHECK(readOnly.CallbackCity(call.id).xbld[17*128+29]==0xc9);
+            (void)readOnly.CallbackRedraw(call.id);bool denied=false;try{session.CallbackState(call.id);}catch(const std::logic_error&){denied=true;}CHECK(denied);
+        }else if(call.kind==Phase0CallbackKind::PlantWait){
+            ++waits;CHECK(call.removal&&call.removal->frame&&call.receiver->receiverToken==123);
+            CHECK(call.removal->frame->requests.size()==16&&call.removal->frame->events.back().kind==RemovalExplosionEventKind::Wait&&call.removal->frame->events.back().value==100);
+            unsigned invalidations=0;for(const auto& event:call.removal->frame->events)if(event.kind==RemovalExplosionEventKind::InvalidateActive)++invalidations;
+            CHECK(invalidations==(waits==1?0u:16u));
+            if(waits==1){session.CallbackMonth(call.id)=7;session.CallbackState(call.id).settings.newspaperSubscription=1;session.CallbackState(call.id).census.scanTotals.fill(91);
+                env.phase0->annualView=AnnualMicroView{999,false};env.phase0->removal->environment.tile.view.zoom=1;
+                env.phase0->removal->environment.redraw.activeView.view.zoom=1;env.phase0->removal->environment.tile.view.automaticInvalidate=1;}
+            CHECK(session.City().xbld[17*128+29]==0xc9&&session.Calendar().steps==299);
+        }else if(call.kind==Phase0CallbackKind::PlantTail){++tail;CHECK(call.removal&&call.removal->footprint&&call.removal->redraw);
+            CHECK(std::as_const(session).CallbackCity(call.id).xbld[17*128+29]!=0xc9);
+            CHECK((*std::as_const(session).CallbackCity(call.id).xmic)[8]==0xc9);(void)std::as_const(session).CallbackRedraw(call.id);
+        }else if(call.kind==Phase0CallbackKind::Outer&&call.outer==Phase0Stage::NeedsNewspaperConstruct){CHECK(!call.receiver&&session.CallbackMonth(call.id)==7&&session.CallbackState(call.id).census.scanTotals[0]==91);}
+        if(call.kind==Phase0CallbackKind::Outer&&call.outer==Phase0Stage::NeedsNewspaperDestroy)session.CallbackSteps(call.id)=322;
+        CHECK(session.ResolveCallback(call.id,error));CHECK(!session.ResolveCallback(call.id,error));result=advance();
+    }
+    CHECK(result.completed&&entry==1&&waits==4&&tail==1&&session.City().xbld[17*128+29]!=0xc9);
+    CHECK((*session.City().xmic)[8]==0&&session.State().census.scanTotals[0]==0);
+    bool warning=false;for(const auto& notice:session.State().messages.notices)if(notice.words[0]==36)warning=true;
+    CHECK(!OriginalNoticePriorities()||warning);
+    CHECK(session.Phase0State()->redraw.dirty.top==session.Phase23State()->dirty.top);
+    const auto shared=session.Phase0State()->redraw;CHECK(result.step==322&&shared.dirty.bottom!=inputs.phase23->runtime.dirty.bottom);
+    env.phase23.emplace();env.phase23->documentUpdatesBlocked=1;session.Heartbeat();result=session.TryAdvance(env);
+    CHECK(result.completed&&result.phase==23&&result.step==323);
+    CHECK(session.Phase23State()->dirty.bottom==shared.dirty.bottom&&session.Phase0State()->redraw.dirty.bottom==shared.dirty.bottom);
+    // A changed target token cannot be silently substituted for the captured
+    // receiver after a wait, even when the active helper view has changed.
+    env.phase0->annualView=AnnualMicroView{123,false};env.phase0->removal->receiverToken=123;
+    Word(*city,4,299);
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();result=session.TryAdvance(env);
+    while(result.status==AdvanceStatus::NeedsCallback&&result.callback->kind!=Phase0CallbackKind::PlantWait){CHECK(session.ClaimCallback(result.callback->id,error)&&session.ResolveCallback(result.callback->id,error));result=session.TryAdvance(env);}
+    CHECK(result.callback&&session.ClaimCallback(result.callback->id,error));env.phase0->removal->receiverToken=999;
+    CHECK(session.ResolveCallback(result.callback->id,error));result=session.TryAdvance(env);
+    CHECK(result.status==AdvanceStatus::Failed&&session.Calendar().steps==299&&session.City().xbld[17*128+29]==0xc9);
+    return 0;
+}
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

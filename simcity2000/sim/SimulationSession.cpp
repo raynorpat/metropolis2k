@@ -2,6 +2,7 @@
 #include "sim/SimulationSchedule.h"
 #include "sim/UtilityInitialization.h"
 #include "sim/OriginalTables.h"
+#include "sim/BuildingCatalog.h"
 
 #include <climits>
 #include <limits>
@@ -41,6 +42,10 @@ struct SimulationSession::PendingStep
     PendingDecision decision;
     std::optional<std::uint32_t> answer;
     std::uint32_t checkpoint=0;
+    std::unique_ptr<Phase0Operation> phase0;
+    std::optional<PendingPhase0Call> callback;
+    bool callbackResolved=false;
+    std::optional<AnnualMicroView> capturedView;
 };
 
 namespace {
@@ -158,7 +163,7 @@ std::optional<Phase0Inputs> SimulationSession::Phase0State() const
 }
 std::optional<PendingDecision> SimulationSession::PendingChoice() const
 {
-    return pending_?std::optional<PendingDecision>(pending_->decision):std::nullopt;
+    return pending_&&!pending_->phase0?std::optional<PendingDecision>(pending_->decision):std::nullopt;
 }
 std::optional<EventSelectionRuntime> SimulationSession::Phase24State() const
 {
@@ -167,32 +172,161 @@ std::optional<EventSelectionRuntime> SimulationSession::Phase24State() const
 }
 bool SimulationSession::ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error)
 {
-    if(!pending_||pending_->decision.id!=id||pending_->answer){error="Simulation decision is absent, stale or already answered";return false;}
+    if(!pending_||pending_->phase0||pending_->decision.id!=id||pending_->answer){error="Simulation decision is absent, stale or already answered";return false;}
     pending_->answer=answer;error.clear();return true;
 }
 AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,AdvanceResult result)
 {
     result.cityChanged=candidate->city.xbld!=committed_->city.xbld||candidate->city.xbit!=committed_->city.xbit||candidate->city.xzon!=committed_->city.xzon||candidate->city.xtxt!=committed_->city.xtxt||
+        candidate->city.xmic!=committed_->city.xmic||candidate->city.xthg!=committed_->city.xthg||candidate->city.altm!=committed_->city.altm||candidate->city.xter!=committed_->city.xter||candidate->city.xund!=committed_->city.xund||
         candidate->city.xtrf!=committed_->city.xtrf||candidate->city.xplt!=committed_->city.xplt||candidate->city.xval!=committed_->city.xval||
         candidate->city.xcrm!=committed_->city.xcrm||candidate->city.xplc!=committed_->city.xplc||candidate->city.xfir!=committed_->city.xfir||
-        candidate->city.xpop!=committed_->city.xpop||candidate->city.xrog!=committed_->city.xrog;
+        candidate->city.xpop!=committed_->city.xpop||candidate->city.xrog!=committed_->city.xrog||
+        candidate->city.misc!=committed_->city.misc||candidate->city.cnam!=committed_->city.cnam||candidate->city.xlab!=committed_->city.xlab||
+        candidate->city.xgrp!=committed_->city.xgrp||candidate->city.name!=committed_->city.name||candidate->city.chunkCount!=committed_->city.chunkCount;
     result.calendarChanged=clock_.Month()!=calendar_.month||clock_.Year()!=calendar_.year;
     std::optional<std::int16_t> ending;
     for(unsigned i=0;i<result.phase22Effects.terminal.count;++i)if(result.phase22Effects.terminal.invocations[i].effects.stopsCity)ending=result.phase22Effects.terminal.invocations[i].code;
-    result.completed=true;result.status=ending?AdvanceStatus::Stopped:AdvanceStatus::Advanced;result.stopCode=ending;result.decision.reset();
+    result.completed=true;result.status=ending?AdvanceStatus::Stopped:AdvanceStatus::Advanced;result.stopCode=ending;result.decision.reset();result.callback.reset();
     committed_=std::move(candidate);calendar_=CalendarOf(clock_);stopped_=ending.has_value();stopCode_=ending;
     return result;
 }
 AdvanceResult SimulationSession::Reject(AdvanceResult result,std::uint32_t checkpoint)
 {
     pending_.reset();clock_.RestoreTime(checkpoint);
-    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.phase22Effects={};result.phase23Effects={};result.phase24Effects={};result.unlockEffects={};result.stopCode.reset();
+    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.callback.reset();result.phase0Effects={};result.phase22Effects={};result.phase23Effects={};result.phase24Effects={};result.unlockEffects={};result.stopCode.reset();
     result.cityChanged=result.calendarChanged=false;failed_=true;failure_=result;return result;
 }
 
 AdvanceResult SimulationSession::TryAdvance()
 {
     return TryAdvanceWithEnvironment(nullptr);
+}
+std::optional<PendingPhase0Call> SimulationSession::PendingPhase0Callback()const
+{
+    return pending_&&pending_->phase0&&!pending_->callbackResolved?pending_->callback:std::nullopt;
+}
+bool SimulationSession::ClaimCallback(std::uint64_t id,std::string& error)
+{
+    if(!pending_||!pending_->callback||pending_->callback->id!=id||pending_->callbackResolved||pending_->callback->claimed){error="Callback is absent, stale or already claimed";return false;}
+    pending_->callback->claimed=true;error.clear();return true;
+}
+Phase0Operation& SimulationSession::RequireCallback(std::uint64_t id,bool writable)const
+{
+    if(!pending_||!pending_->phase0||!pending_->callback||pending_->callback->id!=id||
+       pending_->callbackResolved||!pending_->callback->claimed)throw std::logic_error("Callback candidate requires a claimed unresolved identity");
+    const auto kind=pending_->callback->kind;
+    if(writable&&(kind==Phase0CallbackKind::PlantEntry||kind==Phase0CallbackKind::PlantTail))
+        throw std::logic_error("Computed graphics effects allow read-only candidate access");
+    return *pending_->phase0;
+}
+bool SimulationSession::ResolveCallback(std::uint64_t id,std::string& error)
+{
+    try{RequireCallback(id,false);}catch(const std::logic_error& e){error=e.what();return false;}
+    pending_->callbackResolved=true;error.clear();return true;
+}
+bool SimulationSession::FailCallback(std::uint64_t id,const std::string& reason,std::string& error)
+{
+    try{RequireCallback(id,false);}catch(const std::logic_error& e){error=e.what();return false;}
+    auto result=pending_->result;const auto checkpoint=pending_->checkpoint;
+    result.error=reason.empty()?"Phase0 callback failed":reason;Reject(std::move(result),checkpoint);error.clear();return true;
+}
+CityModel& SimulationSession::CallbackCity(std::uint64_t id){return RequireCallback(id,true).City();}
+const CityModel& SimulationSession::CallbackCity(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).City();}
+SimulationState& SimulationSession::CallbackState(std::uint64_t id){return RequireCallback(id,true).State();}
+const SimulationState& SimulationSession::CallbackState(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).State();}
+Random& SimulationSession::CallbackStreams(std::uint64_t id){return RequireCallback(id,true).Streams();}
+const Random& SimulationSession::CallbackStreams(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).Streams();}
+AnnualMicroRuntime& SimulationSession::CallbackAnnualRuntime(std::uint64_t id){return RequireCallback(id,true).AnnualRuntime();}
+const AnnualMicroRuntime& SimulationSession::CallbackAnnualRuntime(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).AnnualRuntime();}
+DirtyRedrawRuntime& SimulationSession::CallbackRedraw(std::uint64_t id){return RequireCallback(id,true).Redraw();}
+const DirtyRedrawRuntime& SimulationSession::CallbackRedraw(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).Redraw();}
+std::int16_t& SimulationSession::CallbackMonth(std::uint64_t id){return RequireCallback(id,true).Month();}
+const std::int16_t& SimulationSession::CallbackMonth(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).Month();}
+std::int32_t& SimulationSession::CallbackSteps(std::uint64_t id){return RequireCallback(id,true).Steps();}
+const std::int32_t& SimulationSession::CallbackSteps(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).Steps();}
+
+AdvanceResult SimulationSession::ContinuePhase0(const SimulationEnvironment* environment)
+{
+    auto result=pending_->result;const auto checkpoint=pending_->checkpoint;
+    const auto fail=[&](const std::string& error){result.error=error;return Reject(std::move(result),checkpoint);};
+    try{
+        auto& attempt=*pending_;auto& work=*attempt.phase0;std::string error;
+        const auto suspend=[&](PendingPhase0Call request){
+            if(nextCallbackId_==std::numeric_limits<std::uint64_t>::max())throw std::runtime_error("Callback identity exhausted");
+            request.id=nextCallbackId_++;request.step=result.step;request.receiver=attempt.capturedView;attempt.callback=std::move(request);attempt.callbackResolved=false;
+            auto output=result;output.status=AdvanceStatus::NeedsCallback;output.callback=attempt.callback;return output;
+        };
+        if(attempt.callback){
+            if(!attempt.callbackResolved){result.status=AdvanceStatus::NeedsCallback;result.callback=attempt.callback;return result;}
+            const auto kind=attempt.callback->kind;bool resumed=false;
+            if(kind==Phase0CallbackKind::Outer)resumed=work.ResumeAfterCallback(error);
+            else if(kind==Phase0CallbackKind::Finance)resumed=work.Finance().ResumeAfterCallback(error);
+            else if(kind==Phase0CallbackKind::Annual)resumed=work.Finance().ResumeAnnualAfterCallback(error);
+            else if(kind==Phase0CallbackKind::PlantEntry)resumed=true;
+            else if(kind==Phase0CallbackKind::PlantWait)resumed=work.Finance().ResumePlantAfterWait(error);
+            else if(kind==Phase0CallbackKind::PlantTail)resumed=work.Finance().FinishPlantRemoval(error);
+            if(!resumed)return fail(error);
+            attempt.callback.reset();attempt.callbackResolved=false;
+        }
+        for(;;){
+            const auto* live=environment&&environment->phase0?&*environment->phase0:nullptr;
+            const auto stage=work.Stage();
+            if(stage==Phase0Stage::Ready){if(!work.Advance(live?live->minimized:std::nullopt,error))return fail(error);continue;}
+            if(stage==Phase0Stage::NeedsFinance){if(!work.StartFinance(error))return fail(error);continue;}
+            if(stage==Phase0Stage::Complete){
+                const auto steps=std::as_const(work).Steps();if(steps<0)return fail("Phase0 callback produced negative simulation time");
+                Phase0Calendar calendar;
+                if(!work.Commit(attempt.candidate->city,attempt.candidate->state,attempt.candidate->random,*attempt.candidate->phase0,
+                    attempt.candidate->redraw,calendar,result.phase0Effects,error))return fail(error);
+                clock_.RestoreTime(static_cast<std::uint32_t>(steps));result.step=static_cast<std::uint32_t>(steps);
+                auto candidate=std::move(attempt.candidate);pending_.reset();return Publish(std::move(candidate),std::move(result));
+            }
+            if(stage==Phase0Stage::Failed)return fail("Phase0 child operation failed");
+            if(stage!=Phase0Stage::Finance){
+                PendingPhase0Call call;call.outer=stage;call.music=work.PendingMusic();call.newspaperSelection=work.PendingNewspaperSelection();return suspend(std::move(call));
+            }
+            auto finance=work.Finance();
+            if(finance.Stage()==MonthlyFinanceStage::Ready){
+                if(!environment)return fail("Phase0 finance requires current notice inputs");
+                if(!finance.Advance(OriginalSettlementFactors(),environment->notices.insertion,error))return fail(error);continue;
+            }
+            if(finance.Stage()==MonthlyFinanceStage::NeedsAnnual){
+                if(!live||!live->annualView)return fail("Phase0 annual call requires its current registered receiver");
+                if(!finance.StartAnnual(*live->annualView,error))return fail(error);attempt.capturedView=*live->annualView;continue;
+            }
+            if(finance.Stage()==MonthlyFinanceStage::Complete){if(!work.FinishFinance(error))return fail(error);continue;}
+            if(finance.Stage()!=MonthlyFinanceStage::Annual){
+                PendingPhase0Call call;call.kind=Phase0CallbackKind::Finance;call.finance=finance.Stage();
+                if(finance.Stage()==MonthlyFinanceStage::NeedsLowFundsMessage)call.message=0x124;
+                return suspend(std::move(call));
+            }
+            const auto* annual=finance.Annual();
+            if(annual->Stage()==AnnualMicroStage::Ready){
+                if(!environment)return fail("Phase0 annual producer requires current notice inputs");
+                if(!finance.AdvanceAnnual(OriginalPlantRenewalCosts(),environment->notices.insertion,error))return fail(error);continue;
+            }
+            if(annual->Stage()==AnnualMicroStage::Complete){if(!finance.FinishAnnual(error))return fail(error);attempt.capturedView.reset();continue;}
+            if(annual->Stage()==AnnualMicroStage::NeedsPlantRemoval){
+                if(!live||!live->removal)return fail("Phase0 removal requires its captured receiver environment");
+                const auto entities=OriginalEntityDirtyTables();if(!entities)return fail("Removal entity tables unavailable");
+                BuildingCatalog catalog;
+                if(!finance.StartPlantRemoval(live->removal->receiverToken,live->removal->receiverZoom,live->removal->environment,catalog,*entities,error))return fail(error);
+                PendingPhase0Call call;call.kind=Phase0CallbackKind::PlantEntry;call.entry=finance.Annual()->PendingPlant()->EntryEffects();return suspend(std::move(call));
+            }
+            if(annual->Stage()==AnnualMicroStage::Removing){
+                if(!live||!live->removal||!attempt.candidate->phase23)return fail("Phase0 removal requires live environment and owned sprite metrics");
+                if(!attempt.capturedView||live->removal->receiverToken!=attempt.capturedView->receiverToken)return fail("Removal snapshot does not describe the captured receiver");
+                const auto tiles=OriginalTileDirtyTables();const auto entities=OriginalEntityDirtyTables();const auto sprites=OriginalEntitySpriteTables();
+                if(!tiles||!entities||!sprites)return fail("Phase0 removal tables unavailable");
+                PlantRemovalResources resources{*tiles,*entities,neighbourNames_,*sprites,attempt.candidate->phase23->metrics};PlantRemovalStepEffects effects;
+                if(!finance.AdvancePlantRemoval(live->removal->environment,resources,effects,error))return fail(error);
+                PendingPhase0Call call;call.kind=finance.Annual()->PendingPlant()->Stage()==PlantRemovalStage::Waiting?Phase0CallbackKind::PlantWait:Phase0CallbackKind::PlantTail;
+                call.removal=std::move(effects);return suspend(std::move(call));
+            }
+            PendingPhase0Call call;call.kind=Phase0CallbackKind::Annual;call.annual=annual->Stage();call.notice=annual->PendingNotice();call.message=annual->PendingMessage();call.location=annual->PendingLocation();return suspend(std::move(call));
+        }
+    }catch(const std::exception& e){return fail(e.what());}
 }
 AdvanceResult SimulationSession::TryAdvance(const SimulationEnvironment& environment)
 {
@@ -205,6 +339,7 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
     AdvanceResult result;result.step=calendar_.steps;result.phase=calendar_.phase;
     if(stopped_){result.status=AdvanceStatus::Stopped;result.stopCode=stopCode_;return result;}
     if(pending_){
+        if(pending_->phase0)return ContinuePhase0(environment);
         result=pending_->result;result.decision=pending_->decision;
         if(!pending_->answer){result.status=AdvanceStatus::NeedsDecision;return result;}
         if(clock_.CurrentSpeed()==Speed::Pause){result.status=AdvanceStatus::Paused;return result;}
@@ -225,7 +360,15 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
     result.step=clock_.ElapsedSteps();result.phase=clock_.Phase();result.call=PhaseEntry(result.phase);
     try{
         auto candidate=std::make_unique<Snapshot>(*committed_);
-        if(result.phase==22){
+        if(result.phase==0){
+            if(!candidate->phase0)result.error="Simulation phase0 requires explicit annual/redraw runtime";
+            else{
+                auto attempt=std::make_unique<PendingStep>();attempt->checkpoint=checkpoint;attempt->result=result;
+                attempt->phase0=Phase0Operation::Begin(candidate->city,candidate->state,candidate->random,*candidate->phase0,candidate->redraw,
+                    {static_cast<std::int32_t>(clock_.ElapsedSteps()),NativeShort(clock_.Month()),NativeShort(clock_.Season()),NativeShort(clock_.ElapsedSteps()/300)},result.error);
+                if(attempt->phase0){attempt->candidate=std::move(candidate);pending_=std::move(attempt);return ContinuePhase0(environment);}
+            }
+        }else if(result.phase==22){
             if(!environment)result.error="Simulation phase22 requires an explicit notice environment";
             else if(!candidate->phase22)result.error="Simulation phase22 requires explicit initial runtime owners";
             else{
