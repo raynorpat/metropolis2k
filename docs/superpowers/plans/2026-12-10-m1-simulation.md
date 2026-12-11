@@ -1366,6 +1366,14 @@ edge writes are captured and independently reviewed. Translation and whole
 callback composition remain open. Enabling XBLD mutation also requires adding
 XBLD to Session's cityChanged detection; no partial phase21 success is introduced.
 
+The writer and evolution kernels are now implemented in `BuildingEdits.cpp` and
+`TerrainEvolution.cpp`, with full-word zone7 classification, explicit low16
+counts, cached IDs, same-tile writes and staged city/state/CRT publication. All
+1,040/2,386 cases match their11 grouped native fingerprints. All37 Debug/Release
+CTests and the fully asset-free TileEvolution corpus pass. Independent static
+review found no concrete defect. Whole callback/phase21 and startup/render
+integration remain open; no additional whole M1 task is closed.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.

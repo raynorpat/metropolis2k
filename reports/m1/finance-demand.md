@@ -275,7 +275,8 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   full-open refresh integration and complete callback boundaries remain open.
   `terrain.md` now captures the remaining XBLD evolution and tile-write helper:
   1,040 writer and2,386 evolution cases repeated with exact counts, aliases and
-  CRT/write traces. C++ translation and complete00458959 composition remain.
+  CRT/write traces. Both C++ kernels now match all grouped native outputs;
+  complete00458959 composition remains open.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30

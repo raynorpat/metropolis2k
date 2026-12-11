@@ -1,8 +1,8 @@
 # Phase21 tile evolution and native tile-write bookkeeping
 
-Status: native research gate for `00458D84..00458EBA` and its complete tile-write
-callee `00435488..004356C7`. C++ translation and complete00458959 composition
-remain open. The block changes XBLD, not the terrain-height/XTER planes; physical
+Status: native research and isolated C++ translation for `00458D84..00458EBA` and
+its complete tile-write callee `00435488..004356C7`. Complete00458959 composition
+remains open. The block changes XBLD, not the terrain-height/XTER planes; physical
 labels for the literal building IDs below are not inferred from their numbers.
 
 ## Original evidence
@@ -45,7 +45,7 @@ If XZON's low nibble is not7:
 The verified count array has256 words behind004B30C8. Normal-zone replacement
 indices outside0..255 are unchecked native out-of-array accesses, not additional
 approved count entries. The probe rejects that unverified domain before execution.
-Future C++ handling must reject transactionally rather than clamp/truncate the
+`ReplaceBuildingTile` rejects transactionally rather than clamp/truncate the
 index or invent a native CPU fault. Valid-coordinate cases remain distinct from
 the earlier invalid-coordinate no-op.
 
@@ -155,15 +155,37 @@ no concrete probe defect and confirmed the complete helper boundary, raw-word
 classification, cached ID, flag ordering and repeated same-tile writes. The
 review did not rerun corpus repetition; the recorded captures supply that evidence.
 
-## Remaining translation and integration
+## C++ translation
 
-Implement the writer with explicit low16 arithmetic and lazy coordinate/domain
-checks, then the evolution kernel with atomic city/count/RNG publication. Compare
-all grouped native outputs, preserving untouched planes and unused random streams.
-Do not use `RecountBuildingTiles` as a replacement for the original incremental
-counter effects.
+`BuildingEdits.cpp::ReplaceBuildingTile` checks coordinates before the ordinary
+replacement domain, preserves the full signed replacement word for zone7's
+switch, and uses explicit low16 arithmetic for both count arrays. It validates
+an unverified ordinary replacement before any decrement, so rejection publishes
+no partial count change. It does not optimize away same-byte raw-word writes or
+recount the map.
 
-Then capture/compose complete00458959 with demand, this block, advisories, unlocks
+`TerrainEvolution.cpp::UpdateTerrainTiles` stages city, simulation state and CRT.
+Every successful exit publishes the candidate, including ID5 cleanup followed
+by a source flag04 exit, or cleanup followed by a failed eligibility gate. The
+original source ID remains cached for decisions; target lookup uses the current
+candidate plane after directional clamping and any earlier write. Both kernels
+require no original table provider or derived census-period optional.
+
+`test_tile_evolution.cpp` compares all1,040 writer and2,386 evolution cases through
+the11 independent grouped native fingerprints. Fixture coordinates are literal
+native observations, not calls into the implementation's RNG to place expected
+tiles. Checks cover unchanged XBIT/XZON/XTER/elevation/MISC, no extra writer tile
+edits, untouched treasury/population, preserved game/feedback streams and late
+ordinary-index rejection. These tests also run fully without original assets.
+
+All37 CTests pass in Debug and Release; the asset-free TileEvolution checks pass.
+Independent static translation review found no concrete defect and confirmed
+fixture/group packing, signed classification, wrapping, cached IDs, draw order,
+same-tile targets and staged publication. The reviewer did not rerun the corpus.
+
+## Remaining integration
+
+Capture/compose complete00458959 with demand, this block, advisories, unlocks
 and weather, followed by complete demographics and history in dispatcher order.
 Phase21 must not succeed before all of that is verified. When XBLD-changing phases
 are enabled, add XBLD to the session's `cityChanged` publication condition so live
