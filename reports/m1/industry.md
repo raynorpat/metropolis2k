@@ -199,8 +199,8 @@ explicitly rather than consuming that stale data.
 Connect calendar inputs from the single live clock's value snapshot when full
 phase21 integration is ready. The isolated kernel does not enable that phase.
 
-The20-cohort population work starts after this boundary. Its building/funding
-inputs, loss/aging/birth calculations, population reconciliation, selected
-summaries and complete draw traces remain separate recovery work. Full phase21
+The20-cohort population work starts after this boundary. `cohorts.md` now records
+its building/funding inputs, loss/aging/birth calculations, reconciliation,
+selected summaries and native draw traces. C++ cohort translation remains open. Full phase21
 still needs its random terrain/advisory/weather tail and complete integration.
 This research does not complete M1-30 or the overall M1 goal.

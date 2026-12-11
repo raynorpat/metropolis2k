@@ -1298,6 +1298,14 @@ of the zero-divisor fixture. All30 Debug/Release CTests,35 extractor checks and
 asset-free Industry/SimulationState checks pass. Cohorts remain open. No
 additional whole task is completed by this isolated kernel.
 
+The cohort tail `00459B91..0045A250` is now captured in `reports/m1/cohorts.md`:
+260 repeated cases across four frame fills,244 defined264-byte outputs,12
+instances of two zero-divisor sites and four exhausted-population instruction
+limits. Native birth rounding's reuse of the pollution local, signed/unsigned
+support arithmetic, reconciliation residuals and saved-summary behavior are
+attributed and independently reviewed. C++ cohort translation remains open;
+these captures do not complete M1-30 or enable phase21.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.

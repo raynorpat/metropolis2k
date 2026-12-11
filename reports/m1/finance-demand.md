@@ -257,7 +257,9 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   `industry.md` additionally records200 repeated industry cases across four
   frame fills,196 defined outputs and the wrapped-denominator fault. Industry
   tables and isolated translation are implemented with49 native-output checks;
-  cohort recovery and full phase integration are the next gates.
+  `cohorts.md` now captures260 repeated tail cases:244 defined outputs,12 divide
+  faults and four exhausted-population instruction limits. Cohort translation
+  and full phase integration are the next gates.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30
