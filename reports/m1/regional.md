@@ -212,8 +212,8 @@ python tools/probe_win32_regional.py --exe work/win95/simdemo.exe --out work/m1/
 The C++ test additionally passes the actual original provider through the kernel
 against profile case27's120-byte fingerprint `97DC0734`, checking the resource
 and notice-insertion connection. Original-data absence remains explicit in the
-asset-free test. Complete-boundary composition and the full phase21 dispatcher
-remain open; this kernel is not wired as a successful partial phase21.
+asset-free test. `demographics.md` now verifies complete-boundary composition;
+the full phase21 dispatcher remains open, with no successful partial phase21.
 All29 CTests pass in Debug and Release, including the113 native output checks
 and rollback cases. The asset-free Regional test and33 extractor checks pass.
 Independent arithmetic, fixture and documentation review found no remaining

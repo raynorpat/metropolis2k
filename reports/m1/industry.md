@@ -196,8 +196,9 @@ explicitly rather than consuming that stale data.
 
 ## Remaining work
 
-Connect calendar inputs from the single live clock's value snapshot when full
-phase21 integration is ready. The isolated kernel does not enable that phase.
+`demographics.md` now verifies complete-function composition with shared calendar,
+state and RNG. Connect calendar inputs from the single live clock's value snapshot
+when full phase21 integration is ready. The kernel does not enable that phase.
 
 The20-cohort population work starts after this boundary. `cohorts.md` now records
 its building/funding inputs, loss/aging/birth calculations, reconciliation,

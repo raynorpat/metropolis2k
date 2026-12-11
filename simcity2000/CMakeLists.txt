@@ -70,6 +70,7 @@ add_library(sc2k_core STATIC
     sim/Regional.cpp
     sim/Industry.cpp
     sim/Cohorts.cpp
+    sim/Demographics.cpp
     sim/Traffic.cpp
     sim/History.cpp
     sim/BuildingCatalog.cpp

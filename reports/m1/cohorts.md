@@ -228,8 +228,8 @@ is enabled by this isolated kernel.
 
 ## Remaining work
 
-Capture and compare the complete regional/industry/cohort function boundary
-before composing these kernels into phase21. Independent probe/contract review
+`demographics.md` now records the complete regional/industry/cohort function
+boundary and transactional composition. Independent probe/contract review
 found no material mismatch with the listing. No RNG or calendar defaults
 belong in the future phase integration. Full phase21 still needs its random
 terrain/advisory/weather remainder and complete orchestration; M1-30 remains open.

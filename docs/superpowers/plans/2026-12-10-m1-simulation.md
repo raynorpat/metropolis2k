@@ -1310,6 +1310,16 @@ integration remain open; this kernel does not complete M1-30 or enable phase21.
 All31 Debug/Release CTests and the asset-free cohort comparisons pass; independent
 translation review found no actionable findings.
 
+`reports/m1/demographics.md` now records complete00459429 execution through its
+original RET:120 repeated joint cases,92 defined476-byte outputs,24 divide faults
+and four exhausted-loop observations, with returned stack/registers/SEH checked.
+`UpdateDemographicState` composes regional, industry and cohorts transactionally
+against23 complete native outputs and seven rollback cases. Calendar and notice
+environment remain explicit; no duplicate clock or partial phase21 success is
+introduced. The remainder of00458959 and full phase21 integration remain open.
+All32 Debug/Release CTests, the asset-free Demographics test and six native-probe
+negative controls pass. Independent static review found no actionable issues.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.

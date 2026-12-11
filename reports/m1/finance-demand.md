@@ -260,8 +260,9 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   `cohorts.md` now captures260 repeated tail cases:244 defined outputs,12 divide
   faults and four exhausted-population instruction limits. The isolated cohort
   kernel now matches61 defined native outputs and transactionally rejects all
-  four undefined fixture families. Complete-boundary composition and full phase
-  integration are the next gates.
+  four undefined fixture families. `demographics.md` now verifies complete00459429
+  composition against23 whole-function outputs, including shared state/RNG and
+  late-failure rollback. The rest of phase21 and full phase integration remain.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30
