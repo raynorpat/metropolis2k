@@ -1283,8 +1283,11 @@ native IDIV faults. `reports/m1/regional.md` records threshold, random-order,
 notice-priority and cohort follow-up contracts. Priorities are supplied synthetic
 inputs. Regional coefficients/factors and original DATA_USA resource1004 notice
 priorities are now hash-pinned providers, with explicit optional-data missingness,
-source protection and C++ byte checks. Regional translation, notice integration
-and the industry/cohort remainder remain open.
+source protection and C++ byte checks. `UpdateRegionalState` now matches all113
+defined outputs, preserves state/RNG for both native divide faults, and inserts
+notices through explicit resource/suppression inputs. An original-priority native
+profile additionally verifies the real provider-to-queue connection. Full phase
+integration and the industry/cohort remainder remain open.
 
 #### M1-31: Implement funding and service-effect state
 

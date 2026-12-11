@@ -1,7 +1,7 @@
 """Original phase21 regional prefix00459429..004597C0, including notice writes.
 
-Only the CRT TLS accessor is adapted. Notice priorities/queue are explicit
-synthetic inputs, not claimed original resource data. Full demographics and
+Only the CRT TLS accessor is adapted. Default priorities/queue are synthetic;
+an optional profile supplies verified original resource1004 priorities. Full demographics and
 industry/cohort updates after004597C0 are outside this probe.
 """
 import argparse
@@ -17,6 +17,7 @@ from unicorn.x86_const import UC_X86_REG_EAX,UC_X86_REG_EIP,UC_X86_REG_ESP,UC_X8
 from probe_win32_census_history import machine,fnv,words
 from probe_win32_dispatch import HASH,put,u32,resolve
 from probe_win32_power import function_instructions
+from extract_win32_simulation_tables import notice_priorities
 
 START,END,STACK,TLS=0x459429,0x4597c0,0x2008000,0x2001000
 QUEUE,PRIORITY,NEIGHBOUR_A,NEIGHBOUR_B=0x3000000,0x3001000,0x3002000,0x3003000
@@ -58,14 +59,15 @@ def fixture(case):
     return f
 
 
-def execute(pe,case):
+def execute(pe,case,original_priorities=None):
     f=fixture(case);cpu=machine(pe);cpu.mem_map(0,0x1000);put(cpu,0,0xffffffff)
     for address in (QUEUE,PRIORITY,NEIGHBOUR_A,NEIGHBOUR_B):cpu.mem_map(address,0x1000)
-    priorities=[(i*3)%17-8 for i in range(64)]
-    if case==53:priorities[7]=priorities[9]=priorities[10]=32767
-    if case==113:priorities[9]=9
-    if case==114:priorities[9]=-32768
-    priority_bytes=struct.pack('<64h',*priorities)
+    priorities=list(original_priorities) if original_priorities is not None else [(i*3)%17-8 for i in range(64)]
+    if original_priorities is None:
+        if case==53:priorities[7]=priorities[9]=priorities[10]=32767
+        if case==113:priorities[9]=9
+        if case==114:priorities[9]=-32768
+    priority_bytes=struct.pack('<'+str(len(priorities))+'h',*priorities)
     cpu.mem_write(PRIORITY,priority_bytes)
     queue=b''.join(struct.pack('<hh4B',100+i,(8-i)*3,50+i,0,1,2) for i in range(9))
     cpu.mem_write(QUEUE,queue);cpu.mem_write(NEIGHBOUR_A,words(f['neighbour_a']));cpu.mem_write(NEIGHBOUR_B,words(f['neighbour_b']))
@@ -121,7 +123,7 @@ def execute(pe,case):
                 controls=[int.from_bytes(cpu.mem_read(a,2),'little') for a in (0x4b3538,0x4b2dbc)]),output,visited
 
 
-def run(exe,out):
+def run(exe,out,use_original_priorities=False):
     exe,out=exe.resolve(),out.resolve();root=Path('work/m1').resolve()
     if not out.is_relative_to(root):raise ValueError('references must stay under work/m1')
     targets=[out/'regional.json']+[out/f'regional-{i}.bin' for i in range(CASE_COUNT)]
@@ -130,10 +132,14 @@ def run(exe,out):
         raise ValueError('reference targets must be unaliased under work/m1')
     payload=exe.read_bytes()
     if hashlib.sha256(payload).hexdigest()!=HASH:raise ValueError('unsupported executable SHA-256')
+    priorities=priority_metadata=None
+    if use_original_priorities:
+        priorities,priority_metadata=notice_priorities(exe.parent)
+        if priorities is None:raise ValueError('original DATA_USA priorities unavailable')
     pe=pefile.PE(data=payload);results=[];outputs=[];visited=set()
     for case in range(CASE_COUNT):
-        result,output,instructions=execute(pe,case)
-        if (result,output,instructions)!=execute(pe,case):raise AssertionError('native repeat differs')
+        result,output,instructions=execute(pe,case,priorities)
+        if (result,output,instructions)!=execute(pe,case,priorities):raise AssertionError('native repeat differs')
         results.append(result);outputs.append(output);visited.update(instructions)
     # A stale defined-output file must not masquerade as a newly observed fault.
     # Reject before touching any existing reference rather than deleting it.
@@ -144,7 +150,9 @@ def run(exe,out):
         if output is not None:p.write_bytes(output)
     targets[0].write_text(json.dumps(dict(exe_sha256=HASH,scope='regional prefix00459429..004597C0; actual notice queue0046B500',
         environment_adapters=['0047F4AB private CRT TLS pointer','mapped SEH chain at FS:0'],
-        supplied_inputs='synthetic notice priorities and queue, regional quantities, controls, neighbours and CRT state; CW027F/FDIVflag0',
+        supplied_inputs=('original resource1004 priorities; ' if use_original_priorities else 'synthetic priorities; ')+
+                        'synthetic queue,regional quantities,controls,neighbours,CRT; CW027F/FDIVflag0',
+        original_priority_metadata=priority_metadata,
         packing='A/Bu32,controlA/Bu16,neighbourA4u32,neighbourB4u32,CRTu32,notice9x8 bytes (120 bytes)',
         unique_instructions=len(visited),cases=results),indent=2)+'\n',encoding='utf-8')
     print(f'{len(results)} repeated cases, {len(visited)} instructions; {sum(x is not None for x in outputs)} defined outputs')
@@ -152,4 +160,5 @@ def run(exe,out):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--exe',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
-    a=p.parse_args();run(a.exe,a.out)
+    p.add_argument('--original-priorities',action='store_true',help='use hash-verified original DATA_USA resource1004 rather than synthetic priorities')
+    a=p.parse_args();run(a.exe,a.out,a.original_priorities)

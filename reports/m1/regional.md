@@ -1,6 +1,6 @@
 # Phase21 regional and neighbour updates
 
-Status: native research gate for `00459429..004597C0`. Translation, industry
+Status: `00459429..004597C0` recovered and translated. Industry
 mix, cohort evolution and full phase21 integration remain open. The source
 function continues through `0045A256`; this report does not claim its full
 behavior has been reproduced.
@@ -35,7 +35,7 @@ Output packing, little endian: regional A/Bu32, control A/Bu16, neighbour A4u32,
 neighbour B4u32, CRTu32 and nine8-byte notice records. Outputs/manifests remain
 under ignored `work/m1/regional-native`. Outside-root, wrong-image, source-alias
 and stale-fault-output controls pass, preserving prior references unchanged.
-Python compilation passes. No C++ implementation changes are included here.
+Python compilation passes. C++ translation and its checks are described below.
 
 ## Native arithmetic and ordering
 
@@ -81,8 +81,7 @@ Constants occupy four binary64 entries at `004C28E8..004C2900`, SHA-256
 `d6d3d190e93bb6110a68f44cbbb0567415571ed481889e12635a294458d9771e`.
 The four signed16 factors at `004D13E8` have SHA-256
 `0fbcefd41d94c83ff9689a6985e1803382071f81ac5f46def2e04c91ec55528f`.
-These are now supplied by `OriginalRegionalTables`; the arithmetic translation
-remains open.
+These are now supplied by `OriginalRegionalTables` to the arithmetic kernel below.
 
 ## Notices and undefined cases
 
@@ -175,6 +174,50 @@ place of checking the divisions actually reached by the staged draw sequence.
 | shock112 | 0EE31005 | selected-neighbour shrink |
 | equal priority113 | 0727BEFD | new record precedes equal old priority |
 | negative priority114 | 428652B4 | signed priority ordering |
+
+## Regional implementation
+
+`UpdateRegionalState` in `sim/Regional.cpp` now translates the recovered prefix.
+It stages the full typed state and RNG, publishing regional quantities, controls,
+neighbour quantities, notices and CRT state together. Failure preserves them all,
+including notices inserted before a later divide fault. Game/feedback streams,
+treasury, neighbour kind/C fields and the previous-sector total remain unchanged.
+The original numerical profile uses binary64 operations in native order with
+MSVC `/fp:strict`; non-nearest rounding and factor indices outside the verified
+interval fail explicitly. Masked invalid conversion retains the native low32
+result without depending on host FP exception masks/status.
+
+`RegionalNoticeInputs` requires a priority resource plus both native suppression
+flags explicitly; it has no default constructor or implicit newspaper policy.
+Callers can supply `OriginalNoticePriorities()`, or explicit unavailability.
+Missing priorities fail only when an unsuppressed notice actually needs them.
+Suppressed notices still permit all preceding numeric updates and draws. A zero
+control is checked only when IDIV is reached, preserving defined case43 while
+rejecting native fault cases50/51 transactionally. No constant repair or guessed
+upper clamp is introduced.
+
+The `Regional` CTest compares all113 defined synthetic-priority outputs and both
+native faults, then checks missing-resource timing, unsupported-index/rounding
+rollback and preserved unrelated state. Its API test first failed for the missing
+header before implementation. The synthetic priorities are explicit native
+environment inputs, not a production fallback or a test-only branch.
+
+A second native profile runs the same115 fixtures with verified original
+priorities, retaining the synthetic initial queue/quantities. Reproduce with:
+
+```powershell
+python tools/probe_win32_regional.py --exe work/win95/simdemo.exe --out work/m1/regional-original-priorities --original-priorities
+```
+
+The C++ test additionally passes the actual original provider through the kernel
+against profile case27's120-byte fingerprint `97DC0734`, checking the resource
+and notice-insertion connection. Original-data absence remains explicit in the
+asset-free test. Industry/cohort evolution and the complete phase21 dispatcher
+still remain open; this kernel is not wired as a successful partial phase21.
+All29 CTests pass in Debug and Release, including the113 native output checks
+and rollback cases. The asset-free Regional test and33 extractor checks pass.
+Independent arithmetic, fixture and documentation review found no remaining
+actionable issues.
 
 ## Remaining demographic work
 
