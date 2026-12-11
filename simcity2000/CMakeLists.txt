@@ -114,11 +114,12 @@ add_library(sc2k_core STATIC
     sim/Funding.cpp
     sim/Random.cpp
     render/Dib.cpp
+    platform/TimerWait.cpp
     render/TileBlitter.cpp
     render/MapRenderer.cpp
     ui/MapNavigation.cpp
 )
-target_link_libraries(sc2k_core PUBLIC gdi32)
+target_link_libraries(sc2k_core PUBLIC gdi32 user32)
 if(MSVC)
     # Preserve the recovered operation order and disable FP contraction.
     set_source_files_properties(sim/Demand.cpp sim/Regional.cpp sim/Industry.cpp sim/Cohorts.cpp PROPERTIES COMPILE_OPTIONS "/fp:strict")

@@ -23,6 +23,8 @@ public:
     sc2k::data::SpriteBankResult large, smallmed, special;
     sc2k::data::TextBankResult text;
     void ReportFailure(const CString& message);
+    void WaitForRemovalAnimation(std::int32_t milliseconds);
+    bool RemovalInProgress() const{return removalBusy_!=0;}
 
 private:
     bool LoadAssets();
@@ -33,6 +35,7 @@ private:
     std::filesystem::path dataDirectory_;
     int exitCode_ = 0;
     bool smokeTest_ = false;
+    std::uint32_t removalBusy_=0; // Native004B6B64, application-lifetime raw busy word.
     DECLARE_MESSAGE_MAP()
 };
 

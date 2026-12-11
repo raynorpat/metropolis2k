@@ -5,6 +5,7 @@
 #include "SimcityDoc.h"
 #include "SimcityView.h"
 #include "resource.h"
+#include "platform/TimerWait.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -49,9 +50,16 @@ BOOL CSimcityApp::OnIdle(LONG count)
 {
     // Complete MFC command updates and temporary-object cleanup first.
     if (CWinApp::OnIdle(count)) return TRUE;
+    if (RemovalInProgress()) return FALSE;
     auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
     auto* city = frame ? frame->ActiveCity() : nullptr;
     return city && city->AdvanceSimulation();
+}
+
+void CSimcityApp::WaitForRemovalAnimation(std::int32_t milliseconds)
+{
+    sc2k::platform::WaitForTimerMessages(removalBusy_,milliseconds,
+        [this](MSG& message){return PreTranslateMessage(&message)!=FALSE;});
 }
 
 bool CSimcityApp::LoadAssets()

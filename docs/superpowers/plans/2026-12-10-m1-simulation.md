@@ -2170,6 +2170,24 @@ Late missing resources, non-ASCII conversion and lazy XTXT/cost cases pass, as
 do50 Python extractor/resource tests and fresh-context review. Phase0 remains
 gated on real removals, newspaper callbacks and settlement/budget composition;
 no whole-M1 task is newly marked complete.
+
+### Real timer dispatch during removal waits
+
+`reports/m1/removal-timer-wait.md` implements complete0044C72D protocol and its
+actual Win32/MFC wait service, including raw app-lifetime busy save/restore,
+mandatory first Peek, unsigned absolute-deadline quirks and mutable MSG flow.
+The app retains framework idle work but gates normal city advancement while
+busy. The MFC smoke check fails without that guard and passes with it, including
+nested dispatch and post-wait idle resumption.88 native profiles match352 traces
+plus repeats,47 instructions,FNV71EE1AB1. Actual queue tests cover filtering,
+registered TimerProc, generated timers, non-timer retention, WM_QUIT and cross-
+thread sent-message delivery during Peek. This is real wait dispatch through
+current MFC filtering, not original input bookkeeping or a completed native
+heartbeat/presentation adapter. Plant effect consumption, AnnualMicro/phase0
+and the remaining full-M1 exit condition remain open.
+Verification: all79 CTests pass after successful Debug/Release full builds;
+both asset-free wait tests, exact native fixture comparison, Python compilation,
+whitespace checks and fresh-context design/implementation review pass.
 Verification for this translation: all64 CTests pass in Debug/Release; final
 focused producer checks pass with/without assets, including provider gating
 with a stale generated header. All50 Python tests and whitespace checks pass.

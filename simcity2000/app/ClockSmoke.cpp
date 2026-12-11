@@ -44,6 +44,34 @@ BEGIN_MESSAGE_MAP(ModalClockCheck, CDialog)
     ON_MESSAGE(WM_APP + 2, &ModalClockCheck::OnProbe)
     ON_WM_TIMER()
 END_MESSAGE_MAP()
+
+class RemovalWaitClockCheck : public CWnd
+{
+public:
+    RemovalWaitClockCheck(CSimcityApp& app,CMainFrame& frame,CSimcityDoc& city)
+        :app_(app),frame_(frame),city_(city),before_(city.Clock().ElapsedSteps()){}
+    ~RemovalWaitClockCheck(){if(GetSafeHwnd())DestroyWindow();}
+    bool observed=true;
+    unsigned callbacks=0;
+protected:
+    afx_msg void OnTimer(UINT_PTR timer)
+    {
+        ++callbacks;observed&=app_.RemovalInProgress();
+        frame_.SendMessage(WM_TIMER,1);app_.OnIdle(1);
+        observed&=city_.Clock().ElapsedSteps()==before_;
+        if(timer==1){
+            observed&=PostMessage(WM_TIMER,2)!=FALSE;
+            for(unsigned attempt=0;attempt<32&&callbacks<2;++attempt)app_.WaitForRemovalAnimation(0);
+            observed&=callbacks==2&&app_.RemovalInProgress();
+        }
+    }
+    DECLARE_MESSAGE_MAP()
+private:
+    CSimcityApp& app_;CMainFrame& frame_;CSimcityDoc& city_;std::uint32_t before_;
+};
+BEGIN_MESSAGE_MAP(RemovalWaitClockCheck,CWnd)
+    ON_WM_TIMER()
+END_MESSAGE_MAP()
 } // namespace
 
 // Extend the existing bounded startup check through real MFC routing. No
@@ -191,6 +219,18 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     for (LONG count = 1; count <= 3; ++count)
         if (!OnIdle(count) || city->Clock().ElapsedSteps() != before + count)
             return fail("Clock check: increasing idle counts did not take one Swallow step each.");
+
+    RemovalWaitClockCheck wait(*this,*frame,*city);
+    if(!wait.CreateEx(0,AfxRegisterWndClass(0),"",0,0,0,0,0,HWND_MESSAGE,nullptr)||
+        !wait.PostMessage(WM_TIMER,1))return fail("Removal wait check: unable to create timer probe.");
+    const auto beforeWait=city->Clock().ElapsedSteps();
+    for(unsigned attempt=0;attempt<32&&wait.callbacks<2;++attempt)WaitForRemovalAnimation(0);
+    if(!wait.observed||wait.callbacks!=2||RemovalInProgress()||city->Clock().ElapsedSteps()!=beforeWait)
+        return fail("Removal wait check: nested timer dispatch ran simulation idle or lost busy state.");
+    if(!OnIdle(1)||city->Clock().ElapsedSteps()!=beforeWait+1)
+        return fail("Removal wait check: simulation idle did not resume after the outer wait.");
+    wait.DestroyWindow();
+    std::puts("SC2K removal wait OK: real MFC filtering, nested timers, busy idle gate and resume");
 
     city->OnCloseDocument(); // deletes the document and both map frames
     if (frame->ActiveCity() || !menuState(0, false))

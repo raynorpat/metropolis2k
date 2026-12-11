@@ -80,7 +80,7 @@ def run(exe: Path, case: str) -> None:
         if case in ("success", "clock-limit"):
             marker = "SC2K live clock OK" if case == "success" else "SC2K clock limit OK"
             if (result.returncode != 0 or "SC2K startup/render OK" not in output or
-                    marker not in output):
+                    marker not in output or(case=="success"and"SC2K removal wait OK"not in output)):
                 raise RuntimeError(f"startup failed ({result.returncode}): {output}")
         else:
             expected = "could not open" if case == "missing-city" else "chunk 'MISC'"
