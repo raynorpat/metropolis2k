@@ -1870,3 +1870,14 @@ bankruptcy guard. Both scenario0/1 followed by bankruptcy2 remain ordered.
 Runtime goals are explicit inputs; no scenario-file decoding is added.
 Full milestone/tail composition and one-time session decision/terminal handling
 still gate phase22. Finance phases0/24, growth scans and whole-M1 validation remain open.
+
+### Complete numeric phase22 composition
+
+`reports/m1/phase22.md` captures uninterrupted0040EE54..0040F059 through the common
+dispatcher break:64 joint profiles,256 repeated cases,745 native instructions.
+`UpdatePhase22` composes milestone/reservation mutations and the scenario/ending
+tail against the same owners, with ordered effects and transactional rejection.
+Native comparisons prove changed counts reach scenario goals in the same call,
+including both double-callback paths and nonzero-countdown bankruptcy. Session
+decision suspension/continuation, one-time terminal publication and scheduler
+routing remain next; phase22 is not yet a completed session step.

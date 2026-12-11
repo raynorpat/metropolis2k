@@ -68,6 +68,7 @@ add_library(sc2k_core STATIC
     sim/SpecialArea.cpp
     sim/Milestones.cpp
     sim/Terminal.cpp
+    sim/Phase22.cpp
     sim/Phase22Tail.cpp
     sim/Statistics.cpp
     sim/Coverage.cpp

@@ -1,5 +1,6 @@
 #include "sim/SpecialArea.h"
 #include "sim/Milestones.h"
+#include "sim/Phase22.h"
 #include "sim/CityModel.h"
 #include "sim/SimulationState.h"
 #include "sim/Random.h"
@@ -127,6 +128,91 @@ unsigned MilestoneInputFingerprint(const SimulationState& s,const NoticeInsertio
     for(auto v:s.availability.masks)add(v,4);for(auto v:s.availability.years)add(v,2);add(s.availability.additionalMask,2);add(s.availability.unlockedGroupCount,2);
     add(s.census.population,4);add(s.controls.milestoneIndex,2);add(s.settings.policies,4);add(notices.resourcesUnavailable,4);add(notices.suppressed,4);return h;
 }
+unsigned Phase22InputFingerprint(const SimulationState& s,const ScenarioProgression& scenario,const TerminalRuntime& runtime)
+{
+    unsigned h=2166136261u;const auto add=[&](unsigned v,unsigned n){while(n--){h=(h^(v&255))*16777619u;v>>=8;}};
+    const auto& g=scenario.goals;add(scenario.countdown,2);add(g.minimumPopulation,4);for(auto v:g.minimumAccountAmounts)add(v,4);add(g.minimumBalance,4);add(g.minimumLandValue,4);add(g.minimumSupportB,2);add(g.minimumSupportA,2);
+    for(auto v:g.maximumStatistics)add(v,4);for(auto v:g.buildingIds)add(v,1);for(auto v:g.minimumBuildingCounts)add(v,2);
+    for(auto v:{runtime.scenarioActive,runtime.cityActive,runtime.requestedAppState,runtime.pendingAppChange,runtime.modal})add(v,4);
+    for(auto v:{static_cast<unsigned>(s.treasury),s.bondCount,s.statistics.landValue,s.demographics.selectedSupportAverageB,s.demographics.selectedSupportAverageA,s.statistics.pollution,s.statistics.crime,s.statistics.traffic})add(v,4);
+    for(unsigned i=0;i<3;++i)add(s.accounts[i].amount,4);return h;
+}
+unsigned Phase22TerminalFingerprint(const TerminalRuntime& runtime,const ScenarioProgression& scenario,const Phase22TailEffects& effects)
+{
+    unsigned h=2166136261u;const auto add=[&](unsigned v,unsigned n){while(n--){h=(h^(v&255))*16777619u;v>>=8;}};
+    const auto raw=[&](const TerminalRuntime& r){for(auto v:{r.scenarioActive,r.cityActive,r.requestedAppState,r.pendingAppChange,r.modal})add(v,4);};
+    raw(runtime);add(scenario.countdown,2);add(effects.count,1);for(const auto& call:effects.invocations){add(call.code,2);add(call.effects.count,1);for(const auto& e:call.effects.events){add(static_cast<unsigned>(e.kind),1);add(e.resource,2);add(e.messageResource,2);raw(e.visible);}add(call.effects.stopsCity,1);}return h;
+}
+int Phase22Cases()
+{
+    const unsigned cases[]={2,5,8,11,14,17,20,23,26,29,32,184,192,216,224,64};
+    const unsigned milestoneInputs[]={
+        0x5ED51CB7u,0x5ED51CB7u,0x5ED51CB7u,0x5ED51CB7u,0x20C99EBEu,0x20C99EBEu,0x20C99EBEu,0x20C99EBEu,
+        0xD8CD6BFFu,0xD8CD6BFFu,0xD8CD6BFFu,0xD8CD6BFFu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,
+        0xF4F31A2Au,0xF4F31A2Au,0xF4F31A2Au,0xF4F31A2Au,0xB70B5636u,0xB70B5636u,0xB70B5636u,0xB70B5636u,
+        0x1EBFA410u,0x1EBFA410u,0x1EBFA410u,0x1EBFA410u,0x14B1F4F8u,0x14B1F4F8u,0x14B1F4F8u,0x14B1F4F8u,
+        0x99D72F37u,0x99D72F37u,0x99D72F37u,0x99D72F37u,0x40C80C6Du,0x40C80C6Du,0x40C80C6Du,0x40C80C6Du,
+        0xDDA60B14u,0xDDA60B14u,0xDDA60B14u,0xDDA60B14u,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,
+        0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,
+        0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu,0x7386F79Bu
+    };
+    const unsigned tailInputs[]={
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,
+        0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u,0xC85DDC38u,0x46F92375u,0xA261C713u,0xC3EB6F00u
+    };
+    const unsigned milestoneOutputs[]={
+        0x63D261CDu,0x63D261CDu,0x63D261CDu,0x63D261CDu,0xFFFF8E07u,0xFFFF8E07u,0xFFFF8E07u,0xFFFF8E07u,
+        0x81DC67A0u,0x81DC67A0u,0x81DC67A0u,0x81DC67A0u,0xBEDF62F8u,0xBEDF62F8u,0xBEDF62F8u,0xBEDF62F8u,
+        0x1456F196u,0x1456F196u,0x1456F196u,0x1456F196u,0x102C27C9u,0x102C27C9u,0x102C27C9u,0x102C27C9u,
+        0x432A9238u,0x432A9238u,0x432A9238u,0x432A9238u,0x7C1BAF6Bu,0x7C1BAF6Bu,0x7C1BAF6Bu,0x7C1BAF6Bu,
+        0x9FEE7412u,0x9FEE7412u,0x9FEE7412u,0x9FEE7412u,0x78E0B735u,0x78E0B735u,0x78E0B735u,0x78E0B735u,
+        0xD4478C00u,0xD4478C00u,0xD4478C00u,0xD4478C00u,0xCE353FE7u,0xCE353FE7u,0xCE353FE7u,0xCE353FE7u,
+        0xDBD9EA14u,0xDBD9EA14u,0xDBD9EA14u,0xDBD9EA14u,0x1B101916u,0x1B101916u,0x1B101916u,0x1B101916u,
+        0x4B0CA0C0u,0x4B0CA0C0u,0x4B0CA0C0u,0x4B0CA0C0u,0xDBD9EA14u,0xDBD9EA14u,0xDBD9EA14u,0xDBD9EA14u
+    };
+    const unsigned tailOutputs[]={
+        0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,
+        0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,0x3B92C478u,0x1379A107u,0x256FCABBu,0xFFA4092Fu,
+        0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,
+        0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,
+        0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,
+        0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,
+        0x3B92C478u,0x1379A107u,0x256FCABBu,0xFFA4092Fu,0x3B92C478u,0x1379A107u,0x256FCABBu,0xFFA4092Fu,
+        0x3B92C478u,0x74F29CC8u,0x9060619Bu,0xD760639Au,0x3B92C478u,0x1379A107u,0x256FCABBu,0xFFA4092Fu
+    };
+    #ifdef SC2K_DEMO_DIR
+    CHECK(OriginalMilestoneThresholds());
+    for(unsigned c=0;c<64;++c){const auto m=cases[c/4],v=c%4;auto city=std::make_unique<CityModel>();auto s=std::make_unique<SimulationState>();
+        CHECK(MilestoneFixture(*city,*s,m));const auto notices=MilestoneNotices(m);
+        ScenarioProgression scenario;scenario.countdown=v==1||v==3?1:2;scenario.goals.minimumBalance=(-2147483647-1);scenario.goals.buildingIds[0]=6;scenario.goals.minimumBuildingCounts[0]=-1;
+        TerminalRuntime runtime{v==0?0u:v==1?2u:0x80000000u,0x12345678,0x87654321,0xabcdef02,0xa5a5a5a5};
+        s->treasury=v<2?0:-100001;s->bondCount=0;s->statistics.landValue=0;s->demographics.selectedSupportAverageB=0;s->demographics.selectedSupportAverageA=0;
+        s->statistics.pollution=s->statistics.crime=s->statistics.traffic=0;for(unsigned i=0;i<3;++i)s->accounts[i].amount=0;
+        CHECK(MilestoneInputFingerprint(*s,notices)==milestoneInputs[c]);CHECK(Phase22InputFingerprint(*s,scenario,runtime)==tailInputs[c]);
+        const unsigned area=m>=64?m-64:0,profile=area/8,seed=m<64?m:profile==19?16+area%8:area%8,answer=profile==15?7:profile==16?0:6;
+        Random r({seed,0x12345678,0x4567});Phase22Effects effects;std::string error;CHECK(UpdatePhase22(*city,*s,r,answer,notices,scenario,runtime,effects,error));CHECK(error.empty());
+        CHECK(MilestoneFingerprint(*city,*s,r,effects.milestone)==milestoneOutputs[c]);CHECK(Phase22TerminalFingerprint(runtime,scenario,effects.terminal)==tailOutputs[c]);
+        CHECK(r.State().crt==0x12345678&&r.State().feedback==0x4567);
+    }
+    #endif
+    auto city=std::make_unique<CityModel>();auto state=std::make_unique<SimulationState>();CHECK(Fixture(*city,*state,0));
+    state->controls.milestoneIndex=3;state->census.population=0xffffffff;state->treasury=-100001;city->xund.reset();
+    Random random({7,11,9});ScenarioProgression scenario;scenario.countdown=2;scenario.goals.minimumPopulation=123;scenario.goals.minimumBalance=-456;scenario.goals.buildingIds[0]=6;scenario.goals.minimumBuildingCounts[0]=-7;TerminalRuntime runtime{2,1,3,4,5};
+    Phase22Effects effects;effects.milestone.oldIndex=777;effects.terminal.count=1;effects.terminal.invocations[0].code=99;
+    const auto before=MilestoneFingerprint(*city,*state,random,effects.milestone);const auto beforeTail=Phase22TerminalFingerprint(runtime,scenario,effects.terminal);
+    const auto beforeInputs=Phase22InputFingerprint(*state,scenario,runtime);
+    std::string error;CHECK(!UpdatePhase22(*city,*state,random,6,MilestoneNotices(11),scenario,runtime,effects,error));CHECK(!error.empty());
+    CHECK(MilestoneFingerprint(*city,*state,random,effects.milestone)==before);CHECK(Phase22TerminalFingerprint(runtime,scenario,effects.terminal)==beforeTail);
+    CHECK(Phase22InputFingerprint(*state,scenario,runtime)==beforeInputs);CHECK(!city->xund&&random.State().crt==11&&random.State().feedback==9);
+    return 0;
+}
+
 int MilestoneCases()
 {
 #ifdef SC2K_DEMO_DIR
@@ -206,4 +292,4 @@ int MilestoneCases()
     return 0;
 }
 }
-int main(int argc,char** argv){if(argc==2&&std::string(argv[1])=="milestones")return MilestoneCases();return NativeCases()||MissingInput();}
+int main(int argc,char** argv){if(argc==2&&std::string(argv[1])=="phase22")return Phase22Cases();if(argc==2&&std::string(argv[1])=="milestones")return MilestoneCases();return NativeCases()||MissingInput();}

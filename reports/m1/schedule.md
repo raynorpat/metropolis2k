@@ -431,3 +431,9 @@ is supplied. Clock inputs come from the one incremented live clock; committed
 unlock effects return in `AdvanceResult`, and XBLD-only changes report
 `cityChanged`. The no-environment path fails explicitly at21. Current supported
 phases are1/2/19/20/21; all remaining phases still reject. See `session.md`.
+
+`phase22.md` now captures and implements the complete numeric0040EE54..0040F059
+composition against256 repeated joint native cases. Reservation mutations feed
+the same-call scenario predicates, including ordered double ending callbacks.
+One-time session decision suspension/continuation and terminal publication still
+gate scheduler phase22; the numeric API requires an explicitly resolved answer.

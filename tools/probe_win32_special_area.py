@@ -113,12 +113,14 @@ def execute(pe,case,fill,extension=None):
             (0x4b6780,0x4b6784),(0x4b50e4,0x4b50e5))
         if extension is not None:ranges+=extension.write_ranges
         if not any(lo<=a and a+n<=hi for lo,hi in ranges):raise RuntimeError(f'special-area write {a:08X}/{n}')
+        if extension is not None and hasattr(extension,'written'):extension.written(a)
         if ZONES<=a<ZONES+16384:writes+=1
     cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written)
     entry,stop,returned_sp=(START,STOP,STACK+4)if extension is None else(extension.start,extension.stop,STACK)
     cpu.emu_start(entry,stop,count=1000000)
+    expected_regs=extension.final_registers(preserved)if extension is not None and hasattr(extension,'final_registers')else preserved
     if(cpu.reg_read(UC_X86_REG_EIP)!=stop or cpu.reg_read(UC_X86_REG_ESP)!=returned_sp or
-        any(cpu.reg_read(r)!=v for r,v in preserved)or len(messages)>2 or(extension is None and len(messages)==0)or len(effects)>2):raise RuntimeError('special-area return/frame/effects')
+        any(cpu.reg_read(r)!=v for r,v in expected_regs)or len(messages)>2 or(extension is None and len(messages)==0)or len(effects)>2):raise RuntimeError('special-area return/frame/effects')
     for a,b in planes:
         if a!=ZONES and bytes(cpu.mem_read(a,len(b)))!=bytes(b):raise RuntimeError('special-area changed read-only plane')
     output=b''.join(bytes(cpu.mem_read(a,n))for a,n in ((ZONES,16384),(COUNTS,512),(SECTORS,32),(0x4b50e4,1),(0x4b6780,4)))
