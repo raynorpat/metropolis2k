@@ -5,6 +5,13 @@
 #include <optional>
 
 namespace sc2k::sim {
+struct StatisticsTables
+{
+    std::array<std::uint8_t,144> buildingPollution; // IDs70..FF
+    std::array<std::uint8_t,86> buildingDensity; // IDs70..C5, interior tiles only
+    // Native land-value lookup accepts70..FF, wider than ZoneBuildingTables.
+    std::array<std::uint8_t,144> landValueStates;
+};
 struct ZoneBuildingTables
 {
     std::array<std::int16_t, 86> growthClasses;
@@ -23,4 +30,5 @@ std::optional<AvailabilityMasks> OriginalAvailabilityMasks();
 std::optional<BuildingSizes> OriginalBuildingSizes();
 std::optional<CornerMarkers> OriginalCornerMarkers();
 std::optional<ZoneBuildingTables> OriginalZoneBuildingTables();
+std::optional<StatisticsTables> OriginalStatisticsTables();
 } // namespace sc2k::sim

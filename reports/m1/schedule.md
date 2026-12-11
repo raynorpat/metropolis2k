@@ -385,3 +385,9 @@ tick, and terminally fail without publishing semantic changes or completed time.
 The original structural inventory above remains required work, not a list of
 implemented passes. No successful full month or blocked-decision continuation
 is claimed. See `session.md`; M1-10/11/17/20 integration gates remain open.
+
+Complete0045AD35 statistics is now executable at phase2 between power1 and
+the first residue scan3. All seven statistic maps, flags, three totals, centre
+and scratch publish through the same candidate. See statistics.md for complete
+native references. Other unsupported phases still fail explicitly; structural
+schedule completion and decision gates remain open.

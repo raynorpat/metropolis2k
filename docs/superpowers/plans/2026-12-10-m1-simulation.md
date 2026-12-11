@@ -5,8 +5,8 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** Approved by the user on 2026-12-10; execution started. Isolated power and water rebuilds implemented; live session/scheduler publication remains open.
-**Task count:** 45 total: 12 completed, 33 remaining, including early funding task M1-07A.
+**Status:** Approved by the user on 2026-12-10; execution started. Power/water and complete phase2 statistics run through the session foundation; full scheduler and live MFC migration remain open.
+**Task count:** 45 total: 17 completed, 28 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -1025,6 +1025,18 @@ baseline; only XBIT is committed. M1-20 phase publication/lag remains open.
 
 ### Phase E: city statistics and their inputs
 
+**Combined phase2 execution clarification:** Complete native0045AD35 recovery
+and equivalent-input captures can establish map formulas using explicit loaded
+layers before phase21 census or traffic routing is translated. Its completed
+coverage/density portion supplies the relevant M1-21 gate for M1-22 and the
+phase2 portion of M1-23; pollution sources supply the relevant M1-24 gate for
+M1-26. Value/crime research uses those actual native stage outputs rather than
+requiring their C++ implementations first. Keep census/traffic requirements and
+all unrecovered inputs open. Translate the complete phase2 order, preserve its
+scratch/view and prior/current-map dependencies, then publish it through the
+shared session; do not schedule its maps as independent monthly passes.
+`reports/m1/statistics.md` records the full native contract and reference corpus.
+
 #### M1-21: Recover census, density and service-coverage rules
 
 **Depends on:** M1-05/07/07A/08/09/11. **Scope:** research, medium.
@@ -1043,18 +1055,24 @@ area accidentally; coverage strengths and units have original references.
 
 #### M1-22: Implement police and fire coverage
 
-**Depends on:** M1-09/21. **Scope:** medium.
+**Depends on:** Completed M1-09 coordinate/phase2-buffer contracts and M1-21 coverage research slice. **Scope:** medium.
 
-**Files:** `simcity2000/sim/Coverage.h/.cpp`, `SimulationSchedule.cpp`,
-`simcity2000/tests/test_coverage.cpp`.
+**Files:** `simcity2000/sim/Statistics.h/.cpp`, `Coverage.h/.cpp`,
+`SimulationSchedule.cpp`, `simcity2000/tests/test_statistics.cpp`.
 
-- [ ] Add failing `Coverage` cases for original single/overlapping station fields,
+- [x] Add failing `Coverage` cases for original single/overlapping station fields,
   funding extremes, boundary clipping and clearing removed service.
-- [ ] Compute and publish XPLC/XFIR using recovered normalization and buffers.
-- [ ] Verify full layer outputs and schedule cadence against original cases.
+- [x] Compute and publish XPLC/XFIR using recovered normalization and buffers.
+- [x] Verify full layer outputs and schedule cadence against original cases.
 
 **Accept:** Zero funding and overlap follow evidence; there is no invented
 Euclidean radius or uncontrolled accumulation between refreshes.
+
+**Completed evidence:** Native station/policy/stencil coverage is implemented in Coverage.cpp and called within the combined phase2 publication. Zero, ordinary, extreme, overlapping, clipped and cleared fields match the complete native corpus.
+37 native single-pass full outputs and two successive-refresh outputs pass.
+Shared phase2 dispatch and RNG preservation are checked at the session boundary.
+Research, arithmetic and integration reviews found no actionable defect. See
+`reports/m1/statistics.md`. Full monthly/yearly scheduling remains later work.
 
 #### M1-23: Implement census and population density
 
@@ -1062,6 +1080,12 @@ Euclidean radius or uncontrolled accumulation between refreshes.
 
 **Files:** `simcity2000/sim/Population.h/.cpp`, `SimulationSchedule.cpp`,
 `simcity2000/tests/test_population.cpp`.
+
+**Density slice implemented:** The complete phase2 interior per-tile density
+scan, original86-byte weights, XPOP saturation and old/new XROG update now match
+the native statistics corpus and are published by the shared session. Phase21
+population/jobs census and authoritative scalar reconciliation remain open;
+this does not complete M1-21/23.
 
 - [ ] Add failing `Population` cases for occupied/empty/multi-tile buildings,
   population/jobs totals, original density impulses and saturation/rounding.
@@ -1105,66 +1129,90 @@ shape and random call order can change the result exactly as recovered.
 
 #### M1-26: Implement pollution sources and map refresh
 
-**Depends on:** M1-09/17/23/24/25. **Scope:** medium.
+**Depends on:** Completed M1-09 mapping/scratch and M1-24 pollution-source slice; current XTRF and utility flags/predicate supplied by the shared state. Traffic production/routing remains M1-25. **Scope:** medium.
 
-**Files:** `simcity2000/sim/Pollution.h/.cpp`, `SimulationSchedule.cpp`,
-`simcity2000/tests/test_pollution.cpp`.
+**Files:** `simcity2000/sim/Statistics.h/.cpp`, `Coverage.h/.cpp`,
+`SimulationSchedule.cpp`, `simcity2000/tests/test_statistics.cpp`.
 
-- [ ] Add failing `Pollution` cases for original source contributions, traffic
+- [x] Add failing `Pollution` cases for original source contributions, traffic
   input, overlap, edge clipping, decay and output limits.
-- [ ] Implement source aggregation and recovered spread/refresh semantics.
-- [ ] Compare complete small-case outputs and a demo pollution-cycle summary.
+- [x] Implement source aggregation and recovered spread/refresh semantics.
+- [x] Compare complete small-case outputs and a demo pollution-cycle summary.
 
-**Accept:** Pollution does not accumulate accidentally because a scratch buffer
-was not reset, and no signed/unsigned conversion turns negative intermediates
-into large byte values.
+**Accept:** Source scratch is assigned rather than accidentally accumulated.
+Signed division, native byte narrowing and wrapping totals follow the recovered
+contract, without unintended conversions or extra clamps.
+
+**Completed evidence:** Source aggregation, original table weights, traffic/prior-pollution inputs, divisor narrowing and buffered XPLT publication are implemented in Statistics.cpp. All synthetic and raw-demo-map full outputs match native references.
+37 native single-pass full outputs and two successive-refresh outputs pass.
+Shared phase2 dispatch and RNG preservation are checked at the session boundary.
+Research, arithmetic and integration reviews found no actionable defect. See
+`reports/m1/statistics.md`. Full monthly/yearly scheduling remains later work.
 
 #### M1-27: Recover land-value and crime rules
 
-**Depends on:** M1-05/09/22/23/25/26. **Scope:** research, medium.
+**Depends on:** M1-05, completed M1-09 mapping/lifetime audit, and complete native phase2 stage captures. Reconstructed stage implementations are not prerequisites for source research. **Scope:** research, medium.
 
-**Files:** `reports/m1/value-crime.md`, reference manifests, attribution ledger.
+**Files:** `reports/m1/statistics.md`, native reference manifests and attribution ledger.
 
-- [ ] Recover terrain/location, pollution, traffic, service, density, tax and
+- [x] Recover terrain/location, pollution, traffic, service, density, tax and
   other inputs actually read by each pass, including saturation and units.
-- [ ] Establish phase order and whether crime/value feedback uses a previous
+- [x] Establish phase order and whether crime/value feedback uses a previous
   layer rather than creating a same-step circular dependency.
-- [ ] Capture separated source/penalty cases and combined boundary cases so
+- [x] Capture separated source/penalty cases and combined boundary cases so
   each input's role can be distinguished from correlations in the demo city.
 
 **Accept:** An attractive-map heuristic cannot replace the original formulas.
 
+**Completed evidence:** Complete phase2 source/ordering recovery and separated-input native captures establish terrain/location, prior/new layers, services, density, policies, clamps and mixed scratch views. No phase21 census or route-production behavior is claimed.
+37 native single-pass full outputs and two successive-refresh outputs pass.
+Shared phase2 dispatch and RNG preservation are checked at the session boundary.
+Research, arithmetic and integration reviews found no actionable defect. See
+`reports/m1/statistics.md`. Full monthly/yearly scheduling remains later work.
+
 #### M1-28: Implement land-value refresh
 
-**Depends on:** M1-09/27. **Scope:** medium.
+**Depends on:** Completed M1-09 phase2 mapping/buffering and M1-27. **Scope:** medium.
 
-**Files:** `simcity2000/sim/LandValue.h/.cpp`, `SimulationSchedule.cpp`,
-`simcity2000/tests/test_land_value.cpp`.
+**Files:** `simcity2000/sim/Statistics.h/.cpp`, `Coverage.h/.cpp`,
+`SimulationSchedule.cpp`, `simcity2000/tests/test_statistics.cpp`.
 
-- [ ] Add failing `LandValue` cases for recovered bonuses/penalties, map edges,
+- [x] Add failing `LandValue` cases for recovered bonuses/penalties, map edges,
   clamps and prior-layer dependencies.
-- [ ] Compute XVAL with the original numeric order and publish at its cadence.
-- [ ] Verify isolated cases and combined demo summaries against the reference.
+- [x] Compute XVAL with the original numeric order and publish at its cadence.
+- [x] Verify isolated cases and combined demo summaries against the reference.
 
 **Accept:** Offsetting influences and clipping match original outputs; changing
 one layer is not hidden by recalculating unrelated inputs in the wrong order.
 
+**Completed evidence:** LandValue in Statistics.cpp preserves zone/diagonal selection, native centre, asymmetric industrial scratch, prior crime/density, new pollution and final state-byte halving/clamps. Synthetic isolations and full raw-demo-map output match native.
+37 native single-pass full outputs and two successive-refresh outputs pass.
+Shared phase2 dispatch and RNG preservation are checked at the session boundary.
+Research, arithmetic and integration reviews found no actionable defect. See
+`reports/m1/statistics.md`. Full monthly/yearly scheduling remains later work.
+
 #### M1-29: Implement crime refresh
 
-**Depends on:** M1-09/27 and the recovered value-input ordering from M1-28. **Scope:** medium.
+**Depends on:** Completed M1-09 phase2 mapping/buffering, M1-27 and recovered value-input ordering from M1-28. **Scope:** medium.
 
-**Files:** `simcity2000/sim/Crime.h/.cpp`, `SimulationSchedule.cpp`,
-`simcity2000/tests/test_crime.cpp`.
+**Files:** `simcity2000/sim/Statistics.h/.cpp`, `Coverage.h/.cpp`,
+`SimulationSchedule.cpp`, `simcity2000/tests/test_statistics.cpp`.
 
-- [ ] Add failing `Crime` cases for service response, density/value inputs,
+- [x] Add failing `Crime` cases for service response, density/value inputs,
   funding sensitivity, clipping and saturation.
-- [ ] Compute XCRM using original phase-versioned inputs and arithmetic.
-- [ ] Compare original reference maps and a complete demo statistics cycle.
+- [x] Compute XCRM using original phase-versioned inputs and arithmetic.
+- [x] Compare original reference maps and a complete demo statistics cycle.
 
 **Accept:** Police strength/density are interpreted in recovered units; no
 transposed or stale-until-reload layer survives the integrated cycle.
 
 ### Phase F: accounting, funding and demand
+
+**Completed evidence:** Crime in Statistics.cpp consumes new density/value/police and policy inputs, writes buffered XCRM with signed averaging/clamps, and publishes the scalar sum. Full native cases, raw-demo-map cycle and successive-refresh outputs match.
+37 native single-pass full outputs and two successive-refresh outputs pass.
+Shared phase2 dispatch and RNG preservation are checked at the session boundary.
+Research, arithmetic and integration reviews found no actionable defect. See
+`reports/m1/statistics.md`. Full monthly/yearly scheduling remains later work.
 
 #### M1-30: Recover budget and RCI demand contracts
 

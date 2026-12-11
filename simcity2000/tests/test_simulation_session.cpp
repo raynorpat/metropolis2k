@@ -61,14 +61,21 @@ int LoadAndPacing()
     CHECK(session.Calendar().steps==9601 && session.State().controls.rememberedSpeed==4);
     CHECK(session.TryAdvance().status==AdvanceStatus::NotDue);
     session.Heartbeat();
+    const auto streamsBefore=session.RandomStreams();
+    const auto statistics=session.TryAdvance();
+    CHECK(statistics.status==AdvanceStatus::Advanced && statistics.phase==2 && statistics.cityChanged);
+    CHECK(session.State().statistics.pollution>0 && session.Calendar().steps==9602);
+    CHECK(session.RandomStreams().crt==streamsBefore.crt && session.RandomStreams().game==streamsBefore.game &&
+        session.RandomStreams().feedback==streamsBefore.feedback);
+    session.Heartbeat();
     const auto flags=session.City().xbit;const auto random=session.RandomStreams();
     const auto failed=session.TryAdvance();
-    CHECK(failed.status==AdvanceStatus::Failed && failed.step==9602 && failed.phase==2);
-    CHECK(failed.call=="0045AD35" && !failed.error.empty());
-    CHECK(session.Calendar().steps==9601 && session.City().xbit==flags);
+    CHECK(failed.status==AdvanceStatus::Failed && failed.step==9603 && failed.phase==3);
+    CHECK(failed.call=="00429D26" && !failed.error.empty());
+    CHECK(session.Calendar().steps==9602 && session.City().xbit==flags);
     CHECK(session.RandomStreams().crt==random.crt);
     session.SetSpeed(Speed::Swallow);session.Heartbeat();
-    CHECK(session.TryAdvance().status==AdvanceStatus::Failed && session.Calendar().steps==9601);
+    CHECK(session.TryAdvance().status==AdvanceStatus::Failed && session.Calendar().steps==9602);
     CHECK(!session.Load(*city,inputs,error));CHECK(session.TryAdvance().status==AdvanceStatus::Failed);
     Word(*city,6,0);CHECK(session.Load(*city,inputs,error));
     CHECK(session.TryAdvance().status==AdvanceStatus::NotDue);

@@ -45,6 +45,7 @@ session that now owns that work.
 | Resulting phase | Actual work | State publication |
 |---|---|---|
 |1|00458117, recovered power rebuild|XBIT, power totals, CRT state|
+|2|0045AD35, complete statistics refresh|XBIT, seven statistics fields, totals, centre, scratch|
 |20|00454F2E, recovered water rebuild|XBIT, water totals, capacity predicate|
 |All others|Explicit unsupported-phase failure|No semantic or completed-time publication|
 
@@ -67,7 +68,7 @@ No arbitrary callback or test-only state mutation seam substitutes for a pass.
 The first session test build failed because the API did not exist. Focused tests
 now cover transactional load, explicit input ownership, initial loaded counts
 before recount, independent cities and CRT draws, pause/coalescing, successful
-power/water ticks, unsupported phases2/11, terminal failure and successful reload,
+power/water ticks, unsupported phases3/11, terminal failure and successful reload,
 missing-layer rejection, invalid solar initialization, and INT_MAX clock limit.
 The actual DEMOCITY.SC2 loads with explicit seeds/scratch at step9610, phase10,
 January1982, retaining treasury967006 and initialized original-backed metadata.
@@ -82,3 +83,9 @@ All22 Debug and Release CTests pass, including existing rendering and five MFC
 launch/lifecycle checks. The asset-free SimulationSession check passes by
 requiring explicit table-unavailable rejection. No copyrighted inputs or native
 memory captures are tracked.
+
+Phase2 statistics is now connected and native-equivalent across37 single-pass
+cases, including a raw demo-map refresh, plus two consecutive-refresh cases.
+Session integration verifies one phase2 publication, changed-map reporting and
+unchanged RNG; phase3 remains terminally unsupported. Full months/decisions and
+MFC ownership migration remain open.

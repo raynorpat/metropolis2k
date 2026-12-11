@@ -45,7 +45,7 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
     SimulationClock validatedClock;
     if (!validatedClock.Load(city,error) || !RequiredLayers(city,error)) return false;
     if (!OriginalGraphMinima() || !OriginalAvailabilityMasks() || !OriginalBuildingSizes() ||
-        !OriginalCornerMarkers() || !OriginalZoneBuildingTables()) {
+        !OriginalCornerMarkers() || !OriginalZoneBuildingTables() || !OriginalStatisticsTables()) {
         error="Simulation requires verified original table assets";return false;
     }
     auto candidate=std::make_unique<Snapshot>(city,inputs);
@@ -99,9 +99,13 @@ AdvanceResult SimulationSession::TryAdvance()
     result.step=clock_.ElapsedSteps();result.phase=clock_.Phase();result.call=PhaseEntry(result.phase);
     try {
         auto candidate=std::make_unique<Snapshot>(*committed_);
-        if (ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->random,result.error)) {
+        if (ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,result.error)) {
             result.status=AdvanceStatus::Advanced;
-            result.cityChanged=candidate->city.xbit!=committed_->city.xbit;
+            result.cityChanged=candidate->city.xbit!=committed_->city.xbit ||
+                candidate->city.xplt!=committed_->city.xplt || candidate->city.xval!=committed_->city.xval ||
+                candidate->city.xcrm!=committed_->city.xcrm || candidate->city.xplc!=committed_->city.xplc ||
+                candidate->city.xfir!=committed_->city.xfir || candidate->city.xpop!=committed_->city.xpop ||
+                candidate->city.xrog!=committed_->city.xrog;
             result.calendarChanged=clock_.Month()!=calendar_.month || clock_.Year()!=calendar_.year;
             committed_=std::move(candidate);calendar_=CalendarOf(clock_);
             return result;

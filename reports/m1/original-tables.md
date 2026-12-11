@@ -87,3 +87,14 @@ and5 signed16 census base weights at004CF438. The catalog caches them together
 through `OriginalZoneBuildingTables`. All seven table payloads validate before
 publishing either artifact.19 extractor checks pass. Native branch references
 also verify the class/state/weight relationship independently of extraction.
+
+## Phase2 statistics inputs
+
+Three additional hash-pinned unsigned-byte spans are generated into ignored
+output: building pollution144 bytes at004D14B8, interior zone density86 at
+004D1548, and the wider land-value state lookup144 at004CF390. The last overlaps
+zone state bytes but has a different valid consumer domain. No extra zone
+classification is inferred. OriginalStatisticsTables is unavailable without the
+current configure's original-data generation. Three new failing extraction
+cases passed after generation support; all13 extractor tests pass. Full hashes
+and source bounds are in statistics.md; no table values are committed.

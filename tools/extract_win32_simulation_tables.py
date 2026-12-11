@@ -54,6 +54,12 @@ def generate(exe: Path, out_dir: Path):
     corners = struct.unpack('<16H', corner_table)
     zone_headers, zone_metadata = [], {}
     for symbol, key, va, count, code, kind, digest, extra in [
+        ('kBuildingPollution','building_pollution',0x4d14b8,144,'B','unsigned8',
+         '2a4be0498debbcb6b3d5fbe842c647bb21cbea10a05b76895b892627c762df04',{'first_id':112}),
+        ('kBuildingDensity','building_density',0x4d1548,86,'B','unsigned8',
+         '0c84d51e2f6325ff41f2722f71c64e9d688e6c80c96c9fa1835416e14bb073f1',{'first_id':112}),
+        ('kLandValueStates','land_value_states',0x4cf390,144,'B','unsigned8',
+         'f67a6328e6be30b4f23a6778e6036d1612323697afbab43fa78911104dddb4bd',{'first_id':112}),
         ('kZoneBuildingClasses', 'zone_building_classes', 0x4cf2e0, 86, 'h', 'signed16-le',
          '536e81ee027ea5acf525e7c8d9b42d80b314fc9cb6befbf0d42d6900b879f0b2', {'first_id': 112}),
         ('kZoneBuildingStates', 'zone_building_states', 0x4cf390, 86, 'B', 'unsigned8',

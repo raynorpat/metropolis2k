@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<StatisticsTables> OriginalStatisticsTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return StatisticsTables{generated::kBuildingPollution,generated::kBuildingDensity,generated::kLandValueStates};
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<GraphSeriesValues> OriginalGraphMinima()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

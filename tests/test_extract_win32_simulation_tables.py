@@ -14,6 +14,28 @@ EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
 MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 
 
+@pytest.mark.parametrize('symbol,key,va,count,digest', [
+    ('kBuildingPollution','building_pollution',0x4d14b8,144,
+     '2a4be0498debbcb6b3d5fbe842c647bb21cbea10a05b76895b892627c762df04'),
+    ('kBuildingDensity','building_density',0x4d1548,86,
+     '0c84d51e2f6325ff41f2722f71c64e9d688e6c80c96c9fa1835416e14bb073f1'),
+    ('kLandValueStates','land_value_states',0x4cf390,144,
+     'f67a6328e6be30b4f23a6778e6036d1612323697afbab43fa78911104dddb4bd'),
+])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_statistics_tables(tmp_path,symbol,key,va,count,digest):
+    out=tmp_path/'generated_simulation'
+    x.generate(DEMO,out)
+    header=(out/'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match=re.search(symbol+r'\s*=\s*\{([^}]+)\}',header)
+    assert match is not None
+    values=bytes(int(v.strip()) for v in match.group(1).split(','))
+    assert len(values)==count and hashlib.sha256(values).hexdigest()==digest
+    manifest=json.loads((out/'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['tables'][key]==dict(va=f'{va:08X}',rva=f'{va-0x400000:08X}',
+        count=count,bytes=count,type='unsigned8',sha256=digest,first_id=112)
+
+
 def test_rejected_image_preserves_existing_outputs(tmp_path):
     source = tmp_path / 'simdemo.exe'
     source.write_bytes(b'unsupported image')

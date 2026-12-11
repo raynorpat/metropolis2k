@@ -152,3 +152,15 @@ also pass. Independent review found no actionable defect in the accessors,
 reference probes or scope of the buffering observations. Remaining M1-09 work
 includes wiring the complete phase lifetime into actual passes, C++ buffered-pass
 references, optional-layer absence contracts and the canonical startup policy.
+
+## Complete phase2 lifetime wiring
+
+Statistics.cpp now implements the full shared lifetime ledger above, with
+Coverage.cpp retaining native source/policy ordering. Complete native scalar,
+scratch and plane outputs match37 single-pass inputs and two successive
+refreshes, including the industrial mixed views. A scratch-only input changes
+retained full scratch but leaves all final phase2 maps identical, establishing
+that substage overwrite boundary without approving a general startup default.
+The session requires explicit scratch and rejects missing uninitialized planes.
+Canonical startup before a loaded phase10 and remaining pass lifetimes keep the
+whole M1-09 gate open.
