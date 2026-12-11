@@ -1891,3 +1891,17 @@ token once. Prefix and complete native fingerprints match. The existing
 resolved-answer wrapper stays transactional and retains its allocation-free
 threshold-miss path. Session pending ownership, current pacing preservation,
 paused resolution and one-time terminal/effect publication remain next.
+
+### Phase22 session decisions and terminal publication
+
+`reports/m1/session.md` now records shared-session phase22 dispatch using explicit
+initial scenario/terminal runtime plus notice inputs. A retained private candidate
+and original-boundary continuation wait for a typed choice; an ID-matched answer
+queues once, remains suspended while paused and resumes without another tick.
+Current speed, heartbeat phase and coalesced future work survive publication.
+Valid ending ticks commit ordered effects and stop; later attempts have no
+effects and completed=false. Calculation failures roll back time/owners and
+latch. XZON participates in redraw detection. Session tests cover blocked pacing,
+zero answers, stale/reloaded choices, late failure, and resumed/direct double
+endings. M1-11 remains open for other phases, finance choices and full trace gates;
+phases0/3..18/23/24, headless multi-year and live MFC integration remain open.

@@ -50,9 +50,10 @@ python tools/probe_win32_milestones.py --exe work/win95/simdemo.exe --out work/m
 ctest --test-dir build -C Debug -R '^(MilestoneContinuation|Milestones|Phase22)$' --output-on-failure
 ```
 
-Session pending-candidate ownership, pacing changes while waiting, resolution
-while paused and one-time terminal/effect publication remain the next integration.
-No scheduler phase is newly enabled by this component.
+Session pending-candidate ownership, pacing changes while waiting, queued
+resolution while paused and one-time terminal/effect publication are now
+integrated in [session.md](session.md). This component remains independent of
+the live clock and frontend publication policy.
 
 All46 CTests pass in Debug and Release. The three focused asset-free suites
 pass, including direct continuation rejection. The928-case milestone capture

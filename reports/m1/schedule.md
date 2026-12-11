@@ -437,3 +437,10 @@ composition against256 repeated joint native cases. Reservation mutations feed
 the same-call scenario predicates, including ordered double ending callbacks.
 One-time session decision suspension/continuation and terminal publication still
 gate scheduler phase22; the numeric API requires an explicitly resolved answer.
+
+Phase22 now dispatches through the shared session with explicit initial runtime
+and notice inputs. `session.md` records suspended candidate ownership, queued
+choice/resume under live pacing, complete goal/ending tail and one-time committed
+requests. A valid ending commits then stops; a calculation failure rolls back
+and latches. Stateless overloads still require the session owner for22. Phases
+0,3..18,23,24 remain unsupported; no whole-scheduler or multi-year claim is made.

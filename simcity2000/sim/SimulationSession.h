@@ -7,16 +7,23 @@
 #include "sim/Random.h"
 #include "sim/Advisories.h"
 #include "sim/Availability.h"
+#include "sim/Phase22.h"
 
 #include <memory>
 #include <string>
 
 namespace sc2k::sim {
+struct Phase22Runtime
+{
+    ScenarioProgression scenario;
+    TerminalRuntime terminal;
+};
 struct SimulationInputs
 {
     SimulationInputs(RandomState streams,const StatisticsScratch::Storage& seed) : random(streams),scratch(seed) {}
     RandomState random;
     StatisticsScratch::Storage scratch;
+    std::optional<Phase22Runtime> phase22; // Explicit runtime initialization; no implicit scenario/app policy.
 };
 struct CalendarSnapshot
 {
@@ -28,13 +35,24 @@ struct SimulationEnvironment
     std::uint32_t playbackState; // Live music-object DWORD, supplied per attempt.
     AdvisoryInputs notices; // Explicit resource and suppression environment.
 };
-enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed };
+enum class DecisionKind { SpecialAreaOffer };
+struct PendingDecision
+{
+    std::uint64_t id=0;
+    std::uint32_t step=0;
+    DecisionKind kind=DecisionKind::SpecialAreaOffer;
+};
+enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed, NeedsDecision, Stopped };
 struct AdvanceResult
 {
     AdvanceStatus status = AdvanceStatus::NotLoaded;
-    std::uint32_t step = 0; // Attempted tick for failure, completed tick otherwise.
+    std::uint32_t step = 0; // Attempted tick for failure/suspension; completed tick otherwise.
     unsigned phase = 0;
     bool calendarChanged = false, cityChanged = false;
+    bool completed=false; // Includes a valid terminal tick; false for later stopped attempts.
+    std::optional<PendingDecision> decision;
+    Phase22Effects phase22Effects; // Only from this committed tick.
+    std::optional<std::int16_t> stopCode;
     UnlockEffects unlockEffects; // Only from this successful committed step.
     std::string call, error;
 };
@@ -63,13 +81,24 @@ public:
     Speed CurrentSpeed() const { return clock_.CurrentSpeed(); }
     void SetSpeed(Speed speed) { clock_.SetSpeed(speed); }
     void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
+    const std::optional<Phase22Runtime>& Phase22State() const;
+    std::optional<PendingDecision> PendingChoice() const;
+    // Queue a matching answer once. A paused live clock delays continuation.
+    bool ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error);
     AdvanceResult TryAdvance();
     AdvanceResult TryAdvance(const SimulationEnvironment& environment);
 
 private:
     AdvanceResult TryAdvanceWithEnvironment(const SimulationEnvironment* environment);
     struct Snapshot;
+    struct PendingStep;
+    AdvanceResult Publish(std::unique_ptr<Snapshot> candidate,AdvanceResult result);
+    AdvanceResult Reject(AdvanceResult result,std::uint32_t checkpoint);
     std::unique_ptr<Snapshot> committed_;
+    std::unique_ptr<PendingStep> pending_;
+    std::uint64_t nextDecisionId_=1; // Never reset by reload/reset; stale IDs cannot match.
+    bool stopped_=false;
+    std::optional<std::int16_t> stopCode_;
     SimulationClock clock_; // Sole live pacing owner; never part of a phase candidate.
     CalendarSnapshot calendar_;
     bool failed_ = false;

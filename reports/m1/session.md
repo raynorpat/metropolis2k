@@ -138,3 +138,64 @@ All39 Debug and Release CTests pass after phase21 integration, including the
 new session paths and native boundary comparisons. Asset-free SimulationSession
 rejection passes. Fresh-context review on the same tier found no correctness
 or ownership issue in this increment.
+
+## Phase22 decisions and committed terminal outcomes
+
+The session now owns optional explicit `SimulationInputs::phase22` initial
+runtime: scenario countdown/goals and the five raw terminal/application fields.
+A successful load copies these values; it does not invent normal/scenario or
+application-state policy. `Phase22State()` exposes the committed optional owner.
+Phase22 requires both that initial runtime and an explicit notice environment.
+Missing inputs fail the attempted tick transactionally and latch until reload.
+Scenario-file decoding and live application-state initialization remain outside
+this input contract. The stateless schedule overloads reject22 rather than
+choosing a reward answer; the session owns its resumable dispatch.
+
+At phase22 the live clock increments once, then a private snapshot executes
+BeginMilestoneProgression. On NeedsDecision the candidate and its noncopyable
+continuation stay at stable addresses. The public calendar/city/state/RNG remain
+at the last completed tick. PendingChoice and the result identify a typed
+SpecialAreaOffer with a monotonically increasing ID and attempted tick. IDs
+survive reset/reload as a generation counter, so a canceled choice cannot answer
+a later one. Repeated unresolved attempts only report NeedsDecision and return
+no staged presentation effects.
+
+ResolveDecision queues a matching raw answer once, including zero. TryAdvance
+resumes without TryStep or another notice insertion. If live speed is Pause,
+the answer stays queued and the result is Paused until running speed is selected.
+All incoming heartbeats/speed commands continue to reach the one live clock;
+completion never restores a copied pacing object. The staged runtime then runs
+the full goal/bankruptcy tail before all semantic owners and time publish
+together. XZON joins map-change detection for reserved reward sites.
+
+AdvanceResult.completed distinguishes a completed tick from an idle, suspended,
+failed or later stopped attempt. A valid ending commits its final state and
+returns Stopped with completed=true, stopCode and the ordered milestone/terminal
+requests. Later attempts return Stopped with completed=false and the retained
+stopCode, with no effects or time increment. Scenario success alone remains
+Advanced. Both0 then2 and1 then2 ending invocations remain in original order.
+Calculation failure instead discards the candidate, restores only provisional
+time, emits no effects and latches Failed. Live speed and coalesced work are not
+rolled back. Failed reload preserves a pending choice or terminal state;
+successful reload/reset cancels them. Repeated or stale answers are rejected.
+
+Integration coverage includes an accepted raw-zero offer whose completed city,
+counts, notices, all RNG streams and ordered requests match the independently
+native-verified resolved component. Multiple blocked heartbeats, speed changes,
+a queued answer while paused and continuation at a speed different from entry
+preserve one future coalesced tick. Decline without intervening heartbeats
+produces no invented next step. A missing-XUND continuation fails after the
+staged index/notice without publishing them. Reload cancellation and stale IDs,
+a resumed reservation followed by failure0/bankruptcy2, direct double endings,
+scenario success, and missing runtime/environment are exercised. No original
+numeric formula or RNG stream was changed by this session integration.
+
+Phase22 is now supported through the shared session with explicit inputs.
+Finance phases0/24, growth scans3..18 and phase23 remain unsupported; no complete
+multi-year runner, MFC ownership or live dialog/effect adapter is claimed here.
+
+All46 Debug and Release CTests pass after phase22 session integration. Focused
+asset-free SimulationSession, MilestoneContinuation and Phase22 checks pass.
+Fresh-context review on the same tier requested coverage of a resumed offer
+with a live terminal tail and clarification of provisional step diagnostics.
+Both were addressed; reconciliation found no remaining issue.

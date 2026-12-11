@@ -213,6 +213,87 @@ int Phase21Session()
     }
     return 0;
 }
+int Phase22Session()
+{
+    SimulationSession empty;std::string rejected;CHECK(!empty.PendingChoice()&&!empty.ResolveDecision(0,7,rejected));
+#ifdef SC2K_DEMO_DIR
+    CHECK(OriginalMilestoneThresholds()&&OriginalNoticePriorities());
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,21);Word(*city,8,3);Word(*city,1035,(*OriginalMilestoneThresholds())[3]+1);
+    city->xbld.fill(6);city->xbit.fill(0);city->xzon.fill(0);city->xter.fill(0);city->altm.fill(10);city->xund.emplace();city->xund->fill(0);
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.phase22.emplace();inputs.phase22->terminal.cityActive=1;
+    const SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),0,0},OriginalNoticeDecayRates()}};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));const auto* committed=&session.City();
+    auto expectedCity=std::make_unique<CityModel>(session.City());auto expectedState=std::make_unique<SimulationState>(session.State());Random expectedRandom(session.RandomStreams());
+    auto expectedRuntime=*inputs.phase22;Phase22Effects expectedEffects;CHECK(UpdatePhase22(*expectedCity,*expectedState,expectedRandom,6,environment.notices.insertion,expectedRuntime.scenario,expectedRuntime.terminal,expectedEffects,error));
+    const auto before=session.RandomStreams();session.Heartbeat();const auto waiting=session.TryAdvance(environment);
+    CHECK(waiting.status==AdvanceStatus::NeedsDecision&&!waiting.completed&&waiting.step==22&&waiting.decision);const auto id=waiting.decision->id;
+    CHECK(session.PendingChoice()&&session.PendingChoice()->id==id);CHECK(session.Calendar().steps==21&&&session.City()==committed&&session.State().controls.milestoneIndex==3);
+    CHECK(waiting.phase22Effects.milestone.count==0&&waiting.phase22Effects.terminal.count==0&&!waiting.cityChanged);
+    CHECK(session.RandomStreams().game==before.game&&session.RandomStreams().crt==before.crt);
+    for(unsigned n=0;n<11;++n){session.Heartbeat();CHECK(session.TryAdvance().status==AdvanceStatus::NeedsDecision);}
+    session.SetSpeed(Speed::Turtle);session.Heartbeat();session.SetSpeed(Speed::Pause);
+    CHECK(!session.ResolveDecision(id+1,6,error));CHECK(session.ResolveDecision(id,0,error));CHECK(!session.ResolveDecision(id,7,error));
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::Paused&&session.Calendar().steps==21&&session.PendingChoice());
+    session.SetSpeed(Speed::Llama);const auto done=session.TryAdvance();
+    CHECK(done.status==AdvanceStatus::Advanced&&done.completed&&done.step==22&&done.cityChanged&&!done.decision&&!session.PendingChoice());
+    CHECK(done.phase22Effects.milestone.count==expectedEffects.milestone.count&&done.phase22Effects.terminal.count==0);
+    CHECK(session.CurrentSpeed()==Speed::Llama&&session.Calendar().steps==22&&session.State().controls.milestoneIndex==4);
+    CHECK(session.City().xzon==expectedCity->xzon&&session.State().buildingTileCounts==expectedState->buildingTileCounts);
+    for(unsigned i=0;i<9;++i){CHECK(session.State().messages.notices[i].words==expectedState->messages.notices[i].words);CHECK(session.State().messages.notices[i].bytes==expectedState->messages.notices[i].bytes);}
+    for(unsigned i=0;i<expectedEffects.milestone.count;++i){const auto& a=done.phase22Effects.milestone.events[i];const auto& b=expectedEffects.milestone.events[i];CHECK(a.kind==b.kind&&a.first==b.first&&a.second==b.second&&a.mask5==b.mask5&&a.milestone==b.milestone);}
+    CHECK(session.RandomStreams().game==expectedRandom.State().game&&session.RandomStreams().crt==before.crt&&session.RandomStreams().feedback==before.feedback);
+    CHECK(!session.ResolveDecision(id,6,error));const auto next=session.TryAdvance(environment);
+    CHECK(next.status==AdvanceStatus::Failed&&next.step==23&&session.Calendar().steps==22&&!next.completed&&next.phase22Effects.milestone.count==0);
+    // An unsuccessful reload preserves the pending candidate and its identity.
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto second=session.TryAdvance(environment);CHECK(second.decision&&second.decision->id!=id);
+    Word(*city,6,51);CHECK(!session.Load(*city,inputs,error));CHECK(session.PendingChoice()->id==second.decision->id);Word(*city,6,0);
+    CHECK(session.ResolveDecision(second.decision->id,7,error));const auto decline=session.TryAdvance();CHECK(decline.completed&&!decline.cityChanged&&session.State().availability.specialAreaState==1);
+    CHECK(session.TryAdvance().status==AdvanceStatus::NotDue); // Resolution did not consume or invent a heartbeat.
+    // Failure after the staged notice/index must publish nothing or repeat.
+    city->xund.reset();CHECK(session.Load(*city,inputs,error));committed=&session.City();const auto entry=session.RandomStreams();session.Heartbeat();const auto broken=session.TryAdvance(environment);
+    CHECK(broken.decision);CHECK(session.ResolveDecision(broken.decision->id,6,error));session.SetSpeed(Speed::Swallow);session.Heartbeat();const auto failed=session.TryAdvance();
+    CHECK(failed.status==AdvanceStatus::Failed&&!failed.completed&&session.Calendar().steps==21&&&session.City()==committed);
+    CHECK(session.State().controls.milestoneIndex==3&&session.RandomStreams().game==entry.game&&session.RandomStreams().crt==entry.crt&&session.RandomStreams().feedback==entry.feedback&&session.CurrentSpeed()==Speed::Swallow);
+    CHECK(failed.phase22Effects.milestone.count==0&&failed.phase22Effects.terminal.count==0&&!session.PendingChoice());CHECK(session.TryAdvance().status==AdvanceStatus::Failed);
+    // Successful reload cancels the old choice; a new choice cannot accept its ID.
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto canceled=session.TryAdvance(environment);CHECK(canceled.decision);
+    CHECK(session.Load(*city,inputs,error));CHECK(!session.ResolveDecision(canceled.decision->id,7,error));session.Heartbeat();const auto replacement=session.TryAdvance(environment);
+    CHECK(replacement.decision&&replacement.decision->id!=canceled.decision->id);session.Reset();CHECK(!session.PendingChoice()&&!session.ResolveDecision(replacement.decision->id,7,error));
+    // The resumed branch must finish the tail and commit its ending after reservation.
+    city->xund.emplace();city->xund->fill(0);Word(*city,5,static_cast<unsigned>(-100001));
+    inputs.phase22->terminal={2,1,3,4,5};inputs.phase22->scenario.countdown=1;inputs.phase22->scenario.goals.minimumPopulation=0xffffffff;
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto endingOffer=session.TryAdvance(environment);CHECK(endingOffer.decision&&session.Calendar().steps==21);
+    CHECK(session.ResolveDecision(endingOffer.decision->id,0,error));const auto resumedEnding=session.TryAdvance();
+    CHECK(resumedEnding.status==AdvanceStatus::Stopped&&resumedEnding.completed&&resumedEnding.cityChanged&&resumedEnding.stopCode==2&&session.Calendar().steps==22);
+    CHECK(resumedEnding.phase22Effects.milestone.count>2&&resumedEnding.phase22Effects.terminal.count==2&&!session.PendingChoice());
+    const auto& first=resumedEnding.phase22Effects.terminal.invocations[0];const auto& secondEnding=resumedEnding.phase22Effects.terminal.invocations[1];
+    CHECK(first.code==0&&secondEnding.code==2&&first.effects.count==3&&secondEnding.effects.count==3);
+    CHECK(first.effects.events[0].visible.scenarioActive==2&&secondEnding.effects.events[0].visible.scenarioActive==0&&secondEnding.effects.events[0].visible.cityActive==0);
+    CHECK(session.State().controls.milestoneIndex==4&&session.Phase22State()->scenario.countdown==0);
+    const auto endedAgain=session.TryAdvance();CHECK(endedAgain.status==AdvanceStatus::Stopped&&!endedAgain.completed&&endedAgain.stopCode==2&&endedAgain.phase22Effects.milestone.count==0&&endedAgain.phase22Effects.terminal.count==0);
+    // A valid ending tick commits both callbacks, then later attempts return no effects.
+    Word(*city,8,0);Word(*city,1035,0);Word(*city,5,static_cast<unsigned>(-100001));
+    inputs.phase22->terminal={2,1,3,4,5};inputs.phase22->scenario.countdown=1;inputs.phase22->scenario.goals.minimumPopulation=1;
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto terminal=session.TryAdvance(environment);
+    CHECK(terminal.status==AdvanceStatus::Stopped&&terminal.completed&&terminal.step==22&&session.Calendar().steps==22);
+    CHECK(terminal.phase22Effects.terminal.count==2&&terminal.phase22Effects.terminal.invocations[0].code==0&&terminal.phase22Effects.terminal.invocations[1].code==2);
+    CHECK(session.Phase22State()->terminal.scenarioActive==0&&session.Phase22State()->terminal.cityActive==0);
+    session.Heartbeat();const auto stopped=session.TryAdvance();CHECK(stopped.status==AdvanceStatus::Stopped&&!stopped.completed&&stopped.phase22Effects.terminal.count==0&&session.Calendar().steps==22);
+    inputs.phase22->scenario.goals={};inputs.phase22->scenario.goals.minimumBalance=(-2147483647-1);
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto winAndBankrupt=session.TryAdvance(environment);
+    CHECK(winAndBankrupt.status==AdvanceStatus::Stopped&&winAndBankrupt.completed&&winAndBankrupt.phase22Effects.terminal.count==2);
+    CHECK(winAndBankrupt.phase22Effects.terminal.invocations[0].code==1&&winAndBankrupt.phase22Effects.terminal.invocations[1].code==2);
+    // Scenario success alone does not stop the session.
+    Word(*city,5,0);inputs.phase22->scenario.goals={};CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto won=session.TryAdvance(environment);
+    CHECK(won.status==AdvanceStatus::Advanced&&won.completed&&won.phase22Effects.terminal.count==1&&won.phase22Effects.terminal.invocations[0].code==1);
+    CHECK(session.Phase22State()->terminal.cityActive==1&&session.TryAdvance().status==AdvanceStatus::NotDue);
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto noEnvironment=session.TryAdvance();CHECK(noEnvironment.status==AdvanceStatus::Failed&&noEnvironment.error.find("environment")!=std::string::npos&&session.Calendar().steps==21);
+    inputs.phase22.reset();CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto missing=session.TryAdvance(environment);
+    CHECK(missing.status==AdvanceStatus::Failed&&missing.error.find("runtime")!=std::string::npos&&session.Calendar().steps==21);
+#endif
+    return 0;
+}
+
 int FullAvailabilityOnLoad()
 {
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});SimulationSession session;std::string error;
@@ -249,6 +330,6 @@ int FullAvailabilityOnLoad()
 
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || FullAvailabilityOnLoad()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || FullAvailabilityOnLoad()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

@@ -10,9 +10,9 @@ requests precede all returned terminal invocations.
 Milestone progression stages all fallible work. Failure leaves city/state/RNG,
 scenario/runtime and effects unchanged. Its successful commit is followed by a
 noexcept tail with no allocations or table requirements. This composition does
-not add another copy of the city. The enclosing session decision suspension,
-one-time effects/terminal publication and scheduler route remain unimplemented;
-this numeric component alone does not turn phase22 into a successful session tick.
+not add another copy of the city. The session now supplies decision suspension, one-time effects/terminal
+publication and phase22 routing, as recorded in [session.md](session.md). This
+resolved-answer numeric component remains separate from that pacing/ownership layer.
 
 ## Joint original execution
 

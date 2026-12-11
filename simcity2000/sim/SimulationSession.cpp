@@ -4,6 +4,7 @@
 #include "sim/OriginalTables.h"
 
 #include <climits>
+#include <limits>
 #include <exception>
 #include <stdexcept>
 #include <utility>
@@ -11,11 +12,22 @@
 namespace sc2k::sim {
 struct SimulationSession::Snapshot
 {
-    Snapshot(const CityModel& input,const SimulationInputs& inputs) : city(input),scratch(inputs.scratch),random(inputs.random) {}
+    Snapshot(const CityModel& input,const SimulationInputs& inputs) : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22) {}
     CityModel city;
     SimulationState state;
     StatisticsScratch scratch;
     Random random;
+    std::optional<Phase22Runtime> phase22;
+};
+
+struct SimulationSession::PendingStep
+{
+    std::unique_ptr<Snapshot> candidate;
+    MilestoneContinuation milestone;
+    AdvanceResult result;
+    PendingDecision decision;
+    std::optional<std::uint32_t> answer;
+    std::uint32_t checkpoint=0;
 };
 
 namespace {
@@ -70,14 +82,14 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
     if(!RefreshAvailability(candidate->state,OriginalAvailabilityMasks(),output,error))return false;
     committed_=std::move(candidate);
     clock_=validatedClock; // Successful reload initializes pacing; ticks never assign a clock copy.
-    calendar_=CalendarOf(clock_);failed_=false;failure_={};
+    calendar_=CalendarOf(clock_);failed_=false;failure_={};pending_.reset();stopped_=false;stopCode_.reset();
     effects=output;
     error.clear();return true;
 }
 
 void SimulationSession::Reset()
 {
-    committed_.reset();clock_={};calendar_={};failed_=false;failure_={};
+    pending_.reset();committed_.reset();clock_={};calendar_={};failed_=false;failure_={};stopped_=false;stopCode_.reset();
 }
 const CityModel& SimulationSession::City() const
 {
@@ -100,6 +112,40 @@ RandomState SimulationSession::RandomStreams() const
     return committed_->random.State();
 }
 
+const std::optional<Phase22Runtime>& SimulationSession::Phase22State() const
+{
+    if(!Ready())throw std::logic_error("Simulation session is not loaded");
+    return committed_->phase22;
+}
+std::optional<PendingDecision> SimulationSession::PendingChoice() const
+{
+    return pending_?std::optional<PendingDecision>(pending_->decision):std::nullopt;
+}
+bool SimulationSession::ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error)
+{
+    if(!pending_||pending_->decision.id!=id||pending_->answer){error="Simulation decision is absent, stale or already answered";return false;}
+    pending_->answer=answer;error.clear();return true;
+}
+AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,AdvanceResult result)
+{
+    result.cityChanged=candidate->city.xbld!=committed_->city.xbld||candidate->city.xbit!=committed_->city.xbit||candidate->city.xzon!=committed_->city.xzon||
+        candidate->city.xtrf!=committed_->city.xtrf||candidate->city.xplt!=committed_->city.xplt||candidate->city.xval!=committed_->city.xval||
+        candidate->city.xcrm!=committed_->city.xcrm||candidate->city.xplc!=committed_->city.xplc||candidate->city.xfir!=committed_->city.xfir||
+        candidate->city.xpop!=committed_->city.xpop||candidate->city.xrog!=committed_->city.xrog;
+    result.calendarChanged=clock_.Month()!=calendar_.month||clock_.Year()!=calendar_.year;
+    std::optional<std::int16_t> ending;
+    for(unsigned i=0;i<result.phase22Effects.terminal.count;++i)if(result.phase22Effects.terminal.invocations[i].effects.stopsCity)ending=result.phase22Effects.terminal.invocations[i].code;
+    result.completed=true;result.status=ending?AdvanceStatus::Stopped:AdvanceStatus::Advanced;result.stopCode=ending;result.decision.reset();
+    committed_=std::move(candidate);calendar_=CalendarOf(clock_);stopped_=ending.has_value();stopCode_=ending;
+    return result;
+}
+AdvanceResult SimulationSession::Reject(AdvanceResult result,std::uint32_t checkpoint)
+{
+    pending_.reset();clock_.RestoreTime(checkpoint);
+    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.phase22Effects={};result.unlockEffects={};result.stopCode.reset();
+    result.cityChanged=result.calendarChanged=false;failed_=true;failure_=result;return result;
+}
+
 AdvanceResult SimulationSession::TryAdvance()
 {
     return TryAdvanceWithEnvironment(nullptr);
@@ -110,42 +156,60 @@ AdvanceResult SimulationSession::TryAdvance(const SimulationEnvironment& environ
 }
 AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvironment* environment)
 {
-    if (!Ready()) return {};
-    if (failed_) return failure_;
-    AdvanceResult result;
-    result.step=calendar_.steps;result.phase=calendar_.phase;
-    if (clock_.CurrentSpeed()==Speed::Pause) {result.status=AdvanceStatus::Paused;return result;}
-    if (clock_.ElapsedSteps()==INT_MAX) {result.status=AdvanceStatus::ClockLimit;return result;}
-    const auto checkpoint=clock_.ElapsedSteps();
-    if (!clock_.TryStep()) {result.status=AdvanceStatus::NotDue;return result;}
-    result.step=clock_.ElapsedSteps();result.phase=clock_.Phase();result.call=PhaseEntry(result.phase);
-    try {
-        auto candidate=std::make_unique<Snapshot>(*committed_);
-        UnlockEffects effects;
-        bool executed;
-        if(environment){
-            const Phase21Environment context{{NativeShort(static_cast<unsigned>(clock_.CurrentSpeed())),environment->playbackState,
-                NativeShort(clock_.baseYear_),NativeShort(clock_.ElapsedSteps()/300),NativeShort(clock_.Season())},clock_.Month()};
-            executed=ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,
-                                            context,environment->notices,effects,result.error);
-        }else executed=ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,result.error);
-        if (executed) {
-            result.status=AdvanceStatus::Advanced;
-            result.cityChanged=candidate->city.xbld!=committed_->city.xbld || candidate->city.xbit!=committed_->city.xbit || candidate->city.xtrf!=committed_->city.xtrf ||
-                candidate->city.xplt!=committed_->city.xplt || candidate->city.xval!=committed_->city.xval ||
-                candidate->city.xcrm!=committed_->city.xcrm || candidate->city.xplc!=committed_->city.xplc ||
-                candidate->city.xfir!=committed_->city.xfir || candidate->city.xpop!=committed_->city.xpop ||
-                candidate->city.xrog!=committed_->city.xrog;
-            result.calendarChanged=clock_.Month()!=calendar_.month || clock_.Year()!=calendar_.year;
-            result.unlockEffects=effects;
-            committed_=std::move(candidate);calendar_=CalendarOf(clock_);
-            return result;
-        }
-    } catch (const std::exception& exception) {
-        result.error=exception.what();
+    if(!Ready())return {};
+    if(failed_)return failure_;
+    AdvanceResult result;result.step=calendar_.steps;result.phase=calendar_.phase;
+    if(stopped_){result.status=AdvanceStatus::Stopped;result.stopCode=stopCode_;return result;}
+    if(pending_){
+        result=pending_->result;result.decision=pending_->decision;
+        if(!pending_->answer){result.status=AdvanceStatus::NeedsDecision;return result;}
+        if(clock_.CurrentSpeed()==Speed::Pause){result.status=AdvanceStatus::Paused;return result;}
+        const auto checkpoint=pending_->checkpoint;
+        try{
+            auto& attempt=*pending_;
+            if(!ResumeMilestoneProgression(attempt.candidate->city,attempt.candidate->state,attempt.candidate->random,*attempt.answer,attempt.milestone,result.error))return Reject(std::move(result),checkpoint);
+            result.phase22Effects.milestone=attempt.milestone.Effects();auto& runtime=*attempt.candidate->phase22;
+            result.phase22Effects.terminal=UpdatePhase22Tail(attempt.candidate->state,runtime.scenario,runtime.terminal);
+            auto candidate=std::move(attempt.candidate);pending_.reset();return Publish(std::move(candidate),std::move(result));
+        }catch(const std::exception& exception){result.error=exception.what();}
+        return Reject(std::move(result),checkpoint);
     }
-    clock_.RestoreTime(checkpoint);
-    result.status=AdvanceStatus::Failed;failed_=true;failure_=result;
-    return result;
+    if(clock_.CurrentSpeed()==Speed::Pause){result.status=AdvanceStatus::Paused;return result;}
+    if(clock_.ElapsedSteps()==INT_MAX){result.status=AdvanceStatus::ClockLimit;return result;}
+    const auto checkpoint=clock_.ElapsedSteps();
+    if(!clock_.TryStep()){result.status=AdvanceStatus::NotDue;return result;}
+    result.step=clock_.ElapsedSteps();result.phase=clock_.Phase();result.call=PhaseEntry(result.phase);
+    try{
+        auto candidate=std::make_unique<Snapshot>(*committed_);
+        if(result.phase==22){
+            if(!environment)result.error="Simulation phase22 requires an explicit notice environment";
+            else if(!candidate->phase22)result.error="Simulation phase22 requires explicit initial runtime owners";
+            else{
+                auto attempt=std::make_unique<PendingStep>();attempt->candidate=std::move(candidate);attempt->checkpoint=checkpoint;
+                if(BeginMilestoneProgression(attempt->candidate->state,environment->notices.insertion,attempt->milestone,result.error)){
+                    if(attempt->milestone.Stage()==MilestoneProgressionStage::NeedsDecision){
+                        if(nextDecisionId_==std::numeric_limits<std::uint64_t>::max())result.error="Simulation decision identity exhausted";
+                        else{
+                            attempt->decision={nextDecisionId_++,result.step,DecisionKind::SpecialAreaOffer};attempt->result=result;
+                            result.status=AdvanceStatus::NeedsDecision;result.decision=attempt->decision;pending_=std::move(attempt);return result;
+                        }
+                    }else{
+                        result.phase22Effects.milestone=attempt->milestone.Effects();auto& runtime=*attempt->candidate->phase22;
+                        result.phase22Effects.terminal=UpdatePhase22Tail(attempt->candidate->state,runtime.scenario,runtime.terminal);
+                        return Publish(std::move(attempt->candidate),std::move(result));
+                    }
+                }
+            }
+        }else{
+            UnlockEffects effects;bool executed;
+            if(environment){
+                const Phase21Environment context{{NativeShort(static_cast<unsigned>(clock_.CurrentSpeed())),environment->playbackState,
+                    NativeShort(clock_.baseYear_),NativeShort(clock_.ElapsedSteps()/300),NativeShort(clock_.Season())},clock_.Month()};
+                executed=ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,context,environment->notices,effects,result.error);
+            }else executed=ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,result.error);
+            if(executed){result.unlockEffects=effects;return Publish(std::move(candidate),std::move(result));}
+        }
+    }catch(const std::exception& exception){result.error=exception.what();}
+    return Reject(std::move(result),checkpoint);
 }
 } // namespace sc2k::sim
