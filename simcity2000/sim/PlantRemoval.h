@@ -62,6 +62,10 @@ public:
     SimulationState& State();
     Random& Streams();
     DirtyRedrawRuntime& Runtime();
+    const CityModel& City() const;
+    const SimulationState& State() const;
+    const Random& Streams() const;
+    const DirtyRedrawRuntime& Runtime() const;
     bool Advance(const PlantRemovalEnvironment& environment,const PlantRemovalResources& resources,
         PlantRemovalStepEffects& effects,std::string& error);
     bool ResumeAfterWait(std::string& error);

@@ -31,6 +31,11 @@ struct PlantRemovalOperation::Impl
         if(stage!=PlantRemovalStage::Ready&&stage!=PlantRemovalStage::Waiting)
             throw std::logic_error("Plant removal working owners are sealed");
     }
+    void RequireReadable() const
+    {
+        if(stage==PlantRemovalStage::Failed||stage==PlantRemovalStage::Committed)
+            throw std::logic_error("Plant removal owners are unavailable");
+    }
 };
 PlantRemovalOperation::PlantRemovalOperation():impl_(std::make_unique<Impl>()){}
 PlantRemovalOperation::~PlantRemovalOperation()=default;
@@ -65,6 +70,10 @@ CityModel& PlantRemovalOperation::City(){impl_->RequireWorking();return impl_->c
 SimulationState& PlantRemovalOperation::State(){impl_->RequireWorking();return impl_->state;}
 Random& PlantRemovalOperation::Streams(){impl_->RequireWorking();return impl_->random;}
 DirtyRedrawRuntime& PlantRemovalOperation::Runtime(){impl_->RequireWorking();return impl_->runtime;}
+const CityModel& PlantRemovalOperation::City()const{impl_->RequireReadable();return impl_->city;}
+const SimulationState& PlantRemovalOperation::State()const{impl_->RequireReadable();return impl_->state;}
+const Random& PlantRemovalOperation::Streams()const{impl_->RequireReadable();return impl_->random;}
+const DirtyRedrawRuntime& PlantRemovalOperation::Runtime()const{impl_->RequireReadable();return impl_->runtime;}
 bool PlantRemovalOperation::Advance(const PlantRemovalEnvironment& environment,const PlantRemovalResources& resources,
     PlantRemovalStepEffects& effects,std::string& error)
 {

@@ -2171,6 +2171,7 @@ do50 Python extractor/resource tests and fresh-context review. Phase0 remains
 gated on real removals, newspaper callbacks and settlement/budget composition;
 no whole-M1 task is newly marked complete.
 
+
 ### Real timer dispatch during removal waits
 
 `reports/m1/removal-timer-wait.md` implements complete0044C72D protocol and its
@@ -2431,3 +2432,18 @@ unchanged. All77 CTests pass in Debug/Release, including MFC smoke checks, plus
 three asset-free tests and fresh-context review. Runtime destruction/application
 ownership policy, actual callback execution and WM_TIMER dispatch remain open;
 no whole-M1 task is newly marked complete.
+
+### Annual XMIC and actual plant-removal composition
+
+`reports/m1/annual-removal-composition.md` records a staged annual kernel owning
+the actual animated plant-removal operation. Newspaper and Center are explicit
+callback ports; roots remain private until annual Commit. Child frames/waits,
+current-owner reacquisition and the annual post-return XMIC clear are composed
+without replaying previous rows. D7 and the cap helper read live regional counts;
+FB..FE retains the entry cache. Two continuous native profiles across four stack
+fills plus repeats match entry/return/final packets (1138 instructions), with
+callback controls for cached police count and population versus live inputs.
+All80 CTests pass after Debug/Release full builds; final focused and asset-free
+checks pass. Regional FE mass removal and annual/phase0 integration remain open.
+Full presentation timing/audio/newspaper panels retain the parent milestone
+deferrals; no whole-M1 completion is claimed.

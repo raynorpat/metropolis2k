@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
+#include <memory>
 namespace sc2k::sim {
 namespace {
 std::int32_t I(std::uint32_t v){return v<=0x7fffffffu?static_cast<std::int32_t>(v):-1-static_cast<std::int32_t>(0xffffffffu-v);}
@@ -26,22 +27,54 @@ struct Record
     void Age(int v){p[1]=static_cast<std::uint8_t>(v);}
 };
 }
-bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
-    AnnualMicroRuntime& runtime,const std::optional<PlantRenewalCosts>& costs,
-    const NoticeInsertionInputs& notices,AnnualMicroEffects& effects,std::string& error)
+struct AnnualMicroOperation::Impl
+{
+    CityModel city;SimulationState state;Random random;AnnualMicroRuntime context{0,""};DirtyRedrawRuntime redraw;
+    AnnualMicroView view;AnnualMicroEffects effects;AnnualMicroStage stage=AnnualMicroStage::Ready;
+    unsigned slot=1,cachedKind=0;
+    int regionalCount=0,policeCount=0,schoolCount=0,collegeCount=0,hospitalCount=0;
+    std::int16_t previousModifier=0;std::uint32_t populationPer50=0;
+    std::uint16_t crimeSupport=0;std::uint32_t feedback=0;
+    bool lowEducation=false,highCrime=false;
+    enum class Cursor{Rows,AfterPlantNotice};Cursor cursor=Cursor::Rows;
+    std::optional<AnnualMicroNotice> pendingNotice;
+    std::optional<std::array<std::int16_t,2>> pendingLocation;
+    std::unique_ptr<PlantRemovalOperation> child;
+    void RequireReadable()const{if(stage==AnnualMicroStage::Failed||stage==AnnualMicroStage::Committed)throw std::logic_error("Annual XMIC owners are unavailable");}
+    void RequireWorking()const{RequireReadable();if(stage==AnnualMicroStage::Complete)throw std::logic_error("Annual XMIC owners are sealed");}
+    bool PlantDecision(const std::optional<PlantRenewalCosts>& costs,std::string& error)
+    {
+        auto* record=city.xmic->data()+slot*8;
+        if(record[1]<=50)return true;
+        if(!city.xtxt){error="Annual XMIC plant lookup requires XTXT";return false;}
+        unsigned location=0;bool found=false;
+        for(unsigned x=0;x<128&&!found;++x)for(unsigned y=0;y<128;++y){
+            const auto text=(*city.xtxt)[x*128+y];
+            if(text>50&&text<201&&int(text)-int(slot)==51){location=(y<<8)|x;found=true;break;}
+        }
+        if(location==0)return true;
+        if(state.settings.eventSuppression!=0){
+            if(!costs){error="Annual XMIC plant renewal costs are unavailable";return false;}
+            const auto cost=(*costs)[cachedKind-0xc9];
+            if(state.treasury>=cost){state.treasury=Sub(state.treasury,cost);record[1]=0;return true;}
+        }
+        pendingLocation=std::array<std::int16_t,2>{static_cast<std::int16_t>(location&255),static_cast<std::int16_t>(location>>8)};
+        stage=state.settings.autoGoto!=0?AnnualMicroStage::NeedsCenter:AnnualMicroStage::NeedsPlantRemoval;return true;
+    }
+    bool Run(const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,std::string& error);
+};
+bool AnnualMicroOperation::Impl::Run(const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,std::string& error)
 {
     if(!city.xmic||!state.utilities){error="Annual XMIC requires records and utility runtime";return false;}
-    auto records=*city.xmic;auto messages=state.messages;auto context=runtime;Random next(random.State());AnnualMicroEffects output;
-    auto treasury=state.treasury;std::uint16_t crimeSupport=0;std::uint32_t feedback=0;std::int16_t modifier=0;
-    bool lowEducation=false,highCrime=false;
+    auto& records=*city.xmic;auto& messages=state.messages;auto& next=random;auto& output=effects;
+    auto& modifier=state.policeStrengthModifier;
     const auto count=[&](unsigned id){return int(state.buildingTileCounts[id]);};
     const auto rate=[&](unsigned id){return state.accounts[id].rate;};
-    const int regionalCount=(count(0xfe)+count(0xfb)+count(0xfc)+count(0xfd))/16;
-    const int policeCount=count(0xd8)/16;
     const auto cap=[&](int argument,int divisor){
         const int bound=W(argument);int d=W(divisor);if(d==0)d=100;
-        const auto adjustment=static_cast<std::uint32_t>(regionalCount)>140u?
-            static_cast<std::uint32_t>(regionalCount)*20000u-2800000u:0u;
+        const auto liveRegional=(count(0xfe)+count(0xfb)+count(0xfc)+count(0xfd))/16;
+        const auto adjustment=static_cast<std::uint32_t>(liveRegional)>140u?
+            static_cast<std::uint32_t>(liveRegional)*20000u-2800000u:0u;
         const auto q=(state.feedback.native004B20C4+adjustment+state.census.population)/static_cast<std::uint32_t>(d);
         const auto low=static_cast<std::uint16_t>(q);
         return static_cast<unsigned>(static_cast<std::uint16_t>(bound<=int(low)?bound:int(low)));
@@ -51,38 +84,35 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
     const auto lfsr=[&](unsigned bound){++output.draws[2];return int(next.Feedback(bound));};
     const auto notice=[&](unsigned id,unsigned parameter){
         if(!InsertNotice(messages,notices,static_cast<std::int16_t>(id),static_cast<std::uint8_t>(parameter),error))return false;
-        if(id==36&&state.settings.newspaperExtra!=0&&notices.resourcesUnavailable==0&&notices.suppressed==0){
-            error="Annual XMIC warning requires the extra-newspaper callback";return false;
-        }
         output.notices.push_back({static_cast<std::uint16_t>(id),static_cast<std::uint8_t>(parameter)});return true;
     };
     try{
-        for(unsigned slot=1;slot<150;++slot){
+        if(cursor==Cursor::AfterPlantNotice){
+            if(!PlantDecision(costs,error))return false;
+            if(stage!=AnnualMicroStage::Ready)return true;
+            cursor=Cursor::Rows;++slot;
+        }
+        for(;slot<150;++slot){
             Record r{records.data()+slot*8};const unsigned kind=r.p[0];int v=0;unsigned a=0,b=0;
             switch(kind){
             case 0xc6:case 0xc7:r.Set(2,count(0xc6)+count(0xc7));r.Set(4,W(r.Get(2))*20);break;
             case 0xc8:r.Set(2,count(0xc8));r.Set(4,count(0xc8)*4);break;
             case 0xc9:case 0xca:case 0xcb:case 0xcc:case 0xcd:case 0xce:case 0xcf:{
+                cachedKind=kind;cursor=Cursor::AfterPlantNotice;
                 r.Age(r.p[1]+1);r.Set(4,static_cast<std::uint32_t>(state.utilities->powerMetric)+(crt()&7));
                 if(r.p[1]>48&&!notice(36,kind-0xc9))return false;
-                if(r.p[1]<=50)break;
-                if(!city.xtxt){error="Annual XMIC plant lookup requires XTXT";return false;}
-                unsigned location=0;bool found=false;
-                for(unsigned x=0;x<128&&!found;++x)for(unsigned y=0;y<128;++y){
-                    const auto text=(*city.xtxt)[x*128+y];
-                    if(text>50&&text<201&&int(text)-int(slot)==51){location=(y<<8)|x;found=true;break;}
+                if(r.p[1]>48&&state.settings.newspaperExtra!=0&&notices.resourcesUnavailable==0&&notices.suppressed==0){
+                    pendingNotice=AnnualMicroNotice{36,static_cast<std::uint8_t>(kind-0xc9)};
+                    stage=AnnualMicroStage::NeedsNewspaper;return true;
                 }
-                if(location==0)break;
-                if(state.settings.eventSuppression==0){error="Annual XMIC requires plant removal";return false;}
-                if(!costs){error="Annual XMIC plant renewal costs are unavailable";return false;}
-                const auto cost=(*costs)[kind-0xc9];
-                if(treasury<cost){error="Annual XMIC requires unaffordable plant removal";return false;}
-                treasury=Sub(treasury,cost);r.Age(0);break;
+                if(!PlantDecision(costs,error))return false;
+                if(stage!=AnnualMicroStage::Ready)return true;
+                cursor=Cursor::Rows;break;
             }
             case 0xd0:r.Set(2,cap(200,900));break;
             case 0xd1:
                 r.Set(6,rate(7)/2);
-                v=I(state.census.population/static_cast<unsigned>(std::max((count(0xd1)/9)*25,1))+(crt()&15));
+                v=I(state.census.population/static_cast<unsigned>(std::max((schoolCount/9)*25,1))+(crt()&15));
                 if(v>1000)v=(crt()&127)+1000;
                 a=cap(v,30);r.Set(2,a);
                 v=std::max(Add(Add(rate(7),crt()&7),int(r.p[1])*2-24),0);
@@ -91,7 +121,7 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
             case 0xd2:{
                 r.Age(rate(5));r.Set(2,cap(W(rate(5))*2,90));
                 const auto q=state.statistics.crime/static_cast<unsigned>(std::max(count(0xd2),1));r.Set(4,q);
-                v=Add(crt()&15,Div(I(q),std::max(5-int(state.policeStrengthModifier),1)));r.Set(6,v);
+                v=Add(crt()&15,Div(I(q),std::max(5-int(previousModifier),1)));r.Set(6,v);
                 const int sum=Add(crimeSupport,v);crimeSupport=static_cast<std::uint16_t>(sum<65535?sum:65535);break;
             }
             case 0xd3:
@@ -105,7 +135,7 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
             case 0xd6:{
                 r.Set(6,rate(8)/4);if(r.Get(6)<20&&!notice(38,0))return false;
                 const auto population=state.demographics.cohorts[1].population+state.demographics.cohorts[2].population;
-                v=I(population/static_cast<unsigned>(std::max(count(0xd6)/9,1))+(crt()&15));
+                v=I(population/static_cast<unsigned>(std::max(collegeCount/9,1))+(crt()&15));
                 if(v>1500)v=(crt()&255)+1500;
                 a=cap(v,20);r.Set(2,a);
                 v=std::max(Add(Add(crt()&7,Div(Mul(rate(8),6),10)),int(r.p[1])-12),0);
@@ -113,7 +143,8 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
                 if(v<4)lowEducation=true;break;
             }
             case 0xd7:{
-                const auto regional=regionalCount<141?0u:static_cast<unsigned>((regionalCount-140)*20000);
+                const auto liveRegional=(count(0xfe)+count(0xfb)+count(0xfc)+count(0xfd))/16;
+                const auto regional=liveRegional<141?0u:static_cast<unsigned>((liveRegional-140)*20000);
                 a=(regional+state.feedback.native004B20C4+state.census.population)/static_cast<unsigned>(std::max(count(0xd7),1));
                 if(I(a)>25000)a=25000-(crt()&255);
                 a=cap(W(a),5);r.Set(2,a+(crt()&255));r.Age((crt()&31)+9);break;
@@ -127,7 +158,7 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
                 else{const int draw=crt(),divisor=Add(v-90,Div(Sub(100,rate(5)),10));Div(draw,divisor);r.Age(draw%divisor);}
                 break;
             case 0xd9:
-                r.Set(6,rate(9));v=I(state.demographics.cohorts[3].population/static_cast<unsigned>(std::max(count(0xd9)/16,1))+(crt()&31));
+                r.Set(6,rate(9));v=I(state.demographics.cohorts[3].population/static_cast<unsigned>(std::max(hospitalCount/16,1))+(crt()&31));
                 if(v>5000)v=(crt()&511)+5000;
                 a=cap(W(v),30);r.Set(2,a);
                 v=std::max(Add(Add(crt()&15,Mul(rate(9),2)),int(r.p[1])*4-48),0);
@@ -140,7 +171,7 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
             case 0xf3:r.Set(4,context.native004D1794);if(r.Get(6)!=0){r.Set(6,r.Get(6)-1);r.Age(r.p[1]+1);}break;
             case 0xf4:case 0xfa:
                 r.Age((crt()&7)+int(state.utilities->waterMetric&255));r.Set(2,crt()%100);
-                r.Set(4,std::min(state.census.population/50,static_cast<unsigned>((crt()&31)+135)));break;
+                r.Set(4,std::min(populationPer50,static_cast<unsigned>((crt()&31)+135)));break;
             case 0xf5:
                 r.Set(2,cap(Mul(count(0xf5),W(static_cast<std::uint32_t>(rate(8))*4u)),18));
                 v=Add(r.Get(4),Mul(Sub(rate(8),50),count(0xf5)));if(v>0&&v<32000)r.Set(4,v);
@@ -167,14 +198,116 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
             default:break;
             }
         }
+        state.feedback.native004B20C4=feedback;state.feedback.native004B3030=crimeSupport;
+        state.policeStrengthModifier=policeCount<1||int(modifier)/policeCount>79?0:1;
+        state.utilities->native004B11A0=state.utilities->native004B11A4=state.utilities->native004B1200=0;
         if(lowEducation&&!notice(38,0))return false;
         if(highCrime&&!notice(37,0))return false;
         if(count(0xfe)/16>300&&feedback>6000000){error="Annual XMIC requires regional mass removal";return false;}
     }catch(const std::domain_error& fault){error=fault.what();return false;}
-    city.xmic=std::move(records);state.messages=std::move(messages);state.treasury=treasury;
-    state.feedback.native004B20C4=feedback;state.feedback.native004B3030=crimeSupport;
-    state.policeStrengthModifier=policeCount<1||int(modifier)/policeCount>79?0:1;
-    state.utilities->native004B11A0=state.utilities->native004B11A4=state.utilities->native004B1200=0;
-    runtime=std::move(context);random=next;effects=std::move(output);error.clear();return true;
+    stage=AnnualMicroStage::Complete;error.clear();return true;
+}
+AnnualMicroOperation::AnnualMicroOperation():impl_(std::make_unique<Impl>()){}
+AnnualMicroOperation::~AnnualMicroOperation()=default;
+std::unique_ptr<AnnualMicroOperation> AnnualMicroOperation::Begin(const CityModel& city,const SimulationState& state,
+    const Random& random,const AnnualMicroRuntime& runtime,const DirtyRedrawRuntime& redraw,AnnualMicroView view,std::string& error)
+{
+    if(!city.xmic||!state.utilities){error="Annual XMIC requires records and utility runtime";return {};}
+    auto work=std::unique_ptr<AnnualMicroOperation>(new AnnualMicroOperation);auto& next=*work->impl_;
+    next.city=city;next.state=state;next.random=random;next.context=runtime;next.redraw=redraw;next.view=view;
+    const auto count=[&](unsigned id){return int(state.buildingTileCounts[id]);};
+    next.regionalCount=(count(0xfe)+count(0xfb)+count(0xfc)+count(0xfd))/16;
+    next.policeCount=count(0xd8)/16;next.schoolCount=count(0xd1);next.collegeCount=count(0xd6);next.hospitalCount=count(0xd9);
+    next.previousModifier=state.policeStrengthModifier;next.populationPer50=state.census.population/50;
+    next.state.policeStrengthModifier=0;error.clear();return work;
+}
+AnnualMicroStage AnnualMicroOperation::Stage()const{return impl_->stage;}
+const AnnualMicroEffects& AnnualMicroOperation::Effects()const{return impl_->effects;}
+std::optional<AnnualMicroNotice> AnnualMicroOperation::PendingNotice()const{return impl_->pendingNotice;}
+std::optional<std::array<std::int16_t,2>> AnnualMicroOperation::PendingLocation()const{return impl_->pendingLocation;}
+CityModel& AnnualMicroOperation::City(){impl_->RequireWorking();return impl_->child?impl_->child->City():impl_->city;}
+SimulationState& AnnualMicroOperation::State(){impl_->RequireWorking();return impl_->child?impl_->child->State():impl_->state;}
+Random& AnnualMicroOperation::Streams(){impl_->RequireWorking();return impl_->child?impl_->child->Streams():impl_->random;}
+AnnualMicroRuntime& AnnualMicroOperation::Runtime(){impl_->RequireWorking();return impl_->context;}
+DirtyRedrawRuntime& AnnualMicroOperation::Redraw(){impl_->RequireWorking();return impl_->child?impl_->child->Runtime():impl_->redraw;}
+const CityModel& AnnualMicroOperation::City()const{impl_->RequireReadable();return impl_->child?std::as_const(*impl_->child).City():impl_->city;}
+const SimulationState& AnnualMicroOperation::State()const{impl_->RequireReadable();return impl_->child?std::as_const(*impl_->child).State():impl_->state;}
+const Random& AnnualMicroOperation::Streams()const{impl_->RequireReadable();return impl_->child?std::as_const(*impl_->child).Streams():impl_->random;}
+const AnnualMicroRuntime& AnnualMicroOperation::Runtime()const{impl_->RequireReadable();return impl_->context;}
+const DirtyRedrawRuntime& AnnualMicroOperation::Redraw()const{impl_->RequireReadable();return impl_->child?std::as_const(*impl_->child).Runtime():impl_->redraw;}
+bool AnnualMicroOperation::Advance(const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,std::string& error)
+{
+    if(impl_->stage!=AnnualMicroStage::Ready){error="Annual XMIC is not ready to advance";return false;}
+    if(!impl_->Run(costs,notices,error)){impl_->stage=AnnualMicroStage::Failed;return false;}
+    error.clear();return true;
+}
+bool AnnualMicroOperation::ResumeAfterCallback(std::string& error)
+{
+    if(impl_->stage==AnnualMicroStage::NeedsNewspaper){impl_->pendingNotice.reset();impl_->stage=AnnualMicroStage::Ready;}
+    else if(impl_->stage==AnnualMicroStage::NeedsCenter)impl_->stage=AnnualMicroStage::NeedsPlantRemoval;
+    else{error="Annual XMIC has no pending callback";return false;}
+    error.clear();return true;
+}
+bool AnnualMicroOperation::StartPlantRemoval(std::uint32_t receiverToken,std::uint16_t receiverZoom,
+    const PlantRemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error)
+{
+    auto& next=*impl_;
+    if(next.stage!=AnnualMicroStage::NeedsPlantRemoval||!next.pendingLocation||receiverToken==0||receiverToken!=next.view.receiverToken){
+        error="Annual plant removal requires its captured receiver and pending location";return false;
+    }
+    const auto& point=*next.pendingLocation;
+    auto child=PlantRemovalOperation::Begin(next.city,next.state,next.random,next.redraw,
+        {point[0],point[1],receiverZoom,true,next.view.mainReceiver},environment,catalog,entities,error);
+    if(!child)return false;
+    next.child=std::move(child);next.stage=AnnualMicroStage::Removing;error.clear();return true;
+}
+const PlantRemovalOperation* AnnualMicroOperation::PendingPlant()const{return impl_->child.get();}
+bool AnnualMicroOperation::AdvancePlantRemoval(const PlantRemovalEnvironment& environment,const PlantRemovalResources& resources,
+    PlantRemovalStepEffects& effects,std::string& error)
+{
+    if(impl_->stage!=AnnualMicroStage::Removing||!impl_->child){error="Annual XMIC has no active plant child";return false;}
+    if(!impl_->child->Advance(environment,resources,effects,error)){
+        if(impl_->child->Stage()==PlantRemovalStage::Failed)impl_->stage=AnnualMicroStage::Failed;
+        return false;
+    }
+    auto& draws=impl_->effects.removalDraws;
+    if(effects.frame)draws[1]+=effects.frame->crtDraws;
+    if(effects.footprint)draws[1]+=effects.footprint->crtDraws;
+    if(effects.redraw){draws[1]+=effects.redraw->redraw.overlay.crtDraws;draws[2]+=effects.redraw->redraw.overlay.feedbackDraws;}
+    error.clear();return true;
+}
+bool AnnualMicroOperation::ResumePlantAfterWait(std::string& error)
+{
+    if(impl_->stage!=AnnualMicroStage::Removing||!impl_->child){error="Annual XMIC has no active plant child";return false;}
+    return impl_->child->ResumeAfterWait(error);
+}
+bool AnnualMicroOperation::FinishPlantRemoval(std::string& error)
+{
+    auto& next=*impl_;
+    if(next.stage!=AnnualMicroStage::Removing||!next.child||next.child->Stage()!=PlantRemovalStage::Complete){error="Annual plant child is not complete";return false;}
+    if(!next.child->Commit(next.city,next.state,next.random,next.redraw,error))return false;
+    next.child.reset();
+    if(!next.city.xmic){next.stage=AnnualMicroStage::Failed;error="Annual post-removal clear requires current XMIC";return false;}
+    (*next.city.xmic)[next.slot*8]=0;++next.slot;next.cursor=Impl::Cursor::Rows;
+    next.pendingLocation.reset();next.stage=AnnualMicroStage::Ready;error.clear();return true;
+}
+bool AnnualMicroOperation::Commit(CityModel& city,SimulationState& state,Random& random,AnnualMicroRuntime& runtime,
+    DirtyRedrawRuntime& redraw,AnnualMicroEffects& effects,std::string& error)
+{
+    auto& next=*impl_;
+    if(next.stage!=AnnualMicroStage::Complete){error="Annual XMIC is not complete";return false;}
+    city=std::move(next.city);state=std::move(next.state);random=next.random;runtime=std::move(next.context);
+    redraw=next.redraw;effects=std::move(next.effects);next.stage=AnnualMicroStage::Committed;error.clear();return true;
+}
+bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,AnnualMicroRuntime& runtime,
+    const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,AnnualMicroEffects& effects,std::string& error)
+{
+    DirtyRedrawRuntime redraw;auto work=AnnualMicroOperation::Begin(city,state,random,runtime,redraw,{},error);
+    if(!work||!work->Advance(costs,notices,error))return false;
+    if(work->Stage()!=AnnualMicroStage::Complete){
+        error=work->Stage()==AnnualMicroStage::NeedsNewspaper?"Annual XMIC warning requires the extra-newspaper callback":"Annual XMIC requires plant removal";
+        return false;
+    }
+    return work->Commit(city,state,random,runtime,redraw,effects,error);
 }
 }
