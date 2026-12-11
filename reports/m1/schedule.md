@@ -238,8 +238,9 @@ behavior; M1-11 owns one-time step/terminal publication.
 
 `terminal.md` subsequently captures complete0040FE6C and implements its raw32
 runtime changes and ordered requests against256 repeated native cases. The
-surrounding goal/countdown/bankruptcy predicates and session terminal boundary
-remain open; this callback alone does not enable phase22.
+surrounding goal/countdown/bankruptcy predicates are now captured jointly and
+implemented in `phase22-tail.md`. Full milestone/tail composition and the session
+decision/terminal boundary remain open; these components alone do not enable phase22.
 
 ### Phases 23 and 24: publication versus simulation effects
 

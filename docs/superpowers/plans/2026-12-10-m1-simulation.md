@@ -1859,3 +1859,14 @@ pre-clear sound/text/dialog snapshots and a new-stop flag distinct from incoming
 cityActive. Original sound-disabled wrapper and CString lifetime execute in the
 oracle; text/dialog roots are explicit frontend adapters. The surrounding goal
 predicates/countdown/treasury guard and session publication remain open.
+
+### Scenario and bankruptcy tail component
+
+`reports/m1/phase22-tail.md` captures actual0040EEF9..0040F059 with real terminal
+callbacks:152 profiles at four memory fills,608 repeated cases and199 distinct
+instructions. `UpdatePhase22Tail` preserves mixed signed/unsigned goal tests,
+raw bond-count subtraction, word countdown wrap and an independent strict
+bankruptcy guard. Both scenario0/1 followed by bankruptcy2 remain ordered.
+Runtime goals are explicit inputs; no scenario-file decoding is added.
+Full milestone/tail composition and one-time session decision/terminal handling
+still gate phase22. Finance phases0/24, growth scans and whole-M1 validation remain open.

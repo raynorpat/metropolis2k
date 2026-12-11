@@ -304,3 +304,10 @@ against256 repeated native cases. It preserves raw32 flags and pre-clear ordered
 sound/text/dialog requests, distinguishing scenario success from city stop.
 The enclosing goal predicates/countdown and strict treasury guard are recovered
 there but still need joint tail execution/composition and session publication.
+
+`phase22-tail.md` now captures actual0040EEF9..0040F059 with real ending callbacks:
+608 repeated native cases, including negative support goals, unsigned caps,
+countdown wrap and both ordered double-callback paths. `UpdatePhase22Tail`
+implements the numeric predicates and independent strict bankruptcy guard.
+Full milestone/tail composition and one-time session decision/terminal
+publication still gate phase22; scenario file/UI decoding remains M2.

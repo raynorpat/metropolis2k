@@ -34,8 +34,9 @@ def fixture(case):
 def read_state(cpu):return [u32(cpu,a)for a in OWNERS]
 
 
-def execute(pe,case,fill):
-    f=fixture(case);cpu=machine(pe);cpu.mem_map(0,0x1000);put(cpu,0,0xffffffff)
+def execute(pe,case,fill,extension=None):
+    f=fixture(case)if extension is None else extension.fixture(case)
+    cpu=machine(pe);cpu.mem_map(0,0x1000);put(cpu,0,0xffffffff)
     for a,v in zip(OWNERS,f['state']):put(cpu,a,v)
     put(cpu,0x4b6bb4,OBJECT);put(cpu,0x4b6c50,0) # Explicit original sound-disabled predicate.
     cpu.mem_write(STACK-0x800,bytes([fill])*0x800);put(cpu,STACK,STOP);put(cpu,STACK+4,0xa5a50000|(f['code']&65535))
@@ -46,12 +47,17 @@ def execute(pe,case,fill):
     for thunk,target in ((0x401091,0x41ea6f),(0x401d61,0x46fb3a),(0x4028e7,0x423d05)):
         if resolve(pe,thunk)!=target:raise ValueError('terminal thunk binding')
         allowed.add(thunk)
-    events=[];visited=set();text=None;stop_requested=False
-    def event(m,kind,resource,message=0):events.append([kind,resource,message,*read_state(m)])
+    if extension is not None:extension.setup(cpu,f);allowed.update(extension.allowed(pe))
+    events=[];visited=set();text=None;callback_sp=None;stop_requested=False
+    def event(m,kind,resource,message=0):
+        item=[kind,resource,message,*read_state(m)];events.append(item)
+        if extension is not None:extension.event(item)
     def instruction(m,a,n,data):
-        nonlocal text
+        nonlocal text,callback_sp
+        if extension is not None:extension.instruction(m,a)
+        if a==START:text=None;callback_sp=m.reg_read(UC_X86_REG_ESP)
         if a in(0x48fcb0,0x423d05):
-            sp=m.reg_read(UC_X86_REG_ESP);ret=u32(m,sp);string=STACK-0x1c
+            sp=m.reg_read(UC_X86_REG_ESP);ret=u32(m,sp);string=callback_sp-0x1c
             if a==0x48fcb0:
                 resource=u32(m,sp+4)
                 if(m.reg_read(UC_X86_REG_ECX)!=string or u32(m,string)!=0x4d2c20 or
@@ -71,16 +77,25 @@ def execute(pe,case,fill):
             event(m,0,resource)
     def written(m,access,a,n,value,data):
         nonlocal stop_requested
-        if not((STACK-0x800<=a and a+n<=STACK)or(a==0 and n==4)or(a in OWNERS and n==4)):raise RuntimeError(f'terminal write {a:08X}/{n}')
+        extra=extension is not None and any(lo<=a and a+n<=hi for lo,hi in extension.write_ranges)
+        if not((STACK-0x800<=a and a+n<=STACK)or(a==0 and n==4)or(a in OWNERS and n==4)or extra):raise RuntimeError(f'terminal write {a:08X}/{n}')
         if a==0x4b6b70:stop_requested=True
-    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written);cpu.emu_start(START,STOP,count=10000)
-    if(cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or any(cpu.reg_read(r)!=v for r,v in preserved)
-        or u32(cpu,0)!=0xffffffff or len(events)not in(0,3)):raise RuntimeError('terminal return/frame/SEH/events')
-    output=struct.pack('<5IB',*read_state(cpu),len(events))
-    output+=b''.join(struct.pack('<BHH5I',*e)for e in events+[[0]*8]*(3-len(events)))+struct.pack('<B',stop_requested)
-    if len(output)!=97:raise RuntimeError('terminal packing')
-    return dict(case=case,fill=f'{fill:02X}',input_sha256=hashlib.sha256(json.dumps(f,sort_keys=True).encode()).hexdigest(),
-        output_fnv1a=fnv(output),events=events,stop_requested=stop_requested),output,visited
+        if extension is not None:extension.written(a)
+    entry,stop,returned_sp=(START,STOP,STACK+4)if extension is None else(extension.start,extension.stop,STACK)
+    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written);cpu.emu_start(entry,stop,count=10000)
+    expected_regs=preserved if extension is None else extension.final_registers(preserved)
+    if(cpu.reg_read(UC_X86_REG_EIP)!=stop or cpu.reg_read(UC_X86_REG_ESP)!=returned_sp or any(cpu.reg_read(r)!=v for r,v in expected_regs)
+        or u32(cpu,0)!=0xffffffff or len(events)not in((0,3)if extension is None else(0,3,6))):raise RuntimeError('terminal return/frame/SEH/events')
+    if extension is None:
+        output=struct.pack('<5IB',*read_state(cpu),len(events))
+        output+=b''.join(struct.pack('<BHH5I',*e)for e in events+[[0]*8]*(3-len(events)))+struct.pack('<B',stop_requested)
+        if len(output)!=97:raise RuntimeError('terminal packing')
+    else:output=extension.output(cpu)
+    result=dict(case=case,fill=f'{fill:02X}',input_sha256=hashlib.sha256(json.dumps(f,sort_keys=True).encode()).hexdigest(),
+        output_fnv1a=fnv(output),events=events,stop_requested=stop_requested)
+    if extension is not None:
+        result.update(extension.result());result['input_sha256']=hashlib.sha256(bytes.fromhex(result['input_sha256'])+extension.input_packet).hexdigest()
+    return result,output,visited
 
 
 def run(exe,out):

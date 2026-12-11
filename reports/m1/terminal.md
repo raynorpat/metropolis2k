@@ -71,7 +71,7 @@ ctest --test-dir build -C Debug -R '^Terminal$' --output-on-failure
 ## Recovered tail contract for the next integration
 
 Disassembly of0040EEF9..0040F059 establishes these surrounding rules. They are
-recorded here as recovered inputs, not yet an executed/implemented tail oracle:
+implemented and executed jointly in [phase22-tail.md](phase22-tail.md):
 
 |Goal owner (004Bxxxx)|Comparison|
 |---|---|
