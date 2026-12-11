@@ -55,10 +55,7 @@ bool HeartbeatInvocation::Advance(HeartbeatRuntime& runtime,const CityModel& cit
         case Program::AfterStatus:
             mode=next.appMode;pc=Program::Pacing;continue;
         case Program::Pacing:
-            if(next.ticks!=0){
-                if((next.ticks&7)==0){next.ticks=0;next.cyclePaletteDirty=1;}
-                next.fastPaletteDirty=1;
-            }
+            UpdateHeartbeatTickFlags(next);
             if(next.paletteEnabled!=0){
                 if(next.fastPaletteDirty==1){pc=Program::AfterPalette0;return request(HeartbeatCallbackKind::Palette,0);}
                 pc=Program::CheckPalette1;
@@ -77,12 +74,7 @@ bool HeartbeatInvocation::Advance(HeartbeatRuntime& runtime,const CityModel& cit
         case Program::AfterAudio:
             mode=next.appMode;pc=Program::FinishPacing;continue;
         case Program::FinishPacing:
-            if((next.speed==1&&next.ticks==0)||(next.speed==2&&(next.ticks&3)==0)||
-                (next.speed==3&&(next.ticks&1)==0)||next.speed==4||next.speed==5)next.pending=1;
-            if(next.pending!=0&&mode==2&&next.speed!=5){
-                const auto parity=next.trialParity;++next.trialParity;
-                if((parity&1)!=0)next.pending=0;
-            }
+            UpdateHeartbeatPacing(next,mode);
             pc=Program::Finish;continue;
         case Program::Finish:return publish(HeartbeatStage::Complete);
         }

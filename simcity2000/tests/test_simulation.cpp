@@ -29,7 +29,7 @@ int ClockTests()
     Word(city, 3, 1950);
     Word(city, 4, 299);
     Word(city, 1019, 4);
-    SimulationClock clock;
+    sc2k::sim::HeartbeatRuntime heartbeat;SimulationClock clock(heartbeat);
     std::string error;
     CHECK(clock.Load(city, error));
     CHECK(error.empty());

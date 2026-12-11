@@ -114,7 +114,8 @@ private:
     std::uint64_t nextDecisionId_=1; // Never reset by reload/reset; stale IDs cannot match.
     bool stopped_=false;
     std::optional<std::int16_t> stopCode_;
-    SimulationClock clock_; // Sole live pacing owner; never part of a phase candidate.
+    HeartbeatRuntime heartbeat_; // Stable owner; never part of a phase candidate.
+    SimulationClock clock_; // Bound to heartbeat_; only completed time can roll back.
     CalendarSnapshot calendar_;
     // Application-lifetime native004B3958 storage, initially zero (.bss).
     // Successful loads overwrite through NUL only. Reset unloads the city;

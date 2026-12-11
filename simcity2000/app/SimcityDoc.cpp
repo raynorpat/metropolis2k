@@ -25,9 +25,9 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
         theApp.ReportFailure(message);
         return FALSE;
     }
-    sc2k::sim::SimulationClock clock;
     std::string error;
-    if (!clock.Load(loaded.city, error)) {
+    const auto clock=sc2k::sim::SimulationClock::PrepareLoad(loaded.city,error);
+    if (!clock) {
         CString message;
         message.Format("Unable to load %s\n\n%s", path, error.c_str());
         theApp.ReportFailure(message);
@@ -36,7 +36,7 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
     cityLabel_ = loaded.city.name.empty()
         ? CString(std::filesystem::path(path).stem().c_str()) : CString(loaded.city.name.c_str());
     city_ = std::move(loaded.city);
-    clock_ = clock;
+    clock_.CommitLoad(*clock);
     ready_ = true;
     SetModifiedFlag(FALSE);
     return TRUE;
@@ -46,7 +46,7 @@ void CSimcityDoc::DeleteContents()
 {
     ready_ = false;
     city_ = {};
-    clock_ = {};
+    clock_.Reset();
     cityLabel_.Empty();
     CDocument::DeleteContents();
 }

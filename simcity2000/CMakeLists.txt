@@ -105,6 +105,7 @@ add_library(sc2k_core STATIC
     sim/RemovalRedraw.cpp
     sim/PlantRemoval.cpp
     sim/Heartbeat.cpp
+    sim/HeartbeatPacing.cpp
     sim/TerrainEvolution.cpp
     sim/Traffic.cpp
     sim/History.cpp

@@ -56,7 +56,7 @@ bool RequiredLayers(const CityModel& city,std::string& error)
 }
 }
 
-SimulationSession::SimulationSession() = default;
+SimulationSession::SimulationSession():clock_(heartbeat_) {}
 SimulationSession::~SimulationSession() = default;
 
 bool SimulationSession::Load(const CityModel& city,const SimulationInputs& inputs,std::string& error)
@@ -67,8 +67,8 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
 bool SimulationSession::Load(const CityModel& city,const SimulationInputs& inputs,
     AvailabilityRefreshEffects& effects,std::string& error)
 {
-    SimulationClock validatedClock;
-    if (!validatedClock.Load(city,error) || !RequiredLayers(city,error)) return false;
+    const auto validatedClock=SimulationClock::PrepareLoad(city,error);
+    if (!validatedClock || !RequiredLayers(city,error)) return false;
     if (!OriginalGraphMinima() || !OriginalAvailabilityMasks() || !OriginalBuildingSizes() ||
         !OriginalCornerMarkers() || !OriginalZoneBuildingTables() || !OriginalStatisticsTables()) {
         error="Simulation requires verified original table assets";return false;
@@ -87,7 +87,7 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
     if(!RefreshAvailability(candidate->state,OriginalAvailabilityMasks(),output,error))return false;
     committed_=std::move(candidate);
     neighbourNames_=names;
-    clock_=validatedClock; // Successful reload initializes pacing; ticks never assign a clock copy.
+    clock_.CommitLoad(*validatedClock); // Only successful load publishes validated time/pacing.
     calendar_=CalendarOf(clock_);failed_=false;failure_={};pending_.reset();stopped_=false;stopCode_.reset();
     effects=output;
     error.clear();return true;
@@ -95,7 +95,7 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
 
 void SimulationSession::Reset()
 {
-    pending_.reset();committed_.reset();clock_={};calendar_={};failed_=false;failure_={};stopped_=false;stopCode_.reset();
+    pending_.reset();committed_.reset();clock_.Reset();calendar_={};failed_=false;failure_={};stopped_=false;stopCode_.reset();
 }
 const CityModel& SimulationSession::City() const
 {

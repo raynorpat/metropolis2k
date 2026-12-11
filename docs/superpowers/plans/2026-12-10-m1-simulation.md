@@ -175,8 +175,10 @@ interfaces, not claims that those files already exist.
 | `reports/m1/` | Checked-in evidence manifests, field tables and small numerical reference summaries |
 | `work/m1/` | Ignored original memory captures, asset-derived fixtures, run reports and images |
 
-During M1-13, `CSimcityDoc` transfers its `city_` and `clock_` into one session.
-Its existing `City()` / `Clock()` accessors delegate to that owner. Do not keep
+During M1-13, `CSimcityDoc` replaces its separate `city_` and `clock_` storage with
+one session. Calendar initialization uses validated load data; a bound clock is
+never copied or moved. Its existing `City()` / `Clock()` views delegate to that
+owner's completed calendar and live controls as described below. Do not keep
 parallel mutable document and session copies. Raw MISC remains the original
 load snapshot; typed runtime metadata is authoritative after initialization.
 This does not imply save serialization.
@@ -2395,3 +2397,19 @@ Verification: all76 CTests pass after successful Debug/Release full builds. The
 final AudioTransition naming correction passes focused Debug/Release and asset-
 free tests; exact fixture regeneration, Python compilation, whitespace checks and
 fresh-context design/implementation/provenance review pass.
+
+### Shared live pacing and calendar binding
+
+`reports/m1/clock-heartbeat-binding.md` removes duplicate speed/tick/pending
+storage: SimulationClock binds a stable external HeartbeatRuntime and cannot be
+copied or moved. Full HeartbeatInvocation and the legacy pacing-only route share
+the original numeric calculations. Opaque validated load data permits atomic
+Session/document publication without replacing the bound clock/runtime. Reset
+preserves independent countdown/modal/status/palette/audio state, retaining the
+established clock lifecycle policy rather than claiming native app-reset parity.
+Full-heartbeat→TryStep, pending callback speed changes, mixed successive routes
+and reset/reload continuity are tested; all560 native wrapper traces remain
+unchanged. All77 CTests pass in Debug/Release, including MFC smoke checks, plus
+three asset-free tests and fresh-context review. Runtime destruction/application
+ownership policy, actual callback execution and WM_TIMER dispatch remain open;
+no whole-M1 task is newly marked complete.

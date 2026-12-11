@@ -27,7 +27,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 private:
     sc2k::sim::CityModel city_;
-    sc2k::sim::SimulationClock clock_;
+    sc2k::sim::HeartbeatRuntime heartbeat_;
+    sc2k::sim::SimulationClock clock_{heartbeat_};
     CString cityLabel_;
     bool ready_ = false;
 };

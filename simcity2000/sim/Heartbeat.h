@@ -1,15 +1,7 @@
 #pragma once
 #include "sim/EventSelection.h"
+#include "sim/HeartbeatRuntime.h"
 namespace sc2k::sim {
-struct HeartbeatRuntime
-{
-    std::uint32_t ticks=0,modalLatch=0,countdown=0xffffffff; // 004CE12C/128,004B6A68.
-    std::uint16_t appMode=0,speed=3,trialParity=0; // 004B302C,004B6D74,004CE130.
-    std::uint32_t paletteEnabled=0,fastPaletteDirty=0,cyclePaletteDirty=0; // 004B6D88/84/80.
-    std::uint32_t pending=0,audioCountdown=0; // 004B6D78,004D2774.
-    std::uint32_t status=0xffffffff,statusDirty=0,sessionFlag=0; // 004B6D90,004B6BB8,004B6B70.
-    std::uint32_t mainFrameToken=0; // Opaque owner identity from004CE560, never a host pointer.
-};
 enum class HeartbeatCallbackKind : std::uint8_t
 {PrepareNotice,ShowNotice,ResetApplication,ReleaseNotice,RefreshStatus,Palette,AudioTransition};
 struct HeartbeatCallback

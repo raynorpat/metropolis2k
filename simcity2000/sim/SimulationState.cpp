@@ -108,8 +108,7 @@ bool SimulationState::InitializeAvailability(const std::optional<AvailabilityMas
 bool SimulationState::Load(const CityModel& city, std::string& error)
 {
     SimulationState candidate;
-    SimulationClock validatedClock;
-    if (!validatedClock.Load(city, error))
+    if (!SimulationClock::PrepareLoad(city, error))
         return false;
     const auto count = Word(city, 6);
     if (count > candidate.bondInterestRates.size()) {

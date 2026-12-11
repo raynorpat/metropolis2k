@@ -115,7 +115,7 @@ int DemoCases()
     const unsigned expected[]={0xC0AF3C5Du,0x0F26D1C6u,0x042C8572u,0x837735E4u,0xF52B3871u,0x87B7403Au,0x657008E7u,0x293263D2u};
     for(unsigned c=0;c<8;++c){
         auto loaded=std::make_unique<sc2k::data::CityFileResult>(sc2k::data::CityFile::Load(std::filesystem::path(SC2K_DEMO_DIR)/"DEMOCITY.SC2"));CHECK(loaded->ok);
-        auto s=std::make_unique<SimulationState>();std::string error;CHECK(s->Load(loaded->city,error));SimulationClock clock;CHECK(clock.Load(loaded->city,error));
+        auto s=std::make_unique<SimulationState>();std::string error;CHECK(s->Load(loaded->city,error));HeartbeatRuntime heartbeat;SimulationClock clock(heartbeat);CHECK(clock.Load(loaded->city,error));
         // Explicit environment: no playback, supplied zero transport, and
         // controlled availability prefix. This does not claim a live snapshot.
         s->utilities.emplace();const auto mask5=s->availability.masks[5];s->availability.masks.fill(0xa5a5a5a5);s->availability.masks[5]=mask5;s->availability.additionalMask=0x5a5a;s->availability.unlockedGroupCount=0x6b6b;
@@ -209,7 +209,7 @@ int PhaseCases()
             const auto mask5=s->availability.masks[5];s->availability.masks.fill(0xa5a5a5a5);s->availability.masks[5]=mask5;s->availability.additionalMask=0x5a5a;s->availability.unlockedGroupCount=0x6b6b;
             const auto word=[&](unsigned index){unsigned value=0;for(unsigned j=0;j<4;++j)value=(value<<8)|city->misc[index*4+j];return value;};
             const auto month=(word(4)/25)%12;e={static_cast<std::int16_t>(word(1019)),0,static_cast<std::int16_t>(word(3)),static_cast<std::int16_t>(word(4)/300),static_cast<std::int16_t>(((month+1)%12)/3)};}
-        auto environment=PhaseFixture(*s,e,c);if(c>=128){SimulationClock clock;CHECK(clock.Load(*city,error));environment.month=clock.Month();environment.callback.season=static_cast<std::int16_t>(clock.Season());}
+        auto environment=PhaseFixture(*s,e,c);if(c>=128){HeartbeatRuntime heartbeat;SimulationClock clock(heartbeat);CHECK(clock.Load(*city,error));environment.month=clock.Month();environment.callback.season=static_cast<std::int16_t>(clock.Season());}
         Random r({7,c<128?c:c-128,0x4567});CHECK(PhaseInputFingerprint(*s,r,environment.month)==inputExpected[i]);UnlockEffects effects;CHECK(UpdatePhase21(*city,*s,r,environment,Inputs(c),effects,error));CHECK(error.empty());
         const auto actual=PhaseFingerprint(*city,*s,r,effects);if(actual!=expected[i]){std::fprintf(stderr,"phase%u: %08X != %08X\n",c,actual,expected[i]);return 1;}CHECK(r.State().game==7);
     }
