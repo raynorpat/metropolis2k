@@ -183,6 +183,17 @@ def capture(exe, out, timeout, dispatch_steps=0, expected_city=None):
                              'nonzero_bytes': sum(value != 0 for value in payload)}
         record = {'stage': label, 'site': f'{address - delta:08X}',
                   'runtime_site': f'{address:08X}', 'thread': tid, 'blocks': records}
+        # Separate read-only WOW64_CONTEXT_FLOATING_POINT request. Never pass
+        # this buffer to SetThreadContext: breakpoint writeback remains FULL
+        # (control/integer/segments), without floating-point flags or values.
+        # SDK winnt.h: FloatSave follows flags and six debug DWORDs; ControlWord
+        # is its first DWORD (offset28), StatusWord is next (offset32).
+        floating = C.create_string_buffer(716)
+        struct.pack_into('<I', floating, 0, 0x10008)
+        check(kernel.Wow64GetThreadContext(threads[tid], floating))
+        record['x87_control_word'] = f'{struct.unpack_from("<I", floating, 28)[0] & 0xffff:04X}'
+        record['x87_status_word'] = f'{struct.unpack_from("<I", floating, 32)[0] & 0xffff:04X}'
+        record['fdiv_compatibility_flag'] = int.from_bytes(read(0x4d3b9c + delta, 4), 'little')
         if is_dispatch:
             record['steps'] = int.from_bytes(read(0x4b3a04 + delta, 4), 'little', signed=True)
             for name, slot in (('month', 0x4b3c1c), ('season', 0x4b3fe8), ('elapsed_years', 0x4b3c20)):

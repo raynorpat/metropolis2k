@@ -102,10 +102,53 @@ Selected native output fingerprints, identical for both supplied profiles:
 | signed old total38 | F8B58E7D | -229 /2000 /-518 |
 | extreme negative counts43 | 104D17D2 | -2000 /766 /2000 |
 
+## Observed runtime floating-point profile
+
+The follow-up original-process capture
+`work/m1/runtime-load-fp-1/runtime-load.json` successfully records all nine load
+stages plus26 paired dispatcher calls, covering steps9610 through9636 (including
+phase21). The original demo city SHA matches the reference in `oracle.md`.
+All61 snapshots report control word `027F` and FDIV compatibility flag0.
+`tools/verify_win32_load.py` validates162,960 loaded chunk bytes,1,045 MISC
+assignments,256 building counts, graph maxima, label records and RNG
+initialization. The capture reports no failure, and the temporary application
+profile was restored and compared for exact equality after owned-process cleanup.
+Manifest SHA-256:
+`f2d39608b9561dd6d0862f45afa9a5b329a539147e73ce86e8d76bbaba8d7b3f`.
+
+`tools/capture_win32_load.py` requests a separate read-only
+`WOW64_CONTEXT_FLOATING_POINT` buffer for these observations. Windows SDK
+10.0.26100.0 `um/winnt.h` defines the flag as `0x10008` and places FloatSave's
+ControlWord/StatusWord DWORDs at offsets28/32. The breakpoint-resume buffer
+retains `WOW64_CONTEXT_FULL` (`0x10007`), which excludes floating-point state;
+the observed buffer is never passed to `Wow64SetThreadContext`.
+This establishes the profile at the recorded boundaries, not an observation
+at every instruction inside the demand block or support for other FP profiles.
+
+A private replay of the unchanged original arithmetic with phase21's captured
+input agrees with the74 bytes of stable outputs after the full dispatcher call,
+including all three demand values (1271/2000/2000), account amounts, population,
+accumulator, sector totals and previous-sector total. The two32-bit fields for
+decrease/increase have different values: arithmetic produces0/220; the full call finishes at
+14/0. This is an expected scope distinction, not a full-phase parity result:
+the dispatcher subsequently invokes `00459429`, whose native writes consume
+and modify those counters. Its demographic work must remain ordered after
+the finalizer and demand producer. Do not compare the finalizer's intermediate
+counters with the end of phase21 as though they were the same boundary.
+
+The separate derived counter `004B2FF0` is zero at all nine captured load stages,
+as it was in `runtime-load-13`. Native reset `00409F06` explicitly clears it;
+combined utility initialization `004292BA` recounts marked transport tiles at
+`004B50D8` but does not recount `004B2FF0`. Connection placement/removal updates
+the latter independently. A typed implementation must preserve this lifetime,
+including reload behavior, instead of deriving it from an undifferentiated
+marker count.
+
 ## Remaining gates
 
-- Observe the original runtime x87 control word and FDIV flag at the relevant
-  boundary; preserve explicit environment distinctions in references.
+- Preserve the observed `027F`/flag0 runtime profile and explicit distinctions
+  from the supplied `037F` experiment. Any claim of exact arithmetic-entry
+  observation requires an additional breakpoint at that boundary.
 - Recover legal difficulty/tax domains and table extents from their producers
   and UI controls. Extract/hash-pin required assets through the existing table
   provider instead of committing original arrays or guessing bounds.
