@@ -24,6 +24,10 @@ add_executable(simcity2000_funding_tests test_funding.cpp)
 target_link_libraries(simcity2000_funding_tests PRIVATE sc2k_core)
 add_test(NAME Funding COMMAND simcity2000_funding_tests)
 
+add_executable(simcity2000_growth_access_tests test_growth_access.cpp)
+target_link_libraries(simcity2000_growth_access_tests PRIVATE sc2k_core)
+add_test(NAME GrowthAccess COMMAND simcity2000_growth_access_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)

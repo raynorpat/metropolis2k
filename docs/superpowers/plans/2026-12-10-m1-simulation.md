@@ -2531,3 +2531,15 @@ matches98 original state/sprite/argument boundaries across nine profiles using
 stock settlement factors. Initial callback fixture normalization does not prove
 native loading; entry/tail presence checks do not prove complete graphics intent
 delivery. Live MFC migration is next, followed by growth3..18 and full-M1 exit tests.
+
+### Growth access prerequisites and live migration dependency
+
+Inspection of the live startup path shows the demo's next tick is growth phase11,
+which Session correctly rejects today. Complete growth3..18 before switching the
+live document's sole clock; skipping those phases would bypass city evolution.
+`reports/m1/growth.md` records the recovered scan topology and complete native
+power/proximity helpers0042B083/00448D3D. They match8788 power and38150 transport
+cases, with actual native offset initialization and phase-exclusive code guards.
+All85 Debug/Release CTests pass; the new access tests also pass asset-free.
+Actual transport traversal00448E20, selection and mutations remain next, then live
+host migration and full-M1 evolution acceptance. M1-36/37 remain open as a whole.
