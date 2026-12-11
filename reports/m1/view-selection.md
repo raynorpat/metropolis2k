@@ -80,3 +80,6 @@ and sprite composition, label side-effect auditing, surrounding callbacks and
 scheduled publication remain before phase23 can be enabled. Graphics UI itself
 remains a separate concern from the M1 simulation boundary. Broader M1 finance,
 growth, multi-year evolution and live session migration remain unfinished.
+
+The subsequent `underground-sprites.md` increment supplies underground numeric
+visibility/composition. Labels, surrounding callbacks and publication remain.

@@ -1,8 +1,10 @@
 #include "sim/SurfaceSprites.h"
 #include "sim/CityModel.h"
 #include "sim/Random.h"
+#include "sim/ViewportTraversal.h"
 #include <cstdio>
 #include <memory>
+#include <cstring>
 #define CHECK(c) do{if(!(c)){std::fprintf(stderr,"FAIL surface sprites:%d: %s\n",__LINE__,#c);return 1;}}while(0)
 using namespace sc2k::sim;
 EntitySpriteTables Tables()
@@ -44,11 +46,32 @@ unsigned Input(const CityModel& city,const SurfaceSpriteEnvironment& env,RandomS
     for(auto v:{env.clip.left,env.clip.top,env.clip.right,env.clip.bottom})add(static_cast<unsigned>(v),4);
     for(auto v:{streams.crt,static_cast<unsigned>(streams.feedback),0xa5a5a5a5u,env.entity.underground,env.entity.trainDrawEnabled,env.entity.animationPhase,env.labelsEnabled})add(v,4);
     for(auto v:city.altm)add(v,2);for(const auto* plane:{&city.xter,&city.xbld,&city.xbit,&*city.xtxt})for(auto v:*plane)add(v,1);for(auto v:*city.xthg)add(v,1);
+    if(env.entity.underground!=0)for(auto v:*city.xund)add(v,1);
     for(auto v:t.baseSprites)add(v,2);for(auto v:t.minimumZoom)add(v,2);for(auto v:t.directionFrames)add(v,1);for(auto v:t.directionFlips)add(v,4);for(auto v:t.defaultFrames)add(v,1);for(auto v:t.defaultFlips)add(v,4);
     for(auto v:t.horizontalDivisor)add(v,1);for(auto v:t.verticalDivisor)add(v,1);for(auto v:t.trainRoutes)add(v,1);for(auto v:t.trainAlternatives)add(v,1);for(auto v:t.trainFrames)add(v,1);for(auto v:t.trainFlips)add(v,1);for(auto v:t.trainX)add(v,1);for(auto v:t.trainY)add(v,2);for(const auto& row:t.partOffsets)for(auto v:row)add(v,2);
     for(const auto& m:metrics){add(m.height,2);add(m.width,2);}return h;
 }
-int main()
+unsigned TraversalOutput(const SurfaceTraversal& walk)
+{
+    unsigned h=2166136261u;const auto add=[&](unsigned v,unsigned n){for(unsigned i=0;i<n;++i)h=(h^((v>>(i*8))&255))*16777619u;};
+    for(auto v:{walk.clip.left,walk.clip.top,walk.clip.right,walk.clip.bottom})add(static_cast<unsigned>(v),4);
+    add(walk.diagonalYieldCalls,4);add(static_cast<unsigned>(walk.visits.size()),4);for(const auto& visit:walk.visits){add(visit.x,1);add(visit.y,1);}return h;
+}
+void UndergroundFixture(unsigned c,CityModel& city,SurfaceSpriteEnvironment& env,RandomState& streams,std::vector<MarkerSpriteMetrics>& metrics)
+{
+    unsigned z=0,v=0;
+    if(c<12){Fixture(c,city,env,streams,metrics);z=c/4;v=c%4;if(v!=3)env.clip.left=-(8<<z)-1;}
+    else if(c>=36){z=c-36;Fixture(z*4,city,env,streams,metrics);env.entity.view.originY=static_cast<std::int16_t>(32766-(1<<z));env.clip={-(8<<z)-1,32767,1,32767-(8<<z)};}
+    else {z=(c-12)/8;const unsigned boundary=(c-12)%8;Fixture(z*4,city,env,streams,metrics);const int left=-(8<<z)-1;
+        if(boundary<3)env.clip={left,(5<<z)+static_cast<int>(boundary)-1,1,1000};
+        else if(boundary<6)env.clip={left,-1000,1,-(7<<z)+static_cast<int>(boundary)-4};
+        else if(boundary==6)env.clip={(-2147483647-1),-1000,2147483647,1000};
+        else env.clip={left,-1000,1,2147483647};
+    }
+    env.entity.underground=v==3?0x80000000u:2;city.xund.emplace();for(unsigned i=1;i<=14;++i)(*city.xund)[i*128+i]=static_cast<std::uint8_t>((i*3)%33);
+    (*city.xtxt)[8*128+6]=0xfb;city.altm[8*128+6]=0x21;city.xter[8*128+6]=16;
+}
+int SurfaceTests()
 {
     const unsigned expected[]={0x551044CDu,0x329DD7EFu,0xA522194Eu,0x90C57739u,0xF9303AA8u,0x329DD7EFu,0x402EF862u,0x60F9C49Au,0x303CFEC6u,0x329DD7EFu,0xA898919Eu,0x6453E43Au};
     const unsigned inputs[]={0xD3A1D882u,0x7C52046Eu,0x6B2123A2u,0x46467AF0u,0xAED14B41u,0x470A30E5u,0x17578569u,0x79B59D23u,0xDB273A20u,0x94347F30u,0xCA69A104u,0xEA5ABF1Eu};
@@ -71,3 +94,30 @@ int main()
     CHECK(UpdateSurfaceSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));CHECK(error.empty());CHECK(Output(*city,random.State(),shadow,dirty,effects)==expected[0]);
     return 0;
 }
+int UndergroundTests()
+{
+    const unsigned expected[]={0x2C417F65u,0x3FE3FD34u,0x7D1587F8u,0xC9BA3726u,0xC0FBF8C5u,0x3FE3FD34u,0x7D1587F8u,0xC65B1CC9u,0x5FC85733u,0x3FE3FD34u,0x7D1587F8u,0x2F24400Bu,0x2C417F65u,0x2C417F65u,0x5095575Au,0x71275D96u,0xAC7644BDu,0x4A5D2F63u,0x71275D96u,0x71275D96u,0xC0FBF8C5u,0xC0FBF8C5u,0xF901F7EBu,0x71275D96u,0x1B3DAB00u,0x1B3DAB00u,0x71275D96u,0x71275D96u,0x5FC85733u,0x5FC85733u,0xB15D4F28u,0x71275D96u,0x08C33E49u,0x08C33E49u,0x71275D96u,0x71275D96u,0xDF39C75Cu,0x05EDB539u,0x8D87328Eu};
+    const unsigned inputs[]={0x2DB97EF7u,0x0FAAFBE3u,0x1A8919A7u,0xB12622CFu,0xDAD815F4u,0x37593F98u,0x8550945Cu,0x8DB73F70u,0x202C5405u,0x37D9CDF5u,0xA7B4A379u,0xA8BB1A29u,0x631B9F0Du,0x70ECA262u,0x8EE4FC3Bu,0x34684431u,0xAADF0D36u,0x94F6FB1Bu,0xF1A2B054u,0x4348096Cu,0x672A9761u,0x6C765B8Cu,0x8D6BEE3Fu,0x28ABC699u,0xB86A6E28u,0x8B4B6143u,0x8EFE2BBFu,0x612184B7u,0xCAB32F76u,0xB684E583u,0x59858B10u,0xE95C5582u,0x7F8FE34Bu,0xA3759F30u,0xBCF19DE2u,0x324ED70Eu,0x7BE88942u,0xFAAFF552u,0x83314821u};
+    const unsigned traversals[]={0x5EB3DAD0u,0x6137455Au,0x6137455Au,0x72A33D65u,0x0F9CD6B8u,0x71A0F552u,0x71A0F552u,0xCFFE33BCu,0x475385F1u,0x5BE698A2u,0x5BE698A2u,0xF9FDFB29u,0xB0E890A2u,0x142AAFBBu,0xF03D93D4u,0x61E2B575u,0x8F241F3Cu,0x277E9D87u,0x6E067C42u,0x668A3BD2u,0x23000EA7u,0x63ADDAD0u,0xF4129831u,0xA51D304Cu,0x85638897u,0xCE245CDEu,0xCA665B92u,0x077E1DDAu,0x804D9BC0u,0xB0C3BBF7u,0xDD1A903Eu,0x1757D43Eu,0xEF93B169u,0xE8F6FE30u,0x9AF4153Fu,0x38C1102Au,0x0CD3D633u,0xFCA2BB43u,0xA86EEFE3u};
+    for(unsigned c=0;c<39;++c){auto city=std::make_unique<CityModel>();SurfaceSpriteEnvironment env;RandomState streams;std::vector<MarkerSpriteMetrics> metrics;UndergroundFixture(c,*city,env,streams,metrics);
+        CHECK(Input(*city,env,streams,Tables(),metrics)==inputs[c]);SurfaceTraversal walk;std::string error;
+        CHECK(BuildUndergroundTraversal(env.entity.view,env.clip,walk,error));CHECK(TraversalOutput(walk)==traversals[c]);
+        Random random(streams);unsigned shadow=0xa5a5a5a5;MarkerRectangle dirty;SurfaceSpriteEffects effects;
+        CHECK(UpdateUndergroundSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));CHECK(error.empty());CHECK(random.State().game==7);
+        CHECK(Output(*city,random.State(),shadow,dirty,effects)==expected[c]);
+    }
+    auto city=std::make_unique<CityModel>();SurfaceSpriteEnvironment env;RandomState streams;std::vector<MarkerSpriteMetrics> metrics;UndergroundFixture(0,*city,env,streams,metrics);
+    Random random(streams);unsigned shadow=0xa5a5a5a5;MarkerRectangle dirty{1,2,3,4};SurfaceSpriteEffects effects;effects.crtDraws=99;effects.feedbackDraws=88;effects.requests.push_back({EntitySpriteKind::Sprite,777,12,13,14});std::string error;
+    (*city->xthg)[39*12]=255;const auto pending=Output(*city,random.State(),shadow,dirty,effects);
+    CHECK(!UpdateUndergroundSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));CHECK(!error.empty());CHECK(Output(*city,random.State(),shadow,dirty,effects)==pending);CHECK(random.State().game==7);
+    (*city->xthg)[39*12]=15;metrics[492].present=false;
+    CHECK(!UpdateUndergroundSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));CHECK(!error.empty());CHECK(Output(*city,random.State(),shadow,dirty,effects)==pending);
+    metrics[492].present=true;env.labelsEnabled=1;
+    CHECK(!UpdateUndergroundSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));CHECK(Output(*city,random.State(),shadow,dirty,effects)==pending);
+    env.labelsEnabled=0;env.entity.underground=0;
+    CHECK(!UpdateUndergroundSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));CHECK(Output(*city,random.State(),shadow,dirty,effects)==pending);
+    env.entity.underground=2;metrics[269].present=false;city->xund.reset();
+    CHECK(UpdateUndergroundSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));CHECK(error.empty());CHECK(random.State().game==7);CHECK((*city->xtxt)[5*128+5]==0&&(*city->xtxt)[2*128+8]==0xcb);CHECK(Output(*city,random.State(),shadow,dirty,effects)==expected[0]);
+    return 0;
+}
+int main(int argc,char** argv){return argc>1&&std::strcmp(argv[1],"underground")==0?UndergroundTests():SurfaceTests();}

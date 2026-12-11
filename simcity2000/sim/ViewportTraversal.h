@@ -19,6 +19,12 @@ struct SurfaceTraversal
 // No city, RNG, raster or window effects. Failure preserves output.
 bool BuildSurfaceTraversal(const MarkerSpriteEnvironment& view,const MarkerRectangle& clip,
     SurfaceTraversal& output,std::string& error);
+// Original0042ED02 underground walk, using the same visit packet. Adjusts only
+// left/bottom by8<<zoom and calls the original no-op after all255 diagonals.
+// Screen coordinates represent the projection before ground-height subtraction;
+// the original tile function computes these from its map-coordinate arguments.
+bool BuildUndergroundTraversal(const MarkerSpriteEnvironment& view,const MarkerRectangle& clip,
+    SurfaceTraversal& output,std::string& error);
 struct SurfaceTilePrefix
 {
     bool reachedBody=false;

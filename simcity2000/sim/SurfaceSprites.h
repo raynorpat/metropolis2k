@@ -21,4 +21,12 @@ struct SurfaceSpriteEffects
 bool UpdateSurfaceSprites(CityModel& city,Random& random,const SurfaceSpriteEnvironment& environment,
     const EntitySpriteTables& tables,const std::vector<MarkerSpriteMetrics>& metrics,
     std::uint32_t& shadowMode,MarkerRectangle& dirty,SurfaceSpriteEffects& effects,std::string& error);
+// Underground counterpart0042ED02/0042EE48, sharing the numeric packet and
+// transaction contract. Requires a nonzero raw underground state and disabled
+// labels. Initial visibility uses ground ALTM, with promoted top comparison;
+// it does not inherit surface building exemptions or edge-wall metric reads.
+// Underground raster/XUND presentation is outside this numeric composition.
+bool UpdateUndergroundSprites(CityModel& city,Random& random,const SurfaceSpriteEnvironment& environment,
+    const EntitySpriteTables& tables,const std::vector<MarkerSpriteMetrics>& metrics,
+    std::uint32_t& shadowMode,MarkerRectangle& dirty,SurfaceSpriteEffects& effects,std::string& error);
 }

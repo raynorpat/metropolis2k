@@ -13,17 +13,17 @@ std::int32_t Add(std::int32_t value,int delta)
     const auto raw=static_cast<std::uint32_t>(value)+static_cast<std::uint32_t>(delta);
     return static_cast<std::int32_t>(raw<=0x7fffffffu?static_cast<std::int64_t>(raw):static_cast<std::int64_t>(raw)-0x100000000ll);
 }
-}
-bool BuildSurfaceTraversal(const MarkerSpriteEnvironment& view,const MarkerRectangle& clip,
-    SurfaceTraversal& output,std::string& error)
+bool BuildTraversal(const MarkerSpriteEnvironment& view,const MarkerRectangle& clip,
+    SurfaceTraversal& output,std::string& error,bool underground)
 {
-    if(view.zoom>2){error="Surface traversal requires zoom0..2";return false;}
+    if(view.zoom>2){error="Viewport traversal requires zoom0..2";return false;}
     SurfaceTraversal next;next.clip=clip;
     const int left[]={-24,-48,-128},bottom[]={16,32,220};
     const int stepX=8<<view.zoom,stepY=2<<view.zoom;
-    next.clip.left=Add(clip.left,left[view.zoom]);next.clip.top=Add(clip.top,-(8<<view.zoom));
-    next.clip.bottom=Add(clip.bottom,bottom[view.zoom]);
-    next.diagonalYieldCalls=view.zoom==1?255:0;next.visits.reserve(16384);
+    next.clip.left=Add(clip.left,underground?-(8<<view.zoom):left[view.zoom]);
+    if(!underground)next.clip.top=Add(clip.top,-(8<<view.zoom));
+    next.clip.bottom=Add(clip.bottom,underground?(8<<view.zoom):bottom[view.zoom]);
+    next.diagonalYieldCalls=underground||view.zoom==1?255:0;next.visits.reserve(16384);
     for(int diagonal=0;diagonal<=254;++diagonal){
         const int first=diagonal<128?0:diagonal-127,last=diagonal<128?diagonal:127;
         const auto sy=Word(view.originY+diagonal*stepY);
@@ -34,6 +34,17 @@ bool BuildSurfaceTraversal(const MarkerSpriteEnvironment& view,const MarkerRecta
         }
     }
     output=std::move(next);error.clear();return true;
+}
+}
+bool BuildSurfaceTraversal(const MarkerSpriteEnvironment& view,const MarkerRectangle& clip,
+    SurfaceTraversal& output,std::string& error)
+{
+    return BuildTraversal(view,clip,output,error,false);
+}
+bool BuildUndergroundTraversal(const MarkerSpriteEnvironment& view,const MarkerRectangle& clip,
+    SurfaceTraversal& output,std::string& error)
+{
+    return BuildTraversal(view,clip,output,error,true);
 }
 bool EvaluateSurfaceTilePrefix(const CityModel& city,unsigned zoom,const SurfaceTileVisit& visit,
     const MarkerRectangle& adjustedClip,const std::vector<MarkerSpriteMetrics>& metrics,

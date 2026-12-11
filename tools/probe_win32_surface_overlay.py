@@ -17,11 +17,12 @@ from probe_win32_entity_sprite import tables
 ROOTS=(0x431d76,0x430fc2,0x42fc8c)
 STACK,STOP,TLS,VIEW,DC,SETRECT,UNIONRECT=0x2008000,0x200f000,0x2001000,0x2002000,0x2003000,0x200f100,0x200f200
 BUILD,FLAGS,TEXT,ALTM,METRICS,THINGS,TERRAIN,ZONE,TRAFFIC=(0x3000000+i*0x10000 for i in range(9))
+UNDERGROUND=0x3090000
 DIRTY=0x4b3948
 FILLS=(0,0x5a,0xa5,0xff)
 MARKERS=(0xfb,0xfd,0xc9,0xca,0xcb,0xf0,0xfc,0xfe,0xff,0xfa,0xc8,0xf1,0x32,0x33)
 RANGES=((0x431d76,0x4326e8),(0x430fc2,0x431b01),(0x42fc8c,0x430d5c),
-    (0x44012b,0x440510),(0x442fdf,0x443746),(0x44406d,0x4448e9),(0x451974,0x451b61),(0x46f51f,0x46f554))
+    (0x44012b,0x440510),(0x442fdf,0x443746),(0x44406d,0x4448e9),(0x451974,0x451b61),(0x46f51f,0x46f554),(0x42ed02,0x42f4b8))
 
 
 def fixture(case):
@@ -31,10 +32,29 @@ def fixture(case):
         crt=(11,0xffffffff,0x80000000,1)[v],feedback=(1,0,0x8000,0xffff)[v],shadow=0xa5a5a5a5)
 
 
-def execute(pe,image,case,fill):
-    f=fixture(case);z=f['zoom'];cpu=Uc(UC_ARCH_X86,UC_MODE_32)
+def underground_fixture(case):
+    if case<12:
+        f=fixture(case)
+        if f['variant']!=3:f['clip']=(-(8<<f['zoom'])-1,*f['clip'][1:])
+    elif case>=36:
+        z=case-36;f=fixture(z*4);f['origin']=(0,32766-(1<<z));f['clip']=(-(8<<z)-1,32767,1,32767-(8<<z))
+    else:
+        z,v=divmod(case-12,8);f=fixture(z*4)
+        left=-(8<<z)-1
+        if v<3:f['clip']=(left,(5<<z)+v-1,1,1000)
+        elif v<6:f['clip']=(left,-1000,1,-(7<<z)+v-4)
+        elif v==6:f['clip']=(-2147483648,-1000,2147483647,1000)
+        else:f['clip']=(left,-1000,1,2147483647)
+    f['underground']=0x80000000 if f['variant']==3 else 2
+    return f
+
+
+def execute(pe,image,case,fill,underground=False):
+    f=underground_fixture(case)if underground else fixture(case);z=f['zoom'];cpu=Uc(UC_ARCH_X86,UC_MODE_32)
     cpu.mem_map(0x400000,0x200000);cpu.mem_write(0x400000,image);cpu.mem_map(0x2000000,0x10000)
     for base in(BUILD,FLAGS,TEXT,ALTM,METRICS,THINGS,TERRAIN,ZONE,TRAFFIC):cpu.mem_map(base,0x10000)
+    if underground:
+        cpu.mem_map(UNDERGROUND,0x10000);cpu.mem_write(0x4b3dd0,words([UNDERGROUND+i*128 for i in range(128)]))
     for pointer,base,stride in((0x4b50f0,BUILD,128),(0x4b3710,FLAGS,128),(0x4b3200,TEXT,128),
         (0x4b3a10,ALTM,256),(0x4b2b58,TERRAIN,128),(0x4b2df0,ZONE,128),(0x4b3540,TRAFFIC,64)):
         cpu.mem_write(pointer,words([base+i*stride for i in range(64 if base==TRAFFIC else 128)]))
@@ -42,18 +62,22 @@ def execute(pe,image,case,fill):
         (0x4b3a10,ALTM,256),(0x4b2b58,TERRAIN,128),(0x4b2df0,ZONE,128),(0x4b3540,TRAFFIC,64)):
         count=64 if base==TRAFFIC else 128
         if bytes(cpu.mem_read(pointer,count*4))!=words([base+i*stride for i in range(count)]):raise RuntimeError('overlapping fixture row tables')
+    if underground and bytes(cpu.mem_read(0x4b3dd0,512))!=words([UNDERGROUND+i*128 for i in range(128)]):raise RuntimeError('overlapping underground row table')
     for i,marker in enumerate(MARKERS,1):
         index=i*128+i;put(cpu,TEXT+index,marker,1);put(cpu,ALTM+index*2,(i%4)*33,2)
         put(cpu,TERRAIN+index,16 if i%2 else 15,1)
         if f['variant']==2 and i in(3,4):put(cpu,BUILD+index,112,1)
         if f['variant']==3 and i in(2,8,9):put(cpu,FLAGS+index,4,1)
+        if underground:put(cpu,UNDERGROUND+index,(i*3)%33,1)
     for x,y,marker in((2,6,0xfd),(3,5,0xff),(2,8,0xcb)):
         index=x*128+y;put(cpu,TEXT+index,marker,1);put(cpu,ALTM+index*2,0xe3,2);put(cpu,TERRAIN+index,16,1)
+    if underground:
+        index=8*128+6;put(cpu,TEXT+index,0xfb,1);put(cpu,ALTM+index*2,0x21,2);put(cpu,TERRAIN+index,16,1)
     for record,kind,x,y in((0,6,3,3),(1,5,4,4),(2,0,0,0),(39,15,6,6)):
         cpu.mem_write(THINGS+record*12,bytes([kind,1,0,x,y,0,0,0,0,0,0,0]))
     for a,v,n in((0x4b3034,THINGS,4),(0x4b3db8,METRICS,4),(0x4ce6f4,VIEW,4),(VIEW+0x140,z,2),
         (VIEW+0x34,DC,4),(TLS+20,f['crt'],4),(0x4b677c,f['feedback'],4),(0x4b13c0,f['shadow'],4),
-        (0x4d1cd8,0,4),(0x4d1ce0,1,4),(0x4d1ce4,0,4),(0x4d1ce8,1,4),(0x4d1cdc,0,4),(0x4cff6c,1,4),
+        (0x4d1cd8,f.get('underground',0),4),(0x4d1ce0,1,4),(0x4d1ce4,0,4),(0x4d1ce8,1,4),(0x4d1cdc,0,4),(0x4cff6c,1,4),
         (0x4d1858,0,4),(0x4b0918,0xf0,2),(0x4d7cd0,SETRECT,4),(0x4d7ccc,UNIONRECT,4)):
         put(cpu,a,v,n)
     for a,v in zip((0x4b3918,0x4b391c),f['origin']):put(cpu,a,v,2)
@@ -61,21 +85,27 @@ def execute(pe,image,case,fill):
     cpu.mem_write(DIRTY,struct.pack('<4i',0,0,0,0))
     for a,b in tables(0,0,z):cpu.mem_write(a,b)
     cpu.mem_write(METRICS,b''.join(struct.pack('<IHH',0,1+i%83,1+i%97)for i in range(1500)))
-    input_packet=struct.pack('<Hhh4i7I',z,*f['origin'],*f['clip'],f['crt'],f['feedback'],f['shadow'],0,1,1,0)
+    input_packet=struct.pack('<Hhh4i7I',z,*f['origin'],*f['clip'],f['crt'],f['feedback'],f['shadow'],f.get('underground',0),1,1,0)
     for base,size in((ALTM,32768),(TERRAIN,16384),(BUILD,16384),(FLAGS,16384),(TEXT,16384),(THINGS,480)):
         input_packet+=bytes(cpu.mem_read(base,size))
+    if underground:input_packet+=bytes(cpu.mem_read(UNDERGROUND,16384))
     input_packet+=b''.join(bytes(cpu.mem_read(a,len(b)))for a,b in tables(0,0,z))
     input_packet+=b''.join(bytes(cpu.mem_read(METRICS+i*8+4,4))for i in range(1500))
     cpu.mem_write(STACK-0x2000,bytes([fill])*0x2000);put(cpu,STACK,STOP);cpu.reg_write(UC_X86_REG_ESP,STACK)
     allowed=set()
     for start in(0x477937,0x479d15,0x44890d,0x44395b):allowed.update(function_instructions(pe,start))
-    resolutions={};requests=[];visited=set();crt=feedback=0
+    resolutions={};requests=[];visited=set();crt=feedback=0;walk=[];yields=0
     user32=ctypes.WinDLL('user32',use_last_error=True)
     user32.SetRect.argtypes=[ctypes.POINTER(wintypes.RECT)]+[ctypes.c_int]*4;user32.SetRect.restype=wintypes.BOOL
     user32.UnionRect.argtypes=[ctypes.POINTER(wintypes.RECT)]*3;user32.UnionRect.restype=wintypes.BOOL
     def in_range(a):return any(lo<=a<hi for lo,hi in RANGES)
     def instruction(m,a,n,d):
-        nonlocal crt,feedback
+        nonlocal crt,feedback,yields
+        if underground and a==0x42ee48:
+            sp=m.reg_read(UC_X86_REG_ESP);x=u32(m,sp+4)&65535;y=u32(m,sp+8)&65535
+            if x>=128 or y>=128:raise RuntimeError('underground visit outside map')
+            walk.append((x,y))
+        if underground and a==0x44890d:yields+=1
         target=a
         if 0x401000<=a<0x403000:
             if a not in resolutions:resolutions[a]=resolve(pe,a)
@@ -116,12 +146,16 @@ def execute(pe,image,case,fill):
             (a in(TLS+20,0x4b677c,0x4b13c0,0x4b0908,0x4b090c,0x4b0914)and n==4)):
             raise RuntimeError(f'overlay write {a:08X}/{n}')
     cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written)
-    cpu.emu_start(ROOTS[z],STOP,count=20000000)
+    cpu.emu_start(0x42ed02 if underground else ROOTS[z],STOP,count=20000000)
     if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4:raise RuntimeError('overlay return/frame')
     packet=struct.pack('<5I',u32(cpu,TLS+20),u32(cpu,0x4b677c),u32(cpu,0x4b13c0),crt,feedback)
     packet+=bytes(cpu.mem_read(DIRTY,16))+bytes(cpu.mem_read(TEXT,16384))+struct.pack('<I',len(requests))
     packet+=b''.join(struct.pack('<B4H',*r)for r in requests)
-    return dict(case=case,input_fnv1a=fnv(input_packet),crt_draws=crt,feedback_draws=feedback,requests=len(requests),output_fnv1a=fnv(packet)),packet,visited
+    result=dict(case=case,input_fnv1a=fnv(input_packet),crt_draws=crt,feedback_draws=feedback,requests=len(requests),output_fnv1a=fnv(packet))
+    if underground:
+        trace=bytes(cpu.mem_read(0x4b0908,16))+struct.pack('<II',yields,len(walk))+b''.join(struct.pack('<2B',*v)for v in walk)
+        result.update(traversal_fnv1a=fnv(trace),yield_calls=yields,tile_visits=len(walk))
+    return result,packet,visited
 
 
 def run(exe,out):

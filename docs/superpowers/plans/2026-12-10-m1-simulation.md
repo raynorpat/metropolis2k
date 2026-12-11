@@ -1991,3 +1991,15 @@ audit finds no city/XTXT/RNG mutation under valid rendering state. All54 tests
 pass Debug/Release; the new test also passes without assets. Underground numeric
 composition, label auditing, remaining callbacks and publication still gate23.
 Other M1 requirements remain open.
+
+### Underground numeric sprite composition
+
+`reports/m1/underground-sprites.md` recovers0042ED02/0042EE48 traversal and
+visibility with continuous entity/special dispatch. All39 input/traversal/state
+fingerprints match156 repeated native cases,679 instructions,FNV58B2B9D1.
+Coverage includes full-width horizontal clipping, word projection, promoted top
+comparison, boundary equality, clip overflow and atomic rollback. Surface native
+output remains8BAF77A1 after shared code changes. All55 tests pass Debug/Release;
+the three focused tests pass without assets. Labels, surrounding callbacks and
+publication still gate23; normalized neighbor-label record250 mutation is the
+next state boundary to recover. Broader M1 work remains open.

@@ -148,6 +148,7 @@ add_test(NAME SurfaceTilePrefix COMMAND simcity2000_surface_tile_tests)
 add_executable(simcity2000_surface_sprite_tests test_surface_sprites.cpp)
 target_link_libraries(simcity2000_surface_sprite_tests PRIVATE sc2k_core)
 add_test(NAME SurfaceSprites COMMAND simcity2000_surface_sprite_tests)
+add_test(NAME UndergroundSprites COMMAND simcity2000_surface_sprite_tests underground)
 
 add_executable(simcity2000_view_selection_tests test_view_selection.cpp)
 target_link_libraries(simcity2000_view_selection_tests PRIVATE sc2k_core)

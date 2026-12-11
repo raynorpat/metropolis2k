@@ -488,3 +488,10 @@ Its2048 repeated structural cases match120 instructions, FNV977609C5; every
 callee is explicitly stubbed. The statistics draw graph has no city/XTXT/RNG
 side effect under valid rendering state. Underground composition, labels,
 surrounding callbacks and scheduled publication still gate23.
+
+`underground-sprites.md` now supplies the underground numeric composition and
+different visibility gates, with raw underground state and shared staged owners.
+All39 input/traversal/state fingerprints match156 repeated native cases,
+679 instructions, FNV58B2B9D1; surface reference output is unchanged. Labels,
+surrounding callbacks and scheduled publication still gate23. Neighbor-label
+formatting mutates normalized runtime record250 and needs explicit handling.
