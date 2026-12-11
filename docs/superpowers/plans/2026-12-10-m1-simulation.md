@@ -1781,3 +1781,14 @@ state, RNG and presentation effects together, including final-weather rejection
 after an unlock. This closes the00458959 composition prerequisite. Whole phase21
 still needs ordered demographics/history integration and explicit live
 environment/effect handling; finance, growth and whole M1 exit gates remain open.
+
+### Complete phase21 numerical composition
+
+`reports/m1/phase21.md` records the actual dispatcher0040EE40/45/4A CALLs through
+monthly, demographics and graph history:48 joint profiles, four stack fills,
+192 repeated cases,2160 native instructions. `UpdatePhase21` matches complete
+outputs and extra entry-owner fingerprints, including eight demo saved-input
+profiles and January/July/five-year history cases. A late history rejection
+rolls back prior monthly/demographic/RNG/presentation changes. Environment stays
+explicit; schedule/session publication and full-open availability remain open,
+as do finance, scans/growth, multi-year and live-render exit gates.

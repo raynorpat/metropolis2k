@@ -76,8 +76,12 @@ def fixture(case):
     return f
 
 
-def execute(pe, case,original=None):
-    f=fixture(case);cpu=machine(pe);cpu.mem_map(0,0x1000);put(cpu,0,0xffffffff)
+def execute(pe, case,original=None,extension=None):
+    # An optional capture extension supplies additional *entry state* and
+    # code/write bounds for the actual enclosing dispatcher case. It never
+    # replaces computations or edits state between the original calls.
+    f=fixture(case) if extension is None else extension.fixture(case)
+    cpu=machine(pe);cpu.mem_map(0,0x1000);put(cpu,0,0xffffffff)
     for a in (BUILD,FLAGS,ZONES):cpu.mem_map(a,0x4000)
     for a in (COUNTS,ZONECOUNTS,SCAN,SECTORS,ACCOUNTS,QUEUE,PRIORITIES,DECAYS,GRAPHS):cpu.mem_map(a,0x1000)
     building=bytes((i*7+i//128+f['pattern'])%14 for i in range(16384))
@@ -130,11 +134,15 @@ def execute(pe, case,original=None):
         (0x401640,0x4353dd),(0x40169f,0x406d3c),(0x4012f8,0x406d93)):
         if resolve(pe,thunk)!=target:raise ValueError('monthly thunk binding')
         allowed.add(thunk)
+    if extension is not None:
+        extension.setup(cpu,pe,f,case)
+        allowed.update(extension.allowed(pe))
     preserved=((UC_X86_REG_EBP,0x13572468),(UC_X86_REG_EBX,0x24681357),(UC_X86_REG_ESI,0x12344321),(UC_X86_REG_EDI,0x76543210))
     for reg,v in preserved:cpu.reg_write(reg,v)
     put(cpu,STACK,STOP);cpu.reg_write(UC_X86_REG_ESP,STACK);cpu.reg_write(UC_X86_REG_FPCW,0x027f)
     visited=set();draws=[];notices=[];tile_writes=[];ui=[];unlocked=None;block='music';blocks=[]
     entries={0x45896e:'demand',0x458d84:'terrain',0x458eba:'advisories',0x45911d:'unlocks',0x459181:'weather'}
+    if extension is not None:entries.update(extension.entries)
     def instruction(m,a,n,data):
         nonlocal unlocked,block
         if a in (0x47f4ab,ICONIC,0x406d3c,0x406d93):
@@ -161,6 +169,7 @@ def execute(pe, case,original=None):
             if a==0x46b500:notices.append([u32(m,sp+4)&65535,u32(m,sp+8)&255])
             else:tile_writes.append([u32(m,sp+i)&65535 for i in (4,8,12)])
         if a==0x45916f:unlocked=m.reg_read(UC_X86_REG_ESI)
+        if extension is not None:extension.instruction(m,a)
     def written(m,access,a,n,value,data):
         ranges=[(STACK-0x1000,STACK),(0,4),(TLS+20,TLS+24),(BUILD,BUILD+16384),
             (COUNTS,COUNTS+512),(ZONECOUNTS,ZONECOUNTS+32),(SCAN,SCAN+4),(SECTORS,SECTORS+12),
@@ -169,10 +178,12 @@ def execute(pe, case,original=None):
         ranges += [(a,a+4)for a in (0x4b3674,0x4b31f0,0x4b3da8,0x4b30cc,0x4b2d94)]
         ranges += [(ACCOUNTS+i*112+96,ACCOUNTS+i*112+100)for i in range(3)]
         ranges += [(a,a+1)for a in (0x4b39e0,0x4b3a0c,0x4b3fd4,0x4b400c)]
+        if extension is not None:ranges+=extension.write_ranges
         if not any(lo<=a and a+n<=hi for lo,hi in ranges):raise RuntimeError(f'monthly write {a:08X}/{n}')
     cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written)
-    cpu.emu_start(START,STOP,count=100000)
-    if(cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or
+    entry,stop,returned_sp=(START,STOP,STACK+4)if extension is None else(extension.start,extension.stop,STACK)
+    cpu.emu_start(entry,stop,count=1000000)
+    if(cpu.reg_read(UC_X86_REG_EIP)!=stop or cpu.reg_read(UC_X86_REG_ESP)!=returned_sp or
         any(cpu.reg_read(reg)!=v for reg,v in preserved)or u32(cpu,0)!=0xffffffff or cpu.reg_read(UC_X86_REG_FPCW)!=0x027f):
         raise RuntimeError('monthly return/register/SEH/control word')
     if blocks!=list(entries.values()):raise RuntimeError('monthly block order')
@@ -186,8 +197,12 @@ def execute(pe, case,original=None):
     output+=b''.join(bytes(cpu.mem_read(a,1))for a in (0x4b39e0,0x4b3a0c,0x4b3fd4,0x4b400c))+bytes(cpu.mem_read(TLS+20,4))
     output+=struct.pack('<IBh',ui.count(['menu']),['toolbar',5]in ui,-1 if unlocked is None else unlocked)
     if len(output)!=PACKET_SIZE:raise RuntimeError('monthly packing')
-    return dict(case=case,input_sha256=hashlib.sha256(json.dumps(f,sort_keys=True).encode()+building+flags+zones).hexdigest(),
-        output_fnv1a=fnv(output),draw_blocks=draws,tile_writes=tile_writes,notices=notices,presentation=ui,unlocked_index=unlocked),output,visited
+    result=dict(case=case,input_sha256=hashlib.sha256(json.dumps(f,sort_keys=True).encode()+building+flags+zones).hexdigest(),
+        output_fnv1a=fnv(output),draw_blocks=draws,tile_writes=tile_writes,notices=notices,presentation=ui,unlocked_index=unlocked)
+    if extension is not None:
+        output+=extension.output(cpu);result.update(extension.result());result['output_fnv1a']=fnv(output)
+        result['input_sha256']=hashlib.sha256(bytes.fromhex(result['input_sha256'])+extension.input_packet).hexdigest()
+    return result,output,visited
 
 
 def run(exe,out):

@@ -109,6 +109,7 @@ add_test(NAME TileEvolution COMMAND simcity2000_tile_evolution_tests)
 add_executable(simcity2000_monthly_callback_tests test_monthly_callback.cpp)
 target_link_libraries(simcity2000_monthly_callback_tests PRIVATE sc2k_core)
 add_test(NAME MonthlyCallback COMMAND simcity2000_monthly_callback_tests)
+add_test(NAME Phase21 COMMAND simcity2000_monthly_callback_tests phase21)
 
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root

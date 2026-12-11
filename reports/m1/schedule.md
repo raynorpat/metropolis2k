@@ -403,3 +403,9 @@ callback, against137 direct native outputs; see `monthly-callback.md`.
 Complete00459429 and0040F3DC are separate recovered kernels. The schedule still
 requires their joint phase21 boundary, live environment and staged publication
 before returning success for that phase.
+
+`phase21.md` subsequently captures the actual three dispatcher CALLs with48
+joint input profiles and four stack fills each. The transactional `UpdatePhase21`
+matches all complete outputs and added input-owner fingerprints. Schedule/session
+wiring remains the next gate; this boundary alone does not change the currently
+supported phase set.
