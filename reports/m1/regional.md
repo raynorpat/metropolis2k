@@ -1,7 +1,7 @@
 # Phase21 regional and neighbour updates
 
-Status: `00459429..004597C0` recovered and translated. Industry
-mix, cohort evolution and full phase21 integration remain open. The source
+Status: `00459429..004597C0` recovered and translated. Industry and cohort kernels
+are implemented separately; full phase21 integration remains open. The source
 function continues through `0045A256`; this report does not claim its full
 behavior has been reproduced.
 
@@ -212,8 +212,8 @@ python tools/probe_win32_regional.py --exe work/win95/simdemo.exe --out work/m1/
 The C++ test additionally passes the actual original provider through the kernel
 against profile case27's120-byte fingerprint `97DC0734`, checking the resource
 and notice-insertion connection. Original-data absence remains explicit in the
-asset-free test. Industry/cohort evolution and the complete phase21 dispatcher
-still remain open; this kernel is not wired as a successful partial phase21.
+asset-free test. Complete-boundary composition and the full phase21 dispatcher
+remain open; this kernel is not wired as a successful partial phase21.
 All29 CTests pass in Debug and Release, including the113 native output checks
 and rollback cases. The asset-free Regional test and33 extractor checks pass.
 Independent arithmetic, fixture and documentation review found no remaining
@@ -235,5 +235,5 @@ cohort summaries. The zero branch does not itself clear those saved summaries.
 calendar selection, repeated local modifiers and both draw streams. Its table
 providers and isolated C++ translation are implemented. `cohorts.md` now records
 the remaining cohort tail's native captures, divisor faults and exhausted loop;
-its C++ translation and full phase integration remain open.
+its C++ kernel is implemented. Full phase integration remains open.
 Neither this prefix nor the earlier demand kernel completes M1-30 or phase21.

@@ -1287,7 +1287,7 @@ source protection and C++ byte checks. `UpdateRegionalState` now matches all113
 defined outputs, preserves state/RNG for both native divide faults, and inserts
 notices through explicit resource/suppression inputs. An original-priority native
 profile additionally verifies the real provider-to-queue connection. Full phase
-integration and cohort evolution remain open.
+integration remains open.
 The industry section through `00459B91` is now captured in
 `reports/m1/industry.md`:200 repeated frame-profile cases,196 defined100-byte
 outputs and four instances of the native sector-denominator fault. Repeated
@@ -1295,7 +1295,7 @@ within-loop modifiers, running-total timing and exact44 feedback draws are
 attributed; original table provision and the isolated C++ industry translation
 are implemented with49 defined native fixture checks and transactional rejection
 of the zero-divisor fixture. All30 Debug/Release CTests,35 extractor checks and
-asset-free Industry/SimulationState checks pass. Cohorts remain open. No
+asset-free Industry/SimulationState checks pass. No
 additional whole task is completed by this isolated kernel.
 
 The cohort tail `00459B91..0045A250` is now captured in `reports/m1/cohorts.md`:
@@ -1303,8 +1303,12 @@ The cohort tail `00459B91..0045A250` is now captured in `reports/m1/cohorts.md`:
 instances of two zero-divisor sites and four exhausted-population instruction
 limits. Native birth rounding's reuse of the pollution local, signed/unsigned
 support arithmetic, reconciliation residuals and saved-summary behavior are
-attributed and independently reviewed. C++ cohort translation remains open;
-these captures do not complete M1-30 or enable phase21.
+attributed and independently reviewed. The isolated C++ cohort kernel now matches
+all61 defined native fixtures, rejects the four undefined families transactionally
+and preserves unused RNG streams. Complete-boundary composition and full phase21
+integration remain open; this kernel does not complete M1-30 or enable phase21.
+All31 Debug/Release CTests and the asset-free cohort comparisons pass; independent
+translation review found no actionable findings.
 
 #### M1-31: Implement funding and service-effect state
 

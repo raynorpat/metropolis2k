@@ -1,7 +1,7 @@
 # Phase21 cohort population evolution
 
-Status: native research gate for `00459B91..0045A250`, the remaining cohort
-section of `00459429`. Translation and full phase21 integration remain open.
+Status: native research and isolated C++ kernel for `00459B91..0045A250`, the
+remaining cohort section of `00459429`. Full phase21 integration remains open.
 The preceding regional and industry kernels are implemented separately.
 
 ## Native evidence
@@ -202,12 +202,34 @@ transactionally rather than emit partial native state or invent a divisor.
 |61 empty counts/raw support |4B7EF7DE |zero-count summary skips division |
 |62 alternate seed/policies |88DF10CC |72 CRT draws |
 
+## C++ translation
+
+`Cohorts.cpp::UpdateCohortPopulation` implements this block with staged state and
+CRT publication. It requires a current census period and round-to-nearest
+floating point for nonzero population. The population-zero branch clears only
+the cohort arrays before any dependency or FP-mode checks, matching its native
+bypass. No original asset tables are needed. `/fp:strict` preserves division,
+multiplication and binary64 rounding order.
+
+The kernel preserves the supplied census scalar, raw counter residuals, existing
+saved-summary mapping, the pollution-local birth threshold and low32 products.
+It rejects reached integer-zero divisors and an exhausted removal loop without
+committing any staged writes or CRT draws. It does not reject a merely empty
+removal sweep while nonempty cohorts remain; later random rounding can advance.
+
+`test_cohorts.cpp` checks all61 defined native264-byte fingerprints and all four
+undefined fixture families, plus missing census and unsupported-rounding failures.
+The checks run without original assets, exercise both signed rate extremes and
+wrapping inputs, and verify unused game/feedback streams and selected immutable
+inputs. Independent translation review found no actionable findings.
+All31 CTests pass in both Debug and Release; the asset-free Cohorts target also
+passes all native comparisons and rejection checks. No phase21 schedule entry
+is enabled by this isolated kernel.
+
 ## Remaining work
 
-Translate this block with literal checks for all61 defined fixture families,
-including full cohort arrays, counter residuals, summaries and final CRT state.
-Cover zero-divisor and exhausted-removal transactional failure, preserve the
-unused game/feedback streams and unrelated state. Independent probe/contract
-review found no material mismatch with the listing. No RNG or calendar defaults
+Capture and compare the complete regional/industry/cohort function boundary
+before composing these kernels into phase21. Independent probe/contract review
+found no material mismatch with the listing. No RNG or calendar defaults
 belong in the future phase integration. Full phase21 still needs its random
 terrain/advisory/weather remainder and complete orchestration; M1-30 remains open.

@@ -69,6 +69,7 @@ add_library(sc2k_core STATIC
     sim/Demand.cpp
     sim/Regional.cpp
     sim/Industry.cpp
+    sim/Cohorts.cpp
     sim/Traffic.cpp
     sim/History.cpp
     sim/BuildingCatalog.cpp
@@ -83,7 +84,7 @@ add_library(sc2k_core STATIC
 target_link_libraries(sc2k_core PUBLIC gdi32)
 if(MSVC)
     # Preserve the recovered operation order and disable FP contraction.
-    set_source_files_properties(sim/Demand.cpp sim/Regional.cpp sim/Industry.cpp PROPERTIES COMPILE_OPTIONS "/fp:strict")
+    set_source_files_properties(sim/Demand.cpp sim/Regional.cpp sim/Industry.cpp sim/Cohorts.cpp PROPERTIES COMPILE_OPTIONS "/fp:strict")
 endif()
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 set_target_properties(sc2k_core PROPERTIES

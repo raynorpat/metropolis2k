@@ -2,8 +2,8 @@
 
 Status: native research and isolated C++ kernel for `004597C0..00459B91`, the
 industry section of `00459429`. Original table provision and translation are
-implemented; cohort evolution and full phase21 integration remain open. The
-regional section preceding it is implemented in
+implemented; the cohort kernel is also implemented, while full phase21
+integration remains open. The regional section preceding it is implemented in
 `Regional.cpp`; cohort processing starts at `00459B91`.
 
 ## Native evidence
@@ -201,6 +201,7 @@ phase21 integration is ready. The isolated kernel does not enable that phase.
 
 The20-cohort population work starts after this boundary. `cohorts.md` now records
 its building/funding inputs, loss/aging/birth calculations, reconciliation,
-selected summaries and native draw traces. C++ cohort translation remains open. Full phase21
+selected summaries and native draw traces. Its isolated C++ kernel is implemented.
+Full phase21
 still needs its random terrain/advisory/weather tail and complete integration.
 This research does not complete M1-30 or the overall M1 goal.

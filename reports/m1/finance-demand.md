@@ -253,13 +253,15 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   `regional.md` now records115 repeated native prefix cases including actual
   notice insertion and two undefined IDIV cases. Providers and the bounded
   regional translation are implemented with transactional state/RNG publication;
-  full phase integration and cohort evolution remain open.
+  full phase integration remains open.
   `industry.md` additionally records200 repeated industry cases across four
   frame fills,196 defined outputs and the wrapped-denominator fault. Industry
   tables and isolated translation are implemented with49 native-output checks;
   `cohorts.md` now captures260 repeated tail cases:244 defined outputs,12 divide
-  faults and four exhausted-population instruction limits. Cohort translation
-  and full phase integration are the next gates.
+  faults and four exhausted-population instruction limits. The isolated cohort
+  kernel now matches61 defined native outputs and transactionally rejects all
+  four undefined fixture families. Complete-boundary composition and full phase
+  integration are the next gates.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30
