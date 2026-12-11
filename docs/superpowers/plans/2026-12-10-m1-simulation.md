@@ -2285,3 +2285,19 @@ Final verification after alias correction: all70 CTests pass after successful
 Debug/Release builds; both asset-free dirty tests, all56 Python extractor/
 resource tests, independent/alias native controls, compilation and whitespace
 checks pass. No original table payloads are tracked.
+
+### Underground writer for removal callbacks
+
+`reports/m1/underground-writer.md` recovers complete00435840. The helper matches
+all1088 native input/output profiles /4352 repeated serialized cases,
+44 instructions,FNVE70A4B8D. It preserves low-byte storage, full-signed-word
+replacement classification, zone7 bypass and raw16 support-count wrapping.
+Independent native controls cover overflow, underflow and same-byte negative
+replacement; unsafe coordinates/missing XUND reject atomically. Fresh-context
+review recomputed the native digest and independently passed the focused C++
+executable. Terrain callback0043A199 still needs elevation/slope mutation and
+recursive removal; the new writer supplies its underground-clear operation.
+No whole-M1 task is newly marked complete; wrapper/timers/phase0 remain open.
+Verification: all71 CTests pass after successful Debug/Release builds; the
+asset-free writer test, native controls, compilation, whitespace checks and
+fresh-context review pass. Resource extraction remains unchanged.
