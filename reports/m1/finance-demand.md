@@ -265,6 +265,8 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   late-failure rollback. The rest of phase21 and full phase integration remain.
   `weather.md` now captures the closing transition with1,156 repeated native
   cases and an isolated table-backed kernel; preceding tail RNG/effects remain.
+  `notice-aging.md` additionally implements complete00469DBA with33 repeated
+  native cases and original resource1005; advisory/terrain/unlock effects remain.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30

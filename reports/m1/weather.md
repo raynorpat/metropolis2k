@@ -94,7 +94,9 @@ retained. These results verify this isolated transition, not the complete phase.
 
 This transition runs after terrain/rubble handling, notice aging/insertion,
 advisory selection and the conditional signed-year unlock scan inside00458959.
-Those operations consume preceding CRT draws; future phase integration must
+`notice-aging.md` now implements the aging callee and its original decay resource;
+advisory selection and the scheduled unlock scan remain open. Earlier operations
+consume preceding CRT draws; future phase integration must
 pass the resulting stream into this kernel, not restart it from a seed.
 Availability's numeric refresh already exists, but the scheduled scan and
 announcements still need equivalent-boundary captures. Full00458959 will then

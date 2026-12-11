@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<NoticeDecayRates> OriginalNoticeDecayRates()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return generated::kNoticeDecayRates;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<WeatherTables> OriginalWeatherTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

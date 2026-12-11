@@ -31,10 +31,25 @@ def test_native_notice_priorities(tmp_path):
 
 
 @pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_notice_decay_rates(tmp_path):
+    out=tmp_path/'generated_simulation';x.generate(DEMO,out)
+    header=(out/'SimulationTables.generated.h').read_text()
+    match=re.search(r'kNoticeDecayRates\s*=\s*std::array<std::uint16_t,80>\{([^}]+)\}',header)
+    assert match is not None
+    values=[int(v.strip()) for v in match.group(1).split(',')]
+    digest='716769a5bfe9cfd25a1b9628e347aa9f53c7d5c3e961cd966b42b29db087872b'
+    assert hashlib.sha256(struct.pack('<80H',*values)).hexdigest()==digest
+    table=json.loads((out/'manifest.json').read_text())['tables']['notice_decay_rates']
+    assert table==dict(resource_id=1005,offset=160387,count=80,bytes=160,type='unsigned16-be-to-le',
+        source_sha256='442d87b6de11bfd49c6f85a4279e958c70dec088e7a5a99b3643ae221b41d12f',sha256=digest)
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
 def test_executable_only_has_no_notice_priorities(tmp_path):
     source=tmp_path/'simdemo.exe';shutil.copyfile(DEMO,source)
     out=tmp_path/'generated_simulation';x.generate(source,out)
     assert 'kNoticePriorities = std::nullopt' in (out/'SimulationTables.generated.h').read_text()
+    assert 'kNoticeDecayRates = std::nullopt' in (out/'SimulationTables.generated.h').read_text()
     assert 'notice_priorities' not in json.loads((out/'manifest.json').read_text())['tables']
 
 

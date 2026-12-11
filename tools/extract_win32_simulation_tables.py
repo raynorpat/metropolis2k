@@ -22,7 +22,7 @@ DATA_HASH = '4f77c04815c7a09eaa1ca1663b8166d12289a14ac986c1bed082d391fdb8b2ab'
 INDEX_HASH = '954a9ab70926e35847a921391acb82adc29da3fcbfca6f1fa9e27e2dcf09f8d0'
 
 
-def notice_priorities(directory):
+def notice_resource(directory,resource_id,code,source_digest,digest,kind):
     """Optional original DATA_USA pair; partial/changed supplied assets fail."""
     index_path,data_path=directory/'DATA_USA.IDX',directory/'DATA_USA.DAT'
     if not index_path.exists() and not data_path.exists():return None,None
@@ -31,17 +31,28 @@ def notice_priorities(directory):
     if hashlib.sha256(index).hexdigest()!=INDEX_HASH or hashlib.sha256(data).hexdigest()!=DATA_HASH:
         raise ValueError('unsupported DATA_USA source SHA-256')
     records=list(struct.iter_unpack('<II',index))
-    position=next(i for i,(resource,_) in enumerate(records) if resource==1004)
-    offset=records[position][1];end=records[position+1][1]
+    position=next(i for i,(resource,_) in enumerate(records) if resource==resource_id)
+    offset=records[position][1];end=records[position+1][1] if position+1<len(records) else len(data)
     raw=data[offset:end]
-    if len(raw)!=160 or hashlib.sha256(raw).hexdigest()!='7b10d8d2b15119b094801f36f78111301ea1bd129fe3f0d77d4a54e8b5046ad1':
-        raise ValueError('DATA_USA notice priority resource length/hash mismatch')
-    values=struct.unpack('>80h',raw)
-    digest=hashlib.sha256(struct.pack('<80h',*values)).hexdigest()
-    if digest!='74f8a0b1ef4a40b0ac154ac204bda126fd3bd6b527118f6518d62d9c470b435f':
-        raise ValueError('DATA_USA notice priority conversion hash mismatch')
-    return values,dict(resource_id=1004,offset=offset,count=80,bytes=160,type='signed16-be-to-le',
+    if len(raw)!=160 or hashlib.sha256(raw).hexdigest()!=source_digest:
+        raise ValueError('DATA_USA notice resource length/hash mismatch')
+    values=struct.unpack('>80'+code,raw)
+    if hashlib.sha256(struct.pack('<80'+code,*values)).hexdigest()!=digest:
+        raise ValueError('DATA_USA notice conversion hash mismatch')
+    return values,dict(resource_id=resource_id,offset=offset,count=80,bytes=160,type=kind,
                        source_sha256=hashlib.sha256(raw).hexdigest(),sha256=digest)
+
+
+def notice_priorities(directory):
+    return notice_resource(directory,1004,'h',
+        '7b10d8d2b15119b094801f36f78111301ea1bd129fe3f0d77d4a54e8b5046ad1',
+        '74f8a0b1ef4a40b0ac154ac204bda126fd3bd6b527118f6518d62d9c470b435f','signed16-be-to-le')
+
+
+def notice_decay_rates(directory):
+    return notice_resource(directory,1005,'H',
+        '442d87b6de11bfd49c6f85a4279e958c70dec088e7a5a99b3643ae221b41d12f',
+        '716769a5bfe9cfd25a1b9628e347aa9f53c7d5c3e961cd966b42b29db087872b','unsigned16-be-to-le')
 
 
 def generate(exe: Path, out_dir: Path):
@@ -58,6 +69,7 @@ def generate(exe: Path, out_dir: Path):
     if hashlib.sha256(payload).hexdigest() != EXE_HASH:
         raise ValueError('unsupported executable SHA-256; expected pinned Win95 demo')
     notices,notice_metadata=notice_priorities(exe.parent)
+    decays,decay_metadata=notice_decay_rates(exe.parent)
     image = PEImage(payload)
     pe_offset = struct.unpack_from('<I', payload, 0x3c)[0]
     image_base = struct.unpack_from('<I', payload, pe_offset + 24 + 28)[0]
@@ -130,6 +142,9 @@ def generate(exe: Path, out_dir: Path):
     notice_header='inline constexpr std::optional<std::array<std::int16_t,80>> kNoticePriorities = '
     notice_header+=('std::nullopt;\n' if notices is None else
                    'std::array<std::int16_t,80>{'+', '.join(str(v) for v in notices)+'};\n')
+    notice_header+='inline constexpr std::optional<std::array<std::uint16_t,80>> kNoticeDecayRates = '
+    notice_header+=('std::nullopt;\n' if decays is None else
+                   'std::array<std::uint16_t,80>{'+', '.join(str(v) for v in decays)+'};\n')
     header_text = ('// Generated from caller-supplied original data. Do not commit.\n'
                    '#pragma once\n#include <array>\n#include <cstdint>\n#include <optional>\n'
                    'namespace sc2k::sim::generated {\n'
@@ -155,6 +170,8 @@ def generate(exe: Path, out_dir: Path):
                       'rotations': 4, 'corners_per_rotation': 4, 'sha256': CORNER_HASH}}}
     provenance['tables'].update(zone_metadata)
     provenance['notice_priorities_available']=notices is not None
+    provenance['notice_decay_rates_available']=decays is not None
+    if decays is not None:provenance['tables']['notice_decay_rates']=decay_metadata
     if notices is not None:
         provenance['data_assets']={'DATA_USA.IDX':INDEX_HASH,'DATA_USA.DAT':DATA_HASH}
         provenance['tables']['notice_priorities']=notice_metadata

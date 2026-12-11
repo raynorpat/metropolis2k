@@ -90,6 +90,10 @@ add_executable(simcity2000_weather_tests test_weather.cpp)
 target_link_libraries(simcity2000_weather_tests PRIVATE sc2k_core)
 add_test(NAME Weather COMMAND simcity2000_weather_tests)
 
+add_executable(simcity2000_notice_tests test_notices.cpp)
+target_link_libraries(simcity2000_notice_tests PRIVATE sc2k_core)
+add_test(NAME Notices COMMAND simcity2000_notice_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.

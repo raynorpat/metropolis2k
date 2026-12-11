@@ -1331,6 +1331,15 @@ no whole M1 task or phase21 success is claimed by this kernel.
 All33 Debug/Release CTests,39 extractor checks and asset-free Weather/State checks
 pass. Independent static review found no concrete issue.
 
+`reports/m1/notice-aging.md` now captures complete00469DBA with33 repeated native
+cases and implements its seven-slot aging/nested-swap contract. Resource1005 is
+an explicit optional unsigned16 provider, with final-index EOF handling and
+unchanged1004 compatibility. Disabled mode bypasses missing data/invalid IDs;
+enabled invalid input rejects transactionally. Advisory selection, terrain and
+scheduled unlock work still prevent full phase21 success and M1-30 completion.
+All34 Debug/Release CTests,40 extractor checks and asset-free Notices/State checks
+pass. Independent review found no actionable findings.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.

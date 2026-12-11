@@ -21,6 +21,7 @@ struct RegionalTables
     std::array<double,4> coefficients; // Native004C28E8..004C2900
 };
 using NoticePriorities = std::array<std::int16_t,80>; // DATA_USA resource1004
+using NoticeDecayRates = std::array<std::uint16_t,80>; // DATA_USA resource1005
 struct DemandTables
 {
     // Verified lookup intervals, not permission to clamp malformed saved input.
@@ -59,4 +60,5 @@ std::optional<RegionalTables> OriginalRegionalTables();
 std::optional<IndustryTables> OriginalIndustryTables();
 std::optional<WeatherTables> OriginalWeatherTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
+std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 } // namespace sc2k::sim
