@@ -1,7 +1,9 @@
 """Complete original00442FDF entity overlay and reached sprite helpers.
 
-Synthetic explicit graphics tables/metrics; original numeric callees and RNGs
-execute continuously. Only CRT TLS and final pixel/shadow requests are adapted.
+Graphics inputs are synthetic by default; --original-rules retains the pinned
+PE rule segments while keeping explicit synthetic sprite metrics. Original
+numeric callees and RNGs execute continuously. Only CRT TLS and final pixel/
+shadow requests are adapted.
 """
 import argparse
 import hashlib
@@ -76,7 +78,7 @@ def fixture(case):
         terrain=13 if v%3==0 else 1,metrics=0 if v==12 else 65535 if v==13 else -1)
 
 
-def execute(pe,case,fill):
+def execute(pe,case,fill,original_rules=False):
     f=fixture(case);cpu=machine(pe)
     for base,size in((BUILD,16384),(FLAGS,16384),(TEXT,16384),(ALTM,32768),(METRICS,16384),(THINGS,4096),(TERRAIN,16384)):cpu.mem_map(base,size)
     for pointer,base,stride in((0x4b50f0,BUILD,128),(0x4b3710,FLAGS,128),(0x4b3200,TEXT,128),(0x4b3a10,ALTM,256),(0x4b2b58,TERRAIN,128)):
@@ -95,8 +97,10 @@ def execute(pe,case,fill):
             values=list(struct.unpack('<17h',segments[position][1]));values[f['kind']]=f[key];segments[position]=(segments[position][0],struct.pack('<17h',*values))
     if 'route_override'in f:
         position=next(i for i,(a,_)in enumerate(segments)if a==0x4cfff0);values=bytearray(segments[position][1]);values[0]=f['route_override'];segments[position]=(0x4cfff0,bytes(values))
+    if original_rules:segments=[(a,pe.get_data(a-0x400000,len(b)))for a,b in segments]
     for a,b in segments:cpu.mem_write(a,b)
-    metrics=b''.join(struct.pack('<IHH',0,1+i%83 if f['metrics']<0 else f['metrics'],1+i%97 if f['metrics']<0 else f['metrics'])for i in range(1500))
+    metric_count=2000 if original_rules else 1500
+    metrics=b''.join(struct.pack('<IHH',0,1+i%83 if f['metrics']<0 else f['metrics'],1+i%97 if f['metrics']<0 else f['metrics'])for i in range(metric_count))
     cpu.mem_write(METRICS,metrics);cpu.mem_write(STACK-0x1000,bytes([fill])*0x1000);put(cpu,STACK,STOP)
     for off,v in((4,f['x']),(8,f['y']),(12,f['index'])):put(cpu,STACK+off,0xa5a50000|v)
     cpu.reg_write(UC_X86_REG_ECX,VIEW);cpu.reg_write(UC_X86_REG_ESP,STACK)
@@ -107,7 +111,7 @@ def execute(pe,case,fill):
     packet+=bytes(cpu.mem_read(THINGS+f['index']*12,12))
     packet+=b''.join(bytes(cpu.mem_read(a,4))for a in(TLS+20,0x4b677c,0x4b13c0,0x4d1cd8,0x4d1ce0,0x4cff6c))
     packet+=b''.join(bytes(cpu.mem_read(a,len(b)))for a,b in segments)+b''.join(metrics[i+4:i+8]for i in range(0,len(metrics),8))
-    if len(packet)!=6373:raise RuntimeError(f'entity input packing {len(packet)}')
+    if len(packet)!=373+metric_count*4:raise RuntimeError(f'entity input packing {len(packet)}')
     allowed=function_instructions(pe,0x477937)|function_instructions(pe,0x479d15);requests=[];visited=set();crt=feedback=0
     def in_range(a):return any(lo<=a<hi for lo,hi in RANGES)
     def instruction(m,a,n,data):
@@ -148,7 +152,7 @@ def execute(pe,case,fill):
         output_fnv1a=fnv(output),requests=requests,crt_draws=crt,feedback_draws=feedback,marker=output[12]),output,visited
 
 
-def run(exe,out):
+def run(exe,out,original_rules=False):
     exe,out=exe.resolve(),out.resolve();root=Path('work/m1').resolve();targets=[out/'entity-sprite.json',out/'entity-sprite.bin']
     if not out.is_relative_to(root):raise ValueError('references must stay under work/m1')
     if any(p.resolve()==exe or(p.exists()and p.samefile(exe))for p in targets):raise ValueError('cannot overwrite executable')
@@ -158,13 +162,13 @@ def run(exe,out):
     pe=pefile.PE(data=payload);results=[];outputs=[];visited=set();baseline={}
     for case in range(CASE_COUNT):
         for fill in FILLS:
-            result,output,instructions=execute(pe,case,fill)
-            if(result,output,instructions)!=execute(pe,case,fill):raise AssertionError('entity repeat differs')
+            result,output,instructions=execute(pe,case,fill,original_rules)
+            if(result,output,instructions)!=execute(pe,case,fill,original_rules):raise AssertionError('entity repeat differs')
             if case in baseline and baseline[case]!=output:raise AssertionError('entity depends on fill')
             baseline[case]=output;results.append(result);outputs.append(output);visited.update(instructions)
     out.mkdir(parents=True,exist_ok=True);targets[1].write_bytes(b''.join(outputs))
-    targets[0].write_text(json.dumps(dict(exe_sha256=HASH,scope='complete00442FDF plus all reached0044342D/00443541/0044406D/00444677/0044477C numeric helpers; types0..16 valid coordinates zoom0..2',
-        environment='explicit synthetic graphics tables and sprite metrics; CRT TLS and final sprite/shadow backend requests only',
+    targets[0].write_text(json.dumps(dict(exe_sha256=HASH,rule_source='pinned original PE'if original_rules else 'synthetic fixtures',metric_count=2000 if original_rules else 1500,scope='complete00442FDF plus all reached0044342D/00443541/0044406D/00444677/0044477C numeric helpers; types0..16 valid coordinates zoom0..2',
+        environment=('pinned original rule tables; synthetic sprite metrics'if original_rules else 'explicit synthetic graphics tables and sprite metrics')+'; CRT TLS and final sprite/shadow backend requests only',
         packing='CRT4,feedback4,shadow4,marker1,CRTcount1,feedbackCount1,requestCount1,thirty11-byte(kind1,five low16 args10) slots;346bytes',
         unique_instructions=len(visited),combined_fnv1a=fnv(b''.join(outputs)),cases=results),indent=2)+'\n',encoding='utf-8')
     print(f'{len(results)} repeated entity cases; {len(visited)} instructions; FNV{fnv(b"".join(outputs))}')
@@ -172,4 +176,4 @@ def run(exe,out):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--exe',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
-    a=p.parse_args();run(a.exe,a.out)
+    p.add_argument('--original-rules',action='store_true');a=p.parse_args();run(a.exe,a.out,a.original_rules)

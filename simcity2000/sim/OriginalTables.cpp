@@ -5,6 +5,37 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<EntitySpriteTables> OriginalEntitySpriteTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    static_assert(generated::kEntitySpriteRules.size()==319);
+    EntitySpriteTables tables;std::size_t offset=0;
+    const auto read=[&](unsigned bytes){
+        std::uint32_t value=0;
+        for(unsigned i=0;i<bytes;++i)value|=static_cast<std::uint32_t>(generated::kEntitySpriteRules[offset++])<<(i*8);
+        return value;
+    };
+    const auto word=[&](){const auto raw=read(2);return static_cast<std::int16_t>(raw<32768?static_cast<int>(raw):static_cast<int>(raw)-65536);};
+    for(auto& v:tables.baseSprites)v=word();
+    for(auto& v:tables.minimumZoom)v=word();
+    for(auto& v:tables.directionFrames)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.directionFlips)v=read(4);
+    for(auto& v:tables.defaultFrames)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.defaultFlips)v=read(4);
+    for(auto& v:tables.horizontalDivisor)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.verticalDivisor)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.trainRoutes)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.trainAlternatives)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.trainFrames)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.trainFlips)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.trainX)v=static_cast<std::uint8_t>(read(1));
+    for(auto& v:tables.trainY)v=word();
+    for(auto& row:tables.partOffsets)for(auto& v:row)v=word();
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

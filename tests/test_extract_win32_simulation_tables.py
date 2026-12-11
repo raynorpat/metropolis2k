@@ -259,3 +259,41 @@ def test_native_zone_building_tables(tmp_path, symbol, key, va, rva, count, code
     manifest = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
     assert manifest['tables'][key] == dict(va=va, rva=rva, count=count, bytes=len(payload),
                                          type=kind, sha256=digest, **extra)
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_entity_sprite_rules(tmp_path):
+    out=tmp_path/'generated_simulation';x.generate(DEMO,out)
+    header=(out/'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match=re.search(r'kEntitySpriteRules\s*=\s*\{([^}]+)\}',header)
+    assert match is not None
+    raw=bytes(int(v.strip()) for v in match.group(1).split(','))
+    digest='1c4b61d72db1dc7812493479908e711bd8bad8813fe664bb442212c76245e870'
+    assert len(raw)==319 and hashlib.sha256(raw).hexdigest()==digest
+    sources=[(0x4cff10,34),(0x4cff38,34),(0x4cffa8,8),(0x4cffb0,32),
+        (0x4cffd0,4),(0x4cffd8,16),(0x4cffe8,3),(0x4cffec,3),(0x4cfff0,25),
+        (0x4d0010,8),(0x4d0018,24),(0x4d0030,24),(0x4d0048,24),(0x4d0060,48)]+[(0x4d00e8+i*4,4)for i in range(8)]
+    image=x.PEImage(DEMO.read_bytes());parts=[image.read_rva(va-0x400000,count)for va,count in sources]
+    assert raw==b''.join(parts)
+    metadata=json.loads((out/'manifest.json').read_text())['tables']['entity_sprite_rules']
+    assert metadata['count']==319 and metadata['bytes']==319 and metadata['type']=='segmented-rule-bytes' and metadata['sha256']==digest
+    assert [(int(part['va'],16),part['bytes'])for part in metadata['segments']]==sources
+    assert [part['sha256']for part in metadata['segments']]==[hashlib.sha256(part).hexdigest()for part in parts]
+
+
+@pytest.mark.parametrize('failure',['changed','truncated'])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_rejected_entity_rules_preserve_outputs(tmp_path,monkeypatch,failure):
+    reader=x.PEImage
+    class BrokenRead(reader):
+        def read_rva(self,rva,size):
+            raw=super().read_rva(rva,size)
+            if rva==0xcff10:
+                return bytes([raw[0]^1])+raw[1:] if failure=='changed' else raw[:-1]
+            return raw
+    monkeypatch.setattr(x,'PEImage',BrokenRead)
+    out=tmp_path/'generated_simulation';out.mkdir()
+    header,manifest=out/'SimulationTables.generated.h',out/'manifest.json'
+    header.write_text('previous header');manifest.write_text('previous manifest')
+    with pytest.raises(ValueError,match='entity sprite'):x.generate(DEMO,out)
+    assert header.read_text()=='previous header' and manifest.read_text()=='previous manifest'

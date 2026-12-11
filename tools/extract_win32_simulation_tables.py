@@ -20,6 +20,30 @@ AVAILABILITY_HASH = '6fffc1a840c587e3e5222307ff97878bcf8de18f0a3ba589bf3f95640c9
 MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 DATA_HASH = '4f77c04815c7a09eaa1ca1663b8166d12289a14ac986c1bed082d391fdb8b2ab'
 INDEX_HASH = '954a9ab70926e35847a921391acb82adc29da3fcbfca6f1fa9e27e2dcf09f8d0'
+ENTITY_SPRITE_HASH = '1c4b61d72db1dc7812493479908e711bd8bad8813fe664bb442212c76245e870'
+ENTITY_SPRITE_SEGMENTS = [
+    ('base_sprites',0x4cff10,17,'h'),('minimum_zoom',0x4cff38,17,'h'),
+    ('direction_frames',0x4cffa8,8,'B'),('direction_flips',0x4cffb0,8,'I'),
+    ('default_frames',0x4cffd0,4,'B'),('default_flips',0x4cffd8,4,'I'),
+    ('horizontal_divisor',0x4cffe8,3,'B'),('vertical_divisor',0x4cffec,3,'B'),
+    ('train_routes',0x4cfff0,25,'B'),('train_alternatives',0x4d0010,8,'B'),
+    ('train_frames',0x4d0018,24,'B'),('train_flips',0x4d0030,24,'B'),
+    ('train_x',0x4d0048,24,'B'),('train_y',0x4d0060,24,'h')
+]+[('part_offsets_'+str(i),0x4d00e8+i*4,2,'h')for i in range(8)]
+
+
+def entity_sprite_rules(image):
+    parts,segments=[],[]
+    kinds={'h':'signed16-le','I':'unsigned32-le','B':'unsigned8'}
+    for field,va,count,code in ENTITY_SPRITE_SEGMENTS:
+        size=count*struct.calcsize('<'+code);raw=image.read_rva(va-0x400000,size)
+        if len(raw)!=size:raise ValueError('original entity sprite segment length mismatch')
+        parts.append(raw);segments.append(dict(field=field,va=f'{va:08X}',rva=f'{va-0x400000:08X}',
+            count=count,bytes=size,type=kinds[code],sha256=hashlib.sha256(raw).hexdigest()))
+    packed=b''.join(parts)
+    if len(packed)!=319 or hashlib.sha256(packed).hexdigest()!=ENTITY_SPRITE_HASH:
+        raise ValueError('original entity sprite rules length/hash mismatch')
+    return packed,dict(count=319,bytes=319,type='segmented-rule-bytes',sha256=ENTITY_SPRITE_HASH,segments=segments)
 
 
 def notice_resource(directory,resource_id,code,source_digest,digest,kind):
@@ -141,6 +165,10 @@ def generate(exe: Path, out_dir: Path):
         zone_metadata[key] = dict(va=f'{va:08X}', rva=f'{va - image_base:08X}',
                                  count=count, bytes=byte_count, type=kind, sha256=digest, **extra)
 
+    entity_rules,entity_metadata=entity_sprite_rules(image)
+    zone_headers.append('inline constexpr std::array<std::uint8_t,319> kEntitySpriteRules = {'+
+                        ', '.join(str(v)for v in entity_rules)+'};\n')
+    zone_metadata['entity_sprite_rules']=entity_metadata
     notice_header='inline constexpr std::optional<std::array<std::int16_t,80>> kNoticePriorities = '
     notice_header+=('std::nullopt;\n' if notices is None else
                    'std::array<std::int16_t,80>{'+', '.join(str(v) for v in notices)+'};\n')

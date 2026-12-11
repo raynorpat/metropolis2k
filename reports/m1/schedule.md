@@ -453,3 +453,8 @@ numeric sprite helper against1332 repeated native cases. It preserves stale
 XTXT clearing, train exemptions, feedback/CRT draws, raw shadow state and ordered
 requests. Original graphics-table sourcing, view traversal/visibility and
 publication integration still gate23; no scheduler phase is newly enabled.
+
+`entity-sprite-tables.md` now supplies hash-verified original entity rule inputs
+and compares all333 profiles against a second native corpus using original
+rules. Sprite dimensions remain explicit synthetic data in that capture. Actual
+metric sourcing and scheduled view traversal/publication still gate23.

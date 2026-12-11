@@ -13,7 +13,8 @@ A markerC9..F0 selects record marker-C9 at the sole0044012B callsite. The receiv
 and global current view are the same there;0044342D re-fetches that global view.
 The API models this equality rather than claiming parity for arbitrary unrelated
 receiver/global-view pairs. Graphics tables and dimensions are explicit inputs;
-original table/metric sourcing and complete scheduled view publication remain open.
+original rule-table sourcing is now provided in [entity-sprite-tables.md](entity-sprite-tables.md).
+Actual sprite-metric sourcing and complete scheduled view publication remain open.
 
 ## Guards, owners and requests
 
@@ -99,3 +100,8 @@ same tier independently replayed all1332 captures and matched the C++ entry/
 output fingerprints. Review found a C++17 unsigned intermediate, a fixture-only
 request bound and coverage gaps in frame/flip and train-route branches. These
 were corrected; reconciliation found no remaining issue within this contract.
+
+The original319-byte rule provider and a second1332-case corpus using actual
+PE rules are now verified in [entity-sprite-tables.md](entity-sprite-tables.md).
+Synthetic-rule comparisons remain the broad branch gate. Original sprite metrics
+and scheduled traversal/publication remain open.

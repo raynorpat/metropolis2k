@@ -1927,3 +1927,13 @@ sprite ordering and defined word arithmetic. Synthetic explicit graphics inputs
 allow every comparison to run asset-free; original table/metric sourcing,
 view traversal/visibility and scheduled publication remain open. This does not
 advance entities, execute disasters or enable phase23. Broader M1 work remains.
+
+### Original entity-overlay rule provider
+
+`reports/m1/entity-sprite-tables.md` records22 bounded original source intervals,
+319 packed bytes, generated-only values and per-segment hash provenance.
+OriginalEntitySpriteTables returns the typed data only for verified asset builds.
+A second333-profile native corpus retains original PE rules throughout each
+call:1332 repeated cases,921 instructions, FNV D6A10FFD. C++ checks every actual
+rule-entry/output fingerprint; synthetic edge cases remain independent. Actual
+sprite-metric sourcing, view traversal and phase23 publication remain open.

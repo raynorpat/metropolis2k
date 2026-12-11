@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include "sim/EntitySprite.h"
 
 namespace sc2k::sim {
 struct WeatherTables
@@ -63,4 +64,5 @@ std::optional<WeatherTables> OriginalWeatherTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();
+std::optional<EntitySpriteTables> OriginalEntitySpriteTables();
 } // namespace sc2k::sim
