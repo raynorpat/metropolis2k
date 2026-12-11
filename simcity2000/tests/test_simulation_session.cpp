@@ -106,7 +106,9 @@ int IndependentAndTransactional()
     *broken=*city;broken->xbld[64*128+50]=0xc8;broken->xbld[64*128+51]=0xcc;
     Word(*broken,26,100);
     const auto* snapshot=&a.City();
-    CHECK(!a.Load(*broken,inputs,error) && !error.empty());CHECK(&a.City()==snapshot);
+    AvailabilityRefreshEffects rejectedEffects{77,true};
+    CHECK(!a.Load(*broken,inputs,rejectedEffects,error) && !error.empty());CHECK(&a.City()==snapshot);
+    CHECK(rejectedEffects.menuRefreshCount==77&&rejectedEffects.markToolbarItem5);
     CHECK(a.Calendar().steps==9620 && a.RandomStreams().crt==b.RandomStreams().crt);
     // Explicit seeds/scratch are copied and owned independently.
     seed[0]=0;CHECK(*a.Scratch().Read(ScratchView::Full128,0,0)!=0);
@@ -211,10 +213,42 @@ int Phase21Session()
     }
     return 0;
 }
+int FullAvailabilityOnLoad()
+{
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});SimulationSession session;std::string error;
+    if(!OriginalGraphMinima()){
+        auto city=std::make_unique<CityModel>();Fixture(*city);AvailabilityRefreshEffects effects{77,true};
+        CHECK(!session.Load(*city,inputs,effects,error));CHECK(!session.Ready()&&effects.menuRefreshCount==77&&effects.markToolbarItem5);return 0;
+    }
+#ifdef SC2K_DEMO_DIR
+    const unsigned expected[]={
+        0x575AA8DCu,0xF1F4A72Fu,0x1F01890Cu,0x2BC4333Au,0x4327FAF0u,0xF1F75EC2u,0x0AE9E262u,0xF2F76055u,
+        0xF5CFECE7u,0x171DD239u,0x575AA8DCu,0xF1F4A72Fu,0x1F01890Cu,0x2BC4333Au,0x4327FAF0u,0x575AA8DCu,
+        0xF1F4A72Fu,0x1F01890Cu,0x2BC4333Au,0x4327FAF0u,0xF1F75EC2u,0x0AE9E262u,0xF2F76055u,0xF5CFECE7u,
+        0x171DD239u,0x575AA8DCu,0xF1F4A72Fu,0x1F01890Cu,0x2BC4333Au,0x4327FAF0u,0xC8153253u,0x07AEDE06u,
+        0x06A3A129u };
+    const unsigned milestones[]={5,6,0xffff,0x8000,0x7fff,0},masks[]={0,1,16,0x8000,0xffff};
+    for(unsigned c=0;c<33;++c){
+        auto city=std::make_unique<CityModel>();Fixture(*city);
+        if(c==32){auto loaded=std::make_unique<sc2k::data::CityFileResult>(sc2k::data::CityFile::Load(std::filesystem::path(SC2K_DEMO_DIR)/"DEMOCITY.SC2"));CHECK(loaded->ok);*city=std::move(loaded->city);}
+        else {for(unsigned i=0;i<17;++i)Word(*city,462+i,c==31?0:2100);if(c!=30)Word(*city,474,0);
+            Word(*city,8,c<30?milestones[c/5]:6);Word(*city,30,c<30?masks[c%5]:0);if(c==31){Word(*city,1000,0x20000);Word(*city,915,3);}}
+        const auto misc=city->misc;AvailabilityRefreshEffects effects{77,true};CHECK(session.Load(*city,inputs,effects,error));CHECK(error.empty()&&city->misc==misc);
+        unsigned h=2166136261u;const auto add=[&](unsigned v,unsigned n){while(n--){h=(h^(v&255))*16777619u;v>>=8;}};
+        const auto& a=session.State().availability;for(auto v:a.years)add(v,2);for(auto v:a.masks)add(v,4);add(a.additionalMask,2);add(a.unlockedGroupCount,2);add(effects.menuRefreshCount,4);add(effects.markToolbarItem5,1);
+        if(h!=expected[c]){std::fprintf(stderr,"open case%u: %08X != %08X\n",c,h,expected[c]);return 1;}
+        const auto* snapshot=&session.City();const auto steps=session.Calendar().steps;const auto random=session.RandomStreams();session.SetSpeed(Speed::Pause);session.Heartbeat();
+        Word(*city,6,51);effects={77,true};CHECK(!session.Load(*city,inputs,effects,error));CHECK(effects.menuRefreshCount==77&&effects.markToolbarItem5);
+        CHECK(&session.City()==snapshot&&session.Calendar().steps==steps&&session.CurrentSpeed()==Speed::Pause);CHECK(session.RandomStreams().crt==random.crt&&session.RandomStreams().feedback==random.feedback);
+        CHECK(session.TryAdvance().status==AdvanceStatus::Paused);
+    }
+#endif
+    return 0;
+}
 }
 
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || FullAvailabilityOnLoad()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

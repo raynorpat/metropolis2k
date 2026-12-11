@@ -18,7 +18,8 @@ playback DWORD, are explicit inputs. Notice resource/option inputs are explicit.
 Schedule/session integration now supplies explicit runtime inputs, derives
 calendar/speed from the session's incremented live clock, returns effects only
 on committed steps, and includes XBLD in city-change publication. See `session.md`
-for the integration checks. Full-open availability refresh remains separate.
+for the integration checks. Full numeric session-load availability refresh is
+also implemented; see `open-availability.md`. Frontend presentation remains open.
 Finance phases0/22/24, scans/growth and full M1 exit gates remain open.
 
 ## Direct native evidence

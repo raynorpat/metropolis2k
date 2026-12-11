@@ -122,18 +122,17 @@ Independent static review found no actionable correctness finding in the scan,
 numeric setter, adapter boundary, effect order, transaction or fixture equivalence.
 All36 CTests pass in Debug and Release, and the asset-free Unlocks checks pass.
 
-## Remaining full-open and phase integration gates
+## Full-open numeric integration and remaining live gates
 
-`SimulationState::Load` and the current `SimulationSession::Load` still use the
-earlier pre-setter initializer. They do not yet apply this full-open numeric
-setter or publish its presentation requests. Original open handler00427284 and
-dispatcher0040EB0F contain calls to0045A5E2; integration must verify the equivalent open
-boundary and wire full refresh/effects in source order before claiming complete
-startup availability. Do not treat the prefix's mask5-preservation checks as
-proof of the complete refresh's final mask5.
+`SimulationState::Load` retains the pre-setter metadata initializer.
+`SimulationSession::Load` now applies the full numeric refresh and offers its
+presentation output after successful publication. `open-availability.md` records
+actual open CALL00427364 through return00427369,33 native cases and the failing
+load regression. The prefix's mask5-preservation checks remain distinct from the
+complete refresh's conditional bit4 write.
 
 The scheduled kernel now participates in complete00458959 and phase21; see
 `monthly-callback.md`, `phase21.md` and `session.md`. Session advancement requires
 an explicit runtime environment and returns presentation requests only from a
-committed step. Frontend consumption and complete startup refresh remain open.
+committed step. Frontend consumption remains open.
 This does not complete M1-30 or the M1 exit gate.

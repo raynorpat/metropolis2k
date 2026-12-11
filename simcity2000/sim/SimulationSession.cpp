@@ -47,6 +47,12 @@ SimulationSession::~SimulationSession() = default;
 
 bool SimulationSession::Load(const CityModel& city,const SimulationInputs& inputs,std::string& error)
 {
+    AvailabilityRefreshEffects ignored;
+    return Load(city,inputs,ignored,error);
+}
+bool SimulationSession::Load(const CityModel& city,const SimulationInputs& inputs,
+    AvailabilityRefreshEffects& effects,std::string& error)
+{
     SimulationClock validatedClock;
     if (!validatedClock.Load(city,error) || !RequiredLayers(city,error)) return false;
     if (!OriginalGraphMinima() || !OriginalAvailabilityMasks() || !OriginalBuildingSizes() ||
@@ -58,11 +64,14 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
         !InitializeUtilityState(candidate->city,candidate->state,candidate->scratch,candidate->random,error))
         return false;
     candidate->state.RecountBuildingTiles(candidate->city);
-    // Graph/labels/availability normalization is read-only with respect to the
-    // utility inputs. State::Load already performs those proven conversions.
+    // State::Load retains the metadata prefix. The city-open boundary also
+    // executes the numeric milestone/group setter after initialization.
+    AvailabilityRefreshEffects output;
+    if(!RefreshAvailability(candidate->state,OriginalAvailabilityMasks(),output,error))return false;
     committed_=std::move(candidate);
     clock_=validatedClock; // Successful reload initializes pacing; ticks never assign a clock copy.
     calendar_=CalendarOf(clock_);failed_=false;failure_={};
+    effects=output;
     error.clear();return true;
 }
 

@@ -47,6 +47,11 @@ public:
     SimulationSession(const SimulationSession&) = delete;
     SimulationSession& operator=(const SimulationSession&) = delete;
     bool Load(const CityModel& city,const SimulationInputs& inputs,std::string& error);
+    // Full numeric open refresh. On success, the caller may present toolbar5
+    // before the requested menu refreshes. Failure preserves effects. The
+    // overload without this output deliberately discards presentation only.
+    bool Load(const CityModel& city,const SimulationInputs& inputs,
+              AvailabilityRefreshEffects& effects,std::string& error);
     void Reset();
     bool Ready() const { return committed_!=nullptr; } // Loaded, not full phase coverage.
     // Views require Ready and last until successful load/step publication or Reset.

@@ -128,9 +128,11 @@ short/medium/long graph windows. A zero history divisor after earlier mutations
 retains city/snapshot identity, RNG and time, emits no effects and preserves a
 later live speed change through repeated terminal attempts.
 
-The existing load path still performs the availability prefix; complete numeric
-open refresh and delivery of its presentation effects remain an explicit next
-gate. MFC session ownership and render publication remain later integration work.
+The load path now performs complete numeric availability refresh after
+initialization/recount, with an optional explicit effect-output overload. The
+metadata decoder remains prefix-only. `open-availability.md` records33 direct
+native open-call references and the load regression. MFC session ownership,
+render publication and frontend effect consumption remain later integration work.
 
 All39 Debug and Release CTests pass after phase21 integration, including the
 new session paths and native boundary comparisons. Asset-free SimulationSession

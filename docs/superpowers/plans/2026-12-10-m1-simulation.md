@@ -1804,3 +1804,15 @@ unlock effects, playback/live-speed delivery, January/July/five-year history
 and late failure with city/RNG/time rollback. The no-environment path explicitly
 fails at21. Supported phases are1/2/19/20/21; full-open availability, remaining
 phases, decisions, multi-year and live-render gates remain open.
+
+### Full numeric availability at session load
+
+`reports/m1/open-availability.md` pins actual open CALL00427364 through its return
+and33 repeated native refresh/setter profiles. Session Load now applies the full
+numeric refresh after initialization/recount and offers explicit committed
+presentation output. The old overload discards presentation only; the metadata
+decoder remains prefix-only. All33 native fingerprints match, including demo
+saved state, signed milestone/mask paths, no groups and policy/special cases.
+The prior missing-mask-bit regression failed before the fix. Failed reloads and
+late initialization failure preserve snapshot/time/pacing/RNG and caller effects.
+Frontend effect handling and the broader M1 exit gates remain open.

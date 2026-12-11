@@ -4,7 +4,8 @@ The original executable identity is pinned by `original-tables.md`. This slice
 recovers saved state and the engine portion of0045A5E2; it does not implement
 announcements, menu refreshes or the later scheduled year-unlock pass. Those
 later numeric/setter effects are now captured and implemented in `unlocks.md`,
-with GUI presentation requests and full-open integration explicitly separate.
+with GUI presentation requests explicit. Full numeric session-load integration
+is now captured in `open-availability.md`; frontend consumption remains separate.
 
 MISC462..478 narrow into17 signed16 calendar years at004B4030. Zero means
 already available. In00458959, native instructions0045912D..0045914A read a
@@ -19,8 +20,9 @@ area classifications remain part of building/catalog recovery.
 MISC30 supplies the previously unresolved skipped slot:0042835E sign-extends
 its low16 bits and00428364 writes the32-bit result to004D18B4. This is exactly
 slot5 of the18-element mask array starting at004D18A0. It is one runtime field,
-not an independent option followed by another overwritten mask. Refresh preserves
-the current slot5 value; it does not restore the original saved value.
+not an independent option followed by another overwritten mask. The pre-setter
+prefix preserves the current slot5 value; the full routine can OR bit4 under
+the signed milestone/group gate. Neither restores the original saved value.
 
 The other17 mask slots come from the18-entry unsigned32 table at004D13F0.
 The build generator checks its72 bytes against SHA-256
