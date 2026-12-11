@@ -5,8 +5,8 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** Approved by the user on 2026-12-10; execution started. No new simulation passes implemented yet.
-**Task count:** 45 total: 8 completed, 37 remaining, including early funding task M1-07A.
+**Status:** Approved by the user on 2026-12-10; execution started. Isolated power rebuild implemented; live session/scheduler publication remains open.
+**Task count:** 45 total: 10 completed, 35 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -830,7 +830,8 @@ original-routine references, including exact shortfall service and actual ring
 overflow. Original queue has511 usable entries and drops the oldest on overflow;
 source cells consume allocation budget and may cause repeat root traversals.
 See `reports/m1/power.md`. Only original reference generation is complete here;
-no reconstructed power pass or session publication is claimed.
+this research entry does not itself claim reconstruction or session publication.
+The isolated implementation is recorded under M1-15/16 below.
 
 - [x] Attribute plant capacities/availability, transmission and building
   connectivity, powered-bit masks, demand units and publication cadence.
@@ -850,13 +851,21 @@ shortfall, not just the size of the connected component.
 
 **Files:** `simcity2000/sim/Power.h/.cpp`, `simcity2000/tests/test_power.cpp`.
 
-- [ ] Add failing `Power` cases for original capacity/demand units, unavailable
+**Completed:** `RebuildPower` gathers eligible source/demand inputs in the native
+root/neighbor order and publishes unboosted capacity plus the native load metric.
+All17 full-routine reference hashes match, including loaded weather/policy values,
+per-tile multi-tile source contributions and repeat-root accounting. Undefined
+solar input rolls back flags/RNG. Debug/Release each pass19 CTests and asset-free
+Power passes. The function remains isolated; M1-17 session publication is open.
+See `reports/m1/power.md`.
+
+- [x] Add failing `Power` cases for original capacity/demand units, unavailable
   sources, weather/policy-dependent values and per-eligible-tile contributions
   within a multi-tile plant. These native routines do not gate on year, unlocks or funding.
-- [ ] Implement source inventory and capacity accounting with recovered limits
+- [x] Implement source inventory and capacity accounting with recovered limits
   and integer behavior, reading the recovered loaded weather/policy inputs.
   Do not invent funding/year/unlock modifiers absent from the native pass.
-- [ ] Verify original scalar outputs and explicit zero-source behavior.
+- [x] Verify original scalar outputs and explicit zero-source behavior.
 
 **Accept:** Per-root capacity/load accounting reconciles with eligible visited
 tiles and the native root scan, including repeated-network accounting where
@@ -869,12 +878,20 @@ late unpowered sources start another traversal.
 
 **Files:** `Power.h/.cpp`, `simcity2000/tests/test_power.cpp`.
 
-- [ ] Add failing `Power` reference cases for disconnected components, exhausted
+**Completed:** Exact served tile sets and scalar/CRT outputs match all17 native
+references. The actual internal511-usable queue additionally matches five direct
+native pop/reset/overflow/wrap observations. A1024-slot mutation that the network
+hashes missed now fails this test, as does reset without clearing pending work.
+Bounds, unrelated XBIT bits and failure staging are verified. Full Debug/Release
+and asset-free Power checks pass. No session cadence or live rendering claim is
+made by this task; M1-17 remains unchanged.
+
+- [x] Add failing `Power` reference cases for disconnected components, exhausted
   capacity, neighbor order, loops/crossings and edge coordinates.
-- [ ] Implement the recovered traversal using bounded storage; retain original
+- [x] Implement the recovered traversal using bounded storage; retain original
   visit/allocation order and source-sharing rules, including the512-entry ring
   queue's overwrite-oldest overflow behavior.
-- [ ] Compare served loads and remaining capacity against original outputs.
+- [x] Compare served loads and remaining capacity against original outputs.
 
 **Accept:** No reconstruction-introduced wraparound or repeated-visit inflation
 occurs. Native repeated-root and queue-overflow effects remain intact; a shortfall

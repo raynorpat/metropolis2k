@@ -2,8 +2,8 @@
 
 Target: pinned Win95 demo SHA-256
 `4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0`.
-This is completed source/network research and original-instruction reference
-generation. It is not a reconstructed Power implementation or live session result.
+The source/network research is complete, and the isolated C++ rebuild now
+implements it. Live session initialization and phase publication remain M1-17.
 
 ## Entry points and cadence
 
@@ -92,7 +92,7 @@ of the native zero-divisor path.
 python tools/probe_win32_power.py --exe work/win95/simdemo.exe --out work/m1/power-native
 ```
 
-All16 fixtures execute the complete root, traversal, original queue operations,
+All16 baseline fixtures execute the complete root, traversal, original queue operations,
 no-op yields and actual CRT arithmetic twice identically. Only0047F4AB adapts
 TLS lookup to an emulated per-case CRT state pointer. Instruction/stack/write
 bounds and call-thunk bindings are enforced. No service result, capacity, random
@@ -133,8 +133,10 @@ capacity22. Policy off/on preserves raw capacity40 but powers40/43 tiles.
 
 The dense fixture reaches508 pending entries without overflow. Adding sparse
 nonconductive walls reaches511 and records803 queue drops. Full resulting XBIT
-bytes and all scalar/RNG outputs are retained, so later reconstruction tests can
-verify allocation under overflow rather than merely asserting a queue limit.
+bytes and all scalar/RNG outputs are retained, so reconstruction tests compare the complete observed network result. A later
+capacity mutation showed this particular network result is unchanged with a
+larger queue; the separate native queue oracle below owns the exact overflow
+rule rather than overstating what this network hash proves.
 Wind/solar execute two CRT draws; final CRT state is1009360579. Zero-output wind
 still draws once, ending at2745024, with zero capacity and metric100. All fixture
 outputs preserve XBIT bits outside48; no08 marks remain in these particular
@@ -144,7 +146,88 @@ Controls reject unsupported images, non-private output paths and direct source
 aliases at the JSON/first/later XBIT outputs without modifying the supplied
 executable. Independent review found no execution bug; its metric-zero, scoped
 absence-of-gates and per-plant coverage qualifications are incorporated above.
-This reference corpus does not prove a replacement implementation correct: the
-forthcoming Power tests must fail first, then match these independently generated
-native results. M1-15/16 implement that pass; M1-17 retains all session-publication,
-stale-flag, cadence and equivalent-input comparison requirements.
+The independent native references are now used by the C++ Power tests below.
+M1-17 retains all session-publication, stale-flag, cadence and equivalent-input
+comparison requirements.
+
+## C++ rebuild (M1-15/16)
+
+`RebuildPower` implements both native traversals and the original source scan.
+It reads the supplied `SimulationState` weather/policy inputs without changing
+metadata. `PowerResult` retains unsigned32 unboosted capacity and the native
+load metric. XBIT and a private copy of the three-stream RNG state are staged;
+only XBIT and the resulting CRT state publish on success. Game/feedback streams
+are preserved. An encountered undefined solar divisor returns an error without
+changing any supplied flags or RNG state, even after a preceding wind draw.
+An invalid weather byte is not rejected when no conductive solar cell uses it.
+No original asset table, year/unlock lookup or host CRT random function is used.
+
+The `Power` test first failed against the unavailable implementation, then matched
+all16 baseline native hashes. Fixtures load weather/policy through the real MISC
+decoder, verify source-plane/raw-input preservation, and compare full XBIT plus
+native scalar/CRT outputs. Failure after an earlier wind draw preserves the entry
+state; reloading valid weather then produces the expected complete native result.
+The test also confirms inactive nonconductive solar cells do not trigger rejection.
+
+An additional field-wiring fixture is generated independently with:
+
+```powershell
+python tools/probe_win32_power.py --exe work/win95/simdemo.exe --out work/m1/power-weather-native --case weather-extremes
+```
+
+The native fixture uses wind/solar weather bytes255/255 with the same two-draw
+seed as the earlier mixed source. Capacity47, metric12 and final CRT state
+1009360579 produce FNV16795CF6; all eight connected cells are powered. The C++
+fixture loads full saved words1234FFFF/ABCDFFFF and matches that native result,
+proving the narrowed saved bytes reach the pass. The generator now defaults to
+all17 fixtures; `--case` can select named fixtures without rerunning unrelated
+ones. The original16 baseline files remain under `work/m1/power-native`.
+
+## Original queue observations and mutation proof
+
+`detail::TraversalQueue` is the actual fixed queue used by Power, with private
+indices and no configurable capacity, tracing hook or exposed counters. It is
+available for the native water pass that uses the same original helpers.
+
+```powershell
+python tools/probe_win32_queue.py --exe work/win95/simdemo.exe --out work/m1/queue-native
+```
+
+This probe directly executes original reset/push/pop bodies and the push thunk,
+without substitutions, enforcing code/write/instruction/stack bounds. Each case
+resets to(63,64), appends N deterministic tile points, drains through original
+Pop, adds two pending points, then resets to(7,11). Both pending points must be
+discarded. Every case ran twice identically. Hashes encode observed pop count16,
+each x/y as little-endian16, drained Empty byte, post-reset Empty byte, the reset
+point's x/y16, and final Empty byte. They do not inspect reconstructed indices.
+
+| Appended points | Native drained count | Observation FNV-1a |
+| --- | ---: | --- |
+|0|1|0B4ED38D|
+|510|511|25FC5BA6|
+|511|511|3D84D8D5|
+|512|511|9F0642C5|
+|1026|511|C4406CE1|
+
+A temporary1024-slot implementation originally passed every whole-network hash,
+demonstrating the coverage gap. After adding these queue observations, the same
+capacity mutation failed the Power test. A second mutation omitting reset's index
+clear also failed after adding the reset-with-pending operation. Both mutations
+were restored before final builds. The native queue helper, not an artificial
+Power test hook, owns this additional proof.
+
+Full Debug and Release builds each pass all19 CTests. The Power target also
+passes without original table assets. Independent code/test review found no
+correctness defect; its queue-test and reporting qualifications are incorporated
+above. This completes the isolated accounting and propagation tasks M1-15/16.
+It does not complete M1-17 or any live-session, multi-year or changed-city render
+acceptance requirement.
+
+The native generator additionally observes EBX at004587BD, immediately after
+allocation and before the traversal epilogue. Selected single-root reruns under
+`work/m1/power-budget-native` record remaining budgets19 (sufficient),148
+(four-by-four source),36 (wire crossing) and39 (extreme weather). Each equals
+initial working budget minus the exact powered XBLD>=70 cell count. The C++
+scalar/tile comparisons and matching decrement rule preserve these residuals;
+no redundant public remaining-budget counter or test-only pass hook is exposed.
+The original helper discards this local budget on return.

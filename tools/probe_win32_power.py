@@ -12,7 +12,7 @@ import struct
 import capstone
 import pefile
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
-from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EIP, UC_X86_REG_ESP
+from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EIP, UC_X86_REG_ESP
 
 from probe_win32_dispatch import HASH, put, resolve, u32
 
@@ -20,7 +20,8 @@ ENTRY, STOP, STACK, TLS = 0x458117, 0x200f000, 0x2008000, 0x2001000
 BUILDING, FLAGS, ALTITUDE = 0x3000000, 0x3010000, 0x3020000
 NAMES = ('no-source', 'nonconductive-source', 'sufficient', 'shortfall-order',
          'disconnected', 'edges', 'two-sources', 'multitile-source', 'wind-solar',
-         'policy-off', 'policy-on', 'dense-ring', 'diagonal', 'wire-crossing', 'zero-wind', 'sparse-wall-ring')
+         'policy-off', 'policy-on', 'dense-ring', 'diagonal', 'wire-crossing', 'zero-wind', 'sparse-wall-ring',
+         'weather-extremes')
 
 
 def fixture(name):
@@ -59,10 +60,11 @@ def fixture(name):
         for x in range(60, 64):
             for y in range(60, 64): tile(x, y, 0xc9)
         for y in range(64, 76): tile(63, y)
-    elif name == 'wind-solar':
+    elif name in ('wind-solar', 'weather-extremes'):
         for y in range(60, 68): tile(64, y)
         tile(64, 63, 0xc8); tile(64, 64, 0xcc)
         seed = 0xf01bf641
+        if name == 'weather-extremes': weather_b = weather_c = 255
     elif name in ('dense-ring', 'sparse-wall-ring'):
         for x in range(128):
             for y in range(128):
@@ -112,6 +114,7 @@ def capture(pe, name):
     if [resolve(pe,entry) for entry in thunks] != [0x458250,0x44890d,0x40f2a6,0x40f32c,0x40f2cc]:
         raise ValueError('unexpected original power call binding')
     instructions = draws = roots = drops = max_pending = 0
+    remaining_budgets = []
 
     def instruction(machine,address,size,data):
         nonlocal instructions, draws, roots, drops, max_pending
@@ -127,6 +130,7 @@ def capture(pe, name):
             raise RuntimeError(f'power escaped at {address:08X}')
         if address == 0x479d15: draws += 1
         if address == 0x458250: roots += 1
+        if address == 0x4587bd: remaining_budgets.append(machine.reg_read(UC_X86_REG_EBX))
         if address == 0x40f2cc:
             head = struct.unpack('<H',machine.mem_read(0x4b5508,2))[0]
             tail = struct.unpack('<H',machine.mem_read(0x4b3024,2))[0]
@@ -154,14 +158,16 @@ def capture(pe, name):
         checksum = ((checksum^byte)*16777619)&0xffffffff
     result = {'name':name,'input_sha256':hashlib.sha256(building+flags+altitude+struct.pack('<IIBB',policy,seed,weather_b,weather_c)).hexdigest(),
               'capacity':capacity,'native_metric':metric,'seed_after':seed_after,'draws':draws,
-              'root_calls':roots,'queue_drops':drops,'max_pending_before_push':max_pending,
+              'root_calls':roots,'remaining_budgets':remaining_budgets,'queue_drops':drops,'max_pending_before_push':max_pending,
               'powered_tiles':sum(bool(value&0x40) for value in after),
               'visited_tiles_remaining':sum(bool(value&8) for value in after),
               'output_fnv1a':f'{checksum:08X}','instructions':instructions}
     return result, after
 
 
-def run(exe,out):
+def run(exe,out,names=None):
+    names = NAMES if names is None else tuple(names)
+    if not names or any(name not in NAMES for name in names): raise ValueError('unknown or empty power fixture selection')
     exe,out = exe.resolve(),out.resolve()
     if not out.is_relative_to(Path('work/m1').resolve()): raise ValueError('power references must stay under work/m1')
     target = out/'power.json'
@@ -172,7 +178,7 @@ def run(exe,out):
     if hashlib.sha256(payload).hexdigest() != HASH: raise ValueError('unsupported original executable SHA-256')
     pe = pefile.PE(data=payload)
     results,outputs = [],[]
-    for name in NAMES:
+    for name in names:
         result,after = capture(pe,name)
         if (result,after) != capture(pe,name): raise AssertionError('repeated native power differs')
         results.append(result); outputs.append(after)
@@ -181,11 +187,12 @@ def run(exe,out):
               'scope':'complete power rebuild, native traversal/ring/CRT; no Windows integration',
               'packed_output_bytes':16396,'cases':results}
     out.mkdir(parents=True,exist_ok=True)
-    for name,data in zip(NAMES,outputs): (out/(name+'.xbit.bin')).write_bytes(data)
+    for name,data in zip(names,outputs): (out/(name+'.xbit.bin')).write_bytes(data)
     target.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--exe',type=Path,required=True); parser.add_argument('--out',type=Path,required=True)
-    args = parser.parse_args(); run(args.exe,args.out)
+    parser.add_argument('--case',choices=NAMES,action='append',help='Select fixtures; repeat for multiple cases. Default: all.')
+    args = parser.parse_args(); run(args.exe,args.out,args.case)
