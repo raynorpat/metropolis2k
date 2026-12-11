@@ -270,6 +270,9 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   `advisories.md` now implements selection through0045911D against89 repeated
   native cases, covering all21 reached IDs and the shared insertion contract.
   Terrain, the signed-year unlock scan and complete-boundary integration remain.
+  `unlocks.md` now implements the signed-year scan and full numeric availability
+  setter with54 repeated native cases and explicit presentation requests. Terrain,
+  full-open refresh integration and complete callback boundaries remain open.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30

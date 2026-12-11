@@ -2,7 +2,9 @@
 
 The original executable identity is pinned by `original-tables.md`. This slice
 recovers saved state and the engine portion of0045A5E2; it does not implement
-announcements, menu refreshes or the later scheduled year-unlock pass.
+announcements, menu refreshes or the later scheduled year-unlock pass. Those
+later numeric/setter effects are now captured and implemented in `unlocks.md`,
+with GUI presentation requests and full-open integration explicitly separate.
 
 MISC462..478 narrow into17 signed16 calendar years at004B4030. Zero means
 already available. In00458959, native instructions0045912D..0045914A read a

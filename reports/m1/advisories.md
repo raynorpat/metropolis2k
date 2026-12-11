@@ -131,7 +131,8 @@ No whole M1 task or successful phase21 schedule entry is added by this block.
 ## Remaining work
 
 The next CRT draw at0045911D gates the signed-year unlock scan; it is intentionally
-not consumed by this kernel. The scan can announce a newly unlocked item and
-refresh numeric availability before weather. Terrain/rubble work precedes this
+not consumed by this kernel. `unlocks.md` now implements that scan and full
+numeric availability refresh, including mask5's setter and presentation requests.
+Terrain/rubble work precedes this
 block. Complete-boundary captures must establish their combined RNG/state order
 before00458959 can be published as a complete phase21 callback. M1-30 remains open.

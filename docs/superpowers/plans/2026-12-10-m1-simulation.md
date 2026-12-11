@@ -1349,6 +1349,16 @@ scheduled unlocks and whole-callback integration still prevent M1-30 completion.
 All35 Debug/Release CTests and asset-free Advisory/Regional/Demographics checks
 pass; independent static review found no concrete finding.
 
+`reports/m1/unlocks.md` now captures the signed-year scan and full numeric
+availability refresh/setter with54 repeated native cases, all17 indices and
+checked UI presentation adapters. `UpdateScheduledUnlocks` commits state/CRT/
+effects together; `RefreshAvailability` includes mask5 bit4 after a signed
+milestone>=6/group-count gate. Toolbar/menu requests remain explicit for live
+integration. All36 Debug/Release CTests and asset-free Unlocks checks pass.
+The existing State/Session Load still use the pre-setter prefix: verify and wire
+the complete original open refresh/effects before claiming startup availability.
+Terrain and whole00458959/phase21 composition remain open; no M1 task is closed.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.

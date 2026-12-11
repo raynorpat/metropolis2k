@@ -96,7 +96,7 @@ This transition runs after terrain/rubble handling, notice aging/insertion,
 advisory selection and the conditional signed-year unlock scan inside00458959.
 `notice-aging.md` now implements the aging callee and its original decay resource;
 `advisories.md` now implements selection and shared insertion; the scheduled
-unlock scan remains open. Earlier operations
+unlock scan and numeric setter are now implemented in `unlocks.md`. Earlier operations
 consume preceding CRT draws; future phase integration must
 pass the resulting stream into this kernel, not restart it from a seed.
 Availability's numeric refresh already exists, but the scheduled scan and

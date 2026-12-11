@@ -98,6 +98,10 @@ add_executable(simcity2000_advisory_tests test_advisories.cpp)
 target_link_libraries(simcity2000_advisory_tests PRIVATE sc2k_core)
 add_test(NAME Advisories COMMAND simcity2000_advisory_tests)
 
+add_executable(simcity2000_unlock_tests test_unlocks.cpp)
+target_link_libraries(simcity2000_unlock_tests PRIVATE sc2k_core)
+add_test(NAME Unlocks COMMAND simcity2000_unlock_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.
