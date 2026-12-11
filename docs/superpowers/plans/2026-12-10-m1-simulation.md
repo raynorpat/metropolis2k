@@ -5,8 +5,8 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** Approved by the user on 2026-12-10; execution started. Isolated power rebuild implemented; live session/scheduler publication remains open.
-**Task count:** 45 total: 11 completed, 34 remaining, including early funding task M1-07A.
+**Status:** Approved by the user on 2026-12-10; execution started. Isolated power and water rebuilds implemented; live session/scheduler publication remains open.
+**Task count:** 45 total: 12 completed, 33 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -949,13 +949,22 @@ supplied powered flags or the isolated M1-15/16 power output. **Scope:** medium.
 
 **Files:** `simcity2000/sim/Water.h/.cpp`, `simcity2000/tests/test_water.cpp`.
 
-- [ ] Add failing `Water` cases for each recovered source/availability branch,
+- [x] Add failing `Water` cases for each recovered source/availability branch,
   multi-tile counting, power loss and capacity/consumption units.
-- [ ] Implement supply/demand calculations from typed state and catalog data.
-- [ ] Verify exact original outputs, including dry/no-source conditions and
+- [x] Implement supply/demand calculations from typed state and catalog data.
+- [x] Verify exact original outputs, including dry/no-source conditions and
   any recovered seasonal or elevation constraints.
 
 **Accept:** Water availability follows original conditions without a guessed radius.
+
+**Evidence:** Isolated `RebuildWater` stages working flags, uses existing catalog
+contributions and the recovered shared FIFO, and returns native supply/ratio/F4
+predicate. All48 native full-plane/scalar checksums match; source cases include
+multiple source tiles, unpowered roots/members, tanks and dry conditions. Initial
+tests failed for the missing API, then passed after implementation. All20 CTests
+pass in Debug and Release; asset-free Water also passes. Fresh independent review
+found no actionable issues. Heap-copy staging is the initial correctness-first
+baseline; only XBIT is committed. M1-20 phase publication/lag remains open.
 
 #### M1-20: Propagate and publish water service
 

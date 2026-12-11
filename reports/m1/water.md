@@ -2,8 +2,8 @@
 
 Target: Win95 demo SHA-256
 `4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0`.
-This completes native source recovery. The C++ water rebuild and live publication
-are still M1-19 and M1-20; this report does not claim either is implemented.
+Native source recovery and the isolated M1-19 C++ rebuild are complete.
+Live phase publication and power-loss lag integration remain M1-20.
 
 ## Calls, fields and provenance
 
@@ -191,3 +191,17 @@ not a claim that these fixtures uniquely prove the queue implementation.
 Rotation fixtures select first roots (40,30), (40,70), (60,70), (60,30). The no-pipe-member fixture attempts roots (64,64) then (64,65); the latter fails connectivity despite its XUND pipe sprite. Unpowered member DC/FA cells receive no service or contribution. Initial-load call ordering is established by the dispatch/load audit, rather than by claiming these synthetic rebuild inputs execute full loading. Live power-loss lag and city publication remain integration tests for M1-20.
 
 Publication controls rejected an unsupported executable, output outside work/m1, and direct executable aliases at JSON, first-binary and later-binary targets before capture. Each source remained byte-identical. Native binaries and extracted assets remain ignored local evidence.
+
+## Isolated reconstruction verification (M1-19)
+
+`sim/Water.cpp` stages a heap copy so catalog queries see current tank flags,
+then commits only XBIT and returns raw supply, native ratio and capacity predicate.
+It uses loaded typed state and the shared traversal queue, without RNG or recount.
+`tests/test_water.cpp` independently expresses all48 native fixtures and compares
+the complete scalar/plane hashes above; no original assets are needed at test time.
+It also checks untouched source planes and preserved flag bits. The first build
+failed because the Water API did not exist. After implementation, all20 Debug and
+Release CTests pass, including existing render/launch smoke checks; Water also
+passes in the asset-free configuration. Independent implementation review found
+no actionable issues. Session ownership, native field publication, and original
+power-loss-to-water-loss phase lag are still unimplemented M1-20 requirements.

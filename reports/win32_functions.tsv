@@ -31,7 +31,7 @@ address	name	class	status	evidence	cpp_symbol	name_source
 00431D76	MapRenderer::DrawSmall	MapRenderer	confirmed	called from normal-frame dispatcher 0042D4E5 for zoom 0; traverses 128x128 constant-sum diagonals with spacing 4/2 and calls small tile routine 00431EC7	void MapRenderer::DrawSmall()	reconstructed
 00431EC7	MapRenderer::DrawSmallTile	MapRenderer	confirmed	called by painter loop 00431D76; packed ALTM ground/water fields use elevation step 3 and terrain lookup @004CF4B0 with sprite base 0; unlike medium/large it omits the four terrain underlays for anchored transport IDs 97..107	void MapRenderer::DrawSmallTile(int screenX, int baseline, int x, int y)	reconstructed
 00449DD0	Traffic::DecayAndSum	Traffic	confirmed	phase19 call0040EE2C;64x64 XTRF table004B3540, byte v becomes v-(v>>2), sums004B52F4; literal XTRF@004CF23C binds layer	-	reconstructed
-00454F2E	Water::Rebuild	Water	confirmed	phase20 and initial load before recount; full native reset/rotation/source/ratio recovery; 48 cases; reports/m1/water.md	-	reconstructed
+00454F2E	Water::Rebuild	Water	confirmed	phase20 and initial load before recount; full native reset/rotation/source/ratio recovery; 48 cases; reports/m1/water.md; isolated C++ 48 native hashes pass, live publication open	sc2k::sim::RebuildWater	reconstructed
 00458117	Power::Rebuild	Power	confirmed	clears XBIT48; x/y root scan C6..CF; unsigned capacity/load metric; complete16-case native rebuild references in reports/m1/power.md	sc2k::sim::RebuildPower	reconstructed
 0045AD35	Statistics::RefreshLayers	Statistics	confirmed	phase2 call0040ECCC; loader-bound XPLT/XVAL/XCRM/XPLC/XFIR/XPOP/XROG and scratch updated; spreading helper0045BE68; formulas deferred to domain tasks	-	reconstructed
 004623EE	Simulation::AdvisoryAndEventSelection	Simulation	confirmed	last phase24 call0040F0AB; advisory/event/status before004B50D4/004B3020 early returns; later CRT/feedback event selection writes004B3020; not UI-only	-	reconstructed
@@ -140,7 +140,7 @@ address	name	class	status	evidence	cpp_symbol	name_source
 0040F32C	SimulationQueue::Pop	SimulationQueue	confirmed	copies int32 coordinate pair at head then advances modulo512; executed natively by complete power references	sc2k::sim::detail::TraversalQueue::Pop	reconstructed
 0044890D	SimulationYield::NoOp	Simulation	confirmed	single RET in pinned Win95 demo; executed without substitution in complete power references	-	reconstructed
 00458250	Power::Traverse	Power	confirmed	two native FIFO traversals; XBIT80 eligibility/08 marking/40 allocation; per-tile plant budget and demand; roots may revisit networks; reports/m1/power.md	sc2k::sim::RebuildPower	reconstructed
-0045539D	Water::Traverse	Water	confirmed	native XBIT20 gather and allocation; DC/FA/EB/F4 roles; native511 queue; 48 cases; reports/m1/water.md	-	reconstructed
+0045539D	Water::Traverse	Water	confirmed	native XBIT20 gather and allocation; DC/FA/EB/F4 roles; native511 queue; 48 cases; reports/m1/water.md; isolated C++ 48 native hashes pass, live publication open	sc2k::sim::RebuildWater	reconstructed
 0043E1DE	Water::AddPipe	Water	confirmed	XUND0/1/2 conversion and XBIT20; existing pipe no-op; reports/m1/water.md	-	reconstructed
 0043E314	Water::UpdatePipeSprite	Water	confirmed	XUND pipe shape updates; separate from service traversal; reports/m1/water.md	-	reconstructed
 00435840	City::WriteUnderground	City	confirmed	writes XUND and transport/hybrid counter; reports/m1/water.md	-	reconstructed
