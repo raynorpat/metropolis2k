@@ -1,0 +1,126 @@
+# Finance and RCI demand recovery
+
+Status: bounded arithmetic research only. M1-30 remains open. No finance or full
+phase21 implementation is claimed, and phase21 remains explicitly unsupported
+by the reconstruction scheduler.
+
+## Native scope and repeatable evidence
+
+`tools/probe_win32_demand.py` runs the pinned original Win95 image with SHA-256
+`4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0`.
+It executes `0045896E..00458D84`, including the existing census finalizer and the
+actual `__ftol` routine at `0047AA40`. It begins after the callback at `00458969`
+and stops before the first CRT draw at `00458D84`. No instructions or numeric
+operations are substituted. Code and write hooks reject escapes from this scope.
+
+```powershell
+python tools/probe_win32_demand.py --exe work/win95/simdemo.exe --out work/m1/demand-native
+```
+
+The manifest and 82-byte outputs remain under ignored `work/m1/demand-native`.
+Each output packs scan totals8u32, sector units3u32, population, accumulator,
+decrease, increase, previous-sector total (all u32), account amounts3i32 and
+saved demand3i16, in that order, little endian. Forty-five fixtures run twice
+at each supplied x87 control word `027F` and `037F`: 90 repeatable cases,
+310 distinct original instructions, three real `__ftol` calls per case.
+Both profiles yield identical exported bytes for these fixtures. This does not
+establish that the profiles are equivalent for every input, nor identify the
+original process's live control word. The FDIV compatibility flag `004D3B9C`
+is explicitly supplied as zero; the alternate Pentium compatibility path has
+not been captured here.
+
+Fixtures cover difficulty indices1..3; rates0..22; each of the eight policy
+adjustments separately; combined policies; negative rates; signed previous
+sector totals; positive/negative industry modifiers; capacity-count extremes;
+unsigned census overflow; supplementary account amounts; and demand wrapping.
+Rate0..22 is an experimental table-read interval, not a proved legal UI domain.
+Output containment, wrong-image and linked-output rejection checks supplement
+native repetition. Independent review found an individual-output link escape;
+publication now checks each target's containment and rejects aliased files.
+The outside-root, wrong-image and temporary hardlink rejection controls pass;
+the hardlink sentinel remains unchanged. Python compilation, diff whitespace
+checks and all26 existing CTests in both Debug and Release pass. This increment
+changes research tooling/documentation only, so those CTests are regression
+checks rather than tests of a translated demand implementation.
+
+## Arithmetic contract
+
+The census prefix is described in `census-history.md`. Preserve its individual
+unsigned slot3..6 sum for the floating-point calculation: this is not the sum
+of already wrapped paired sector totals. With `J` that unwrapped sum and `S`
+the three wrapped sector totals:
+
+1. Compute ratio = signed32(old `004B2D94`) / (J +1.0), then overwrite
+   `004B2D94` with current S0. Residential target = J + signed32(S0)/50,
+   with integer division toward zero before conversion.
+2. Commercial target = unsigned32(population +50000) * coefficient * ratio
+   * unsigned32(S2). Coefficient is the binary double at `004C28C8`, approximately
+   0.000006666666666666667. Preserve the native operation/store order.
+3. Industrial target = (signed16(`004B2DE8`)*0.01 + indexed double at
+   `004D13C8`[signed16 difficulty]) * ratio * unsigned32(S2). If below15,
+   replace with15 before applying the cap. Difficulty is loaded MISC7 at
+   `004B4004`; supported index validation is still required.
+4. Residential cap is150 times (signed countD5/3 + signed countD7 + signed
+   countDA +10 + signed countF8); also cap at unsigned32(S1*4+500).
+   Commercial cap is1500 times ((signed countDD + signed countDE + unsigned16
+   markedTransportTiles)/5 +1). Industrial cap is1500 times (signed countE0
+   +1 + unsigned16(`004B2FF0`)). Divisions here truncate toward zero.
+5. Normalize each capped target by unsigned32(Si+1), then subtract1.0.
+   Account amount becomes wrapped Si*10 plus signed32(`004B20C4`)/6 for
+   residential, /12 for commercial and industrial. These are account inputs,
+   not evidence of a treasury cash movement.
+6. Obtain the effective tax index from the corresponding account rate,
+   applying the policy adjustments below with native signed32 wrapping.
+   Clamp a negative effective index to zero. The original block has no
+   upper clamp before its signed16 lookup at `004D11B8 +2*index`.
+7. Delta = truncate(normalizedRatio*600.0 + signed tax response).
+   Add the low16 bits to saved demand, wrap as signed16, then clamp to
+   [-2000,2000]. Clamping a wide sum before narrowing would be incorrect.
+
+| Sector | Increment effective tax index | Decrement effective tax index |
+| --- | --- | --- |
+| Residential | policy0x2 | policy0x4000 |
+| Commercial | policy0x1 | each of0x1000,0x8000,0x40000 |
+| Industrial | policy0x80000 | policy0x2000 |
+
+Actual `__ftol` saves the x87 control word, ORs rounding-control bits with
+`0x0C00`, executes `FISTP` to a signed64 local, restores the original word,
+and returns EDX:EAX. The Ghidra `ROUND` rendering alone is insufficient to
+describe this truncation. Invalid floating conversion and masked divide-by-zero
+behavior still need explicit fixtures before translation.
+
+Selected native output fingerprints, identical for both supplied profiles:
+
+| Fixture | Output FNV1a | Saved demand R/C/I |
+| --- | --- | --- |
+| baseline0 | 8AB91717 | -229 / -37 /582 |
+| empty1 | 439983EC | -600 / -600 /2000 |
+| difficulty2 | 16318BDC | -229 / -37 /484 |
+| difficulty3 | DF8C7D48 | -229 / -37 /336 |
+| rate22, case26 | E3E369CE | -929 / -737 /-117 |
+| demand wrap36 | 205630BE | 2000 /2000 /2000 |
+| signed old total38 | F8B58E7D | -229 /2000 /-518 |
+| extreme negative counts43 | 104D17D2 | -2000 /766 /2000 |
+
+## Remaining gates
+
+- Observe the original runtime x87 control word and FDIV flag at the relevant
+  boundary; preserve explicit environment distinctions in references.
+- Recover legal difficulty/tax domains and table extents from their producers
+  and UI controls. Extract/hash-pin required assets through the existing table
+  provider instead of committing original arrays or guessing bounds.
+- Recover `004B2FF0` initialization and lifetime. Native placement paths
+  `00452E46`/`0043CC91` increment it when installing XBLD FA after a boundary
+  connection purchase, while demolition paths decrement it. This is evidence
+  of a derived counter, not permission to substitute a count of all FA tiles.
+  It currently has no typed owner in SimulationState.
+- Retain the opening callback `0041E9FA`'s conditional CRT draws. Its external
+  object predicate and live-speed dependency remain part of full phase21;
+  deferred audio presentation does not justify omitting simulation RNG draws.
+- Recover random terrain/rubble changes, macro/demographic updates, weather,
+  availability/unlocks and required advisory/event effects in the remainder
+  of phase21, including their ordering before graph history.
+- Attribute growth's demand consumer separately from this saved/displayed
+  demand producer. Recover finance phases0/22/24, settlement, debt and decision
+  behavior, then capture normal/annual/low-funds periods before declaring M1-30
+  complete.

@@ -1259,6 +1259,15 @@ Research, arithmetic and integration reviews found no actionable defect. See
 **Accept:** Exact timing and signed units are known. No assumption that receipts
 or expenses are monthly cash movements is made merely because months exist.
 
+**Partial evidence:** `reports/m1/finance-demand.md` and
+`tools/probe_win32_demand.py` recover the census/RCI arithmetic block through
+`00458D84`, including the original truncating `__ftol`. Ninety repeated native
+fixtures cover two explicitly supplied x87 precision profiles, policy/tax
+effects, caps and demand wrapping. Live floating-point environment, table
+domains/providers, the derived `004B2FF0` counter, opening callback RNG effects,
+remaining phase21 and finance-period captures remain gates. No whole task is
+completed by this bounded probe, and phase21 remains unsupported.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.
