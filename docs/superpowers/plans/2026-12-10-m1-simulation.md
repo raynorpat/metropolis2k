@@ -1270,7 +1270,11 @@ and a typed load/reset owner for `004B2FF0` are implemented, with native byte,
 reload and asset-free checks. `FinalizeCensusAndDemand` now publishes the bounded
 numeric block transactionally.550 original output fixtures include18 that
 distinguish53-bit from64-bit precision; index, unavailable-input and rounding
-rejection remain explicit. Connection editing, opening callback RNG effects,
+rejection remain explicit. The opening music callback's numeric/RNG route now
+matches675 original input combinations, with all19 selectors verified across
+5,400 native environment cases (`reports/m1/music-callback.md`). Its live-speed
+and playback-state inputs are explicit; integration must choose no silent audio
+policy. Connection editing, callback integration,
 remaining phase21 and finance-period captures remain gates. No whole task is
 completed by this bounded arithmetic slice, and phase21 remains unsupported.
 

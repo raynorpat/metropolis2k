@@ -66,6 +66,10 @@ add_executable(simcity2000_demand_tests test_demand.cpp)
 target_link_libraries(simcity2000_demand_tests PRIVATE sc2k_core)
 add_test(NAME Demand COMMAND simcity2000_demand_tests)
 
+add_executable(simcity2000_callback_tests test_simulation_callbacks.cpp)
+target_link_libraries(simcity2000_callback_tests PRIVATE sc2k_core)
+add_test(NAME SimulationCallbacks COMMAND simcity2000_callback_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.

@@ -242,9 +242,11 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   connection purchase, while demolition paths decrement it. This is evidence
   of a derived counter, not permission to substitute a count of all FA tiles.
   Its load/reset ownership is implemented; placement/removal updates are not.
-- Retain the opening callback `0041E9FA`'s conditional CRT draws. Its external
-  object predicate and live-speed dependency remain part of full phase21;
-  deferred audio presentation does not justify omitting simulation RNG draws.
+- Integrate the recovered opening callback's conditional CRT draws and explicit
+  live-speed/playback-state inputs. The numeric route is implemented and verified
+  by5,400 repeated native cases; no default external-state policy is selected.
+  See `music-callback.md`. Deferred audio presentation does not justify omitting
+  simulation RNG draws.
 - Recover random terrain/rubble changes, macro/demographic updates, weather,
   availability/unlocks and required advisory/event effects in the remainder
   of phase21, including their ordering before graph history.
