@@ -154,6 +154,10 @@ add_executable(simcity2000_view_selection_tests test_view_selection.cpp)
 target_link_libraries(simcity2000_view_selection_tests PRIVATE sc2k_core)
 add_test(NAME ViewSelection COMMAND simcity2000_view_selection_tests)
 
+add_executable(simcity2000_map_label_tests test_map_label.cpp)
+target_link_libraries(simcity2000_map_label_tests PRIVATE sc2k_core)
+add_test(NAME MapLabel COMMAND simcity2000_map_label_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.

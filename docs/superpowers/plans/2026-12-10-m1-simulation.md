@@ -2003,3 +2003,14 @@ output remains8BAF77A1 after shared code changes. All55 tests pass Debug/Release
 the three focused tests pass without assets. Labels, surrounding callbacks and
 publication still gate23; normalized neighbor-label record250 mutation is the
 next state boundary to recover. Broader M1 work remains open.
+
+### Runtime map-label preparation
+
+`reports/m1/map-label.md` recovers normalized neighbor record250 formatting and
+ordinary label text preparation through0044033C. All196 input/output profiles
+match784 serialized native cases with exact repeats,192 instructions,
+FNV1D32EF49. Border precedence, rotation,20-byte cap, raw bytes, retained tails
+and lazy inputs are covered; interior neighbor markers reject native undefined
+segment reads. All56 tests pass Debug/Release; the new test passes without assets.
+Label input sourcing and transaction composition, surrounding callbacks and
+session publication still gate23. Broader M1 requirements remain open.

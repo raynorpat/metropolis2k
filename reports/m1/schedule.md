@@ -495,3 +495,10 @@ All39 input/traversal/state fingerprints match156 repeated native cases,
 679 instructions, FNV58B2B9D1; surface reference output is unchanged. Labels,
 surrounding callbacks and scheduled publication still gate23. Neighbor-label
 formatting mutates normalized runtime record250 and needs explicit handling.
+
+`map-label.md` now recovers that normalized record250 mutation and ordinary
+label text preparation. All196 input/output fingerprints match784 serialized
+native cases with exact repeats,192 instructions,FNV1D32EF49. Interior neighbor
+markers expose an uninitialized native segment and are explicitly rejected.
+Label input sourcing/composition, surrounding callbacks and publication remain
+before23 can be enabled.

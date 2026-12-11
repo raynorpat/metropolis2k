@@ -98,3 +98,6 @@ must account for that runtime mutation as well as any presentation effects.
 Label handling, surrounding redraw/panel callbacks and scheduled publication
 still gate phase23. Broader M1 finance, growth, multi-year evolution and live
 session migration remain unfinished.
+
+The subsequent `map-label.md` increment supplies label-text preparation and the
+record250 mutation. Transaction integration and enclosing callbacks remain.

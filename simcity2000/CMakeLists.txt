@@ -75,6 +75,7 @@ add_library(sc2k_core STATIC
     sim/ViewportTraversal.cpp
     sim/SurfaceSprites.cpp
     sim/ViewSelection.cpp
+    sim/MapLabel.cpp
     sim/EntitySprite.cpp
     sim/Statistics.cpp
     sim/Coverage.cpp
