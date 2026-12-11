@@ -6,7 +6,7 @@
 
 **Date:** 2026-12-10
 **Status:** Approved by the user on 2026-12-10; execution started. No new simulation passes implemented yet.
-**Task count:** 45 total: 7 completed, 38 remaining, including early funding task M1-07A.
+**Task count:** 45 total: 8 completed, 37 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -686,8 +686,10 @@ open; see `reports/m1/buildings.md`.
 - [ ] Implement evidence-backed lookups. Load original data from supplied assets
   where appropriate; do not check in an extracted resource table.
 
-**Accept:** Utilities and census can identify a building exactly once. Unrelated
-terrain, zone and building bits are preserved by classification accessors.
+**Accept:** Utilities and census identify eligible tiles/buildings in each
+consumer's recovered units. Per-tile utility contributions must not be collapsed
+to one footprint anchor. Unrelated terrain, zone and building bits are preserved
+by classification accessors.
 
 #### M1-09: Define statistics-layer mapping and scratch lifetime
 
@@ -807,18 +809,35 @@ the same engine. No partial-pass checkpoint is described as completed M1.
 
 ### Phase D: utility networks
 
+**Execution dependency clarification:** Source research uses M1-03's completed
+cadence contract; it does not depend on the executable scheduler in M1-11.
+Power-relevant metadata, plant conversions and tile mapping are already available,
+so isolated source/propagation work may proceed while unrelated M1-07/08/09 scope
+remains open. Complete the M1-14 native network gate before M1-15/16 translation.
+M1-17 still requires the real scheduler/session and all original publication,
+stale-flag, cadence and equivalent-input comparisons. This corrects a research
+ordering cycle without counting any unimplemented initializer or pass as complete.
+
 #### M1-14: Recover power sources, connectivity and allocation rules
 
-**Depends on:** M1-05/08/11. **Scope:** research, medium.
+**Depends on:** M1-03/05, power-relevant M1-08 lookups and verified tile mapping.
+**Scope:** research, medium.
 
 **Files:** `reports/m1/power.md`, reference manifests, `reports/win32_functions.tsv`.
 
-- [ ] Attribute plant capacities/availability, transmission and building
+**Completed:** Full source/traversal/queue contract and16 repeated complete
+original-routine references, including exact shortfall service and actual ring
+overflow. Original queue has511 usable entries and drops the oldest on overflow;
+source cells consume allocation budget and may cause repeat root traversals.
+See `reports/m1/power.md`. Only original reference generation is complete here;
+no reconstructed power pass or session publication is claimed.
+
+- [x] Attribute plant capacities/availability, transmission and building
   connectivity, powered-bit masks, demand units and publication cadence.
-- [ ] Establish original neighbor/traversal order, capacity exhaustion priority,
+- [x] Establish original neighbor/traversal order, capacity exhaustion priority,
   diagonal/crossing behavior and multi-tile source accounting. Confirm BFS/flood
   rather than assuming it from the roadmap wording.
-- [ ] Capture sufficient, insufficient, disconnected, map-edge and two-source
+- [x] Capture sufficient, insufficient, disconnected, map-edge and two-source
   original reference cases, including unrelated XBIT bits and RNG use.
 
 **Accept:** The power contract predicts which loads receive service under a
@@ -826,31 +845,39 @@ shortfall, not just the size of the connected component.
 
 #### M1-15: Implement power-source accounting
 
-**Depends on:** M1-07/07A/08/14. **Scope:** medium.
+**Depends on:** M1-14 and completed power-input slices of M1-07/07A/08.
+**Scope:** medium.
 
 **Files:** `simcity2000/sim/Power.h/.cpp`, `simcity2000/tests/test_power.cpp`.
 
 - [ ] Add failing `Power` cases for original capacity/demand units, unavailable
-  plants, year/settings-dependent values and a multi-tile plant counted once.
+  sources, weather/policy-dependent values and per-eligible-tile contributions
+  within a multi-tile plant. These native routines do not gate on year, unlocks or funding.
 - [ ] Implement source inventory and capacity accounting with recovered limits
-  and integer behavior, reading loaded funding/settings rather than constants.
+  and integer behavior, reading the recovered loaded weather/policy inputs.
+  Do not invent funding/year/unlock modifiers absent from the native pass.
 - [ ] Verify original scalar outputs and explicit zero-source behavior.
 
-**Accept:** Capacity and load totals reconcile with the building inventory.
+**Accept:** Per-root capacity/load accounting reconciles with eligible visited
+tiles and the native root scan, including repeated-network accounting where
+late unpowered sources start another traversal.
 
 #### M1-16: Implement power propagation and capacity allocation
 
-**Depends on:** M1-09/15. **Scope:** medium.
+**Depends on:** M1-15 and completed coordinate/storage contracts from M1-09.
+**Scope:** medium.
 
 **Files:** `Power.h/.cpp`, `simcity2000/tests/test_power.cpp`.
 
 - [ ] Add failing `Power` reference cases for disconnected components, exhausted
   capacity, neighbor order, loops/crossings and edge coordinates.
 - [ ] Implement the recovered traversal using bounded storage; retain original
-  visit/allocation order and source-sharing rules.
+  visit/allocation order and source-sharing rules, including the512-entry ring
+  queue's overwrite-oldest overflow behavior.
 - [ ] Compare served loads and remaining capacity against original outputs.
 
-**Accept:** No wraparound neighbor or repeated-visit inflation occurs; a shortfall
+**Accept:** No reconstruction-introduced wraparound or repeated-visit inflation
+occurs. Native repeated-root and queue-overflow effects remain intact; a shortfall
 serves the original priority set rather than an arbitrary set of equal size.
 
 #### M1-17: Publish powered flags through the real session
