@@ -2375,3 +2375,23 @@ this helper alone does not enable AnnualMicro/phase0 or complete the M1 goal.
 Verification: all75 CTests pass after successful Debug/Release builds, plus the
 asset-free generator test, exact regenerated fixture comparison, Python compilation,
 whitespace checks and fresh-context design/implementation/provenance review.
+
+### Reentrant heartbeat numeric wrapper
+
+`reports/m1/heartbeat.md` composes complete numeric00407ADC with the actual demo
+generator and explicit external notice/reset/status/palette/audio boundaries.
+Per-invocation control flow retains the native cached mode word while callbacks
+and nested timer invocations use current shared owners. Notice contexts require
+distinct RAII adapter tokens; callback resume is an uninterrupted numeric segment.
+Unsigned countdown/tick wrap, exact-one palette gates, postcallback flag clears,
+expiration bypass and mode2 alternate-beat throttling match560 native profiles,
+2240 traces plus repeats,266 instructions,FNVBBD7C5E1. Native nesting preserves
+separate stack/register/SEH/string contexts with shared model globals. Late
+missing-owner retry does not replay callbacks or increment ticks again. Actual
+resource/UI/reset/palette/audio execution, WM_TIMER delivery and reconciliation
+with the sole live SimulationClock remain required; AnnualMicro/phase0 and full
+M1 completion remain open.
+Verification: all76 CTests pass after successful Debug/Release full builds. The
+final AudioTransition naming correction passes focused Debug/Release and asset-
+free tests; exact fixture regeneration, Python compilation, whitespace checks and
+fresh-context design/implementation/provenance review pass.
