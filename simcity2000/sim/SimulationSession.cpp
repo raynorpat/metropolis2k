@@ -12,14 +12,25 @@
 namespace sc2k::sim {
 struct SimulationSession::Snapshot
 {
-    Snapshot(const CityModel& input,const SimulationInputs& inputs) : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22),phase23(inputs.phase23),phase24(inputs.phase24) {}
+    Snapshot(const CityModel& input,const SimulationInputs& inputs)
+        : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22),phase24(inputs.phase24)
+    {
+        if(inputs.phase0){phase0=inputs.phase0->annual;redraw=inputs.phase0->redraw;}
+        if(inputs.phase23){
+            phase23.emplace();phase23->metrics=inputs.phase23->metrics;
+            redraw.dirty=inputs.phase23->runtime.dirty;redraw.shadowMode=inputs.phase23->runtime.shadowMode;
+        }
+    }
     CityModel city;
     SimulationState state;
     StatisticsScratch scratch;
     Random random;
     std::optional<Phase22Runtime> phase22;
-    std::optional<Phase23Inputs> phase23;
+    struct Phase23Storage{std::vector<MarkerSpriteMetrics> metrics;};
+    std::optional<Phase23Storage> phase23;
     std::optional<EventSelectionRuntime> phase24;
+    std::optional<AnnualMicroRuntime> phase0;
+    DirtyRedrawRuntime redraw; // Sole committed native dirty/shadow owner.
 };
 
 struct SimulationSession::PendingStep
@@ -69,6 +80,13 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
 {
     const auto validatedClock=SimulationClock::PrepareLoad(city,error);
     if (!validatedClock || !RequiredLayers(city,error)) return false;
+    if(inputs.phase0&&inputs.phase23){
+        const auto& a=inputs.phase0->redraw;const auto& b=inputs.phase23->runtime;
+        if(a.shadowMode!=b.shadowMode||a.dirty.left!=b.dirty.left||a.dirty.top!=b.dirty.top||
+           a.dirty.right!=b.dirty.right||a.dirty.bottom!=b.dirty.bottom){
+            error="Phase0 and phase23 seeds disagree on shared dirty/shadow owners";return false;
+        }
+    }
     if (!OriginalGraphMinima() || !OriginalAvailabilityMasks() || !OriginalBuildingSizes() ||
         !OriginalCornerMarkers() || !OriginalZoneBuildingTables() || !OriginalStatisticsTables()) {
         error="Simulation requires verified original table assets";return false;
@@ -131,7 +149,12 @@ const std::optional<Phase22Runtime>& SimulationSession::Phase22State() const
 std::optional<Phase23Runtime> SimulationSession::Phase23State() const
 {
     if(!Ready())throw std::logic_error("Simulation session is not loaded");
-    return committed_->phase23?std::optional<Phase23Runtime>(committed_->phase23->runtime):std::nullopt;
+    return committed_->phase23?std::optional<Phase23Runtime>(Phase23Runtime{committed_->redraw.shadowMode,committed_->redraw.dirty}):std::nullopt;
+}
+std::optional<Phase0Inputs> SimulationSession::Phase0State() const
+{
+    if(!Ready())throw std::logic_error("Simulation session is not loaded");
+    return committed_->phase0?std::optional<Phase0Inputs>(Phase0Inputs{*committed_->phase0,committed_->redraw}):std::nullopt;
 }
 std::optional<PendingDecision> SimulationSession::PendingChoice() const
 {
@@ -227,9 +250,14 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
             else{
                 const auto tables=OriginalEntitySpriteTables();
                 if(!tables)result.error="Simulation phase23 requires verified original entity tables";
-                else if(UpdatePhase23(candidate->city,candidate->state,candidate->random,candidate->phase23->runtime,
-                    *environment->phase23,neighbourNames_,*tables,candidate->phase23->metrics,result.phase23Effects,result.error))
-                    return Publish(std::move(candidate),std::move(result));
+                else{
+                    Phase23Runtime view{candidate->redraw.shadowMode,candidate->redraw.dirty};
+                    if(UpdatePhase23(candidate->city,candidate->state,candidate->random,view,
+                        *environment->phase23,neighbourNames_,*tables,candidate->phase23->metrics,result.phase23Effects,result.error)){
+                        candidate->redraw.shadowMode=view.shadowMode;candidate->redraw.dirty=view.dirty;
+                        return Publish(std::move(candidate),std::move(result));
+                    }
+                }
             }
         }else if(result.phase==24){
             if(!environment)result.error="Simulation phase24 requires an explicit notice environment";

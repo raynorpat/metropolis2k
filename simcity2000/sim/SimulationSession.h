@@ -10,6 +10,7 @@
 #include "sim/Phase22.h"
 #include "sim/Phase23.h"
 #include "sim/Phase24.h"
+#include "sim/AnnualMicro.h"
 
 #include <memory>
 #include <string>
@@ -25,6 +26,11 @@ struct Phase23Inputs
     Phase23Runtime runtime;
     std::vector<MarkerSpriteMetrics> metrics; // Copied into the session at load.
 };
+struct Phase0Inputs
+{
+    AnnualMicroRuntime annual;
+    DirtyRedrawRuntime redraw;
+};
 struct SimulationInputs
 {
     SimulationInputs(RandomState streams,const StatisticsScratch::Storage& seed) : random(streams),scratch(seed) {}
@@ -33,6 +39,7 @@ struct SimulationInputs
     std::optional<Phase22Runtime> phase22; // Explicit runtime initialization; no implicit scenario/app policy.
     std::optional<Phase23Inputs> phase23;
     std::optional<EventSelectionRuntime> phase24; // Explicit native event coordinates.
+    std::optional<Phase0Inputs> phase0; // Seeds only; phase0 continuation requires its explicit adapter.
 };
 struct CalendarSnapshot
 {
@@ -96,6 +103,7 @@ public:
     void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
     const std::optional<Phase22Runtime>& Phase22State() const;
     std::optional<Phase23Runtime> Phase23State() const;
+    std::optional<Phase0Inputs> Phase0State() const; // Redraw shares phase23 dirty/shadow storage.
     std::optional<EventSelectionRuntime> Phase24State() const;
     std::optional<PendingDecision> PendingChoice() const;
     // Queue a matching answer once. A paused live clock delays continuation.

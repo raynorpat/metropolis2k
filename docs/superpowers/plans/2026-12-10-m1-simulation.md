@@ -2494,3 +2494,17 @@ Session integration remains step6 of2026-12-11-phase0-dispatcher.md: explicit
 callback suspension, shared phase23 dirty/shadow owners, XMIC change detection,
 stable live pacing and single final tick publication. Phase0 is not yet enabled
 in SimulationSession; M1 remains open.
+
+### Canonical session render owner
+
+`reports/m1/session-render-owner.md` consolidates session dirty/shadow globals in
+one DirtyRedrawRuntime. Phase23 stores metrics only and commits a temporary
+subset view back to that owner; optional Phase0State reads the same storage while
+retaining other removal/annual fields. Conflicting phase0/phase23 initialization
+is rejected atomically. Tests prove shared post-render state, both conflict
+paths, late-view rollback and independent legacy phase23 initialization. Full
+Debug/Release builds pass82 CTests, with final focused and asset-free checks.
+The continuation protocol in2026-12-11-phase0-session.md remains next, including
+edited-time publication, one-time non-wait effects, reentrant callback claims,
+XMic change detection and concrete adapter/native trace evidence. Phase0 is
+still gated in the session; this is its shared-owner prerequisite.
