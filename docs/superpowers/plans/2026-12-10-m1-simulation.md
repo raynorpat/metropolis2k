@@ -2461,3 +2461,19 @@ opposing X/Y scan-order controls and record replacement during a wait.
 All80 CTests pass after full Debug/Release builds, with final focused/asset-free,
 exact fixture regeneration, Python compilation and fresh-context review checks.
 Annual/phase0 integration remains next; full M1 completion remains open.
+
+### Complete monthly finance composition
+
+`reports/m1/monthly-finance.md` records complete numeric00463EEC around the
+actual owned annual child and existing monthly ledger. Verified settlement
+factors are asset-gated; signed division, zero-factor skip/clear and wrapping
+cash precede title and actual annual execution. Fresh low-funds state selects
+menu-disable→clear automaticBudget→hint0 view refresh→message124, then the ledger
+reads the current transaction-owned month and notice inputs. A const annual
+view with staged forwarding prevents early child publication. Ten continuous
+native profiles across four stack fills and repeats reach1433 original
+instructions, including overflow, postannual predicate inversion, changed
+receiver/month and real policy41 insertion with fresh resources. Full Debug/
+Release builds pass81 CTests; asset-free, all60 resource tests, exact native
+regeneration and fresh-context review checks pass. Outer phase0 budget,
+subscription newspaper, calendar refresh and census reset remain next.

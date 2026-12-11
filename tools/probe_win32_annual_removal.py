@@ -18,7 +18,7 @@ from probe_win32_plant_removal import TLS, ACTIVE, STACK, STOP, TEXT, TERRAIN, A
 MICRO, ACCOUNTS, LABELS = 0x3090000, 0x30a0000, 0x30b0000
 
 
-def execute(pe, case, fill):
+def execute(pe, case, fill, finance=None):
     grid=bytearray(16384)
     buildings=[(17,29,0xc9)] if case<2 else [] if case==2 else [(17,29,0xfe),(49,59,0xfe)]
     for x,y,kind in buildings:
@@ -53,12 +53,15 @@ def execute(pe, case, fill):
         (0x4b6b74,1,4),(0x4b3914,0,4),(0x4b6780,7,4),(0x4b677c,9,4),(TLS+20,11,4),
         (ACTIVE+0x140,0,2),(ACTIVE+0x142,0,4),(0x4b341c,0,2),(0x4b2dd4,0,2),(0x4d7d48,STOP+16,4)]
     for a,v,n in globals_:put(cpu,a,v,n)
+    if finance:finance.setup(cpu)
     cpu.mem_write(0x4b3948,struct.pack('<4i',0,-1000,0,0))
     cpu.mem_write(STACK-0x3000,bytes([fill])*0x3000);put(cpu,STACK,STOP);cpu.reg_write(UC_X86_REG_ESP,STACK)
     allowed=interval(pe,0x440a94,0x44194c)|interval(pe,0x44a2b1,0x44bc2d)|interval(pe,0x44c340,0x44c664)|interval(pe,WRITE,WRITE_END)|interval(pe,0x441e67,0x441ec7)
     for entry in (0x441dc9,0x46b500,0x479d15,0x44c28c,0x43f7a7,0x46f63a,0x46f51f):allowed.update(function_instructions(pe,entry))
+    if finance:allowed.update(finance.instructions(pe))
     boundaries={0x466050:0,0x443c05:0,0x429c65:0,0x471b67:0,0x477937:0,
-        0x40af21:8,0x429d06:0,STOP+16:4,0x41ea6f:4,0x44c72d:0,0x42e439:0,0x42dcfb:0,0x49bd69:0}
+        0x40af21:8,0x429d06:0,STOP+16:4,0x41ea6f:4,0x44c72d:0,0x42e439:0,0x42dcfb:0,0x49bd69:12}
+    if finance:boundaries.update(finance.boundaries(pe,cpu))
     visited=set();draws=0;waits=0;removals=0;notices=[];dialogs=[];child_return=None;snapshots={'entry':[],'return':[]}
     def owners():
         packet=bytes(cpu.mem_read(MICRO,1200))+bytes(cpu.mem_read(BUILD,16384))+bytes(cpu.mem_read(TEXT,16384))+bytes(cpu.mem_read(COUNTS,512))
@@ -71,6 +74,7 @@ def execute(pe, case, fill):
             if target not in boundaries and target not in allowed:raise RuntimeError(f'annual removal thunk escape {a:08X} -> {target:08X}')
             visited.add(a);return
         if a==0x479d15:draws+=1
+        if finance:finance.observe(m,a)
         if a==0x44a2b1:
             removals+=1;child_return=u32(m,m.reg_read(UC_X86_REG_ESP));snapshots['entry'].append(fnv(owners()))
         if a==child_return:
@@ -84,14 +88,15 @@ def execute(pe, case, fill):
         if a in boundaries:
             sp=m.reg_read(UC_X86_REG_ESP);result=0
             if a==0x466050:result=0x12345678
-            elif a==0x477937:result=ACTIVE
+            elif a==0x477937:result=finance.receiver if finance else ACTIVE
             elif a==0x443c05:
                 if u32(m,sp+4)&65535:raise RuntimeError('active entity')
             elif a==0x49bd69:
                 message=u32(m,sp+4)
-                if message not in (0x211,0x212):raise RuntimeError('unexpected message')
-                dialogs.append(message)
-                if message==0x211:
+                if finance:finance.message(m,message,sp)
+                elif message not in (0x211,0x212):raise RuntimeError('unexpected message')
+                else:dialogs.append(message)
+                if not finance and message==0x211:
                     put(m,0x4b3044,777)
                     if case==2:cpu.mem_write(MICRO,bytes(1200))
             elif a==0x44c72d:
@@ -107,16 +112,20 @@ def execute(pe, case, fill):
                         for dx in range(4):
                             for dy in range(4):m.mem_write(BUILD+(x+dx)*128+y-dy,b'\xfe')
                     put(m,COUNTS+0xfe*2,4848,2)
+            if finance:result=finance.boundary(m,a,sp,result)
             m.reg_write(UC_X86_REG_EAX,result);m.reg_write(UC_X86_REG_ESP,sp+4+boundaries[a]);m.reg_write(UC_X86_REG_EIP,u32(m,sp));return
         if a not in allowed:raise RuntimeError(f'annual removal escape {a:08X}')
         visited.add(a)
-    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.emu_start(0x440a94,STOP,count=1000000)
-    expected=1 if case<2 else 0 if case==2 else 2 if case==3 else 3
+    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.emu_start(0x463eec if finance else 0x440a94,STOP,count=1000000)
+    expected=finance.children if finance else 1 if case<2 else 0 if case==2 else 2 if case==3 else 3
     if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or waits!=4*expected or removals!=expected:raise RuntimeError('incomplete composition')
     if len(snapshots['entry'])!=expected or len(snapshots['return'])!=expected:raise RuntimeError('missing child snapshots')
-    if dialogs!=([] if case<2 else [0x211,0x212]):raise RuntimeError('message order')
+    if not finance and dialogs!=([] if case<2 else [0x211,0x212]):raise RuntimeError('message order')
     packet=owners()+words([draws,waits,len(notices)])+b''.join(words(n) for n in notices)
-    return dict(case=case,output_fnv1a=fnv(packet),snapshots=snapshots,crt=u32(cpu,TLS+20),draws=draws,waits=waits,notices=notices,dialogs=dialogs,feedback_rng=u32(cpu,0x4b677c)),packet,visited
+    row=dict(case=case,output_fnv1a=fnv(packet),snapshots=snapshots,crt=u32(cpu,TLS+20),draws=draws,waits=waits,notices=notices,dialogs=dialogs,feedback_rng=u32(cpu,0x4b677c))
+    if finance:
+        packet=finance.output(cpu,packet);row.update(finance.result(cpu),output_fnv1a=fnv(packet))
+    return row,packet,visited
 
 
 def run(exe,out):

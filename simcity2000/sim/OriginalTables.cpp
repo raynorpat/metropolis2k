@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<SettlementFactors> OriginalSettlementFactors()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return generated::kSettlementFactors;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<TerrainReconstructionTables> OriginalTerrainReconstructionTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

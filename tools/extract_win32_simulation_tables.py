@@ -193,6 +193,8 @@ def generate(exe: Path, out_dir: Path):
     corners = struct.unpack('<16H', corner_table)
     zone_headers, zone_metadata = [], {}
     for symbol, key, va, count, code, kind, digest, extra in [
+        ('kSettlementFactors','settlement_factors',0x4d1d40,16,'h','signed16-le',
+         'f47d9a0f37bdd53421813ecbcd34eaca716d5035e6ba85e732e8ae9ae60f9da1',{}),
         ('kPlantRenewalIndices','plant_renewal_indices',0x4cfe46,7,'h','signed16-le',
          '8df86aa7ae4473fd9bf7ed7d74b258ddb4cd0ef1c27c5361429d6064fcd2d9e0',{}),
         ('kPlantPricePrefix','plant_price_prefix',0x4c3c08,11,'i','signed32-le',
