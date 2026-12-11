@@ -1,0 +1,63 @@
+#pragma once
+
+#include "sim/CityModel.h"
+#include "sim/SimulationState.h"
+#include "sim/SimulationClock.h"
+#include "sim/MapLayers.h"
+#include "sim/Random.h"
+
+#include <memory>
+#include <string>
+
+namespace sc2k::sim {
+struct SimulationInputs
+{
+    SimulationInputs(RandomState streams,const StatisticsScratch::Storage& seed) : random(streams),scratch(seed) {}
+    RandomState random;
+    StatisticsScratch::Storage scratch;
+};
+struct CalendarSnapshot
+{
+    std::uint32_t steps = 0;
+    unsigned year = 1950, month = 0, phase = 0, season = 0;
+};
+enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed };
+struct AdvanceResult
+{
+    AdvanceStatus status = AdvanceStatus::NotLoaded;
+    std::uint32_t step = 0; // Attempted tick for failure, completed tick otherwise.
+    unsigned phase = 0;
+    bool calendarChanged = false, cityChanged = false;
+    std::string call, error;
+};
+
+class SimulationSession
+{
+public:
+    SimulationSession();
+    ~SimulationSession();
+    SimulationSession(const SimulationSession&) = delete;
+    SimulationSession& operator=(const SimulationSession&) = delete;
+    bool Load(const CityModel& city,const SimulationInputs& inputs,std::string& error);
+    void Reset();
+    bool Ready() const { return committed_!=nullptr; } // Loaded, not full phase coverage.
+    // Views require Ready and last until successful load/step publication or Reset.
+    const CityModel& City() const;
+    const SimulationState& State() const;
+    const StatisticsScratch& Scratch() const;
+    RandomState RandomStreams() const;
+    CalendarSnapshot Calendar() const { return calendar_; }
+    Speed CurrentSpeed() const { return clock_.CurrentSpeed(); }
+    void SetSpeed(Speed speed) { clock_.SetSpeed(speed); }
+    void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
+    AdvanceResult TryAdvance();
+
+private:
+    struct Snapshot;
+    std::unique_ptr<Snapshot> committed_;
+    SimulationClock clock_; // Sole live pacing owner; never part of a phase candidate.
+    CalendarSnapshot calendar_;
+    bool failed_ = false;
+    AdvanceResult failure_;
+};
+} // namespace sc2k::sim

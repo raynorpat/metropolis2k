@@ -64,7 +64,7 @@ int LoadedFunding()
     CHECK(state.bondInterestRates[0] == 10 && state.bondInterestRates[1] == 20);
     CHECK(state.accounts[5].rate == 70 && state.accounts[5].accrual == 987);
     CHECK(state.accounts[7].rate == 0 && state.accounts[8].rate == 33 && state.accounts[9].rate == 100);
-    CHECK(state.clock.ElapsedSteps() == 0);
+    CHECK(state.controls.rememberedSpeed == 4); // Funding metadata has no pacing clock to advance.
     state.accounts[5].rate = 33;
     state.accounts[6].rate = 50;
     CHECK(sc2k::sim::PoliceStrength(state, true) == 66);

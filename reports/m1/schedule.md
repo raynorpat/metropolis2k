@@ -375,3 +375,13 @@ directly from the original PE, independently of Ghidra project hash metadata.
 Root call-site coverage is 48/48, with 30/30 distinct targets
 assigned an owner or an explicit framework/demo-stub classification. Application
 simulation code was not changed by this research task.
+
+## Executable reconstruction coverage follow-up
+
+The initial SimulationSchedule supports actual power phase1 and water phase20
+through the shared SimulationSession candidate/publication path. All other
+phases currently report unsupported work, including native root/case and attempted
+tick, and terminally fail without publishing semantic changes or completed time.
+The original structural inventory above remains required work, not a list of
+implemented passes. No successful full month or blocked-decision continuation
+is claimed. See `session.md`; M1-10/11/17/20 integration gates remain open.

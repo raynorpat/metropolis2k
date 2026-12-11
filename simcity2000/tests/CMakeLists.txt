@@ -48,6 +48,10 @@ add_executable(simcity2000_initial_utility_tests test_initial_utilities.cpp)
 target_link_libraries(simcity2000_initial_utility_tests PRIVATE sc2k_core)
 add_test(NAME InitialUtilities COMMAND simcity2000_initial_utility_tests)
 
+add_executable(simcity2000_session_tests test_simulation_session.cpp)
+target_link_libraries(simcity2000_session_tests PRIVATE sc2k_core)
+add_test(NAME SimulationSession COMMAND simcity2000_session_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.
@@ -67,6 +71,8 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_simulation_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_state_tests PRIVATE
+        SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+    target_compile_definitions(simcity2000_session_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_catalog_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")

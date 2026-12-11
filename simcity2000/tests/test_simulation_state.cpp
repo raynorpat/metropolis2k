@@ -51,7 +51,7 @@ int FiscalDecode()
     std::string error;
     CHECK(state.Load(city, error));
     CHECK(error.empty());
-    CHECK(state.clock.Year() == 1982 && state.clock.Month() == 0 && state.clock.Phase() == 10);
+    CHECK(state.controls.rememberedSpeed == 4); // Calendar/pacing ownership is tested by SimulationSession.
     CHECK(state.treasury == -7);
     CHECK(state.bondCount == 2);
     CHECK(state.bondInterestRates[0] == 4 && state.bondInterestRates[1] == -1);
@@ -91,14 +91,11 @@ int LimitsAndTransactionalLoad()
     for (unsigned record = 0; record < 50; ++record) Word(city, 388 + record, 0x8000);
     CHECK(state.Load(city, error));
     CHECK(state.bondCount == 50 && state.bondInterestRateSum == -1638400);
-    state.clock.SetSpeed(sc2k::sim::Speed::Swallow);
-    state.clock.Heartbeat();
     for (const auto badCount : {51u, 0xffffffffu}) {
         Word(city, 6, badCount);
         Word(city, 5, 999);
         Word(city, 388, 1);
         Word(city, 479, 999);
-        const auto before = state.clock.ElapsedSteps();
         CHECK(!state.Load(city, error));
         CHECK(!error.empty());
         CHECK(state.treasury == 123 && state.bondCount == 50);
@@ -106,9 +103,7 @@ int LimitsAndTransactionalLoad()
         CHECK(state.bondInterestRates[0] == -32768 && state.bondInterestRates[49] == -32768);
         CHECK(state.accounts[0].amount == 77 && state.accounts[0].rate == 91);
         CHECK(state.accounts[0].accrual == 1234 && state.accounts[0].rateHistory[11] == 88);
-        CHECK(state.clock.ElapsedSteps() == before);
-        CHECK(state.clock.TryStep()); // Failed load preserves pending clock work.
-        CHECK(state.clock.ElapsedSteps() == before + 1);
+        CHECK(state.controls.rememberedSpeed == 4); // Failed reload pacing is checked at its session owner.
     }
     Word(city, 6, 0);
     Word(city, 0, 0);

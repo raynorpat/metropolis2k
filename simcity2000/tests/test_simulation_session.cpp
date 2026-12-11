@@ -1,0 +1,148 @@
+#include "sim/SimulationSession.h"
+#include "sim/OriginalTables.h"
+#include "data/CityFile.h"
+
+#include <climits>
+#include <cstdio>
+#include <filesystem>
+#include <memory>
+
+#define CHECK(condition) do { if (!(condition)) { \
+    std::fprintf(stderr,"FAIL session:%d: %s\n",__LINE__,#condition);return 1;} } while(0)
+
+namespace {
+using namespace sc2k::sim;
+void Word(CityModel& city,unsigned index,std::uint32_t value)
+{
+    for(int byte=3;byte>=0;--byte) {city.misc[index*4+byte]=static_cast<std::uint8_t>(value);value>>=8;}
+}
+void Fixture(CityModel& city)
+{
+    Word(city,0,0x122);Word(city,3,1950);Word(city,4,9600);Word(city,1019,4);
+    Word(city,25,6);Word(city,26,15);Word(city,912,4);Word(city,124+0xf4,4);
+    city.xtrf.emplace();city.xplt.emplace();city.xval.emplace();city.xcrm.emplace();
+    city.xplc.emplace();city.xfir.emplace();city.xpop.emplace();city.xrog.emplace();
+    city.xmic.emplace();city.xthg.emplace();
+    for(int y=50;y<80;++y) {city.xbld[64*128+y]=0x70;city.xbit[64*128+y]=0xb8;}
+    city.xbld[64*128+50]=0xc6;city.xbld[64*128+64]=0xdc;
+    city.xbld[64*128+65]=0xeb;city.xbld[64*128+66]=0xf4;
+}
+
+int LoadAndPacing()
+{
+    auto city=std::make_unique<CityModel>();Fixture(*city);
+    SimulationInputs inputs({7,1,9},StatisticsScratch::Storage{});
+    SimulationSession session;std::string error;
+    CHECK(!session.Ready());CHECK(session.TryAdvance().status==AdvanceStatus::NotLoaded);
+    if(!OriginalGraphMinima()) {
+        CHECK(!session.Load(*city,inputs,error));CHECK(!error.empty() && !session.Ready());return 0;
+    }
+    const auto originalFlags=city->xbit;
+    CHECK(session.Load(*city,inputs,error));CHECK(error.empty() && session.Ready());
+    CHECK(session.Calendar().steps==9600 && session.Calendar().phase==0);
+    CHECK(session.Calendar().year==1982 && session.Calendar().month==0);
+    CHECK(session.CurrentSpeed()==Speed::Cheetah);
+    CHECK(session.State().controls.rememberedSpeed==4);
+    CHECK(session.State().utilities && session.State().buildingTileCounts[0xf4]==1);
+    CHECK(session.State().feedback.waterCapacityPredicate==1); // Loaded4, before recount1.
+    CHECK(city->xbit==originalFlags && !city->xtxt); // Caller-owned inputs unchanged.
+    CHECK(session.RandomStreams().game==7 && session.RandomStreams().feedback==9);
+    CHECK(session.TryAdvance().status==AdvanceStatus::NotDue);
+    session.SetSpeed(Speed::Pause);session.Heartbeat();
+    CHECK(session.TryAdvance().status==AdvanceStatus::Paused);
+    session.SetSpeed(Speed::Cheetah);session.Heartbeat();
+    const auto* snapshot=&session.City();
+    Word(*city,6,51);
+    CHECK(!session.Load(*city,inputs,error));CHECK(!error.empty());
+    CHECK(&session.City()==snapshot && session.CurrentSpeed()==Speed::Cheetah);
+    CHECK(session.Calendar().steps==9600);
+    const auto advanced=session.TryAdvance(); // Failed reload preserves pending work.
+    CHECK(advanced.status==AdvanceStatus::Advanced && advanced.step==9601 && advanced.phase==1);
+    CHECK(session.Calendar().steps==9601 && session.State().controls.rememberedSpeed==4);
+    CHECK(session.TryAdvance().status==AdvanceStatus::NotDue);
+    session.Heartbeat();
+    const auto flags=session.City().xbit;const auto random=session.RandomStreams();
+    const auto failed=session.TryAdvance();
+    CHECK(failed.status==AdvanceStatus::Failed && failed.step==9602 && failed.phase==2);
+    CHECK(failed.call=="0045AD35" && !failed.error.empty());
+    CHECK(session.Calendar().steps==9601 && session.City().xbit==flags);
+    CHECK(session.RandomStreams().crt==random.crt);
+    session.SetSpeed(Speed::Swallow);session.Heartbeat();
+    CHECK(session.TryAdvance().status==AdvanceStatus::Failed && session.Calendar().steps==9601);
+    CHECK(!session.Load(*city,inputs,error));CHECK(session.TryAdvance().status==AdvanceStatus::Failed);
+    Word(*city,6,0);CHECK(session.Load(*city,inputs,error));
+    CHECK(session.TryAdvance().status==AdvanceStatus::NotDue);
+    session.Reset();CHECK(!session.Ready());
+    CHECK(session.TryAdvance().status==AdvanceStatus::NotLoaded);
+    return 0;
+}
+
+int IndependentAndTransactional()
+{
+    if(!OriginalGraphMinima()) return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);
+    Word(*city,4,9619); // Next genuine pass is water20.
+    StatisticsScratch::Storage seed{};seed[0]=1234;
+    SimulationInputs inputs({77,123,99},seed);
+    SimulationSession a,b;std::string error;
+    CHECK(a.Load(*city,inputs,error) && b.Load(*city,inputs,error));
+    const auto flags=b.City().xbit;const auto random=b.RandomStreams();
+    a.SetSpeed(Speed::Swallow);a.Heartbeat();
+    CHECK(a.TryAdvance().status==AdvanceStatus::Advanced && a.Calendar().phase==20);
+    CHECK(b.Calendar().steps==9619 && b.City().xbit==flags && b.RandomStreams().crt==random.crt);
+    b.SetSpeed(Speed::Swallow);b.Heartbeat();CHECK(b.TryAdvance().status==AdvanceStatus::Advanced);
+    CHECK(a.City().xbit==b.City().xbit && a.RandomStreams().crt==b.RandomStreams().crt);
+    auto broken=std::make_unique<CityModel>(*city);broken->xtrf.reset();
+    CHECK(!a.Load(*broken,inputs,error) && error.find("XTRF")!=std::string::npos);
+    CHECK(a.Calendar().steps==9620);
+    // Undefined solar initialization follows a wind draw but must preserve the session.
+    *broken=*city;broken->xbld[64*128+50]=0xc8;broken->xbld[64*128+51]=0xcc;
+    Word(*broken,26,100);
+    const auto* snapshot=&a.City();
+    CHECK(!a.Load(*broken,inputs,error) && !error.empty());CHECK(&a.City()==snapshot);
+    CHECK(a.Calendar().steps==9620 && a.RandomStreams().crt==b.RandomStreams().crt);
+    // Explicit seeds/scratch are copied and owned independently.
+    seed[0]=0;CHECK(*a.Scratch().Read(ScratchView::Full128,0,0)!=0);
+    CHECK(inputs.scratch[0]==1234);
+    // RNG consumed by one session cannot advance the other's stream.
+    Word(*city,4,9600);city->xbld[64*128+50]=0xc8;city->xbld[64*128+51]=0xcc;
+    CHECK(a.Load(*city,inputs,error) && b.Load(*city,inputs,error));
+    const auto beforeDraw=b.RandomStreams().crt;
+    CHECK(beforeDraw!=inputs.random.crt);
+    a.SetSpeed(Speed::Swallow);a.Heartbeat();
+    CHECK(a.TryAdvance().status==AdvanceStatus::Advanced);
+    CHECK(a.RandomStreams().crt!=beforeDraw && b.RandomStreams().crt==beforeDraw);
+    b.SetSpeed(Speed::Swallow);b.Heartbeat();CHECK(b.TryAdvance().status==AdvanceStatus::Advanced);
+    CHECK(a.RandomStreams().crt==b.RandomStreams().crt && a.City().xbit==b.City().xbit);
+    Word(*city,4,9610);CHECK(a.Load(*city,inputs,error));
+    CHECK(a.Calendar().phase==10);a.Heartbeat();
+    CHECK(a.TryAdvance().phase==11 && a.Calendar().steps==9610);
+    Word(*city,4,INT_MAX);CHECK(a.Load(*city,inputs,error));
+    a.Heartbeat();CHECK(a.TryAdvance().status==AdvanceStatus::ClockLimit);
+    CHECK(a.Calendar().steps==INT_MAX);
+    return 0;
+}
+
+int DemoLoad()
+{
+#ifdef SC2K_DEMO_DIR
+    auto loaded=std::make_unique<sc2k::data::CityFileResult>(
+        sc2k::data::CityFile::Load(std::filesystem::path(SC2K_DEMO_DIR)/"DEMOCITY.SC2"));
+    CHECK(*loaded);
+    SimulationInputs inputs({0x12345678,1,0xabcd},StatisticsScratch::Storage{});
+    SimulationSession session;std::string error;
+    CHECK(session.Load(loaded->city,inputs,error));
+    CHECK(session.Calendar().steps==9610 && session.Calendar().phase==10);
+    CHECK(session.Calendar().year==1982 && session.State().graphMaxima && session.State().availability.initialized);
+    CHECK(session.State().utilities && session.State().utilities->powerCapacity>0);
+    CHECK(session.State().treasury==967006);
+#endif
+    return 0;
+}
+}
+
+int main()
+{
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad()) return 1;
+    std::printf("simulation session ownership tests passed\n");return 0;
+}

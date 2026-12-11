@@ -742,8 +742,35 @@ inputs that the original reads from the previous phase.
 
 **Depends on:** M1-01, M1-07/08/09. **Scope:** medium.
 
+**Foundation execution clarification:** The completed typed-input retention,
+combined004292BA initialization/recount contract, original table providers and
+explicit scratch ownership permit the session owner foundation now. Remaining
+M1-07/08/09 domain semantics and pass lifetimes remain required for full M1-10
+completion. Load requires explicit random/scratch inputs and rejects missing
+uninitialized statistics/object planes rather than assigning guessed defaults.
+Move live pacing out of copied metadata; retain remembered MISC1019 separately.
+A successful reload replaces the clock only after all initialization succeeds;
+a failed reload preserves semantic state, live pacing and terminal status.
+Const views last until successful reload/step publication or reset. Initial
+advancement may dispatch only real recovered phase1 power and phase20 water;
+every unsupported phase returns a terminal attempted-tick/call error and restores
+time only. Such partial execution is never counted as complete M1-10/11 or a
+successful city month. Decision continuation remains its explicit later gate.
+Fresh plan review found no fundamental conflict after these clarifications.
+
 **Files:** `simcity2000/sim/SimulationSession.h/.cpp`, `SimulationClock.h/.cpp`,
 `simcity2000/tests/test_simulation_session.cpp`.
+
+**Foundation implemented:** Session Load owns a private committed city/metadata/
+scratch/RNG snapshot and one separate live clock. Explicit input copies,
+combined utility initialization then recount, original table requirements and
+unresolved missing-plane rejection are implemented. Real phases1/20 publish
+power/water; every unsupported phase is a terminal attempted-tick/call error
+with time-only rollback. Tests cover actual demo load at phase10, independent
+RNG draws, failed reload preserving pending work, pause/limit and reload recovery.
+Remembered speed now has its own typed field. This leaves decision suspension,
+continuations and the remaining schedule coverage open; no full M1-10/11 box is
+checked by this foundation. See `reports/m1/session.md`.
 
 - [ ] Add `SimulationSession` tests for transactional load, independent cities,
   explicit seeds, pause/limit outcomes, retained loaded phase and staged publication.

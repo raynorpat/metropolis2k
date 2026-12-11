@@ -328,3 +328,13 @@ listings0042812B/00459429/00458959/00454F2E:2563 instructions,9036 bytes. The97-
 statement describes saved source-input coverage, not97 independent live native
 destinations. Native remembered speed also consumes1019; the clock retains that
 input, while its separate session lifecycle remains later work.
+
+## Session clock ownership follow-up
+
+SimulationState no longer owns a live clock. Load retains calendar validation,
+and stores remembered MISC1019 speed at its separate native width. Session Load
+initializes its one live pacing clock only on success. Metadata snapshots and
+phase candidates therefore contain no copied pacing state. Clock pending-work
+and failed-reload tests moved to the session owner; Funding has no clock to
+advance. `session.md` records the foundation and its explicitly incomplete
+phase/decision coverage.

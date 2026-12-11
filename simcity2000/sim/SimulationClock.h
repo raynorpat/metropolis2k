@@ -28,6 +28,9 @@ public:
     unsigned Season() const { return ((Month() + 1) % 12) / 3; }
 
 private:
+    friend class SimulationSession;
+    // Session rollback restores completed time, never live pacing inputs.
+    void RestoreTime(std::uint32_t checkpoint) { steps_ = checkpoint; }
     unsigned baseYear_ = 1950;
     std::uint32_t steps_ = 0;
     Speed speed_ = Speed::Llama;

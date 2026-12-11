@@ -1,6 +1,5 @@
 #pragma once
 
-#include "sim/SimulationClock.h"
 #include "sim/OriginalTables.h"
 
 #include <array>
@@ -9,6 +8,7 @@
 #include <string>
 
 namespace sc2k::sim {
+struct CityModel;
 
 struct CitySettings
 {
@@ -55,6 +55,7 @@ struct SavedCityControls
 {
     // Retained native low16 bits. Domain/session validation is separate.
     std::uint16_t mode = 0, rotation = 0, difficulty = 0, milestoneIndex = 0;
+    std::uint16_t rememberedSpeed = 0; // MISC1019, native004B6D76; separate from live pacing.
 };
 struct SavedViewport
 {
@@ -209,7 +210,6 @@ public:
 
     bool InitializeAvailability(const std::optional<AvailabilityMasks>& base, std::string& error);
 
-    SimulationClock clock;
     CitySettings settings;
     SavedCityControls controls;
     SavedViewport viewport;

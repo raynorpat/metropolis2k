@@ -1,4 +1,5 @@
 #include "sim/SimulationState.h"
+#include "sim/SimulationClock.h"
 
 #include <limits>
 #include <utility>
@@ -107,7 +108,8 @@ bool SimulationState::InitializeAvailability(const std::optional<AvailabilityMas
 bool SimulationState::Load(const CityModel& city, std::string& error)
 {
     SimulationState candidate;
-    if (!candidate.clock.Load(city, error))
+    SimulationClock validatedClock;
+    if (!validatedClock.Load(city, error))
         return false;
     const auto count = Word(city, 6);
     if (count > candidate.bondInterestRates.size()) {
@@ -117,6 +119,7 @@ bool SimulationState::Load(const CityModel& city, std::string& error)
     candidate.treasury = SignedWord(Word(city, 5));
     candidate.controls.mode = static_cast<std::uint16_t>(Word(city, 1));
     candidate.controls.rotation = static_cast<std::uint16_t>(Word(city, 2));
+    candidate.controls.rememberedSpeed = static_cast<std::uint16_t>(Word(city, 1019));
     candidate.controls.difficulty = static_cast<std::uint16_t>(Word(city, 7));
     candidate.controls.milestoneIndex = static_cast<std::uint16_t>(Word(city, 8));
     candidate.support.native004B30D0 = Word(city, 9);
