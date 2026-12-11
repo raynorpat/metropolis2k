@@ -2053,3 +2053,13 @@ across reload/unload, and publishes only after all open calculations succeed.
 Distinct-side resource bytes, shorter-name tails and late-name failure rollback
 are covered. DEMOCITY continues to load. The enclosing redraw/panel callbacks
 and phase23 transaction publication remain open; no task count changes here.
+
+### Phase23 enclosing callback bindings and side effects
+
+`reports/m1/phase23-callbacks.md` records actual MFC DDX/paint bindings, immediate
+dialog-state effects and the main view's backing-bitmap repaint. The deferred
+F6 minimap paint writes global statistics mode004B3004, so callback ordering must
+survive publication. A persistent PE binding audit and negative control pass.
+The source audit also exposes a receiver/global-active-view distinction that
+must be represented for unequal registered views. Phase23 composition and
+session publication remain open; no task is newly marked complete.
