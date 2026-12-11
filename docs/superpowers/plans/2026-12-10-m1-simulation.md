@@ -2155,3 +2155,19 @@ translation and real map-removal effects remain open; phase0 is still gated.
 Review also established the explicit newspaper-extra option and its resource/
 suppression bypasses. Final re-capture, Python compilation, output rejection
 controls and whitespace checks pass. No C++ behavior changed in this increment.
+
+### January XMIC numeric translation
+
+`UpdateAnnualMicro` now matches all203 native inputs and191 normal outputs from
+`reports/m1/annual-micro.md`. All12 removal/newspaper/fault cases reject with
+the expected reason and complete record/scalar/notice/stream/runtime rollback.
+XMIC words retain file byte order; old/new support lifetimes, all three streams,
+ASCII locale mutation and explicit F3 input are preserved. The verified price/
+index provider supports reached renewal without committing original payloads.
+Late missing resources, non-ASCII conversion and lazy XTXT/cost cases pass, as
+do50 Python extractor/resource tests and fresh-context review. Phase0 remains
+gated on real removals, newspaper callbacks and settlement/budget composition;
+no whole-M1 task is newly marked complete.
+Verification for this translation: all64 CTests pass in Debug/Release; final
+focused producer checks pass with/without assets, including provider gating
+with a stale generated header. All50 Python tests and whitespace checks pass.

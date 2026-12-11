@@ -1,9 +1,10 @@
 # January XMIC producer: native reference and translation contract
 
-This recovers the execution boundary of00440A94, called inside the January/latch
-branch of00463EEC after cash settlement and title refresh. It does not implement
-the C++ producer or enable phase0. The common monthly ledger remains separately
-implemented in `monthly-ledger.md`.
+`UpdateAnnualMicro` implements the normal numeric paths of00440A94, called inside
+the January/latch branch of00463EEC after cash settlement and title refresh.
+Reached removal/newspaper callbacks and native division faults fail atomically.
+Phase0 remains gated. The common monthly ledger is separately implemented in
+`monthly-ledger.md`; this report records the native reference and its translation.
 
 ## Runtime layout and owners
 
@@ -144,11 +145,68 @@ Private in-memory PE mutation controls hold the input fingerprint fixed for prof
 |Six-bit feedback mask63 to31 at0046F654|4FFF8452|92CE70D2|
 
 The original executable is unchanged. Python compilation and whitespace checks
-pass. No C++ behavior changed in this research increment; the preceding63-test
-Debug/Release baseline was not rerun. Translation, price/runtime inputs, actual
-removal effects and enclosing phase0 transaction remain open.
+pass. The reference-only increment did not change C++ behavior and retained its
+preceding63-test Debug/Release baseline. Subsequent translation is described below.
 Wrong-image and outside-work/m1 output controls also reject their inputs before
 execution/publication. The original executable's SHA remains unchanged.
 Fresh-context review on the same model tier found the notice-dialog dependency
 and an indexing error in the newly added fixtures. Both were corrected; the
 final re-review found no further issues, and all203 fixtures completed capture.
+
+## C++ translation
+
+`AnnualMicro.h/.cpp` decodes and rewrites the raw file-order XMIC words while
+retaining every unaffected byte. It publishes only XMIC, notices, treasury, new
+police/crime/feedback values, the three cleared utility accumulators, all random
+streams, mutable locale and ordered notice/draw effects. A copied record buffer,
+message history, runtime and PRNG keep every earlier update private until success.
+Other city planes and simulation fields are read-only.
+
+`AnnualMicroRuntime` explicitly supplies004D1794 and owns the mutable locale string.
+F3 copies its input without running the query producer. FF lowercases only the
+ASCII prefix through the first NUL; a reached non-ASCII conversion fails instead
+of guessing Windows behavior. Missing XMIC/utilities fail at entry. XTXT and
+renewal prices are required only when an old plant reaches lookup/renewal. A
+warning that would enter the extra-newspaper dialog rejects the entire attempt.
+Removal and mass-removal paths likewise reject before any public mutation.
+The D8 zero divisor and any reached native signed-division overflow fail atomically.
+
+The original cap helper retains signed16 arguments, the unsigned virtual-count
+comparison, wrapped sums, unsigned division by a sign-extended divisor and the
+signed-cap/unsigned-low-word comparison. All its callers consume AX, so the
+private C++ helper returns that word. Arithmetic right shift is explicit where
+the original uses SAR; division otherwise truncates toward zero. Wrapped products,
+adds and subtractions use unsigned32 intermediates rather than C++ signed overflow.
+
+`OriginalPlantRenewalCosts` uses the existing successful-generation asset gate.
+The extractor verifies seven signed index words at004CFE46(SHA256
+8df86aa7ae4473fd9bf7ed7d74b258ddb4cd0ef1c27c5361429d6064fcd2d9e0)
+and the11-price signed32 prefix at004C3C08(SHA256
+fc7b240269a2696854ec9ef36e96e842fcf175ba9e1319d6f64c957aef6b8117).
+The provider checks each index before deriving costs forC9..CF. Values remain in
+ignored generated data; no original price/index payload is committed. The
+manifest now contains31 tables with DATA_USA or29 without those notice resources.
+
+The extractor test first failed at its missing generated array; both new payload
+tests then passed. The C++ test first failed at the absent producer API. All203
+native input fingerprints now match, all191 normal output fingerprints match,
+and each of the12 boundary/fault cases rejects with its expected reason and
+unchanged output owners. Tests also prove rollback after a reached missing notice
+resource, a late non-ASCII locale, and missing renewal costs. The age50 case
+requires neither XTXT nor prices. The first missing-resource fixture did not
+actually request a notice; its account8 funding was corrected to reach the
+documented D6 warning before accepting that rollback proof.
+
+Fresh-context adversarial review on the same model tier found no concrete issues
+in arithmetic, lifetime, byte order, random order, lazy gates or provider extraction.
+All50 Python extractor/resource tests pass. After successful full builds,
+all64 CTests pass in Debug(173.21s) and Release(40.84s). Final focused producer
+checks were rebuilt/rerun after correcting the asset-free test's expected
+failure precedence: without prices, missing costs precede unaffordability.
+The asset-free run retains a stale generated header and verifies the provider
+stays unavailable. A native-derived hash3AC9D114 checks all seven exposed costs
+when assets exist. Python compilation and whitespace checks pass.
+
+This does not enable January settlement or a full simulated month. The live
+query-produced input/locale ownership, real removal helper, newspaper callbacks,
+cash settlement, budget decisions and enclosing session transaction remain open.

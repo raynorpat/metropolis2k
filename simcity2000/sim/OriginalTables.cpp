@@ -5,6 +5,20 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<PlantRenewalCosts> OriginalPlantRenewalCosts()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    PlantRenewalCosts costs;
+    for(std::size_t i=0;i<costs.size();++i){
+        const auto index=generated::kPlantRenewalIndices[i];
+        if(index<0||static_cast<std::size_t>(index)>=generated::kPlantPricePrefix.size())return std::nullopt;
+        costs[i]=generated::kPlantPricePrefix[index];
+    }
+    return costs;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<EventDivisors> OriginalEventDivisors()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES
