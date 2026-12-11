@@ -294,6 +294,49 @@ int Phase22Session()
     return 0;
 }
 
+int Phase23Session()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,22);
+    city->xtxt.emplace();(*city->xtxt)[129]=0xfb;(*city->xtxt)[258]=0xc9;(*city->xthg)[0]=1;
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});
+    inputs.phase23.emplace();inputs.phase23->runtime={0xa5a5a5a5,{9,10,11,12}};
+    inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});
+    SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),0,0},OriginalNoticeDecayRates()}};
+    environment.phase23.emplace();
+    environment.phase23->activeView.view={1,0,0};
+    environment.phase23->views={{true,true,false,0,0,{-1,-1000,1,1000}},{true,true,false,0,2,{-1,-1000,1,1000}}};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));
+    // The session owns graphics metadata; later caller edits cannot alter a tick.
+    inputs.phase23->metrics[1269].present=false;
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::NotDue);
+    session.Heartbeat();session.SetSpeed(Speed::Pause);const auto paused=session.TryAdvance(environment);
+    CHECK(paused.status==AdvanceStatus::Paused&&!paused.completed&&paused.phase23Effects.events.empty());
+    session.SetSpeed(Speed::Cheetah);const auto before=session.RandomStreams();const auto advanced=session.TryAdvance(environment);
+    CHECK(advanced.status==AdvanceStatus::Advanced&&advanced.completed&&advanced.phase==23&&advanced.step==23&&advanced.cityChanged);
+    CHECK(advanced.phase23Effects.views.size()==2&&advanced.phase23Effects.events.size()==9);
+    CHECK(advanced.phase23Effects.views[0].overlay.requests[0].sprite==996&&(*session.City().xtxt)[258]==0);
+    CHECK(session.Phase23State()&&session.Phase23State()->shadowMode==0xa5a5a5a5);
+    CHECK(session.Phase23State()->dirty.left==4&&session.Phase23State()->dirty.top==0&&session.Phase23State()->dirty.right==12&&session.Phase23State()->dirty.bottom==12);
+    CHECK(session.RandomStreams().crt!=before.crt&&session.RandomStreams().game==before.game&&session.RandomStreams().feedback==before.feedback);
+    const auto idle=session.TryAdvance(environment);CHECK(idle.status==AdvanceStatus::NotDue&&idle.phase23Effects.events.empty());
+    // A later-view failure rolls back the clock, runtime, maps and every intent.
+    CHECK(session.Load(*city,inputs,error));const auto* committed=&session.City();const auto streams=session.RandomStreams();
+    session.Heartbeat();const auto failed=session.TryAdvance(environment);
+    CHECK(failed.status==AdvanceStatus::Failed&&!failed.completed&&failed.phase23Effects.events.empty()&&session.Calendar().steps==22);
+    CHECK(&session.City()==committed&&(*session.City().xtxt)[258]==0xc9&&session.RandomStreams().crt==streams.crt);
+    CHECK(session.Phase23State()->dirty.left==9&&session.Phase23State()->dirty.top==10&&session.Phase23State()->dirty.right==11&&session.Phase23State()->dirty.bottom==12);
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::Failed);
+    // No implicit headless/empty-view policy when runtime or live input is absent.
+    inputs.phase23.reset();CHECK(session.Load(*city,inputs,error));session.Heartbeat();
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::Failed&&session.Calendar().steps==22);
+    inputs.phase23.emplace();CHECK(session.Load(*city,inputs,error));session.Heartbeat();
+    CHECK(session.TryAdvance().status==AdvanceStatus::Failed&&session.Calendar().steps==22);
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();environment.phase23.reset();
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::Failed&&session.Calendar().steps==22);
+    return 0;
+}
+
 int NeighbourNamesOnLoad()
 {
     const auto resources=OriginalNeighbourNameResources();if(!resources)return 0;
@@ -381,6 +424,6 @@ int FullAvailabilityOnLoad()
 
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

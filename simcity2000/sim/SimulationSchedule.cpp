@@ -26,7 +26,7 @@ const char* PhaseEntry(unsigned phase)
 bool ExecuteSimulationPhase(unsigned phase, CityModel& city, SimulationState& state,
     StatisticsScratch& scratch,Random& random, std::string& error)
 {
-    if(phase==21||phase==22){error="Simulation phase"+std::to_string(phase)+" requires an explicit runtime environment";return false;}
+    if(phase==21||phase==22||phase==23){error="Simulation phase"+std::to_string(phase)+" requires an explicit runtime environment";return false;}
     if (phase!=1 && phase!=2 && phase!=19 && phase!=20) {
         error="Simulation phase "+std::to_string(phase)+" ("+PhaseEntry(phase)+") is not implemented";
         return false;

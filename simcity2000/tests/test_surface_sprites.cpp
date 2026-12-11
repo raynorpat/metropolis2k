@@ -3,6 +3,7 @@
 #include "sim/Random.h"
 #include "sim/ViewportTraversal.h"
 #include "sim/MapLabel.h"
+#include "mixed_view_expected.h"
 #include <cstdio>
 #include <memory>
 #include <cstring>
@@ -75,6 +76,16 @@ void UndergroundFixture(unsigned c,CityModel& city,SurfaceSpriteEnvironment& env
 }
 int SurfaceTests()
 {
+    {
+        auto city=std::make_unique<CityModel>();SurfaceSpriteEnvironment env;RandomState streams;std::vector<MarkerSpriteMetrics> metrics;
+        Fixture(4,*city,env,streams,metrics);env.surfaceZoom=1;
+        Random random(streams);unsigned shadow=0xa5a5a5a5;MarkerRectangle dirty;SurfaceSpriteEffects effects;std::string error;
+        CHECK(UpdateSurfaceSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));
+        CHECK(Output(*city,random.State(),shadow,dirty,effects)==0xF9303AA8u);
+        env.surfaceZoom=3;const auto before=Output(*city,random.State(),shadow,dirty,effects);
+        CHECK(!UpdateSurfaceSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error));
+        CHECK(!error.empty()&&Output(*city,random.State(),shadow,dirty,effects)==before);
+    }
     const unsigned expected[]={0x551044CDu,0x329DD7EFu,0xA522194Eu,0x90C57739u,0xF9303AA8u,0x329DD7EFu,0x402EF862u,0x60F9C49Au,0x303CFEC6u,0x329DD7EFu,0xA898919Eu,0x6453E43Au};
     const unsigned inputs[]={0xD3A1D882u,0x7C52046Eu,0x6B2123A2u,0x46467AF0u,0xAED14B41u,0x470A30E5u,0x17578569u,0x79B59D23u,0xDB273A20u,0x94347F30u,0xCA69A104u,0xEA5ABF1Eu};
     for(unsigned c=0;c<12;++c){auto candidate=std::make_unique<CityModel>();SurfaceSpriteEnvironment env;RandomState streams;std::vector<MarkerSpriteMetrics> metrics;Fixture(c,*candidate,env,streams,metrics);
@@ -102,6 +113,7 @@ int UndergroundTests()
     const unsigned inputs[]={0x2DB97EF7u,0x0FAAFBE3u,0x1A8919A7u,0xB12622CFu,0xDAD815F4u,0x37593F98u,0x8550945Cu,0x8DB73F70u,0x202C5405u,0x37D9CDF5u,0xA7B4A379u,0xA8BB1A29u,0x631B9F0Du,0x70ECA262u,0x8EE4FC3Bu,0x34684431u,0xAADF0D36u,0x94F6FB1Bu,0xF1A2B054u,0x4348096Cu,0x672A9761u,0x6C765B8Cu,0x8D6BEE3Fu,0x28ABC699u,0xB86A6E28u,0x8B4B6143u,0x8EFE2BBFu,0x612184B7u,0xCAB32F76u,0xB684E583u,0x59858B10u,0xE95C5582u,0x7F8FE34Bu,0xA3759F30u,0xBCF19DE2u,0x324ED70Eu,0x7BE88942u,0xFAAFF552u,0x83314821u};
     const unsigned traversals[]={0x5EB3DAD0u,0x6137455Au,0x6137455Au,0x72A33D65u,0x0F9CD6B8u,0x71A0F552u,0x71A0F552u,0xCFFE33BCu,0x475385F1u,0x5BE698A2u,0x5BE698A2u,0xF9FDFB29u,0xB0E890A2u,0x142AAFBBu,0xF03D93D4u,0x61E2B575u,0x8F241F3Cu,0x277E9D87u,0x6E067C42u,0x668A3BD2u,0x23000EA7u,0x63ADDAD0u,0xF4129831u,0xA51D304Cu,0x85638897u,0xCE245CDEu,0xCA665B92u,0x077E1DDAu,0x804D9BC0u,0xB0C3BBF7u,0xDD1A903Eu,0x1757D43Eu,0xEF93B169u,0xE8F6FE30u,0x9AF4153Fu,0x38C1102Au,0x0CD3D633u,0xFCA2BB43u,0xA86EEFE3u};
     for(unsigned c=0;c<39;++c){auto city=std::make_unique<CityModel>();SurfaceSpriteEnvironment env;RandomState streams;std::vector<MarkerSpriteMetrics> metrics;UndergroundFixture(c,*city,env,streams,metrics);
+        env.surfaceZoom=999; // Surface receiver selection is irrelevant underground.
         CHECK(Input(*city,env,streams,Tables(),metrics)==inputs[c]);SurfaceTraversal walk;std::string error;
         CHECK(BuildUndergroundTraversal(env.entity.view,env.clip,walk,error));CHECK(TraversalOutput(walk)==traversals[c]);
         Random random(streams);unsigned shadow=0xa5a5a5a5;MarkerRectangle dirty;SurfaceSpriteEffects effects;
@@ -186,4 +198,24 @@ int LabelledTests()
     }
     return 0;
 }
-int main(int argc,char** argv){if(argc>1&&std::strcmp(argv[1],"underground")==0)return UndergroundTests();if(argc>1&&std::strcmp(argv[1],"labels")==0)return LabelledTests();return SurfaceTests();}
+int MixedViewTests()
+{
+    unsigned profile=0;
+    for(unsigned boundary=0;boundary<2;++boundary)for(unsigned labelled=0;labelled<2;++labelled)for(unsigned root=0;root<3;++root)for(unsigned c=0;c<(boundary?3u:12u);++c,++profile){
+        auto city=std::make_unique<CityModel>();SurfaceSpriteEnvironment env;MapLabelRecords labels;RandomState streams;std::vector<MarkerSpriteMetrics> metrics;
+        const auto source=boundary?c*4:c;
+        if(labelled)LabelledFixture(source,false,*city,env,labels,streams,metrics);else Fixture(source,*city,env,streams,metrics);
+        if(boundary)env.clip={-1,5,1,1000};
+        env.surfaceZoom=root;unsigned input=Input(*city,env,streams,Tables(),metrics,labelled?&labels:nullptr);
+        for(unsigned b=0;b<2;++b)input=(input^((root>>(8*b))&255))*16777619u;
+        CHECK(input==kMixedViewFingerprints[profile][0]);
+        Random random(streams);unsigned shadow=0xa5a5a5a5;MarkerRectangle dirty;SurfaceSpriteEffects effects;std::string error;
+        CHECK(UpdateSurfaceSprites(*city,random,env,Tables(),metrics,shadow,dirty,effects,error,labelled?&labels:nullptr));
+        const auto output=labelled?LabelledOutput(*city,random.State(),shadow,dirty,effects,labels):Output(*city,random.State(),shadow,dirty,effects);
+        CHECK(output==kMixedViewFingerprints[profile][1]);CHECK(random.State().game==7);
+        if(boundary)CHECK(effects.crtDraws==(root==0?10u:14u));
+    }
+    CHECK(profile==kMixedViewFingerprints.size());
+    return 0;
+}
+int main(int argc,char** argv){if(argc>1&&std::strcmp(argv[1],"mixed")==0)return MixedViewTests();if(argc>1&&std::strcmp(argv[1],"underground")==0)return UndergroundTests();if(argc>1&&std::strcmp(argv[1],"labels")==0)return LabelledTests();return SurfaceTests();}

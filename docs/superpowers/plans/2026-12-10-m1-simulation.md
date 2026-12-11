@@ -5,14 +5,16 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** Approved by the user on 2026-12-10; execution started. Power/water and complete phase2 statistics run through the session foundation; full scheduler and live MFC migration remain open.
+**Status:** Approved by the user on 2026-12-10; execution started. Phases1,2,19..23 now run through the session with their required explicit contexts. Full scheduler and live MFC migration remain open.
 **Task count:** 45 total: 17 completed, 28 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
 **Architecture:** An MFC-free document-owned simulation session runs recovered
 passes in original phase order over typed city state. UI and headless drivers
-use the same session; timing, rendering and input do not consume simulation randomness.
+use the same session. Recovered scheduled frame work belongs to its transaction,
+including original render-dependent random draws. Ordinary presentation repaint
+does not repeat that numeric work.
 **Stack:** C++17, Win32 x86, static MFC/CRT, MSVC 14.52.37025, CMake, CTest.
 **Drivers:** Binary-as-specification, test-driven implementation, incremental delivery.
 
@@ -239,7 +241,9 @@ This does not imply save serialization.
   compatibility draws at the model/event boundary even when presentation/audio
   is deferred. Original environment guards (such as iconic state suppressing
   budget presentation) are explicit recorded inputs/policy, not invisible reasons
-  to compare different random histories. Replay invariance assumes equal policy.
+  to compare different random histories. Phase23 registered-view order, receiver
+  zoom and global active-view context likewise affect scheduled frame draws.
+  Replay invariance assumes equal policy and equal recorded view environments.
 - Passes use the recovered signedness, narrowing, saturation and wrap behavior.
   Wider intermediates may prevent host-language undefined behavior but must
   reproduce original results. Preserve original in-place versus buffered updates.
@@ -2063,3 +2067,17 @@ survive publication. A persistent PE binding audit and negative control pass.
 The source audit also exposes a receiver/global-active-view distinction that
 must be represented for unequal registered views. Phase23 composition and
 session publication remain open; no task is newly marked complete.
+
+### Phase23 document transactions and session publication
+
+`reports/m1/phase23.md` enables phase23 with explicit initial render runtime,
+copied sprite metrics and a live registered-view environment. Receiver-selected
+surface roots are independent of active-view helper zoom. All90 input/output
+profiles match360 serialized native cases with exact repeats; altitude-boundary
+cases distinguish10 from14 CRT draws. The document's XTXT, normalized labels,
+streams, shadow/dirty state and ordered view/panel intents publish together.
+Late-view failures roll back the attempted clock and every candidate owner.
+The session refuses absent runtime/environment rather than choosing an empty
+headless document. Ordinary paints must consume intents without rerunning the
+numeric helpers. Phase24, phase0 finance, growth3..18, long runs and live MFC
+migration remain open. No full-month or full-M1 completion is claimed.

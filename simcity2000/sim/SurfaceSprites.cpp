@@ -19,7 +19,9 @@ bool UpdateSprites(CityModel& city,Random& random,const SurfaceSpriteEnvironment
     if(!city.xtxt){error="Sprite composition requires retained XTXT";return false;}
     const bool underground=environment.entity.underground!=0;
     SurfaceTraversal walk;
-    if(!(underground?BuildUndergroundTraversal(environment.entity.view,environment.clip,walk,error):BuildSurfaceTraversal(environment.entity.view,environment.clip,walk,error)))return false;
+    auto traversalView=environment.entity.view;
+    if(!underground&&environment.surfaceZoom)traversalView.zoom=*environment.surfaceZoom;
+    if(!(underground?BuildUndergroundTraversal(traversalView,environment.clip,walk,error):BuildSurfaceTraversal(traversalView,environment.clip,walk,error)))return false;
     auto candidate=std::make_unique<CityModel>(city);Random next(random.State());
     std::unique_ptr<MapLabelRecords> nextLabels;
     const MapLabelEnvironment labelEnvironment{environment.labelsEnabled,environment.rotation,environment.neighbourNames};
@@ -32,7 +34,7 @@ bool UpdateSprites(CityModel& city,Random& random,const SurfaceSpriteEnvironment
             if(static_cast<int>(baseY)+(4<<zoom)<walk.clip.top||walk.clip.bottom<baseY)continue;
         }else{
             SurfaceTilePrefix prefix;
-            if(!EvaluateSurfaceTilePrefix(*candidate,environment.entity.view.zoom,visit,walk.clip,metrics,prefix,error))return false;
+            if(!EvaluateSurfaceTilePrefix(*candidate,traversalView.zoom,visit,walk.clip,metrics,prefix,error))return false;
             if(!prefix.reachedBody)continue;
         }
         const auto marker=(*candidate->xtxt)[static_cast<unsigned>(visit.x)*128+visit.y];

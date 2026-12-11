@@ -9,6 +9,10 @@ struct SurfaceSpriteEnvironment
     std::uint32_t labelsEnabled=0;
     std::uint16_t rotation=0;
     std::optional<NeighbourNameRecords> neighbourNames;
+    // Surface root selected by the redraw receiver:0small,1medium,2large.
+    // Entity/marker helpers still use entity.view (global active view).
+    // Omission retains the original matching-view API. Ignored underground.
+    std::optional<unsigned> surfaceZoom;
 };
 struct MapLabelRequest
 {
@@ -34,8 +38,8 @@ struct SurfaceSpriteEffects
 // neighbor names are required only when selected by marker250. Label intents
 // carry map coordinates/text; font measurement and pixel geometry are excluded.
 // XTXT, labels, RNG, shadow state, dirty rectangle and effects publish together
-// after the complete pass succeeds. Other city fields are read-only. Remaining
-// callbacks/publication still gate phase23; never call from arbitrary UI paint.
+// after the complete pass succeeds. Other city fields are read-only. Phase23
+// owns scheduled document composition; never call from arbitrary UI paint.
 bool UpdateSurfaceSprites(CityModel& city,Random& random,const SurfaceSpriteEnvironment& environment,
     const EntitySpriteTables& tables,const std::vector<MarkerSpriteMetrics>& metrics,
     std::uint32_t& shadowMode,MarkerRectangle& dirty,SurfaceSpriteEffects& effects,std::string& error,

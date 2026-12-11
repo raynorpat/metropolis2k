@@ -60,8 +60,12 @@ def label_data(case):
     return bytes(records),bytes(names)
 
 
-def execute(pe,image,case,fill,underground=False,labelled=False):
+def execute(pe,image,case,fill,underground=False,labelled=False,surface_zoom=None,clip_override=None):
     f=underground_fixture(case)if underground else fixture(case);z=f['zoom'];cpu=Uc(UC_ARCH_X86,UC_MODE_32)
+    if clip_override is not None:f['clip']=clip_override
+    root_zoom=z if surface_zoom is None else surface_zoom
+    if surface_zoom is not None and (underground or root_zoom not in range(3)):
+        raise ValueError('explicit surface root zoom requires surface mode and zoom0..2')
     if labelled:f.update(labels=0x80000000 if f['variant']==3 else 1,rotation=(0,1,65535,32768)[f['variant']])
     cpu.mem_map(0x400000,0x200000);cpu.mem_write(0x400000,image);cpu.mem_map(0x2000000,0x10000)
     for base in(BUILD,FLAGS,TEXT,ALTM,METRICS,THINGS,TERRAIN,ZONE,TRAFFIC):cpu.mem_map(base,0x10000)
@@ -111,6 +115,7 @@ def execute(pe,image,case,fill,underground=False,labelled=False):
     input_packet+=b''.join(bytes(cpu.mem_read(a,len(b)))for a,b in tables(0,0,z))
     input_packet+=b''.join(bytes(cpu.mem_read(METRICS+i*8+4,4))for i in range(1500))
     if labelled:input_packet+=struct.pack('<H',f['rotation'])+names+records
+    if surface_zoom is not None:input_packet+=struct.pack('<H',root_zoom)
     cpu.mem_write(STACK-0x2000,bytes([fill])*0x2000);put(cpu,STACK,STOP);cpu.reg_write(UC_X86_REG_ESP,STACK)
     allowed=set()
     for start in(0x477937,0x479d15,0x44890d,0x44395b):allowed.update(function_instructions(pe,start))
@@ -177,7 +182,7 @@ def execute(pe,image,case,fill,underground=False,labelled=False):
             (labelled and LABELS+6250<=a and a+n<=LABELS+6275)):
             raise RuntimeError(f'overlay write {a:08X}/{n}')
     cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written)
-    cpu.emu_start(0x42ed02 if underground else ROOTS[z],STOP,count=20000000)
+    cpu.emu_start(0x42ed02 if underground else ROOTS[root_zoom],STOP,count=20000000)
     if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4:raise RuntimeError('overlay return/frame')
     packet=struct.pack('<5I',u32(cpu,TLS+20),u32(cpu,0x4b677c),u32(cpu,0x4b13c0),crt,feedback)
     packet+=bytes(cpu.mem_read(DIRTY,16))+bytes(cpu.mem_read(TEXT,16384))+struct.pack('<I',len(requests))

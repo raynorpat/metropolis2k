@@ -12,12 +12,13 @@
 namespace sc2k::sim {
 struct SimulationSession::Snapshot
 {
-    Snapshot(const CityModel& input,const SimulationInputs& inputs) : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22) {}
+    Snapshot(const CityModel& input,const SimulationInputs& inputs) : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22),phase23(inputs.phase23) {}
     CityModel city;
     SimulationState state;
     StatisticsScratch scratch;
     Random random;
     std::optional<Phase22Runtime> phase22;
+    std::optional<Phase23Inputs> phase23;
 };
 
 struct SimulationSession::PendingStep
@@ -126,6 +127,11 @@ const std::optional<Phase22Runtime>& SimulationSession::Phase22State() const
     if(!Ready())throw std::logic_error("Simulation session is not loaded");
     return committed_->phase22;
 }
+std::optional<Phase23Runtime> SimulationSession::Phase23State() const
+{
+    if(!Ready())throw std::logic_error("Simulation session is not loaded");
+    return committed_->phase23?std::optional<Phase23Runtime>(committed_->phase23->runtime):std::nullopt;
+}
 std::optional<PendingDecision> SimulationSession::PendingChoice() const
 {
     return pending_?std::optional<PendingDecision>(pending_->decision):std::nullopt;
@@ -137,7 +143,7 @@ bool SimulationSession::ResolveDecision(std::uint64_t id,std::uint32_t answer,st
 }
 AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,AdvanceResult result)
 {
-    result.cityChanged=candidate->city.xbld!=committed_->city.xbld||candidate->city.xbit!=committed_->city.xbit||candidate->city.xzon!=committed_->city.xzon||
+    result.cityChanged=candidate->city.xbld!=committed_->city.xbld||candidate->city.xbit!=committed_->city.xbit||candidate->city.xzon!=committed_->city.xzon||candidate->city.xtxt!=committed_->city.xtxt||
         candidate->city.xtrf!=committed_->city.xtrf||candidate->city.xplt!=committed_->city.xplt||candidate->city.xval!=committed_->city.xval||
         candidate->city.xcrm!=committed_->city.xcrm||candidate->city.xplc!=committed_->city.xplc||candidate->city.xfir!=committed_->city.xfir||
         candidate->city.xpop!=committed_->city.xpop||candidate->city.xrog!=committed_->city.xrog;
@@ -151,7 +157,7 @@ AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,Adv
 AdvanceResult SimulationSession::Reject(AdvanceResult result,std::uint32_t checkpoint)
 {
     pending_.reset();clock_.RestoreTime(checkpoint);
-    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.phase22Effects={};result.unlockEffects={};result.stopCode.reset();
+    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.phase22Effects={};result.phase23Effects={};result.unlockEffects={};result.stopCode.reset();
     result.cityChanged=result.calendarChanged=false;failed_=true;failure_=result;return result;
 }
 
@@ -208,6 +214,16 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
                         return Publish(std::move(attempt->candidate),std::move(result));
                     }
                 }
+            }
+        }else if(result.phase==23){
+            if(!environment||!environment->phase23)result.error="Simulation phase23 requires an explicit live view environment";
+            else if(!candidate->phase23)result.error="Simulation phase23 requires explicit initial render runtime and metrics";
+            else{
+                const auto tables=OriginalEntitySpriteTables();
+                if(!tables)result.error="Simulation phase23 requires verified original entity tables";
+                else if(UpdatePhase23(candidate->city,candidate->state,candidate->random,candidate->phase23->runtime,
+                    *environment->phase23,neighbourNames_,*tables,candidate->phase23->metrics,result.phase23Effects,result.error))
+                    return Publish(std::move(candidate),std::move(result));
             }
         }else{
             UnlockEffects effects;bool executed;

@@ -3,6 +3,11 @@
 Date: 2026-12-10. Status: structural recovery complete; algorithms, field schema
 and original-runtime captures remain assigned to later M1 tasks.
 
+Current session coverage (2026-12-11): phases1,2,19..23 are executable with their
+required explicit environments and runtime owners. Phases0,3..18,24 remain gated.
+The latest phase23 record is [phase23.md](phase23.md); earlier progress entries
+below describe their respective increments rather than current total coverage.
+
 ## Target and evidence boundary
 
 Target: `work/win95/simdemo.exe`, PE32 image base `00400000`, SHA-256

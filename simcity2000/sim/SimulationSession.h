@@ -8,6 +8,7 @@
 #include "sim/Advisories.h"
 #include "sim/Availability.h"
 #include "sim/Phase22.h"
+#include "sim/Phase23.h"
 
 #include <memory>
 #include <string>
@@ -18,12 +19,18 @@ struct Phase22Runtime
     ScenarioProgression scenario;
     TerminalRuntime terminal;
 };
+struct Phase23Inputs
+{
+    Phase23Runtime runtime;
+    std::vector<MarkerSpriteMetrics> metrics; // Copied into the session at load.
+};
 struct SimulationInputs
 {
     SimulationInputs(RandomState streams,const StatisticsScratch::Storage& seed) : random(streams),scratch(seed) {}
     RandomState random;
     StatisticsScratch::Storage scratch;
     std::optional<Phase22Runtime> phase22; // Explicit runtime initialization; no implicit scenario/app policy.
+    std::optional<Phase23Inputs> phase23;
 };
 struct CalendarSnapshot
 {
@@ -34,6 +41,7 @@ struct SimulationEnvironment
 {
     std::uint32_t playbackState; // Live music-object DWORD, supplied per attempt.
     AdvisoryInputs notices; // Explicit resource and suppression environment.
+    std::optional<Phase23Environment> phase23; // Live registered views and app gates, per attempt.
 };
 enum class DecisionKind { SpecialAreaOffer };
 struct PendingDecision
@@ -52,6 +60,7 @@ struct AdvanceResult
     bool completed=false; // Includes a valid terminal tick; false for later stopped attempts.
     std::optional<PendingDecision> decision;
     Phase22Effects phase22Effects; // Only from this committed tick.
+    Phase23Effects phase23Effects; // Numeric frames and ordered callback intents; committed tick only.
     std::optional<std::int16_t> stopCode;
     UnlockEffects unlockEffects; // Only from this successful committed step.
     std::string call, error;
@@ -83,6 +92,7 @@ public:
     void SetSpeed(Speed speed) { clock_.SetSpeed(speed); }
     void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
     const std::optional<Phase22Runtime>& Phase22State() const;
+    std::optional<Phase23Runtime> Phase23State() const;
     std::optional<PendingDecision> PendingChoice() const;
     // Queue a matching answer once. A paused live clock delays continuation.
     bool ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error);
