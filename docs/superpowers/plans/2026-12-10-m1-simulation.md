@@ -1916,3 +1916,14 @@ selection now matches180 profiles at four fills:720 repeated native cases,
 bit tests, signed16 positions and dirty rectangles with explicit sprite metrics.
 Full view traversal/visibility, entity-marker compatibility, panel callbacks and
 scheduled publication remain open; phase23 is not enabled by this component.
+
+### Entity overlay compatibility component
+
+`reports/m1/entity-sprite.md` captures complete00442FDF and every reached numeric
+sprite helper:333 profiles,1332 repeated native cases,924 instructions. The
+component interprets only the selected retained XTHG record, preserves stale
+XTXT clearing and train exemptions, both random streams, articulated shadow/
+sprite ordering and defined word arithmetic. Synthetic explicit graphics inputs
+allow every comparison to run asset-free; original table/metric sourcing,
+view traversal/visibility and scheduled publication remain open. This does not
+advance entities, execute disasters or enable phase23. Broader M1 work remains.

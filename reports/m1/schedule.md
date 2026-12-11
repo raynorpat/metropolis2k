@@ -447,3 +447,9 @@ choice/resume under live pacing, complete goal/ending tail and one-time committe
 requests. A valid ending commits then stops; a calculation failure rolls back
 and latches. Stateless overloads still require the session owner for22. Phases
 0,3..18,23,24 remain unsupported; no whole-scheduler or multi-year claim is made.
+
+`entity-sprite.md` now captures and implements00442FDF with every reached
+numeric sprite helper against1332 repeated native cases. It preserves stale
+XTXT clearing, train exemptions, feedback/CRT draws, raw shadow state and ordered
+requests. Original graphics-table sourcing, view traversal/visibility and
+publication integration still gate23; no scheduler phase is newly enabled.
