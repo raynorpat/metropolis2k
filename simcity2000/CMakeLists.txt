@@ -76,6 +76,7 @@ add_library(sc2k_core STATIC
     sim/SurfaceSprites.cpp
     sim/Phase23.cpp
     sim/CityAdvice.cpp
+    sim/EventSelection.cpp
     sim/ViewSelection.cpp
     sim/MapLabel.cpp
     sim/EntitySprite.cpp

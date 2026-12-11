@@ -87,6 +87,8 @@ def test_rejected_notice_assets_preserve_outputs(tmp_path,mode):
 
 
 @pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
+    ('kEventDivisors','event_divisors',0x4d1798,4,'h','signed16-le',
+     '82c720521d3e5e7968ccf6c84f680c4ab76d71b76ff580c8095d46ef0bde92db'),
     ('kCityAdvisoryResources','city_advisory_resources',0x4d1748,15,'I','unsigned32-le',
      'c44302cd0c819ead94ddcd41bce7089e213ce7c3717b019b4a7577ce58e6b571'),
     ('kSevereWeatherResources','severe_weather_resources',0x4d1788,3,'I','unsigned32-le',

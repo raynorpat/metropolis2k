@@ -2092,3 +2092,15 @@ late-failure rollback are covered. Original resource IDs use the verified table
 provider. All60 CTests and47 extractor/resource tests pass. Status refresh, event
 selection/location, callbacks and session composition still gate24; no task
 count or whole-M1 completion changes here.
+
+### Phase24 random-event selection
+
+`reports/m1/event-selection.md` supplies004626DD through the common epilogue,
+including post-epilogue switch handlers, original draw order, pending events and
+coordinate ownership. All122 profiles match:114 defined output fingerprints,
+three native divide faults and five detected uninitialized-coordinate reads.
+The488 repeated cases reach283 instructions, FNV5D3B7651. New-city evidence
+establishes one-based difficulties1..3 and a four-entry divisor table including
+index0. The pollution no-acceptance path remains an explicit calculation failure,
+not guessed coordinates. Phase24 callbacks/status refresh and session composition
+remain open; no whole-M1 task is newly marked complete.

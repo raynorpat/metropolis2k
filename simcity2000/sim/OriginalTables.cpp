@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<EventDivisors> OriginalEventDivisors()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return generated::kEventDivisors;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<CityAdviceTables> OriginalCityAdviceTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

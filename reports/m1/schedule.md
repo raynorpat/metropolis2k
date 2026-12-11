@@ -12,6 +12,11 @@ below describe their respective increments rather than current total coverage.
 notice insertion and status-text assignment intents. The following status refresh
 and event-selection tail are still required; phase24 is not yet enabled.
 
+`event-selection.md` now supplies that numeric tail, including pending/location
+writes and exact CRT/feedback ordering. Undefined coordinate scratch and native
+divide faults reject atomically. Status-refresh/control/panel auditing and full
+transactional composition still gate phase24; this is not a no-op replacement.
+
 ## Target and evidence boundary
 
 Target: `work/win95/simdemo.exe`, PE32 image base `00400000`, SHA-256
