@@ -2104,3 +2104,14 @@ establishes one-based difficulties1..3 and a four-entry divisor table including
 index0. The pollution no-acceptance path remains an explicit calculation failure,
 not guessed coordinates. Phase24 callbacks/status refresh and session composition
 remain open; no whole-M1 task is newly marked complete.
+
+### Phase24 enclosing callbacks and status refresh
+
+`reports/m1/phase24-callbacks.md` records toolbar/F6 deferred invalidation,
+the9D neighboring-city immediate paint binding and the status refresh between
+advice and event selection. Status refresh can replace the global selected-tool
+CString buffer; its status snapshot must precede the event tail. No numeric
+simulation or PRNG mutation was found in the inspected normal callbacks.
+The persistent PE binding audit, changed-handler negative control, Python
+compilation and whitespace checks pass. Transactional phase24 composition and
+session publication remain open; no task count changes here.
