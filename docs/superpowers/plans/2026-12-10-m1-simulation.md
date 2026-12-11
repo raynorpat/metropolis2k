@@ -2014,3 +2014,15 @@ and lazy inputs are covered; interior neighbor markers reject native undefined
 segment reads. All56 tests pass Debug/Release; the new test passes without assets.
 Label input sourcing and transaction composition, surrounding callbacks and
 session publication still gate23. Broader M1 requirements remain open.
+
+### Transactional label-enabled numeric frames
+
+`reports/m1/labelled-view.md` connects normalized label preparation to both
+numeric view compositions. Labels, XTXT, streams, shadow, dirty bounds and all
+ordered text/primitive intents commit together; late failures preserve owners.
+All24 input/output profiles match96 serialized native cases with exact repeats,
+1881 instructions,FNVBEC838B5. Earlier text snapshots survive record250 reuse.
+The57-test Debug/Release suite passes, and final lazy-input coverage passes in
+both configurations and without assets. Disabled-view native baselines remain
+unchanged. Runtime name sourcing, enclosing callbacks and session publication
+remain before23 can be enabled. Other M1 requirements remain open.

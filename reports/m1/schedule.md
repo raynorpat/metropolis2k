@@ -502,3 +502,10 @@ native cases with exact repeats,192 instructions,FNV1D32EF49. Interior neighbor
 markers expose an uninitialized native segment and are explicitly rejected.
 Label input sourcing/composition, surrounding callbacks and publication remain
 before23 can be enabled.
+
+`labelled-view.md` now integrates normalized labels into surface/underground
+transactions and preserves interleaved text/primitive request snapshots. All24
+input/output profiles match96 serialized native cases with exact repeats,
+1881 instructions,FNVBEC838B5. Late failures roll back all owners; disabled-view
+baselines remain unchanged. Runtime name sourcing, enclosing callbacks and
+session publication still gate23.

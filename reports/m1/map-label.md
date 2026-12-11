@@ -90,3 +90,6 @@ Label preparation is not yet connected to the surface/underground transaction.
 The existing composition APIs still require disabled labels. Enclosing callback
 and session publication work remains before phase23 can be enabled. Broader M1
 finance, growth, multi-year evolution and live session migration remain open.
+
+The subsequent `labelled-view.md` increment integrates this preparation into
+both view transactions with ordered text snapshots and atomic label ownership.
