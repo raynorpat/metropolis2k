@@ -391,3 +391,9 @@ the first residue scan3. All seven statistic maps, flags, three totals, centre
 and scratch publish through the same candidate. See statistics.md for complete
 native references. Other unsupported phases still fail explicitly; structural
 schedule completion and decision gates remain open.
+
+Phase19 traffic decay is executable with exact source semantics and new scalar
+sum; session checks19→20 and terminal rejection at21. Census integer outputs
+and complete history0040F3DC are implemented as separate kernels, not a success
+substitute for the missing phase21 demand/macro/weather work. The first callback
+0041E9FA can consume CRT draws and must be modeled before enabling phase21.

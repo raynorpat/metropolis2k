@@ -3,6 +3,7 @@
 #include "sim/Power.h"
 #include "sim/Water.h"
 #include "sim/Statistics.h"
+#include "sim/Traffic.h"
 
 namespace sc2k::sim {
 const char* PhaseEntry(unsigned phase)
@@ -25,7 +26,7 @@ const char* PhaseEntry(unsigned phase)
 bool ExecuteSimulationPhase(unsigned phase, CityModel& city, SimulationState& state,
     StatisticsScratch& scratch,Random& random, std::string& error)
 {
-    if (phase!=1 && phase!=2 && phase!=20) {
+    if (phase!=1 && phase!=2 && phase!=19 && phase!=20) {
         error="Simulation phase "+std::to_string(phase)+" ("+PhaseEntry(phase)+") is not implemented";
         return false;
     }
@@ -34,6 +35,7 @@ bool ExecuteSimulationPhase(unsigned phase, CityModel& city, SimulationState& st
         return false;
     }
     if (phase==2) return RefreshStatistics(city,state,scratch,error);
+    if (phase==19) return DecayTraffic(city,state,error);
     if (phase==1) {
         const auto power=RebuildPower(city,state,random,error);
         if (!power) return false;

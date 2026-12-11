@@ -64,6 +64,9 @@ add_library(sc2k_core STATIC
     sim/SimulationSchedule.cpp
     sim/Statistics.cpp
     sim/Coverage.cpp
+    sim/Population.cpp
+    sim/Traffic.cpp
+    sim/History.cpp
     sim/BuildingCatalog.cpp
     sim/OriginalTables.cpp
     sim/Funding.cpp

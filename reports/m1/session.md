@@ -46,6 +46,7 @@ session that now owns that work.
 |---|---|---|
 |1|00458117, recovered power rebuild|XBIT, power totals, CRT state|
 |2|0045AD35, complete statistics refresh|XBIT, seven statistics fields, totals, centre, scratch|
+|19|00449DD0, complete traffic decay|XTRF and traffic total|
 |20|00454F2E, recovered water rebuild|XBIT, water totals, capacity predicate|
 |All others|Explicit unsupported-phase failure|No semantic or completed-time publication|
 
@@ -89,3 +90,9 @@ cases, including a raw demo-map refresh, plus two consecutive-refresh cases.
 Session integration verifies one phase2 publication, changed-map reporting and
 unchanged RNG; phase3 remains terminally unsupported. Full months/decisions and
 MFC ownership migration remain open.
+
+Complete traffic decay now runs at phase19, with XTRF included in cityChanged.
+The session test checks actual19→20 advancement and rejects phase21 before any
+partial census/history kernel is published. Census totals and graph history
+have native-equivalent standalone implementations; the remaining phase21 roots
+and compatibility draws still gate scheduling. See census-history.md.

@@ -101,7 +101,7 @@ AdvanceResult SimulationSession::TryAdvance()
         auto candidate=std::make_unique<Snapshot>(*committed_);
         if (ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,result.error)) {
             result.status=AdvanceStatus::Advanced;
-            result.cityChanged=candidate->city.xbit!=committed_->city.xbit ||
+            result.cityChanged=candidate->city.xbit!=committed_->city.xbit || candidate->city.xtrf!=committed_->city.xtrf ||
                 candidate->city.xplt!=committed_->city.xplt || candidate->city.xval!=committed_->city.xval ||
                 candidate->city.xcrm!=committed_->city.xcrm || candidate->city.xplc!=committed_->city.xplc ||
                 candidate->city.xfir!=committed_->city.xfir || candidate->city.xpop!=committed_->city.xpop ||

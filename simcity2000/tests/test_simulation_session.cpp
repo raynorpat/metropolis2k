@@ -146,10 +146,30 @@ int DemoLoad()
 #endif
     return 0;
 }
+
+int TrafficPhase()
+{
+    if(!OriginalGraphMinima()) return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,9618);city->xtrf->fill(255);
+    SimulationInputs inputs({7,1,9},StatisticsScratch::Storage{});
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));
+    const auto flags=session.City().xbit;const auto streams=session.RandomStreams();
+    session.SetSpeed(Speed::Swallow);session.Heartbeat();const auto traffic=session.TryAdvance();
+    CHECK(traffic.status==AdvanceStatus::Advanced && traffic.phase==19 && traffic.cityChanged);
+    CHECK(session.Calendar().steps==9619 && session.State().statistics.traffic==786432);
+    for(auto value:*session.City().xtrf) CHECK(value==192);
+    CHECK(session.City().xbit==flags && session.RandomStreams().crt==streams.crt);
+    CHECK(session.RandomStreams().game==streams.game && session.RandomStreams().feedback==streams.feedback);
+    CHECK(session.TryAdvance().status==AdvanceStatus::Advanced && session.Calendar().phase==20);
+    const auto failed=session.TryAdvance();
+    CHECK(failed.status==AdvanceStatus::Failed && failed.phase==21 && session.Calendar().steps==9620);
+    CHECK(!session.State().census.period); // Partial phase21 kernels are not a completed phase.
+    return 0;
+}
 }
 
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

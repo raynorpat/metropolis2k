@@ -1037,6 +1037,16 @@ scratch/view and prior/current-map dependencies, then publish it through the
 shared session; do not schedule its maps as independent monthly passes.
 `reports/m1/statistics.md` records the full native contract and reference corpus.
 
+**Census/history numeric slice:** Native0045896E..00458A3B integer globals,
+complete phase19 decay00449DD0 and history0040F3DC can be translated from
+explicit current counters/metadata before the rest of phase21 is implemented.
+Use existing traffic-total ownership; derive sector/delta ownership explicitly.
+Do not publish phase21 as successful until demand, macro/demographics, event,
+weather and all ordered roots are present. The history kernel requires native
+month/elapsed-year context and rejects zero native divisors without mutation.
+M1-21/23/24/25/40 remain open beyond these bounded numeric contracts.
+See `reports/m1/census-history.md`.
+
 #### M1-21: Recover census, density and service-coverage rules
 
 **Depends on:** M1-05/07/07A/08/09/11. **Scope:** research, medium.
@@ -1087,6 +1097,14 @@ the native statistics corpus and are published by the shared session. Phase21
 population/jobs census and authoritative scalar reconciliation remain open;
 this does not complete M1-21/23.
 
+**Census numeric finalizer implemented:** Native0045896E..00458A3B integer
+outputs now have direct C++ equivalents: wrapping six-slot sum, scaled
+population, unsigned increase/decrease, population accumulator and three sector
+pairs. CensusPeriod is optional until derived, not a guessed zero heap default.
+Fifteen complete native census outputs, including repeat and wrap cases, match.
+The complete scan producer and phase21 demand/macro/weather/callback work remain
+open; phase21 still fails explicitly. See `reports/m1/census-history.md`.
+
 - [ ] Add failing `Population` cases for occupied/empty/multi-tile buildings,
   population/jobs totals, original density impulses and saturation/rounding.
 - [ ] Implement the recovered census and XPOP publication, respecting loaded
@@ -1118,6 +1136,12 @@ substituted for the recovered model.
 
 **Files:** `simcity2000/sim/Traffic.h/.cpp`, `SimulationSchedule.cpp`,
 `simcity2000/tests/test_traffic.cpp`.
+
+**Decay slice implemented:** Complete00449DD0 is connected at phase19, including
+all-byte/corner/max/zero and successive-decay native references, raw sum ownership
+and XTRF change publication. A session advances19→20 without RNG/flag changes
+before rejecting unsupported21. Trip generation, route selection and full traffic
+production remain open; this does not complete M1-24/25.
 
 - [ ] Add failing `Traffic` route-fork/unreachable/decay cases with original
   outputs and RNG state, including mixed transport if the binary supports it.
@@ -1395,6 +1419,13 @@ demolition heuristic. Disaster-only mutations remain explicitly outside this tas
 
 **Files:** `Population.cpp`, `SimulationSchedule.cpp`, `SimulationSession.cpp`,
 `simcity2000/tests/test_simulation_evolution.cpp`.
+
+**History numeric kernel implemented:** Complete0040F3DC reproduces all52
+samples across16 series, native maxima groups, raw signed/unsigned arithmetic,
+semiannual/five-year windows and abandoned scan share. Twenty-three defined
+native outputs match; three native zero-divisor cases reject transactionally.
+It is not scheduled as a substitute for missing earlier phase21 work. Full
+growth/census/finance reconciliation and trajectories remain open.
 
 - [ ] Add `SimulationEvolution` cases spanning growth/decline, subsequent census,
   utility demand, traffic, taxation and demand refresh across their actual phases.

@@ -338,3 +338,13 @@ phase candidates therefore contain no copied pacing state. Clock pending-work
 and failed-reload tests moved to the session owner; Funding has no clock to
 advance. `session.md` records the foundation and its explicitly incomplete
 phase/decision coverage.
+
+## Census and history derived ownership
+
+CensusPeriod now owns the three sector-unit sums behind004B3530 and the native
+population decrease/increase values004B3DA8/004B30CC. It is disengaged after Load
+until FinalizeCensus, retaining the unresolved-before-producer lifetime rather
+than inventing a zero heap default. Traffic decay publishes the already saved
+MISC12 traffic-total owner. Complete history updates the original graph samples,
+maxima and MISC1001 owner with the native abandoned scan share. Only phase19 is
+newly scheduled; phase21 remains gated on all earlier operations and RNG effects.

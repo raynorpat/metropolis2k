@@ -36,6 +36,11 @@ struct AccountingRecord
     std::array<std::int32_t, 12> rateHistory{};
 };
 
+struct CensusPeriod
+{
+    std::array<std::uint32_t,3> sectorUnits{}; // Native004B3530 heap, pairs1/2,3/4,5/6.
+    std::uint32_t decrease = 0, increase = 0; // Native004B3DA8/004B30CC, unsigned deltas.
+};
 struct CensusState
 {
     std::uint32_t population = 0; // people; saved independently of scan totals
@@ -43,6 +48,7 @@ struct CensusState
     // Native scan units: census converts the sum of slots1..6 to people by *10.
     // Slot7 and the individual sector meanings require the scan-pass contract.
     std::array<std::uint32_t, 8> scanTotals{};
+    std::optional<CensusPeriod> period; // Derived only by the census total finalizer.
     // First three entries of MISC454..461, native signed demand scale.
     // The census pass clamps its new results to -2000..2000; loading only narrows.
     std::array<std::int16_t, 3> demand{};
@@ -89,7 +95,7 @@ struct SavedSupport
     std::uint32_t native004B3C18 = 0; // MISC15
     std::uint32_t native004B20C0 = 0; // MISC913
     std::uint32_t native004B3FF8 = 0; // MISC914
-    std::uint32_t native004B31F8 = 0; // MISC1001
+    std::uint32_t native004B31F8 = 0; // MISC1001; graph pass replaces with abandoned scan share.
     std::uint16_t native004B301C = 0; // MISC1018
 };
 

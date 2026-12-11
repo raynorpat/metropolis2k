@@ -56,6 +56,12 @@ add_executable(simcity2000_statistics_tests test_statistics.cpp)
 target_link_libraries(simcity2000_statistics_tests PRIVATE sc2k_core)
 add_test(NAME Statistics COMMAND simcity2000_statistics_tests)
 
+add_executable(simcity2000_census_history_tests test_census_history.cpp)
+target_link_libraries(simcity2000_census_history_tests PRIVATE sc2k_core)
+add_test(NAME Census COMMAND simcity2000_census_history_tests census)
+add_test(NAME Traffic COMMAND simcity2000_census_history_tests traffic)
+add_test(NAME History COMMAND simcity2000_census_history_tests history)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.
