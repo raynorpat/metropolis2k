@@ -81,6 +81,10 @@ def generate(exe: Path, out_dir: Path):
     corners = struct.unpack('<16H', corner_table)
     zone_headers, zone_metadata = [], {}
     for symbol, key, va, count, code, kind, digest, extra in [
+        ('kIndustryTargets','industry_targets',0x4d12e8,55,'I','unsigned32-le',
+         'ea1792f6adbe96cd28a416b34eb61dbf8d6132df692f4a8f96ff77f731312d44',{}),
+        ('kIndustryCoefficients','industry_coefficients',0x4c2908,4,'d','binary64-le',
+         '6da3afb0356ff16cc6774cd4cbceac5b47b7599538f514e325e613db046d0799',{}),
         ('kRegionalFactors','regional_factors',0x4d13e8,4,'h','signed16-le',
          '0fbcefd41d94c83ff9689a6985e1803382071f81ac5f46def2e04c91ec55528f',{}),
         ('kRegionalCoefficients','regional_coefficients',0x4c28e8,4,'d','binary64-le',
@@ -109,7 +113,7 @@ def generate(exe: Path, out_dir: Path):
         if len(raw) != byte_count or hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError('original ' + key + ' length/hash mismatch')
         decoded = struct.unpack('<' + str(count) + code, raw)
-        cpp_type = {'h':'std::int16_t','B':'std::uint8_t','d':'double'}[code]
+        cpp_type = {'h':'std::int16_t','B':'std::uint8_t','I':'std::uint32_t','d':'double'}[code]
         zone_headers.append('inline constexpr std::array<' + cpp_type + ', ' + str(count) + '> '
                             + symbol + ' = {' + ', '.join(str(value) for value in decoded) + '};\n')
         zone_metadata[key] = dict(va=f'{va:08X}', rva=f'{va - image_base:08X}',

@@ -233,6 +233,6 @@ and reconciles the census increase/decrease counters before recomputing selected
 cohort summaries. The zero branch does not itself clear those saved summaries.
 `industry.md` now captures that industry block through `00459B91`, including
 calendar selection, repeated local modifiers and both draw streams. Its table
-providers and C++ translation remain open. Full cohort recovery, divisor domains
-and equivalent-boundary captures remain required.
+providers and isolated C++ translation are implemented. Full cohort recovery,
+divisor domains and equivalent-boundary captures remain required.
 Neither this prefix nor the earlier demand kernel completes M1-30 or phase21.

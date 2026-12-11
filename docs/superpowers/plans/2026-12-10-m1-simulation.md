@@ -1287,13 +1287,16 @@ source protection and C++ byte checks. `UpdateRegionalState` now matches all113
 defined outputs, preserves state/RNG for both native divide faults, and inserts
 notices through explicit resource/suppression inputs. An original-priority native
 profile additionally verifies the real provider-to-queue connection. Full phase
-integration and the industry/cohort remainder remain open.
+integration and cohort evolution remain open.
 The industry section through `00459B91` is now captured in
 `reports/m1/industry.md`:200 repeated frame-profile cases,196 defined100-byte
 outputs and four instances of the native sector-denominator fault. Repeated
 within-loop modifiers, running-total timing and exact44 feedback draws are
-attributed; original table provision, C++ industry translation and cohorts remain
-open. No additional whole task is completed by this research.
+attributed; original table provision and the isolated C++ industry translation
+are implemented with49 defined native fixture checks and transactional rejection
+of the zero-divisor fixture. All30 Debug/Release CTests,35 extractor checks and
+asset-free Industry/SimulationState checks pass. Cohorts remain open. No
+additional whole task is completed by this isolated kernel.
 
 #### M1-31: Implement funding and service-effect state
 

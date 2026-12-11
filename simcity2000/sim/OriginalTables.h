@@ -5,6 +5,11 @@
 #include <optional>
 
 namespace sc2k::sim {
+struct IndustryTables
+{
+    std::array<std::uint32_t,55> targets; // Native004D12E8: five calendar rows of eleven scores
+    std::array<double,4> coefficients; // Native004C2908..004C2920
+};
 struct RegionalTables
 {
     std::array<std::int16_t,4> controlFactors; // Native004D13E8, indices0..3
@@ -46,5 +51,6 @@ std::optional<ZoneBuildingTables> OriginalZoneBuildingTables();
 std::optional<StatisticsTables> OriginalStatisticsTables();
 std::optional<DemandTables> OriginalDemandTables();
 std::optional<RegionalTables> OriginalRegionalTables();
+std::optional<IndustryTables> OriginalIndustryTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 } // namespace sc2k::sim

@@ -57,6 +57,10 @@ def test_rejected_notice_assets_preserve_outputs(tmp_path,mode):
 
 
 @pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
+    ('kIndustryTargets','industry_targets',0x4d12e8,55,'I','unsigned32-le',
+     'ea1792f6adbe96cd28a416b34eb61dbf8d6132df692f4a8f96ff77f731312d44'),
+    ('kIndustryCoefficients','industry_coefficients',0x4c2908,4,'d','binary64-le',
+     '6da3afb0356ff16cc6774cd4cbceac5b47b7599538f514e325e613db046d0799'),
     ('kDemandTaxResponse','demand_tax_response',0x4d11b8,23,'h','signed16-le',
      '0a42171a4f828064dc8a386a22d3ce86c7810dd06109a42593c7913d6ae7df71'),
     ('kDemandIndustryFactors','demand_industry_factors',0x4d13c8,4,'d','binary64-le',

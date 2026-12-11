@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<IndustryTables> OriginalIndustryTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return IndustryTables{generated::kIndustryTargets,generated::kIndustryCoefficients};
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<RegionalTables> OriginalRegionalTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

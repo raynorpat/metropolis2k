@@ -1,8 +1,9 @@
 # Phase21 industry evolution
 
-Status: native research gate for `004597C0..00459B91`, the industry section of
-`00459429`. Table provision, C++ translation, cohort evolution and full phase21
-integration remain open. The regional section preceding it is implemented in
+Status: native research and isolated C++ kernel for `004597C0..00459B91`, the
+industry section of `00459429`. Original table provision and translation are
+implemented; cohort evolution and full phase21 integration remain open. The
+regional section preceding it is implemented in
 `Regional.cpp`; cohort processing starts at `00459B91`.
 
 ## Native evidence
@@ -164,13 +165,39 @@ rather than publishing those partial writes or inventing a divisor.
 | large sector40 | 45CFB8C7 | overflow-sensitive expansion |
 | raw feedback49 | 2318E1D1 | high input bits cleared by native feedback writes |
 
+## C++ translation
+
+`Industry.cpp::UpdateIndustryState` receives signed16 base/elapsed calendar
+values from its caller, with no additional clock owner. It requires original
+tables, a current census period and round-to-nearest floating point. Negative
+target rows and sectorFFFFFFFF fail before committing state or RNG. Successful
+updates preserve low32 arithmetic, signed division/remainders, repeated modifier
+timing, the original running subtotal and independent stochastic rounding.
+The source is compiled with `/fp:strict`.
+
+The original-data provider extracts the55 unsigned32 targets and four binary64
+coefficients by pinned address/hash into ignored generated output. Missing assets
+return `nullopt`, including when a stale generated header remains present.
+No original table values are committed.
+
+`test_industry.cpp` compares all49 defined fixture families with literal native
+100-byte fingerprints, and rejects fixture41 transactionally. C++ feedback
+seeds use equivalent low16 values because `RandomState.feedback` owns16 bits;
+the native probe separately verifies that input high bits are cleared. Extra
+checks cover missing census, negative calendar rows and unsupported rounding.
+Provider checks fingerprint the complete compiled tables; extractor tests verify
+their SHA-256 and provenance. An independent read-only review found no actionable
+translation issues.
+
+Verification: all30 CTests pass in Debug and Release,35 Python simulation/resource
+extractor checks pass, and asset-free Industry/SimulationState checks pass with a
+stale generated header present. The asset-free build reports missing tables
+explicitly rather than consuming that stale data.
+
 ## Remaining work
 
-Supply the target and multiplier tables through the original-data provider,
-then translate the industry block with literal native-output checks. Calendar
-inputs must come from the single live clock's value snapshot rather than a
-second clock in simulation state. Preserve truncation, low-word narrowing,
-running-total timing, both RNG streams and transactional failure behavior.
+Connect calendar inputs from the single live clock's value snapshot when full
+phase21 integration is ready. The isolated kernel does not enable that phase.
 
 The20-cohort population work starts after this boundary. Its building/funding
 inputs, loss/aging/birth calculations, population reconciliation, selected
