@@ -65,6 +65,7 @@ add_library(sc2k_core STATIC
     sim/SimulationCallbacks.cpp
     sim/MonthlyCallback.cpp
     sim/Phase21.cpp
+    sim/SpecialArea.cpp
     sim/Statistics.cpp
     sim/Coverage.cpp
     sim/Population.cpp

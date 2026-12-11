@@ -286,3 +286,9 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30
   complete.
+
+Phase22's milestone4 decision-driven map reservation0040F806 is now captured
+and implemented separately in `special-area.md`:672 repeated native cases,
+exact Game draws, origin-XUND checks, remembered fallback elevation and
+overlapping count edits. The complete milestone/terminal path and one-time
+session decision continuation remain open; this does not enable phase22.

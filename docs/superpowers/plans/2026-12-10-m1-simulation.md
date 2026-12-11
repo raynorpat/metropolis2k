@@ -1816,3 +1816,15 @@ saved state, signed milestone/mask paths, no groups and policy/special cases.
 The prior missing-mask-bit regression failed before the fix. Failed reloads and
 late initialization failure preserve snapshot/time/pacing/RNG and caller effects.
 Frontend effect handling and the broader M1 exit gates remain open.
+
+### Phase22 special-area decision kernel
+
+`reports/m1/special-area.md` now captures complete0040F806 through return with
+168 profiles/four frame fills,672 repeated cases and356 native instructions.
+`ResolveSpecialAreaOffer` matches every packet with explicit initial answer,
+Game RNG and ordered follow-up message/camera effects. Asset-free builds run
+all160 synthetic comparisons. Tests distinguish origin-XUND and remembered
+fallback elevation and preserve repeated count edits for overlapping sites.
+Decline sets special state1 without RNG; unsupported missing-XUND acceptance
+rejects transactionally. Milestone/terminal composition and one-time session
+decision suspension/continuation still gate phase22, and broader M1 work remains.

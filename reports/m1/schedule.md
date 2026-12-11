@@ -207,10 +207,14 @@ menu state, then:
 It then calls `0045A5E2`, refreshes the menu again and restores app presentation
 state. `004353DD` changes availability flags/menu state. `0045A5E2` rebuilds
 availability masks from state, not just captions. `0040F806` first requests a
-decision, then conditionally consumes game-LCG randomness and modifies map/zone/
-building/micro-state. It is a normal progression-triggered state mutation with
+decision, then conditionally consumes game-LCG randomness and changes XZON,
+incremental building/sector counts and special-area state, with camera requests.
+It is a normal progression-triggered state mutation with
 UI, assigned to M1-08/36/38 plus the session decision contract. Its full choices
-and multi-tile changes are not recovered by the structural probe.
+and multi-tile changes were not recovered by the structural probe. Subsequent
+`special-area.md` captures complete0040F806 and implements its numeric operation
+with an explicit initial answer and ordered alert/camera effects. Phase22 still
+needs its surrounding milestone/terminal and session decision boundary.
 
 If `004B3944 != 0`, a separate scenario-goal block compares scalar/accounting/
 building-count thresholds at `004B551E..004B554A`. On success it calls
