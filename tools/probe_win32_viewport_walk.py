@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 import struct
 import pefile
-from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
-from probe_win32_census_history import machine, fnv
+from probe_win32_census_history import fnv
 from probe_win32_dispatch import HASH, put, resolve, u32
 from probe_win32_power import function_instructions
 
@@ -20,11 +20,15 @@ STACK,STOP=0x2008000,0x200f000
 FILLS=(0,0x5a,0xa5,0xff)
 PROFILES=((0,0,(-10000,-10000,10000,10000)),(320,-100,(0,0,640,480)),
     (-32768,32767,(-100,10,100,20)),(32767,-32768,(32767,0,32767,0)),
-    (0,0,(0,0,0,0)),(0,0,(100,0,-100,0)))
+    (0,0,(0,0,0,0)),(0,0,(100,0,-100,0)),
+    (32767,32767,(-100000,-100000,100000,100000)),
+    (-32768,-32768,(-100000,-100000,100000,100000)),
+    (0,0,(-2147483648,-2147483648,2147483647,2147483647)))
 
 
-def execute(pe,zoom,profile,fill):
-    cpu=machine(pe);cpu.mem_write(STACK-0x1000,bytes([fill])*0x2000)
+def execute(pe,image,zoom,profile,fill):
+    cpu=Uc(UC_ARCH_X86,UC_MODE_32);cpu.mem_map(0x400000,0x200000);cpu.mem_write(0x400000,image)
+    cpu.mem_map(0x2000000,0x10000);cpu.mem_write(STACK-0x1000,bytes([fill])*0x2000)
     ox,oy,bounds=PROFILES[profile]
     for a,v in zip((0x4b0908,0x4b090c,0x4b0910,0x4b0914),bounds):put(cpu,a,v)
     put(cpu,0x4b3918,ox,2);put(cpu,0x4b391c,oy,2)
@@ -63,13 +67,13 @@ def run(exe,out):
     targets=[out/'viewport-walk.json',out/'viewport-walk.bin']
     if any(not p.resolve().is_relative_to(Path('work/m1').resolve()) for p in targets):raise ValueError('output target escapes work/m1')
     if any(p==exe or(p.exists()and p.samefile(exe))for p in targets):raise ValueError('source overwrite')
-    pe=pefile.PE(data=raw);rows=[];packets=[];instructions=set()
+    pe=pefile.PE(data=raw);image=pe.get_memory_mapped_image();rows=[];packets=[];instructions=set()
     for z in range(3):
         for p in range(len(PROFILES)):
             baseline=None
             for fill in FILLS:
-                row,packet,seen=execute(pe,z,p,fill)
-                repeat,again,_=execute(pe,z,p,fill)
+                row,packet,seen=execute(pe,image,z,p,fill)
+                repeat,again,_=execute(pe,image,z,p,fill)
                 if row!=repeat or packet!=again or(baseline is not None and packet!=baseline):raise RuntimeError('unstable viewport capture')
                 baseline=packet;rows.append(dict(row,fill=fill));packets.append(packet);instructions.update(seen)
     out.mkdir(parents=True,exist_ok=True);targets[1].write_bytes(b''.join(packets))

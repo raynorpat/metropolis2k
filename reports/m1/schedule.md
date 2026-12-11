@@ -465,8 +465,13 @@ metadata import and endian/copy helpers match32 repeated captures, including
 32767 records. Original dimensions and rules are available; view traversal,
 remaining callbacks and scheduled publication still gate23.
 
-`viewport-walk.md` records the surface outer traversal boundary:72 repeated
+`viewport-walk.md` records the surface outer traversal boundary:108 repeated
 native cases across all three zooms match fill variants, including strict
 horizontal clipping and signed-word screen arguments. Tile callbacks have
 additional early returns before marker dispatch; this oracle does not yet
 establish visibility/RNG parity or enable23.
+
+`surface-tile-prefix.md` now implements that walk and the ordered edge-wall/top
+culling prefix. The latter matches384 repeated native cases and333 instructions,
+including partial wall output before culling. Reached terrain drawing, remaining
+view paths/callbacks and scheduled publication still gate23.

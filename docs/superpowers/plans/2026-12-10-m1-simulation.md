@@ -1952,7 +1952,18 @@ remaining callbacks and phase23 publication remain open. Other M1 gates remain.
 ### Surface viewport traversal evidence
 
 `reports/m1/viewport-walk.md` and the native probe capture the three original
-surface outer walks:72 repeated cases,236 instructions, FNV7EC15A3D. Full-map
+surface outer walks:108 repeated cases,236 instructions, FNVE676986D. Full-map
 cases prove16384 unique visits in diagonal order; strict horizontal clipping
 and word-sized callback coordinates are retained. Tile-level visibility gates,
 underground/statistics paths and scheduled publication remain open before23.
+
+### Surface traversal and initial tile culling
+
+The MFC-free surface walk now matches27 native profile fingerprints, including
+word-coordinate and32-bit clip overflow. The initial tile wall/top prefix matches
+96 profile fingerprints from384 repeated native cases,333 instructions,
+FNV5C68E6A1. It retains ordered wall requests across partial culling, lazy known
+metrics and output preservation on failure. All52 tests pass Debug/Release;
+the two new tests also pass without assets. See `surface-tile-prefix.md` for
+boundaries. Terrain drawing, other view paths, callbacks and publication still
+gate23; other M1 requirements remain open.
