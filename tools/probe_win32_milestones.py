@@ -27,7 +27,7 @@ class Milestone:
     write_ranges=((0,4),(QUEUE,QUEUE+56),(0x4b3c10,0x4b3c12),
         (0x4d18a0,0x4d18e8),(0x4d1d18,0x4d1d1a),(0x4b672c,0x4b672e))
 
-    def __init__(self):self.events=[];self.f=None
+    def __init__(self):self.events=[];self.f=None;self.offer_prefix=None
 
     def fixture(self,pe,case):
         result=area_fixture(case-64 if case>=64 else 0);f=result[0]
@@ -99,17 +99,23 @@ class Milestone:
             if sp!=0x2008000-depth or u32(cpu,sp)!=ret:raise RuntimeError('milestone callee entry frame')
             if a==0x46b500 and(u32(cpu,sp+4)&65535!=3 or u32(cpu,sp+8)&255!=self.f['index']):raise RuntimeError('milestone notice arguments')
 
+            if a==0x40f806:self.offer_prefix=fnv(self.packet(cpu))
+
     def output(self,cpu):
         if u32(cpu,0)!=0xffffffff or bytes(cpu.mem_read(QUEUE+56,16))!=self.queue[56:]:raise RuntimeError('milestone SEH/inactive notices')
         index=int.from_bytes(cpu.mem_read(0x4b3c10,2),'little');old=self.f['index']
         if index not in(old,old+1)or len(self.events)>10:raise RuntimeError('milestone index/events')
         if self.events and(self.events[0][:3]!=[0,24,0]or self.events[-1][:3]!=[0,0,0]or sum(e[0]==1 for e in self.events)!=2):raise RuntimeError('milestone frontend bracket/order')
+        return self.packet(cpu)
+
+    def packet(self,cpu):
+        index=int.from_bytes(cpu.mem_read(0x4b3c10,2),'little');old=self.f['index']
         output=b''.join(bytes(cpu.mem_read(a,n))for a,n in ((ZONES,16384),(COUNTS,512),(SECTORS,32),
             (0x4b50e4,1),(0x4b6780,4),(0x4b3c10,2),(QUEUE,72),(0x4d18a0,72),(0x4d1d18,2),(0x4b672c,2)))
         output+=struct.pack('<B',len(self.events))+b''.join(struct.pack('<BhhIH',*e)for e in self.events+[[0,0,0,0,0]]*(10-len(self.events)))
         return output+struct.pack('<H',old if index!=old else 0xffff)
 
-    def result(self):return dict(progression_events=self.events,
+    def result(self):return dict(progression_events=self.events,offer_prefix_fnv1a=self.offer_prefix,
         extra_input_sha256=hashlib.sha256(self.input_packet).hexdigest(),extra_input_fnv1a=fnv(self.input_packet))
 
 
@@ -120,13 +126,16 @@ def run(exe,out):
     if any(not p.resolve().is_relative_to(root)or p.is_symlink()or(p.exists()and p.stat().st_nlink!=1)for p in targets):raise ValueError('reference targets must be unaliased under work/m1')
     payload=exe.read_bytes()
     if hashlib.sha256(payload).hexdigest()!=HASH:raise ValueError('unsupported executable SHA-256')
-    pe=pefile.PE(data=payload);results=[];outputs=[];visited=set();baseline={}
+    pe=pefile.PE(data=payload);results=[];outputs=[];visited=set();baseline={};prefix_baseline={}
     for case in range(CASE_COUNT):
         for fill in FILLS:
             result,output,instructions=execute(pe,case,fill,Milestone())
             if len(output)!=PACKET_SIZE:raise RuntimeError(f'milestone packing {len(output)}')
             if(result,output,instructions)!=execute(pe,case,fill,Milestone()):raise AssertionError('native milestone repeat differs')
             if case in baseline and baseline[case]!=output:raise AssertionError('milestone depends on frame fill')
+            prefix=result['offer_prefix_fnv1a']
+            if case in prefix_baseline and prefix_baseline[case]!=prefix:raise AssertionError('offer prefix depends on frame fill')
+            prefix_baseline[case]=prefix
             baseline[case]=output;results.append(result);outputs.append(output);visited.update(instructions)
     out.mkdir(parents=True,exist_ok=True);targets[1].write_bytes(b''.join(outputs))
     targets[0].write_text(json.dumps(dict(exe_sha256=HASH,scope='actual milestone0040EE54..0040EEF9 and reached numeric callees; scenario/terminal tail excluded',

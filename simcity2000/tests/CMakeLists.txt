@@ -116,6 +116,7 @@ add_executable(simcity2000_special_area_tests test_special_area.cpp)
 target_link_libraries(simcity2000_special_area_tests PRIVATE sc2k_core)
 add_test(NAME SpecialArea COMMAND simcity2000_special_area_tests)
 add_test(NAME Milestones COMMAND simcity2000_special_area_tests milestones)
+add_test(NAME MilestoneContinuation COMMAND simcity2000_special_area_tests milestone-continuation)
 add_test(NAME Phase22 COMMAND simcity2000_special_area_tests phase22)
 
 add_executable(simcity2000_terminal_tests test_terminal.cpp)

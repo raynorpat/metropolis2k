@@ -1881,3 +1881,13 @@ Native comparisons prove changed counts reach scenario goals in the same call,
 including both double-callback paths and nonzero-countdown bankruptcy. Session
 decision suspension/continuation, one-time terminal publication and scheduler
 routing remain next; phase22 is not yet a completed session step.
+
+### Resumable milestone boundary
+
+`reports/m1/milestone-continuation.md` records172 original offer-entry checkpoints
+inside the232-profile milestone corpus. Begin stages index/notice/menu changes
+and suspends before reservation; Resume consumes a noncopyable, candidate-bound
+token once. Prefix and complete native fingerprints match. The existing
+resolved-answer wrapper stays transactional and retains its allocation-free
+threshold-miss path. Session pending ownership, current pacing preservation,
+paused resolution and one-time terminal/effect publication remain next.

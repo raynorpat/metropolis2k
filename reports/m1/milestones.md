@@ -101,3 +101,8 @@ pass. Asset-free SpecialArea comparisons and Milestones rejection checks pass.
 The shared-harness refactor reproduces the unchanged672 special-area packets
 and `62526605`. Fresh-context review on the same tier found no actionable issue
 in the composition, provider, fixtures or bounded native capture.
+
+The verified component now also exposes a private-candidate continuation at
+actual0040F806 entry. `milestone-continuation.md` records172 native checkpoint
+comparisons, one-time resolution and retained transactional wrapper behavior.
+This prepares session decision integration; it does not enable a phase22 tick.

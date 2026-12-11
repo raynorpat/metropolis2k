@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <type_traits>
 
 #define CHECK(c) do{if(!(c)){std::fprintf(stderr,"FAIL special-area:%d: %s\n",__LINE__,#c);return 1;}}while(0)
 namespace {
@@ -213,9 +214,42 @@ int Phase22Cases()
     return 0;
 }
 
-int MilestoneCases()
+int MilestoneCases(bool continuation=false)
 {
+    static_assert(!std::is_copy_constructible_v<MilestoneContinuation> && !std::is_move_constructible_v<MilestoneContinuation>);
 #ifdef SC2K_DEMO_DIR
+    const unsigned prefixExpected[]={
+        0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
+        0x00000000u,0x00000000u,0x00000000u,0xE129E856u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
+        0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
+        0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
+        0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x9311953Eu,0x00000000u,0x00000000u,0x00000000u,
+        0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x3A34A9E0u,0x00000000u,
+        0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
+        0x6C541F52u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0xD2170EAFu,0x0FA642A0u,0x9744F83Du,0xCB1F7E8Eu,0x480DE2B3u,0x4D75FBE4u,0xF96C2F91u,0xF0905DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x41B6CEAFu,0x7F4602A0u,0x06E4B83Du,0x3ABF3E8Eu,0xB7ADA2B3u,0xBD15BBE4u,0x690BEF91u,0x60301DB2u,
+        0xCA590EAFu,0x07E842A0u,0x8F86F83Du,0xC3617E8Eu,0x404FE2B3u,0x45B7FBE4u,0xF1AE2F91u,0xE8D25DB2u,
+        0xC446CEAFu,0x01D602A0u,0x8974B83Du,0xBD4F3E8Eu,0x3A3DA2B3u,0x3FA5BBE4u,0xEB9BEF91u,0xE2C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x15D2A909u,0xF899874Au,0x25A27AABu,0xB36B39BCu,0xAC3A2135u,0x43268506u,0x64CA6967u,0x6565E6B8u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u,
+        0x64BB131Fu,0x1A411C90u,0xD09A442Du,0x03F5AEBEu,0x144BC963u,0x8F38FFD4u,0x1D85F401u,0x1853E862u,
+        0x0246CEAFu,0x3FD602A0u,0xC774B83Du,0xFB4F3E8Eu,0x783DA2B3u,0x7DA5BBE4u,0x299BEF91u,0x20C01DB2u
+    };
+
     const unsigned inputExpected[]={
         0x93481B55u,0x109E396Eu,0x5ED51CB7u,0x11B9889Cu,0x837977A7u,0x20C99EBEu,0x11F621CDu,0x349CCD0Au,
         0xD8CD6BFFu,0x1DBFEBC5u,0x017F119Eu,0x7386F79Bu,0x58855398u,0x6DB1B103u,0xF4F31A2Au,0x1CC66760u,
@@ -279,17 +313,38 @@ int MilestoneCases()
     for(unsigned c=0;c<232;++c){auto city=std::make_unique<CityModel>();auto s=std::make_unique<SimulationState>();CHECK(MilestoneFixture(*city,*s,c));
         const unsigned area=c>=64?c-64:0,profile=area/8,seed=c<64?c:profile==19?16+area%8:area%8,answer=profile==15?7:profile==16?0:6;
         const auto notices=MilestoneNotices(c);CHECK(MilestoneInputFingerprint(*s,notices)==inputExpected[c]);
-        Random r({seed,0x12345678,0x4567});MilestoneEffects effects;effects.oldIndex=777;effects.count=1;std::string error;CHECK(UpdateMilestoneProgression(*city,*s,r,answer,notices,effects,error));CHECK(error.empty());
+        if(c==0)city->name.assign(200,'x');const auto* nameStorage=city->name.data();
+        Random r({seed,0x12345678,0x4567});MilestoneEffects effects;effects.oldIndex=777;effects.count=1;std::string error;if(continuation){
+            MilestoneContinuation work;CHECK(BeginMilestoneProgression(*s,notices,work,error));
+            if(work.Stage()==MilestoneProgressionStage::NeedsDecision){
+                CHECK(s->controls.milestoneIndex==4&&work.Effects().count==2&&r.State().game==seed);
+                CHECK(MilestoneFingerprint(*city,*s,r,work.Effects())==prefixExpected[c]);
+                const auto pending=MilestoneFingerprint(*city,*s,r,work.Effects());
+                CHECK(!BeginMilestoneProgression(*s,notices,work,error));CHECK(MilestoneFingerprint(*city,*s,r,work.Effects())==pending);
+                if(c==11){auto other=std::make_unique<SimulationState>(*s);CHECK(!ResumeMilestoneProgression(*city,*other,r,answer,work,error));CHECK(work.Stage()==MilestoneProgressionStage::NeedsDecision);}
+                CHECK(ResumeMilestoneProgression(*city,*s,r,answer,work,error));
+                const auto done=MilestoneFingerprint(*city,*s,r,work.Effects());
+                CHECK(!ResumeMilestoneProgression(*city,*s,r,answer,work,error));CHECK(MilestoneFingerprint(*city,*s,r,work.Effects())==done);
+            }
+            else CHECK(prefixExpected[c]==0);
+            CHECK(work.Stage()==MilestoneProgressionStage::Complete);effects=work.Effects();error.clear();
+        }else CHECK(UpdateMilestoneProgression(*city,*s,r,answer,notices,effects,error));CHECK(error.empty());
+        if(c==0)CHECK(city->name.data()==nameStorage);
         const auto actual=MilestoneFingerprint(*city,*s,r,effects);if(actual!=expected[c]){std::fprintf(stderr,"milestone%u: %08X != %08X\n",c,actual,expected[c]);return 1;}CHECK(s->treasury==-99&&r.State().crt==0x12345678&&r.State().feedback==0x4567);
     }
 #endif
     auto city=std::make_unique<CityModel>();auto s=std::make_unique<SimulationState>();CHECK(Fixture(*city,*s,0));Random r({7,11,9});MilestoneEffects effects;effects.oldIndex=777;effects.count=1;effects.events[0]={MilestoneEffectKind::Message,123,0,456,7};std::string error;
-    if(!OriginalMilestoneThresholds()){const auto before=MilestoneFingerprint(*city,*s,r,effects);CHECK(!UpdateMilestoneProgression(*city,*s,r,6,MilestoneNotices(0),effects,error));CHECK(!error.empty()&&MilestoneFingerprint(*city,*s,r,effects)==before);return 0;}
+    if(!OriginalMilestoneThresholds()){
+        if(continuation){MilestoneContinuation work;CHECK(!ResumeMilestoneProgression(*city,*s,r,7,work,error));CHECK(!BeginMilestoneProgression(*s,MilestoneNotices(0),work,error));CHECK(work.Stage()==MilestoneProgressionStage::Failed);CHECK(!ResumeMilestoneProgression(*city,*s,r,7,work,error));}
+        const auto before=MilestoneFingerprint(*city,*s,r,effects);CHECK(!UpdateMilestoneProgression(*city,*s,r,6,MilestoneNotices(0),effects,error));CHECK(!error.empty()&&MilestoneFingerprint(*city,*s,r,effects)==before);return 0;}
     CHECK(MilestoneFixture(*city,*s,11));city->xund.reset();const auto before=MilestoneFingerprint(*city,*s,r,effects);
     CHECK(!UpdateMilestoneProgression(*city,*s,r,6,MilestoneNotices(11),effects,error));CHECK(!error.empty()&&MilestoneFingerprint(*city,*s,r,effects)==before);
     CHECK(!UpdateMilestoneProgression(*city,*s,r,7,NoticeInsertionInputs{std::nullopt,0,0},effects,error));CHECK(!error.empty()&&MilestoneFingerprint(*city,*s,r,effects)==before);
+    if(continuation){MilestoneContinuation work;CHECK(BeginMilestoneProgression(*s,MilestoneNotices(11),work,error));CHECK(work.Stage()==MilestoneProgressionStage::NeedsDecision);
+        CHECK(!ResumeMilestoneProgression(*city,*s,r,6,work,error));CHECK(work.Stage()==MilestoneProgressionStage::Failed);
+        const auto consumed=MilestoneFingerprint(*city,*s,r,work.Effects());CHECK(!ResumeMilestoneProgression(*city,*s,r,7,work,error));CHECK(MilestoneFingerprint(*city,*s,r,work.Effects())==consumed);}
     for(unsigned index:{11u,65535u,32768u}){s->controls.milestoneIndex=static_cast<std::uint16_t>(index);const auto snapshot=MilestoneFingerprint(*city,*s,r,effects);CHECK(!UpdateMilestoneProgression(*city,*s,r,7,MilestoneNotices(11),effects,error));CHECK(!error.empty()&&MilestoneFingerprint(*city,*s,r,effects)==snapshot);}
     return 0;
 }
 }
-int main(int argc,char** argv){if(argc==2&&std::string(argv[1])=="phase22")return Phase22Cases();if(argc==2&&std::string(argv[1])=="milestones")return MilestoneCases();return NativeCases()||MissingInput();}
+int main(int argc,char** argv){if(argc==2&&std::string(argv[1])=="phase22")return Phase22Cases();if(argc==2&&std::string(argv[1])=="milestone-continuation")return MilestoneCases(true);if(argc==2&&std::string(argv[1])=="milestones")return MilestoneCases();return NativeCases()||MissingInput();}
