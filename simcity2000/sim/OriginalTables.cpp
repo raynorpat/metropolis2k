@@ -5,6 +5,24 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<TileDirtyTables> OriginalTileDirtyTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    static_assert(generated::kTileDirtyRules.size()==296);
+    TileDirtyTables tables;std::size_t offset=0;
+    const auto word=[&](){
+        const auto raw=static_cast<std::uint16_t>(generated::kTileDirtyRules[offset]|
+            (static_cast<unsigned>(generated::kTileDirtyRules[offset+1])<<8));offset+=2;return raw;
+    };
+    for(auto* field:{&tables.surface,&tables.underground})for(auto& value:*field){
+        const auto raw=word();value=static_cast<std::int16_t>(raw<32768?int(raw):int(raw)-65536);
+    }
+    for(auto& value:tables.corners)value=word();
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<EntityDirtyTables> OriginalEntityDirtyTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

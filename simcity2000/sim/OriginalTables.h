@@ -78,6 +78,7 @@ std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();
 std::optional<EntitySpriteTables> OriginalEntitySpriteTables();
 std::optional<EntityDirtyTables> OriginalEntityDirtyTables();
+std::optional<TileDirtyTables> OriginalTileDirtyTables();
 // English original LoadStringA results under code page1252, keyed by the
 // requested UINT for signed-short neighbor kinds. Missing keys mean empty loads.
 std::optional<NeighbourNameResources> OriginalNeighbourNameResources();

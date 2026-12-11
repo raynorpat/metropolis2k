@@ -2258,3 +2258,30 @@ handling and phase0 integration. No whole-M1 task is newly marked complete.
 Verification: all69 CTests pass after successful Debug/Release builds; asset-free
 provider gating with a valid stale header, all53 Python extractor/resource
 tests, stateful/native mutation controls, compilation and whitespace checks pass.
+
+### Tile dirty-walk composition
+
+`reports/m1/tile-dirty.md` implements complete0042E439 with actual entity dirty
+expansion. All1600 native inputs/outputs match6400 serialized cases with exact
+repeats,526 instructions,FNV55C211B5. The corpus covers all256 building bytes at
+three zooms in both surface/underground modes and64 coordinate edges. Separate
+native controls verify the promoted underground bottom/height-step fallback
+and visible slot39 expansion with two invalidations. Early bounds, signed-word
+geometry, unscaled pipe metrics, lazy owners and late-failure rollback are
+preserved. OriginalTileDirtyTables supplies296 pinned rule bytes; the manifest
+now contains33 tables with DATA_USA. All56 Python extractor/resource tests pass;
+fresh-context review finds no actionable mismatch. The component is ready for
+the enclosing removal wrapper; binding the existing origin query, special
+cases, connection callbacks,
+timers and phase0 integration remain open. No whole-M1 task is newly marked
+complete by this increment.
+A late native alias control exposed stale clip snapshots across nested entity
+expansion. Explicit dirtyAliasesClip now resolves each helper's current dirty
+owner; a failing regression was fixed and both native snapshot/alias controls
+pass. Live constructor reachability of the special004B3818 storage is unproven
+and is not claimed. Fresh-context alias review passes; normal corpus defaults
+remain unchanged.
+Final verification after alias correction: all70 CTests pass after successful
+Debug/Release builds; both asset-free dirty tests, all56 Python extractor/
+resource tests, independent/alias native controls, compilation and whitespace
+checks pass. No original table payloads are tracked.

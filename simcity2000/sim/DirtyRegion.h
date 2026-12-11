@@ -13,6 +13,7 @@ struct EntityDirtyEnvironment
     std::int16_t zoom=0,originX=0,originY=0;
     MarkerRectangle clip;
     std::uint32_t automaticInvalidate=0; // Active-view DWORD+142.
+    bool dirtyAliasesClip=false; // Explicit native004B3818 layout: clip is current runtime.dirty.
 };
 struct EntityDirtyEffects{bool invalidateActive=false;}; // Whole active window, erase=false.
 // Numeric00443C05 for a retained XTHG slot0..39 and entity type0..16. A reached
@@ -27,4 +28,28 @@ struct EntityDirtyEffects{bool invalidateActive=false;}; // Whole active window,
 bool UpdateEntityDirtyRegion(const CityModel& city,int slot,DirtyRedrawRuntime& runtime,
     const EntityDirtyEnvironment& environment,const EntityDirtyTables& tables,
     EntityDirtyEffects& effects,std::string& error);
+struct TileDirtyTables
+{
+    std::array<std::int16_t,72> surface{},underground{}; // 004CF4B0/004CF540.
+    std::array<std::uint16_t,4> corners{}; // 004C3F00, raw rotation masks.
+};
+struct TileDirtyEnvironment
+{
+    EntityDirtyEnvironment view;
+    std::uint32_t underground=0,labelsEnabled=0;
+    std::uint16_t rotation=0;
+};
+struct TileDirtyEffects{std::uint32_t activeInvalidations=0;}; // Identical whole-window, erase=false calls, in order.
+// Complete numeric0042E439 with actual entity expansion above. In-map tiles
+// update diagonal bounds before visibility. Geometry requires zoom0..2 and a
+// reached terrain entry0..71; metric indices and optional owners are lazy.
+// Underground pipe metrics have no zoom offset. The original underground
+// fallback top uses the height step, not projected tile Y. Preserve that rule.
+// Entity markers above240 reject if visible: native slots40..54 exceed retained
+// XTHG ownership. Culled tiles need no entity owner. All dirty/bound/effect
+// changes publish together after successful entity expansion; the city is const.
+bool UpdateTileDirtyRegion(const CityModel& city,std::int16_t x,std::int16_t y,
+    DirtyRedrawRuntime& runtime,const TileDirtyEnvironment& environment,
+    const TileDirtyTables& tables,const EntityDirtyTables& entities,
+    const std::vector<MarkerSpriteMetrics>& metrics,TileDirtyEffects& effects,std::string& error);
 }

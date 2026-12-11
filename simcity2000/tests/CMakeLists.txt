@@ -188,6 +188,9 @@ add_test(NAME RemovalExplosion COMMAND simcity2000_removal_explosion_tests)
 add_executable(simcity2000_entity_dirty_tests test_entity_dirty.cpp)
 target_link_libraries(simcity2000_entity_dirty_tests PRIVATE sc2k_core)
 add_test(NAME EntityDirtyRegion COMMAND simcity2000_entity_dirty_tests)
+add_executable(simcity2000_tile_dirty_tests test_tile_dirty.cpp)
+target_link_libraries(simcity2000_tile_dirty_tests PRIVATE sc2k_core)
+add_test(NAME TileDirtyRegion COMMAND simcity2000_tile_dirty_tests)
 
 add_executable(simcity2000_map_label_tests test_map_label.cpp)
 target_link_libraries(simcity2000_map_label_tests PRIVATE sc2k_core)
@@ -230,6 +233,8 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_entity_sprite_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_entity_dirty_tests PRIVATE
+        SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+    target_compile_definitions(simcity2000_tile_dirty_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
       target_compile_definitions(simcity2000_map_label_tests PRIVATE
           SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
