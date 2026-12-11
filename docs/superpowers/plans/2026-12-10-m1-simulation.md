@@ -2127,3 +2127,16 @@ All62 CTests pass in Debug and Release after successful builds.
 Phase24 is enabled in the session; phase0 finance, growth3..18, deterministic
 long runs and the live MFC adapter remain open. No full-month or whole-M1
 completion is claimed.
+
+### Phase0 monthly ledger and policy tail
+
+`reports/m1/monthly-ledger.md` supplies00463FAC..00464303 after the conditional
+January prefix. All324 profiles match1296 native serialized cases with exact
+repeats,397 instructions and FNVE13C08FD. Monthly history/accrual precedes
+inventory replacement; policy selection retains strict treasury comparison,
+zero-to-three CRT draws and actual notice insertion. Late failure rolls back
+every owner. Mutation controls and fresh-context re-review pass. Phase0 remains
+gated on its budget/settlement/XMIC/newspaper/counter-reset composition; no
+whole-M1 task is newly marked complete.
+All63 CTests pass in Debug and Release after successful builds; the asset-free
+ledger test, Python compilation and whitespace checks also pass.

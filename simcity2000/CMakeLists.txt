@@ -78,6 +78,7 @@ add_library(sc2k_core STATIC
     sim/CityAdvice.cpp
     sim/EventSelection.cpp
     sim/Phase24.cpp
+    sim/MonthlyLedger.cpp
     sim/ViewSelection.cpp
     sim/MapLabel.cpp
     sim/EntitySprite.cpp
