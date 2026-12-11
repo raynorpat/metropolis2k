@@ -2140,3 +2140,18 @@ gated on its budget/settlement/XMIC/newspaper/counter-reset composition; no
 whole-M1 task is newly marked complete.
 All63 CTests pass in Debug and Release after successful builds; the asset-free
 ledger test, Python compilation and whitespace checks also pass.
+
+### January XMIC native reference
+
+`reports/m1/annual-micro.md` captures the actual00440A94 producer and its
+integer/RNG/notice helpers.203 profiles produce812 repeated cases:191 normal
+profiles, three plant-removal boundaries, six mass-removal boundaries, two
+native D8 divide faults and one notice-newspaper boundary. The764 normal packets
+have combined FNVA35DF505; the complete observed instruction set has1118 entries.
+Slot149 and six-bit feedback mutation controls pass.
+The audit identifies raw/file XMIC endian conversion, old/new scalar lifetimes,
+all three streams, mutable locale and the separate F3 runtime input. C++
+translation and real map-removal effects remain open; phase0 is still gated.
+Review also established the explicit newspaper-extra option and its resource/
+suppression bypasses. Final re-capture, Python compilation, output rejection
+controls and whitespace checks pass. No C++ behavior changed in this increment.
