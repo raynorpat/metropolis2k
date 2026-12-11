@@ -2171,3 +2171,18 @@ no whole-M1 task is newly marked complete.
 Verification for this translation: all64 CTests pass in Debug/Release; final
 focused producer checks pass with/without assets, including provider gating
 with a stale generated header. All50 Python tests and whitespace checks pass.
+
+### Shared footprint-removal mutation loop
+
+`reports/m1/footprint-removal.md` implements0044B2FE..0044B4AA with the original
+tile writer and metadata cleanup. All592 inputs/outputs match2368 serialized
+native cases with exact repeats,247 instructions, FNV092D3375. It preserves
+clipped traversal, rubble draws, both count channels, metadata thresholds and
+wrapping FA counters. A late failure preserves every owned map/metadata/count/
+stream/effect field. Mutation controls and fresh-context re-review pass.
+This is not the full0044A2B1 wrapper: animation/timer callbacks, special branches,
+dirty walks and numeric redraw remain open. Annual removal and phase0 stay gated;
+no whole-M1 task is newly marked complete.
+Verification for footprint removal: all65 CTests pass in Debug/Release after
+successful builds. Asset-free tests, input/output rejection controls, Python
+compilation and whitespace checks pass.
