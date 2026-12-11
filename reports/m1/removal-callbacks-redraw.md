@@ -36,7 +36,7 @@ The heartbeat updates frontend pacing and palette/audio state, but also demo
 countdown behavior. At countdown 1500 it can clear newspaper-extra option
 `004B50BC`; below 1501 on multiples of 100 it invokes `00462F5B`. That generator
 can consume CRT/feedback randomness, update coordinates, clear event suppression
-`004B50D4`, and set active event `004B3020`. Event physics is reached later from
+`004B50D4`, and set pending event `004B3020`. Event physics is reached later from
 idle. Removal waits cannot be modeled as pure delays with a frozen simulation
 random stream.
 

@@ -14,6 +14,48 @@ int Word(int value)
     return bits<32768?int(bits):int(bits)-65536;
 }
 }
+bool GenerateDemoEvent(const CityModel& city,SimulationState& state,Random& random,
+    EventSelectionRuntime& runtime,EventSelectionEffects& effects,std::string& error)
+{
+    Random next(random.State());auto location=runtime;EventSelectionEffects output;
+    const auto crt=[&](){++output.crtDraws;return int(next.Crt());};
+    const auto feedback=[&](){++output.feedbackDraws;return int(next.Feedback(10));};
+    for(;;){
+        const auto type=static_cast<unsigned>(crt()%19);
+        switch(type){
+        case 1:case 6:case 7:case 11:case 18:{
+            if(type==18&&state.buildingTileCounts[0xdd]==0)continue;
+            const int y=crt()%126+1,x=crt()%126+1;location={x,y};break;
+        }
+        case 4:{
+            if(!city.xplt){error="Demo timer event generation requires reached XPLT";return false;}
+            location.x=-1;unsigned peak=0;std::optional<EventSelectionRuntime> chosen;
+            for(int x=0;x<64;++x)for(int y=0;y<64;++y){
+                const auto score=(*city.xplt)[static_cast<unsigned>(x*64+y)];
+                if(score>=150&&score>peak&&feedback()==0){
+                    peak=score;const int candidateX=feedback()-5+x*2,candidateY=feedback()-5+y*2;
+                    chosen=EventSelectionRuntime{candidateX,candidateY};
+                }
+            }
+            // The original reads scratch before checking peak, but peak==0
+            // always retries; those scratch bits cannot become an output.
+            if(!chosen||chosen->x<0||chosen->x>=128||chosen->y<0||chosen->y>=128)continue;
+            location=*chosen;break;
+        }
+        case 9:if(state.buildingTileCounts[0xcb]==0)continue;break;
+        case 10:if(state.buildingTileCounts[0xcd]==0)continue;break;
+        case 12:location={state.viewport.centreX,state.viewport.centreY};break;
+        case 15:{
+            const int y=Word((crt()&31)+state.viewport.centreY-15);
+            const int x=Word((crt()&31)+state.viewport.centreX-15);location={x,y};break;
+        }
+        case 16:if(state.support.native004B20C0==0)continue;break;
+        default:continue;
+        }
+        state.settings.eventSuppression=0;state.events.pending=static_cast<std::uint16_t>(type);
+        output.queued=state.events.pending;runtime=location;random=next;effects=output;error.clear();return true;
+    }
+}
 bool UpdateEventSelection(const CityModel& city,SimulationState& state,Random& random,
     EventSelectionRuntime& runtime,std::int32_t elapsedSteps,const std::optional<EventDivisors>& divisors,
     EventSelectionEffects& effects,std::string& error)

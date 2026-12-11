@@ -2358,3 +2358,20 @@ AnnualMicro/phase0 and remaining full-M1 work remain open.
 Verification: all74 CTests pass after successful Debug/Release builds, plus the
 focused asset-free test, exact regenerated native fixture comparison, Python
 compilation, whitespace checks and fresh-context design/implementation review.
+
+### Demo timer event generation during removal waits
+
+`reports/m1/demo-timer-events.md` recovers complete00462F5B with real retry,
+CRT/feedback and coordinate semantics. The demo generator replaces pending and
+clears suppression even when both were already set; normal phase24 gates do not
+apply. Pollution resets only X, retains that reset across retries, and discards
+an earlier valid candidate when a later accepted peak is invalid.127 profiles
+match all508 serialized native packets across four stack fills plus repeat,
+164 instructions,FNV12B53BBD. Independent controls cover locationless success
+after pollution rejection, invalid final candidate replacing earlier valid one,
+and missing-owner rollback after retry draws. The live countdown/heartbeat,
+modal/palette/audio callbacks and actual WM_TIMER wait adapter remain open;
+this helper alone does not enable AnnualMicro/phase0 or complete the M1 goal.
+Verification: all75 CTests pass after successful Debug/Release builds, plus the
+asset-free generator test, exact regenerated fixture comparison, Python compilation,
+whitespace checks and fresh-context design/implementation/provenance review.

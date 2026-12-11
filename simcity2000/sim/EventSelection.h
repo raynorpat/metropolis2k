@@ -23,4 +23,11 @@ struct EventSelectionEffects
 bool UpdateEventSelection(const CityModel& city,SimulationState& state,Random& random,
     EventSelectionRuntime& runtime,std::int32_t elapsedSteps,const std::optional<EventDivisors>& divisors,
     EventSelectionEffects& effects,std::string& error);
+// Complete00462F5B demo-timer generator, distinct from the normal selector above.
+// Retries rejected categories without a fabricated attempt cap; always replaces
+// pending and clears suppression on success. Pollution resets X only, even on
+// rejected attempts; accepted locationless categories retain current coordinates.
+// No physics or timer wait occurs here. Missing reached XPLT fails atomically.
+bool GenerateDemoEvent(const CityModel& city,SimulationState& state,Random& random,
+    EventSelectionRuntime& runtime,EventSelectionEffects& effects,std::string& error);
 }
