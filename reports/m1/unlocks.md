@@ -133,6 +133,7 @@ startup availability. Do not treat the prefix's mask5-preservation checks as
 proof of the complete refresh's final mask5.
 
 The scheduled kernel itself remains outside the phase schedule. Complete
-terrain/rubble recovery and a combined00458959 boundary capture are still needed
+`terrain.md` now records native tile/writer recovery; its translation and a
+combined00458959 boundary capture are still needed
 before the phase can succeed. Frontend handling of presentation requests remains
 part of live integration. This slice does not complete M1-30 or the M1 exit gate.

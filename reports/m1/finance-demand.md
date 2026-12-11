@@ -273,6 +273,9 @@ asset-free Demand test and25 simulation/resource extraction checks also pass.
   `unlocks.md` now implements the signed-year scan and full numeric availability
   setter with54 repeated native cases and explicit presentation requests. Terrain,
   full-open refresh integration and complete callback boundaries remain open.
+  `terrain.md` now captures the remaining XBLD evolution and tile-write helper:
+  1,040 writer and2,386 evolution cases repeated with exact counts, aliases and
+  CRT/write traces. C++ translation and complete00458959 composition remain.
 - Attribute growth's demand consumer separately from this saved/displayed
   demand producer. Recover finance phases0/22/24, settlement, debt and decision
   behavior, then capture normal/annual/low-funds periods before declaring M1-30

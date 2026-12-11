@@ -1359,6 +1359,13 @@ The existing State/Session Load still use the pre-setter prefix: verify and wire
 the complete original open refresh/effects before claiming startup availability.
 Terrain and whole00458959/phase21 composition remain open; no M1 task is closed.
 
+`reports/m1/terrain.md` now records the remaining XBLD block and full576-byte
+writer:1,040 writer and2,386 evolution cases, each repeated. Native low16 count
+updates, zone7 full-word classification, cached-ID5/flag ordering and same-tile
+edge writes are captured and independently reviewed. Translation and whole
+callback composition remain open. Enabling XBLD mutation also requires adding
+XBLD to Session's cityChanged detection; no partial phase21 success is introduced.
+
 #### M1-31: Implement funding and service-effect state
 
 **Depends on:** M1-07/07A/30. **Scope:** medium.
