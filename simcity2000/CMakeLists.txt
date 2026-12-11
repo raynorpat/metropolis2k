@@ -71,6 +71,7 @@ add_library(sc2k_core STATIC
     sim/Phase22.cpp
     sim/Phase22Tail.cpp
     sim/MarkerSprite.cpp
+    sim/SpriteMetrics.cpp
     sim/EntitySprite.cpp
     sim/Statistics.cpp
     sim/Coverage.cpp

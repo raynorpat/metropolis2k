@@ -33,7 +33,7 @@ bool UpdateEntitySprite(CityModel& city,Random& random,int x,int y,unsigned reco
         output.requests[output.count++]={type,static_cast<std::uint16_t>(frame),Word(px),Word(py),static_cast<std::uint16_t>(flip)};return true;
     };
     const auto metric=[&](int frame)->const MarkerSpriteMetrics*{
-        if(frame<0||static_cast<unsigned>(frame)>=metrics.size()){error="Entity sprite dimensions are unavailable";return nullptr;}
+        if(frame<0||static_cast<unsigned>(frame)>=metrics.size()||!metrics[static_cast<unsigned>(frame)].present){error="Entity sprite dimensions are unavailable";return nullptr;}
         return &metrics[static_cast<unsigned>(frame)];
     };
     const int ox=environment.view.originX,oy=environment.view.originY,stepX=4<<zoom,stepY=2<<zoom;

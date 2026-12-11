@@ -1937,3 +1937,14 @@ A second333-profile native corpus retains original PE rules throughout each
 call:1332 repeated cases,921 instructions, FNV D6A10FFD. C++ checks every actual
 rule-entry/output fingerprint; synthetic edge cases remain independent. Actual
 sprite-metric sourcing, view traversal and phase23 publication remain open.
+
+### Original sprite metadata bridge
+
+`reports/m1/sprite-metrics.md` captures original00429982..00429A1B metadata import
+with real memcpy/endian helpers and actual sprite banks. A staged bridge builds
+the fresh1500-slot table in SPECIAL/LARGE/SMALLMED order, preserves overwrite
+precedence and distinguishes1448 known slots from52 unknown ones. Marker/entity
+lookups reject unknown reached dimensions without committing RNG/effects.
+Eight profiles including32767 records match32 repeated native captures and93
+instructions. Original rules and dimensions are now sourced; viewport traversal,
+remaining callbacks and phase23 publication remain open. Other M1 gates remain.

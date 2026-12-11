@@ -3,9 +3,9 @@
 `OriginalEntitySpriteTables()` now supplies the rule inputs for the verified
 entity-overlay component from the caller-supplied original executable. It
 returns no value in a build without verified original assets, including when a
-stale generated header exists. Sprite dimensions remain explicit graphics
-inputs; this change does not claim original metric extraction, viewport
-traversal, panel callback parity or a completed phase23.
+stale generated header exists. Sprite dimensions are supplied separately by [sprite-metrics.md](sprite-metrics.md).
+This rule provider does not perform viewport traversal, panel callbacks or a
+complete phase23.
 
 ## Source intervals and identity
 

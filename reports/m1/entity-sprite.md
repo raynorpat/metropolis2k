@@ -14,7 +14,8 @@ and global current view are the same there;0044342D re-fetches that global view.
 The API models this equality rather than claiming parity for arbitrary unrelated
 receiver/global-view pairs. Graphics tables and dimensions are explicit inputs;
 original rule-table sourcing is now provided in [entity-sprite-tables.md](entity-sprite-tables.md).
-Actual sprite-metric sourcing and complete scheduled view publication remain open.
+Original dimensions now come from decoded banks via [sprite-metrics.md](sprite-metrics.md).
+Complete scheduled traversal/publication remains open.
 
 ## Guards, owners and requests
 
@@ -103,5 +104,5 @@ were corrected; reconciliation found no remaining issue within this contract.
 
 The original319-byte rule provider and a second1332-case corpus using actual
 PE rules are now verified in [entity-sprite-tables.md](entity-sprite-tables.md).
-Synthetic-rule comparisons remain the broad branch gate. Original sprite metrics
-and scheduled traversal/publication remain open.
+Synthetic-rule comparisons remain the broad branch gate. Original sprite metrics are now supplied in [sprite-metrics.md](sprite-metrics.md);
+scheduled traversal/publication remains open.

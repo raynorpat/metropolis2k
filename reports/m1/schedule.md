@@ -458,3 +458,9 @@ publication integration still gate23; no scheduler phase is newly enabled.
 and compares all333 profiles against a second native corpus using original
 rules. Sprite dimensions remain explicit synthetic data in that capture. Actual
 metric sourcing and scheduled view traversal/publication still gate23.
+
+`sprite-metrics.md` now builds the original1500-slot metadata table from decoded
+banks in startup order, retaining1448 known entries and52 unknown slots. Native
+metadata import and endian/copy helpers match32 repeated captures, including
+32767 records. Original dimensions and rules are available; view traversal,
+remaining callbacks and scheduled publication still gate23.

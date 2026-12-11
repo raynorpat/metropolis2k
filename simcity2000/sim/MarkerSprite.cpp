@@ -35,7 +35,7 @@ bool UpdateMarkerSprite(const CityModel& city,Random& random,int x,int y,std::ui
     else if(marker==0xfc)sprite+=0x1ec;
     else if(marker<0xff)sprite+=0x1ed+(draw()&1);
     else sprite+=0x18c+(draw()&3);
-    if(sprite>=metrics.size()){error="Marker sprite dimensions are unavailable";return false;}
+    if(sprite>=metrics.size()||!metrics[sprite].present){error="Marker sprite dimensions are unavailable";return false;}
     const auto& dimensions=metrics[sprite];const auto pixelX=Word(baseX-(dimensions.width>>1)+stepX),pixelY=Word(baseY-dimensions.height);
     output.draw=MarkerSpriteRequest{static_cast<std::uint16_t>(sprite),pixelX,pixelY,(draw()&1)!=0};
     const MarkerRectangle rectangle{pixelX,pixelY,pixelX+static_cast<int>(dimensions.width),pixelY+static_cast<int>(dimensions.height)};

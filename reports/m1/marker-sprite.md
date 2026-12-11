@@ -6,7 +6,8 @@ reach00451974 and consume the shared CRT stream. Entity markersC9..F0 reach
 00442FDF, where entity type6 consumes feedback randomness and a stale coordinate
 can clear XTXT. Ordinary replacement paints must not independently advance these
 streams. The entity-marker numeric component is now implemented in [entity-sprite.md](entity-sprite.md).
-Full traversal/visibility, original graphics-input sourcing, panel callbacks and
+Original dimensions are supplied in [sprite-metrics.md](sprite-metrics.md).
+Full traversal/visibility, panel callbacks and
 scheduled publication still gate phase23; it remains unsupported by the session.
 
 `UpdateMarkerSprite` implements the numeric00451974 helper for a reached valid

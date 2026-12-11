@@ -133,6 +133,10 @@ target_link_libraries(simcity2000_entity_sprite_tests PRIVATE sc2k_core)
 add_test(NAME EntitySprite COMMAND simcity2000_entity_sprite_tests)
 add_test(NAME EntitySpriteOriginalRules COMMAND simcity2000_entity_sprite_tests original-rules)
 
+add_executable(simcity2000_sprite_metrics_tests test_sprite_metrics.cpp)
+target_link_libraries(simcity2000_sprite_metrics_tests PRIVATE sc2k_core)
+add_test(NAME SpriteMetrics COMMAND simcity2000_sprite_metrics_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.
@@ -164,6 +168,8 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_demand_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_monthly_callback_tests PRIVATE
+        SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+    target_compile_definitions(simcity2000_sprite_metrics_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_entity_sprite_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")

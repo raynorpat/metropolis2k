@@ -6,7 +6,11 @@
 namespace sc2k::sim {
 struct CityModel;
 class Random;
-struct MarkerSpriteMetrics { std::uint16_t height=0,width=0; };
+struct MarkerSpriteMetrics
+{
+    std::uint16_t height=0,width=0;
+    bool present=true; // Explicit zero dimensions are known; unfilled native slots are not.
+};
 struct MarkerRectangle { std::int32_t left=0,top=0,right=0,bottom=0; };
 struct MarkerSpriteEnvironment
 {
