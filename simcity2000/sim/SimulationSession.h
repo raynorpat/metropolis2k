@@ -5,6 +5,8 @@
 #include "sim/SimulationClock.h"
 #include "sim/MapLayers.h"
 #include "sim/Random.h"
+#include "sim/Advisories.h"
+#include "sim/Availability.h"
 
 #include <memory>
 #include <string>
@@ -21,6 +23,11 @@ struct CalendarSnapshot
     std::uint32_t steps = 0;
     unsigned year = 1950, month = 0, phase = 0, season = 0;
 };
+struct SimulationEnvironment
+{
+    std::uint32_t playbackState; // Live music-object DWORD, supplied per attempt.
+    AdvisoryInputs notices; // Explicit resource and suppression environment.
+};
 enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed };
 struct AdvanceResult
 {
@@ -28,6 +35,7 @@ struct AdvanceResult
     std::uint32_t step = 0; // Attempted tick for failure, completed tick otherwise.
     unsigned phase = 0;
     bool calendarChanged = false, cityChanged = false;
+    UnlockEffects unlockEffects; // Only from this successful committed step.
     std::string call, error;
 };
 
@@ -51,8 +59,10 @@ public:
     void SetSpeed(Speed speed) { clock_.SetSpeed(speed); }
     void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
     AdvanceResult TryAdvance();
+    AdvanceResult TryAdvance(const SimulationEnvironment& environment);
 
 private:
+    AdvanceResult TryAdvanceWithEnvironment(const SimulationEnvironment* environment);
     struct Snapshot;
     std::unique_ptr<Snapshot> committed_;
     SimulationClock clock_; // Sole live pacing owner; never part of a phase candidate.

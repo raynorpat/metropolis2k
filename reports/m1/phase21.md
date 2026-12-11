@@ -15,11 +15,11 @@ and summaries; history consumes the updated demographics. The clock remains
 external: month and signed16 base-year/elapsed-year/season, plus live speed and
 playback DWORD, are explicit inputs. Notice resource/option inputs are explicit.
 
-This does not yet wire schedule/session phase21. That integration still needs
-explicit environment delivery, effects returned only on committed steps, and
-XBLD included in session city-change publication. Full-open availability refresh
-also remains separate. Finance phases0/22/24, scans/growth and full M1 exit gates
-are not completed by this numerical boundary.
+Schedule/session integration now supplies explicit runtime inputs, derives
+calendar/speed from the session's incremented live clock, returns effects only
+on committed steps, and includes XBLD in city-change publication. See `session.md`
+for the integration checks. Full-open availability refresh remains separate.
+Finance phases0/22/24, scans/growth and full M1 exit gates remain open.
 
 ## Direct native evidence
 

@@ -163,13 +163,58 @@ int TrafficPhase()
     CHECK(session.TryAdvance().status==AdvanceStatus::Advanced && session.Calendar().phase==20);
     const auto failed=session.TryAdvance();
     CHECK(failed.status==AdvanceStatus::Failed && failed.phase==21 && session.Calendar().steps==9620);
-    CHECK(!session.State().census.period); // Partial phase21 kernels are not a completed phase.
+    CHECK(failed.error.find("environment")!=std::string::npos);
+    CHECK(!session.State().census.period); // Missing runtime environment cannot advance phase21.
+    return 0;
+}
+int Phase21Session()
+{
+    if(!OriginalNoticePriorities()||!OriginalNoticeDecayRates())return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,20);Word(*city,1019,3);Word(*city,22,1);Word(*city,8,6);
+    city->xbld.fill(6);city->xbit.fill(0);city->xzon.fill(0);
+    for(unsigned i=0;i<17;++i)Word(*city,462+i,2100);Word(*city,474,1950);
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});std::string error;
+    const SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),0,0},OriginalNoticeDecayRates()}};
+    SimulationSession session;CHECK(session.Load(*city,inputs,error));const auto* original=&session.City();const auto flags=session.City().xbit;
+    const auto traffic=session.City().xtrf;const auto before=session.RandomStreams();session.Heartbeat();session.Heartbeat();
+    const auto result=session.TryAdvance(environment);
+    CHECK(result.status==AdvanceStatus::Advanced);CHECK(result.phase==21&&result.step==21);CHECK(session.Calendar().steps==21);
+    CHECK(result.cityChanged&&!result.calendarChanged);CHECK(&session.City()!=original);CHECK(session.City().xbit==flags&&session.City().xtrf==traffic);
+    CHECK(session.City().xbld!=city->xbld);CHECK(session.State().census.period);CHECK(session.RandomStreams().crt!=before.crt);CHECK(session.RandomStreams().feedback!=before.feedback);CHECK(session.RandomStreams().game==before.game);
+    // Presentation effects must come only from the committed candidate.
+    CHECK(result.unlockEffects.index==12);CHECK(result.unlockEffects.presentation.menuRefreshCount==2&&result.unlockEffects.presentation.markToolbarItem5);
+    CHECK(session.State().availability.years[12]==0&&(session.State().availability.masks[5]&0x10)!=0);
+    const auto idle=session.TryAdvance(environment);CHECK(idle.status==AdvanceStatus::NotDue&&!idle.unlockEffects.index);
+    CHECK(idle.unlockEffects.presentation.menuRefreshCount==0&&!idle.unlockEffects.presentation.markToolbarItem5);
+    const SimulationEnvironment playing{1,environment.notices};SimulationSession busy;CHECK(busy.Load(*city,inputs,error));busy.Heartbeat();busy.Heartbeat();
+    CHECK(busy.TryAdvance(playing).status==AdvanceStatus::Advanced);CHECK(busy.RandomStreams().crt!=session.RandomStreams().crt);
+    // Live speed, rather than the remembered MISC1019 value, controls the
+    // opening callback. This seed distinguishes its two speed divisors.
+    SimulationInputs speedInputs({7,3,9},StatisticsScratch::Storage{});SimulationSession slow,fast;
+    CHECK(slow.Load(*city,speedInputs,error)&&fast.Load(*city,speedInputs,error));fast.SetSpeed(Speed::Swallow);
+    slow.Heartbeat();slow.Heartbeat();fast.Heartbeat();CHECK(slow.TryAdvance(environment).status==AdvanceStatus::Advanced&&fast.TryAdvance(environment).status==AdvanceStatus::Advanced);
+    CHECK(slow.City().xbld!=fast.City().xbld);CHECK(fast.State().controls.rememberedSpeed==3&&fast.CurrentSpeed()==Speed::Swallow);
+    // A history failure after earlier city/RNG changes preserves the committed
+    // snapshot and time, and returns no candidate presentation effects.
+    Word(*city,749,0xffffffff);CHECK(session.Load(*city,inputs,error));original=&session.City();const auto random=session.RandomStreams();
+    const auto buildings=session.City().xbld;session.Heartbeat();session.Heartbeat();const auto failed=session.TryAdvance(environment);
+    CHECK(failed.status==AdvanceStatus::Failed&&failed.phase==21&&failed.error.find("History")!=std::string::npos);
+    CHECK(session.Calendar().steps==20&&&session.City()==original);CHECK(session.City().xbld==buildings);CHECK(session.RandomStreams().crt==random.crt&&session.RandomStreams().feedback==random.feedback);
+    CHECK(!failed.cityChanged&&!failed.calendarChanged&&!failed.unlockEffects.index);CHECK(failed.unlockEffects.presentation.menuRefreshCount==0&&!failed.unlockEffects.presentation.markToolbarItem5);
+    session.SetSpeed(Speed::Swallow);session.Heartbeat();const auto again=session.TryAdvance(environment);CHECK(again.status==AdvanceStatus::Failed&&!again.unlockEffects.index);CHECK(session.CurrentSpeed()==Speed::Swallow&&session.Calendar().steps==20);
+    Word(*city,749,0);Word(*city,474,1986);
+    for(unsigned month:{0u,6u}){
+        Word(*city,4,35*300+month*25+20);CHECK(session.Load(*city,inputs,error));session.Heartbeat();session.Heartbeat();const auto calendar=session.TryAdvance(environment);
+        CHECK(calendar.status==AdvanceStatus::Advanced&&!calendar.unlockEffects.index);CHECK(session.Calendar().year==1985&&session.Calendar().month==month);
+        CHECK(session.State().availability.years[12]==1986); // Base + elapsed, once.
+        const auto& row=session.State().graphHistory[15];CHECK(row[0]!=0&&row[12]==row[0]);CHECK(row[32]==(month==0?row[0]:0));
+    }
     return 0;
 }
 }
 
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

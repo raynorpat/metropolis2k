@@ -1792,3 +1792,15 @@ profiles and January/July/five-year history cases. A late history rejection
 rolls back prior monthly/demographic/RNG/presentation changes. Environment stays
 explicit; schedule/session publication and full-open availability remain open,
 as do finance, scans/growth, multi-year and live-render exit gates.
+
+### Phase21 schedule/session publication
+
+The session now derives phase21 calendar/speed from its single incremented
+clock, accepts explicit per-attempt playback/notice inputs, and routes the
+complete three-call boundary. Committed unlock/presentation effects return with
+the step result; failed/idle attempts cannot emit candidate or stale effects.
+XBLD-only changes trigger cityChanged. Integration tests cover native-style
+unlock effects, playback/live-speed delivery, January/July/five-year history
+and late failure with city/RNG/time rollback. The no-environment path explicitly
+fails at21. Supported phases are1/2/19/20/21; full-open availability, remaining
+phases, decisions, multi-year and live-render gates remain open.

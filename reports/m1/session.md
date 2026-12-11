@@ -96,3 +96,43 @@ The session test checks actual19→20 advancement and rejects phase21 before any
 partial census/history kernel is published. Census totals and graph history
 have native-equivalent standalone implementations; the remaining phase21 roots
 and compatibility draws still gate scheduling. See census-history.md.
+
+## Phase21 session integration
+
+The complete three-call phase21 numerical boundary is now routed through the
+session candidate/publication path; see `phase21.md` for independent native
+evidence. Supported phases are1,2,19,20 and21. The other phases still fail
+explicitly, so this is not a successful full month or full M1-10/11 acceptance.
+
+`TryAdvance(const SimulationEnvironment&)` supplies the per-attempt playback
+DWORD and notice resource/suppression inputs. The session derives live speed,
+base year, elapsed-year low16, month and season from its single clock after the
+step increment. It does not reload remembered speed or accept a second clock.
+The existing no-argument path remains usable for earlier phases and reports a
+terminal missing-runtime-environment error when it reaches21. As with other
+terminal failures, recovery requires successful reload.
+
+`AdvanceResult::unlockEffects` belongs only to that successful committed step.
+Idle/paused/failed/repeated-terminal attempts return no stale or candidate
+effects. Consumers must mark toolbar5 before the requested menu refreshes.
+No GUI object or callback is stored in engine state. XBLD joins city-change
+detection, enabling redraw notification for terrain evolution even when no
+other city plane changes. The immutable views keep their established lifetime.
+
+Integration tests exercise a real phase21 step with XBLD-only map changes and
+an index12 unlock that requests toolbar5 then two menu refreshes; subsequent idle
+attempts emit no effect. Playback state changes the stream position. A seed
+that distinguishes live speed3/5 verifies that remembered MISC1019 is not used.
+January/July at elapsed-year35 verify base+elapsed exactly once and the correct
+short/medium/long graph windows. A zero history divisor after earlier mutations
+retains city/snapshot identity, RNG and time, emits no effects and preserves a
+later live speed change through repeated terminal attempts.
+
+The existing load path still performs the availability prefix; complete numeric
+open refresh and delivery of its presentation effects remain an explicit next
+gate. MFC session ownership and render publication remain later integration work.
+
+All39 Debug and Release CTests pass after phase21 integration, including the
+new session paths and native boundary comparisons. Asset-free SimulationSession
+rejection passes. Fresh-context review on the same tier found no correctness
+or ownership issue in this increment.

@@ -126,14 +126,14 @@ All36 CTests pass in Debug and Release, and the asset-free Unlocks checks pass.
 
 `SimulationState::Load` and the current `SimulationSession::Load` still use the
 earlier pre-setter initializer. They do not yet apply this full-open numeric
-setter or publish its presentation requests. Original open/dispatcher call sites
-00427284 and0040EB0F do call0045A5E2; integration must verify the equivalent open
+setter or publish its presentation requests. Original open handler00427284 and
+dispatcher0040EB0F contain calls to0045A5E2; integration must verify the equivalent open
 boundary and wire full refresh/effects in source order before claiming complete
 startup availability. Do not treat the prefix's mask5-preservation checks as
 proof of the complete refresh's final mask5.
 
-The scheduled kernel itself remains outside the phase schedule. Complete
-`terrain.md` now records native tile/writer recovery and both translated kernels;
-a combined00458959 boundary capture is still needed
-before the phase can succeed. Frontend handling of presentation requests remains
-part of live integration. This slice does not complete M1-30 or the M1 exit gate.
+The scheduled kernel now participates in complete00458959 and phase21; see
+`monthly-callback.md`, `phase21.md` and `session.md`. Session advancement requires
+an explicit runtime environment and returns presentation requests only from a
+committed step. Frontend consumption and complete startup refresh remain open.
+This does not complete M1-30 or the M1 exit gate.

@@ -23,6 +23,11 @@ CalendarSnapshot CalendarOf(const SimulationClock& clock)
 {
     return {clock.ElapsedSteps(),clock.Year(),clock.Month(),clock.Phase(),clock.Season()};
 }
+std::int16_t NativeShort(unsigned value)
+{
+    const auto raw=static_cast<std::uint16_t>(value);
+    return static_cast<std::int16_t>(raw<32768u?int(raw):int(raw)-65536);
+}
 bool RequiredLayers(const CityModel& city,std::string& error)
 {
     const struct {const char* name;bool present;} required[] = {
@@ -88,6 +93,14 @@ RandomState SimulationSession::RandomStreams() const
 
 AdvanceResult SimulationSession::TryAdvance()
 {
+    return TryAdvanceWithEnvironment(nullptr);
+}
+AdvanceResult SimulationSession::TryAdvance(const SimulationEnvironment& environment)
+{
+    return TryAdvanceWithEnvironment(&environment);
+}
+AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvironment* environment)
+{
     if (!Ready()) return {};
     if (failed_) return failure_;
     AdvanceResult result;
@@ -99,14 +112,23 @@ AdvanceResult SimulationSession::TryAdvance()
     result.step=clock_.ElapsedSteps();result.phase=clock_.Phase();result.call=PhaseEntry(result.phase);
     try {
         auto candidate=std::make_unique<Snapshot>(*committed_);
-        if (ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,result.error)) {
+        UnlockEffects effects;
+        bool executed;
+        if(environment){
+            const Phase21Environment context{{NativeShort(static_cast<unsigned>(clock_.CurrentSpeed())),environment->playbackState,
+                NativeShort(clock_.baseYear_),NativeShort(clock_.ElapsedSteps()/300),NativeShort(clock_.Season())},clock_.Month()};
+            executed=ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,
+                                            context,environment->notices,effects,result.error);
+        }else executed=ExecuteSimulationPhase(result.phase,candidate->city,candidate->state,candidate->scratch,candidate->random,result.error);
+        if (executed) {
             result.status=AdvanceStatus::Advanced;
-            result.cityChanged=candidate->city.xbit!=committed_->city.xbit || candidate->city.xtrf!=committed_->city.xtrf ||
+            result.cityChanged=candidate->city.xbld!=committed_->city.xbld || candidate->city.xbit!=committed_->city.xbit || candidate->city.xtrf!=committed_->city.xtrf ||
                 candidate->city.xplt!=committed_->city.xplt || candidate->city.xval!=committed_->city.xval ||
                 candidate->city.xcrm!=committed_->city.xcrm || candidate->city.xplc!=committed_->city.xplc ||
                 candidate->city.xfir!=committed_->city.xfir || candidate->city.xpop!=committed_->city.xpop ||
                 candidate->city.xrog!=committed_->city.xrog;
             result.calendarChanged=clock_.Month()!=calendar_.month || clock_.Year()!=calendar_.year;
+            result.unlockEffects=effects;
             committed_=std::move(candidate);calendar_=CalendarOf(clock_);
             return result;
         }

@@ -26,6 +26,7 @@ const char* PhaseEntry(unsigned phase)
 bool ExecuteSimulationPhase(unsigned phase, CityModel& city, SimulationState& state,
     StatisticsScratch& scratch,Random& random, std::string& error)
 {
+    if(phase==21){error="Simulation phase21 requires an explicit runtime environment";return false;}
     if (phase!=1 && phase!=2 && phase!=19 && phase!=20) {
         error="Simulation phase "+std::to_string(phase)+" ("+PhaseEntry(phase)+") is not implemented";
         return false;
@@ -48,5 +49,13 @@ bool ExecuteSimulationPhase(unsigned phase, CityModel& city, SimulationState& st
         state.feedback.waterCapacityPredicate=water.capacityPredicate;
     }
     error.clear();return true;
+}
+bool ExecuteSimulationPhase(unsigned phase,CityModel& city,SimulationState& state,
+    StatisticsScratch& scratch,Random& random,const Phase21Environment& environment,
+    const AdvisoryInputs& notices,UnlockEffects& effects,std::string& error)
+{
+    if(phase==21)return UpdatePhase21(city,state,random,environment,notices,effects,error);
+    if(!ExecuteSimulationPhase(phase,city,state,scratch,random,error))return false;
+    effects={};return true;
 }
 } // namespace sc2k::sim
