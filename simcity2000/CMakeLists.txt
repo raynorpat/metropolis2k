@@ -59,6 +59,7 @@ add_library(sc2k_core STATIC
     sim/TerrainSupport.cpp
     sim/Power.cpp
     sim/Water.cpp
+    sim/UtilityInitialization.cpp
     sim/BuildingCatalog.cpp
     sim/OriginalTables.cpp
     sim/Funding.cpp

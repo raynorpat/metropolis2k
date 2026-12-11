@@ -560,6 +560,19 @@ each pass18 CTests and the asset-free terrain test passes. It neither invokes
 utilities nor performs complete session initialization; M1-07/09 remain open.
 See `reports/m1/terrain-support.md`.
 
+**Combined initial-utility stage implemented:** `InitializeUtilityState` now
+matches the complete native004292BA, including the XTXT/XBLD marker count,
+three reset counters, power then water then terrain support, terminal resets
+and signed bond-rate aggregate. Four repeated native full scalar/scratch/XBIT/
+CRT references match independently expressed C++ fixtures; all193 initializer
+instructions/674 bytes match the PE. Typed utility outputs remain unavailable
+until this pass publishes, and water predicate/bond sum retain their existing
+single owners. Solar failure and oversized bond count preserve city/state/
+scratch/RNG. Fresh research and implementation reviews found no actionable
+issues. This is still a bounded initializer slice: explicit scratch inputs,
+full session ownership and remaining domain semantics keep M1-07/09/10 open.
+See `reports/m1/initial-utilities.md`.
+
 - [ ] Add `SimulationState` cases for each recovered field's signed/unsigned
   limits, loaded settings, absent-derived initialization and rejected values.
 - [ ] Implement validated initialization from retained data; preserve raw MISC

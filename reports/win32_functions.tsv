@@ -144,3 +144,4 @@ address	name	class	status	evidence	cpp_symbol	name_source
 0043E1DE	Water::AddPipe	Water	confirmed	XUND0/1/2 conversion and XBIT20; existing pipe no-op; reports/m1/water.md	-	reconstructed
 0043E314	Water::UpdatePipeSprite	Water	confirmed	XUND pipe shape updates; separate from service traversal; reports/m1/water.md	-	reconstructed
 00435840	City::WriteUnderground	City	confirmed	writes XUND and transport/hybrid counter; reports/m1/water.md	-	reconstructed
+004292BA	SimulationState::InitializeUtilities	SimulationState	confirmed	complete initial power-water-terrain and counter/bond stage; four native full-output hashes; reports/m1/initial-utilities.md	sc2k::sim::InitializeUtilityState	reconstructed

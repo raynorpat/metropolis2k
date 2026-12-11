@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace sc2k::sim {
@@ -89,6 +90,18 @@ struct SavedSupport
     std::uint32_t native004B3FF8 = 0; // MISC914
     std::uint32_t native004B31F8 = 0; // MISC1001
     std::uint16_t native004B301C = 0; // MISC1018
+};
+
+// Derived native004292BA outputs. Absent until the combined pass publishes them.
+// Saved water capacity predicate remains owned by feedback; bond sum by state.
+struct UtilityState
+{
+    std::uint32_t powerCapacity = 0, powerMetric = 0; // 004B1FB0/004B3650
+    std::uint32_t waterSupply = 0, waterMetric = 0; // 004B1FAC/004B50B8
+    std::uint16_t markedTransportTiles = 0; // 004B50D8: XTXT FA + eligible XBLD
+    std::uint16_t activeTiles = 0; // 004B1FB4, terrain support eligibility
+    std::uint32_t native004B11A0 = 0, native004B11A4 = 0, native004B1200 = 0;
+    std::uint16_t native004D0540 = 0, native004B1FA8 = 0;
 };
 
 struct DemographicCohort
@@ -208,6 +221,7 @@ public:
     MessageHistory messages;
     RegionalDemandState regionalDemand;
     WeatherState weather;
+    std::optional<UtilityState> utilities;
     std::int16_t waterLevel = 0; // MISC912, native water-surface elevation levels; loading only narrows.
     StatisticsTotals statistics;
     AvailabilityState availability;

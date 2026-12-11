@@ -207,3 +207,12 @@ at half coordinates within the128-wide tile plane. `terrain-support.md` records
 the complete contract and reference hashes. It requires an explicit seed and
 already rebuilt utility flags; it does not run utilities or perform complete
 session initialization. Full Debug/Release verification now passes18 CTests.
+
+## Combined004292BA reconstruction follow-up
+
+`initial-utilities.md` now records four repeated full native captures and the
+transactional C++ combined stage. Power, water, terrain accumulation, XTXT marker
+count, native reset counters and the signed bond aggregate have explicit owners
+and match the complete pass outputs. This resolves that function's translation,
+not canonical scratch startup, optional statistics-plane absence, full session
+initialization or later domain semantics. Recount remains explicitly subsequent.
