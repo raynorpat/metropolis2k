@@ -3,6 +3,7 @@
 #include "sim/UtilityInitialization.h"
 #include "sim/OriginalTables.h"
 #include "sim/BuildingCatalog.h"
+#include "sim/Phase0CallbackDriver.h"
 
 #include <climits>
 #include <limits>
@@ -46,6 +47,7 @@ struct SimulationSession::PendingStep
     std::optional<PendingPhase0Call> callback;
     bool callbackResolved=false;
     std::optional<AnnualMicroView> capturedView;
+    std::uint64_t operationId=0;
 };
 
 namespace {
@@ -108,17 +110,19 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
     // executes the numeric milestone/group setter after initialization.
     AvailabilityRefreshEffects output;
     if(!RefreshAvailability(candidate->state,OriginalAvailabilityMasks(),output,error))return false;
-    committed_=std::move(candidate);
+    auto lifetime=std::make_shared<const char>(0);
+    committed_=std::move(candidate);lifetime_=std::move(lifetime);
     neighbourNames_=names;
     clock_.CommitLoad(*validatedClock); // Only successful load publishes validated time/pacing.
     calendar_=CalendarOf(clock_);failed_=false;failure_={};pending_.reset();stopped_=false;stopCode_.reset();
     effects=output;
-    error.clear();return true;
+    error.clear();NotifyCallbackDriver();return true;
 }
 
 void SimulationSession::Reset()
 {
-    pending_.reset();committed_.reset();clock_.Reset();calendar_={};failed_=false;failure_={};stopped_=false;stopCode_.reset();
+    pending_.reset();committed_.reset();lifetime_.reset();clock_.Reset();calendar_={};failed_=false;failure_={};stopped_=false;stopCode_.reset();
+    NotifyCallbackDriver();
 }
 const CityModel& SimulationSession::City() const
 {
@@ -188,14 +192,14 @@ AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,Adv
     std::optional<std::int16_t> ending;
     for(unsigned i=0;i<result.phase22Effects.terminal.count;++i)if(result.phase22Effects.terminal.invocations[i].effects.stopsCity)ending=result.phase22Effects.terminal.invocations[i].code;
     result.completed=true;result.status=ending?AdvanceStatus::Stopped:AdvanceStatus::Advanced;result.stopCode=ending;result.decision.reset();result.callback.reset();
-    committed_=std::move(candidate);calendar_=CalendarOf(clock_);stopped_=ending.has_value();stopCode_=ending;
+    committed_=std::move(candidate);calendar_=CalendarOf(clock_);stopped_=ending.has_value();stopCode_=ending;NotifyCallbackDriver();
     return result;
 }
 AdvanceResult SimulationSession::Reject(AdvanceResult result,std::uint32_t checkpoint)
 {
     pending_.reset();clock_.RestoreTime(checkpoint);
     result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.callback.reset();result.phase0Effects={};result.phase22Effects={};result.phase23Effects={};result.phase24Effects={};result.unlockEffects={};result.stopCode.reset();
-    result.cityChanged=result.calendarChanged=false;failed_=true;failure_=result;return result;
+    result.cityChanged=result.calendarChanged=false;failed_=true;failure_=result;NotifyCallbackDriver();return result;
 }
 
 AdvanceResult SimulationSession::TryAdvance()
@@ -205,6 +209,17 @@ AdvanceResult SimulationSession::TryAdvance()
 std::optional<PendingPhase0Call> SimulationSession::PendingPhase0Callback()const
 {
     return pending_&&pending_->phase0&&!pending_->callbackResolved?pending_->callback:std::nullopt;
+}
+std::optional<std::uint64_t> SimulationSession::PendingPhase0OperationId()const
+{
+    return pending_&&pending_->phase0&&pending_->operationId?std::optional<std::uint64_t>(pending_->operationId):std::nullopt;
+}
+void SimulationSession::NotifyCallbackDriver(){if(callbackDriver_)callbackDriver_->Synchronize();}
+bool SimulationSession::CancelPhase0Operation(std::uint64_t id,const std::string& reason)
+{
+    if(PendingPhase0OperationId()!=id)return false;
+    auto result=pending_->result;const auto checkpoint=pending_->checkpoint;result.error=reason;
+    Reject(std::move(result),checkpoint);return true;
 }
 bool SimulationSession::ClaimCallback(std::uint64_t id,std::string& error)
 {
@@ -254,7 +269,9 @@ AdvanceResult SimulationSession::ContinuePhase0(const SimulationEnvironment* env
         auto& attempt=*pending_;auto& work=*attempt.phase0;std::string error;
         const auto suspend=[&](PendingPhase0Call request){
             if(nextCallbackId_==std::numeric_limits<std::uint64_t>::max())throw std::runtime_error("Callback identity exhausted");
-            request.id=nextCallbackId_++;request.step=result.step;request.receiver=attempt.capturedView;attempt.callback=std::move(request);attempt.callbackResolved=false;
+            request.id=nextCallbackId_++;if(!attempt.operationId)attempt.operationId=request.id;
+            request.operationId=attempt.operationId;request.step=result.step;request.receiver=attempt.capturedView;attempt.callback=std::move(request);attempt.callbackResolved=false;
+            NotifyCallbackDriver();
             auto output=result;output.status=AdvanceStatus::NeedsCallback;output.callback=attempt.callback;return output;
         };
         if(attempt.callback){
@@ -334,6 +351,7 @@ AdvanceResult SimulationSession::TryAdvance(const SimulationEnvironment& environ
 }
 AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvironment* environment)
 {
+    if(callbackDriverTearingDown_){AdvanceResult busy;busy.status=AdvanceStatus::Busy;busy.step=calendar_.steps;busy.phase=calendar_.phase;return busy;}
     if(!Ready())return {};
     if(failed_)return failure_;
     AdvanceResult result;result.step=calendar_.steps;result.phase=calendar_.phase;

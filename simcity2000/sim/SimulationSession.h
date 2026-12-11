@@ -70,6 +70,7 @@ enum class Phase0CallbackKind {Outer,Finance,Annual,PlantEntry,PlantWait,PlantTa
 struct PendingPhase0Call
 {
     std::uint64_t id=0;
+    std::uint64_t operationId=0; // First callback identity, stable through all callbacks of this tick.
     std::uint32_t step=0;
     Phase0CallbackKind kind=Phase0CallbackKind::Outer;
     Phase0Stage outer=Phase0Stage::Ready;
@@ -92,7 +93,7 @@ struct PendingDecision
     std::uint32_t step=0;
     DecisionKind kind=DecisionKind::SpecialAreaOffer;
 };
-enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed, NeedsDecision, Stopped,NeedsCallback };
+enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed, NeedsDecision, Stopped,NeedsCallback,Busy };
 struct AdvanceResult
 {
     AdvanceStatus status = AdvanceStatus::NotLoaded;
@@ -144,6 +145,7 @@ public:
     // Queue a matching answer once. A paused live clock delays continuation.
     bool ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error);
     std::optional<PendingPhase0Call> PendingPhase0Callback()const;
+    std::optional<std::uint64_t> PendingPhase0OperationId()const;
     bool ClaimCallback(std::uint64_t id,std::string& error);
     bool ResolveCallback(std::uint64_t id,std::string& error);
     bool FailCallback(std::uint64_t id,const std::string& reason,std::string& error);
@@ -165,6 +167,9 @@ public:
     AdvanceResult TryAdvance(const SimulationEnvironment& environment);
 
 private:
+    friend class Phase0CallbackDriver;
+    void NotifyCallbackDriver();
+    bool CancelPhase0Operation(std::uint64_t operationId,const std::string& reason);
     AdvanceResult TryAdvanceWithEnvironment(const SimulationEnvironment* environment);
     struct Snapshot;
     struct PendingStep;
@@ -176,6 +181,9 @@ private:
     std::unique_ptr<PendingStep> pending_;
     std::uint64_t nextDecisionId_=1; // Never reset by reload/reset; stale IDs cannot match.
     std::uint64_t nextCallbackId_=1;
+    Phase0CallbackDriver* callbackDriver_=nullptr; // Exclusive nonowning UI/headless driver binding.
+    bool callbackDriverTearingDown_=false;
+    std::shared_ptr<const char> lifetime_; // Held identities prevent ABA across successful reload/reset.
     bool stopped_=false;
     std::optional<std::int16_t> stopCode_;
     HeartbeatRuntime heartbeat_; // Stable owner; never part of a phase candidate.

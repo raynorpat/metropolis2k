@@ -2521,3 +2521,13 @@ reset identities, complete CityModel change detection and phase23→January plan
 removal→later phase23. All82 Debug/Release CTests pass, with final focused and
 asset-free checks. Concrete headless/MFC handlers and end-to-end native session
 trace evidence remain next, followed by growth3..18 and full-M1 exit tests.
+
+### Phase0 callback driver and native headless host
+
+`reports/m1/phase0-callback-driver.md` records the required-host production driver,
+exclusive operation ownership, deferred cleanup, reload/cancellation protection
+and teardown handling. A concrete headless host drives actual Session kernels and
+matches98 original state/sprite/argument boundaries across nine profiles using
+stock settlement factors. Initial callback fixture normalization does not prove
+native loading; entry/tail presence checks do not prove complete graphics intent
+delivery. Live MFC migration is next, followed by growth3..18 and full-M1 exit tests.
