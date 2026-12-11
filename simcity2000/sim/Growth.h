@@ -58,4 +58,12 @@ struct GrowthRciResources
 bool UpdateRciGrowthTile(CityModel& city,SimulationState& state,Random& random,
     std::int16_t x,std::int16_t y,const GrowthRciContext& context,
     const GrowthRciResources& resources,std::string& error);
+// Complete zone0 road/rail/small-bridge paths of00429D26 through next tile.
+// Owns the one Feedback(128) admission draw: a future full scan must not draw
+// again before calling it. Nonzero zones and IDs<1D skip before random access.
+// Other zone0 IDs (including highways) reject atomically; they need their actual
+// remaining removal/special callbacks, not this restricted path's mutation.
+// No assets, redraw, timing or full-scan scheduling is supplied by this helper.
+bool UpdateGrowthRoadRailBridgeWear(CityModel& city,SimulationState& state,Random& random,
+    std::int16_t x,std::int16_t y,std::string& error);
 }

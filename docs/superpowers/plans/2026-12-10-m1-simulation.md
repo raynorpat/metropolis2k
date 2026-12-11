@@ -2601,3 +2601,19 @@ All89 Debug/Release CTests and16 asset-free controls pass; original37-table
 resource extraction is unchanged. Non-RCI maintenance, special-zone placement,
 full staggered scan, live Session/MFC migration and long-run M1 acceptance remain.
 M1-36/37/39/40 and overall M1 are still open as a whole.
+
+### Road, rail and small-bridge maintenance wear
+
+`reports/m1/growth-transport-wear.md` records complete zone0 paths of00429D26
+for69 road/rail/small-bridge IDs, with original Feedback(128) admission, selected
+accounts10/13/11, exact funding/parity checks and count-aware mutations. Road
+classification takes precedence over overlapping rail IDs. Ordinary decline
+clears only XBIT80; bridge decline preserves flags and follows conditional draws
+for four ordered tiles, retaining neighbour zone7 counting. The restricted API
+rejects unsupported routes; it is not a generic whole-scan substitute.
+The1248-profile native parent-entry matrix repeats over four stack fills with
+literal packet equality, ordered writer arguments and per-stream counts. It
+also runs entirely asset-free, alongside15 API controls. All90 Debug/Release
+CTests pass; the original37-table provider is unchanged. Full growth scheduling
+still requires highway removal, other non-RCI callbacks, special-zone placement
+and complete scan composition. Live migration and overall M1 acceptance remain.

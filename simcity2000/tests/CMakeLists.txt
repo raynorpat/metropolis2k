@@ -59,6 +59,10 @@ else()
 endif()
 add_test(NAME RciGrowthTile COMMAND simcity2000_rci_growth_tests)
 
+add_executable(simcity2000_growth_wear_tests test_growth_wear.cpp)
+target_link_libraries(simcity2000_growth_wear_tests PRIVATE sc2k_core)
+add_test(NAME GrowthTransportWear COMMAND simcity2000_growth_wear_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)

@@ -6,6 +6,8 @@
 #include "sim/Random.h"
 #include "sim/TraversalQueue.h"
 #include "sim/BuildingMutation.h"
+#include "sim/BuildingEdits.h"
+#include "sim/Funding.h"
 #include <memory>
 namespace sc2k::sim {
 namespace {
@@ -248,5 +250,35 @@ bool UpdateRciGrowthTile(CityModel& city,SimulationState& state,Random& random,
     auto nextCity=std::make_unique<CityModel>(city);auto nextState=std::make_unique<SimulationState>(state);Random next(random.State());
     if(!DecideRci(*nextCity,*nextState,next,x,y,*tile,context,resources,error))return false;
     city=std::move(*nextCity);state=std::move(*nextState);random=next;error.clear();return true;
+}
+bool UpdateGrowthRoadRailBridgeWear(CityModel& city,SimulationState& state,Random& random,
+    std::int16_t x,std::int16_t y,std::string& error)
+{
+    error.clear();const auto index=TileIndex(x,y);
+    if(!index){error="Growth transport wear requires owned coordinates";return false;}
+    const auto id=city.xbld[*index];
+    if((city.xzon[*index]&15)!=0||id<0x1d)return true;
+    const bool road=Road(id),rail=!road&&Rail(id),bridge=!road&&!rail&&Bridge(id)&&!Highway(id);
+    if(!road&&!rail&&!bridge){error="Growth wear requires a road, rail or small-bridge path";return false;}
+    Random next(random.State());
+    if(next.Feedback(128)!=0){random=next;return true;}
+    const auto account=road?10:rail?13:11;
+    const auto rule=bridge?MaintenanceRule::EvenCoordinates:MaintenanceRule::Ordinary;
+    auto decision=MaintenanceFunding(state.accounts[account].rate,rule,x,y,0);
+    if(decision==MaintenanceDecision::DrawRequired)
+        decision=MaintenanceFunding(state.accounts[account].rate,rule,x,y,0,next.Crt());
+    if(decision==MaintenanceDecision::Preserve){random=next;return true;}
+    auto nextCity=std::make_unique<CityModel>(city);auto nextState=std::make_unique<SimulationState>(state);
+    if(bridge){
+        constexpr int offsets[][2]={{0,0},{1,0},{0,1},{1,1}};
+        for(const auto& offset:offsets){const auto px=static_cast<std::int16_t>(x+offset[0]),py=static_cast<std::int16_t>(y+offset[1]);
+            const auto replacement=(nextCity->xbit[px*128+py]&4)?0:(next.Crt()&3)+1;
+            if(!ReplaceBuildingTile(*nextCity,*nextState,px,py,static_cast<std::int16_t>(replacement),error))return false;
+        }
+    }else{
+        if(!ReplaceBuildingTile(*nextCity,*nextState,x,y,static_cast<std::int16_t>((next.Crt()&3)+1),error))return false;
+        nextCity->xbit[*index]&=0x7f;
+    }
+    city=std::move(*nextCity);state=std::move(*nextState);random=next;return true;
 }
 }
