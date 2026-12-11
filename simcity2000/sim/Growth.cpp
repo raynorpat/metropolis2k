@@ -5,6 +5,8 @@
 #include "sim/SimulationState.h"
 #include "sim/Random.h"
 #include "sim/TraversalQueue.h"
+#include "sim/BuildingMutation.h"
+#include <memory>
 namespace sc2k::sim {
 namespace {
 constexpr std::array<std::array<int,2>,24> growthOffsets{{
@@ -173,5 +175,78 @@ bool IsGrowthExpansionCandidate(const CityModel& city,std::int16_t x,std::int16_
     const auto id=city.xbld[*index];
     return (city.altm[*index]&31)==height&&(city.xzon[*index]&15)==zone&&
         id<ceiling&&!Road(id)&&!Rail(id);
+}
+namespace {
+struct RciAdmission {unsigned zone;std::uint8_t zoneByte,state;int buildingClass;};
+std::optional<RciAdmission> PrepareRci(const CityModel& city,std::int16_t x,std::int16_t y,
+    const GrowthRciContext& context,const GrowthRciResources& resources,std::string& error)
+{
+    error.clear();const auto index=TileIndex(x,y);
+    if(!index){error="RCI tile origin is outside the verified map";return std::nullopt;}
+    const auto zoneByte=city.xzon[*index];const unsigned zone=zoneByte&15;
+    if(zone<1||zone>6)return std::nullopt;
+    const auto id=city.xbld[*index];unsigned tableIndex=0;int cls=0;
+    if(id<0x70){if(id>=0x1d||!HasNearbyGrowthTransport(city,x,y))return std::nullopt;}
+    else{
+        if(!(context.cachedCornerMask&zoneByte&0xf0))return std::nullopt;
+        if(id>0xc5){error="RCI growth lookup exceeds the verified building interval";return std::nullopt;}
+        tableIndex=id-0x70;
+    }
+    if(!resources.zones){error="RCI growth requires class/state rules";return std::nullopt;}
+    if(id>=0x70)cls=resources.zones->growthClasses[tableIndex]; // Vacant candidates force class0, not class[0].
+    if(cls<0||cls>4){error="RCI growth class is outside the verified weight interval";return std::nullopt;}
+    return RciAdmission{zone,zoneByte,resources.zones->states[tableIndex],cls};
+}
+bool DecideRci(CityModel& city,SimulationState& state,Random& random,std::int16_t x,
+    std::int16_t y,const RciAdmission& tile,const GrowthRciContext& context,
+    const GrowthRciResources& resources,std::string& error)
+{
+    const int cls=tile.buildingClass,sector=int(tile.zone-1)/2;int growth=0,decline=4000;
+    if(HasGrowthPowerAccess(city,x,y)){
+        bool connected;
+        if(!FindGrowthTransport(city,state,random,{x,y,static_cast<std::int16_t>(tile.zone),static_cast<std::int16_t>(cls),100,context.transportRootBacktrackCost},resources.transport,connected,error))return false;
+        if(connected){growth=SignedWord(int(state.census.demand[sector])+2000);decline=SignedWord(4000-growth);}
+    }
+    const auto renew=[&](){return RenewGrowthBuilding(city,state,random,{x,y,static_cast<std::int16_t>(cls),static_cast<std::int16_t>(sector)},resources.buildings,resources.corners,error);};
+    if(cls>0&&tile.state==0){
+        state.census.scanTotals[tile.zone]+=resources.zones->scanWeights[cls];
+        if(int(random.Crt())<decline/cls){const auto split=random.Crt()&1;
+            return AbandonGrowthBuilding(city,state,random,x,y,static_cast<std::int16_t>(cls),split,resources.buildings,resources.corners,error);}
+    }
+    if(tile.state==1){
+        const int draw=random.Crt();
+        if(cls==0){error="RCI construction threshold has a zero class divisor";return false;}
+        if(draw<16384/cls){
+            if(context.cachedF7Gate&&(cls&2)&&tile.zone<3)return ConvertGrowthF7Block(city,state,x,y,resources.corners,error);
+            return renew();
+        }
+    }
+    if(tile.state==2){
+        state.census.scanTotals[7]+=resources.zones->scanWeights[cls];
+        if(cls==0){error="RCI recovery threshold has a zero class divisor";return false;}
+        const int draw=random.Crt();
+        if(draw<(growth*15)/cls)return renew();
+        return true;
+    }
+    if(cls==4||((tile.zoneByte&1)&&cls>0))return true;
+    if(tile.zone<=4&&cls>0){
+        if(!city.xval){error="RCI promotion requires XVAL";return false;}
+        const auto value=(*city.xval)[(int(x)/2)*64+int(y)/2];
+        if((cls==1&&value<32)||(cls==2&&value<96)||(cls==3&&value<192))return true;
+    }
+    if(int(random.Crt())<(growth*3)/(cls+1))
+        return ExpandGrowthBuilding(city,state,random,{x,y,static_cast<std::int16_t>(cls),static_cast<std::uint16_t>(tile.zone)},resources.buildings,resources.corners,error);
+    return true;
+}
+}
+bool UpdateRciGrowthTile(CityModel& city,SimulationState& state,Random& random,
+    std::int16_t x,std::int16_t y,const GrowthRciContext& context,
+    const GrowthRciResources& resources,std::string& error)
+{
+    const auto tile=PrepareRci(city,x,y,context,resources,error);
+    if(!tile)return error.empty();
+    auto nextCity=std::make_unique<CityModel>(city);auto nextState=std::make_unique<SimulationState>(state);Random next(random.State());
+    if(!DecideRci(*nextCity,*nextState,next,x,y,*tile,context,resources,error))return false;
+    city=std::move(*nextCity);state=std::move(*nextState);random=next;error.clear();return true;
 }
 }

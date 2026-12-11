@@ -35,4 +35,27 @@ struct GrowthTransportInput
 bool FindGrowthTransport(CityModel& city,SimulationState& state,Random& random,
     const GrowthTransportInput& input,const std::optional<GrowthTransportTables>& tables,
     bool& connected,std::string& error);
+struct GrowthRciContext
+{
+    GrowthRciContext(std::uint16_t mask,bool gate,std::uint8_t rootCost)
+        :cachedCornerMask(mask),cachedF7Gate(gate),transportRootBacktrackCost(rootCost){}
+    std::uint16_t cachedCornerMask;
+    bool cachedF7Gate;
+    std::uint8_t transportRootBacktrackCost;
+};
+struct GrowthRciResources
+{
+    std::optional<ZoneBuildingTables> zones;
+    std::optional<GrowthTransportTables> transport;
+    std::optional<GrowthBuildingTables> buildings;
+    std::optional<CornerMarkers> corners;
+};
+// Selected00429D26 RCI tile through next-tile boundary: admission, actual
+// transport, scan accounting and building transitions. Context captures pass-
+// entry values; do not recompute its F7 gate between tiles. Non-RCI/admission
+// no-ops need no unused resources. Unsafe coordinates/lookup domains and child
+// failures reject atomically. No full pass or non-RCI maintenance is implied.
+bool UpdateRciGrowthTile(CityModel& city,SimulationState& state,Random& random,
+    std::int16_t x,std::int16_t y,const GrowthRciContext& context,
+    const GrowthRciResources& resources,std::string& error);
 }

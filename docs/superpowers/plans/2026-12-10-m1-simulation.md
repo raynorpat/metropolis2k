@@ -2585,3 +2585,19 @@ primitives; scan weights/accounting, maintenance and complete RCI composition
 remain before growth/live scheduling and full-M1 acceptance.
 All88 Debug/Release CTests pass, with asset-free pure/control checks and exact
 native fixture regeneration. The original37-table resource provider is unchanged.
+
+### RCI tile decisions and scan accounting
+
+`reports/m1/rci-tile-decisions.md` records the reached RCI branch of00429D26:
+vacant/anchor admission, actual power/transport, signed demand weighting, wrapping
+scan totals, decline, construction renewal/F7, abandoned recovery and promotion.
+The context retains pass-entry corner/F7 values and explicit transport root cost;
+whole-tile validation failures roll back traffic, counters and CRT together.
+The918-profile native matrix starts at the original parent entry and repeats
+selected one/two-tile paths over four fills with literal gameplay-packet/trace
+equality. It includes positive vacant growth, construction fallthrough, actual
+class3 split/expansion, XVAL threshold pairs and cached F7/signed-count controls.
+All89 Debug/Release CTests and16 asset-free controls pass; original37-table
+resource extraction is unchanged. Non-RCI maintenance, special-zone placement,
+full staggered scan, live Session/MFC migration and long-run M1 acceptance remain.
+M1-36/37/39/40 and overall M1 are still open as a whole.
