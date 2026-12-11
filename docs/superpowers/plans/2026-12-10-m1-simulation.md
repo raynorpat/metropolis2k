@@ -2323,3 +2323,20 @@ Verification: all72 CTests pass after successful Debug/Release builds; the
 asset-free provider/protocol check, all59 Python extractor/resource tests,
 native guards, compilation and whitespace checks pass. Original payloads remain
 ignored; actual nested removal and whole-wrapper/phase0 integration stay open.
+
+### Common removal completion path
+
+`reports/m1/removal-redraw.md` composes0044BACF..0044BC24: both leading
+diagonal walks, the positive-Y final square using original call coordinates,
+and actual numeric partial redraw. Duplicate calls and signed-word narrowing
+remain intact. Reached tile/redraw failures retain city markers, labels, RNG,
+runtime and previous effects. The320 native coordinate traces span size0..4
+and signed edges with four stack fills plus repeat;110 instructions, trace
+FNV0AEC9AD1. Aggregate bounds/counts derive from those coordinates and the
+separately verified tile helper, not from executing native helper bodies in
+this trace. Alias-order replay, successful surface/underground/statistics work
+and late failure rollback pass. Whole-wrapper animation/timer orchestration,
+special branches and phase0 remain open; no whole-M1 task is newly complete.
+Verification: all73 CTests pass after successful Debug/Release builds, plus the
+focused asset-free test, exact regenerated fixture comparison, Python compilation,
+whitespace checks and fresh-context implementation/provenance review.
