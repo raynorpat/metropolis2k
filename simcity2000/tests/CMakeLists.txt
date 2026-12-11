@@ -28,6 +28,10 @@ add_executable(simcity2000_growth_access_tests test_growth_access.cpp)
 target_link_libraries(simcity2000_growth_access_tests PRIVATE sc2k_core)
 add_test(NAME GrowthAccess COMMAND simcity2000_growth_access_tests)
 
+add_executable(simcity2000_growth_transport_tests test_growth_transport.cpp)
+target_link_libraries(simcity2000_growth_transport_tests PRIVATE sc2k_core)
+add_test(NAME GrowthTransport COMMAND simcity2000_growth_transport_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)

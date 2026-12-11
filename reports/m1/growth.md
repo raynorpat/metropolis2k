@@ -75,3 +75,12 @@ accepted/rejected sector and footprint trajectories are still required. The demo
 starts at9610; its first next tick is growth phase11, so live Session migration
 must wait for this complete path rather than skipping it. CSimcityDoc retains its
 previous clock until then. Long-run headless and live M1 acceptance remain open.
+
+## Transport implementation follow-up
+
+growth-transport.md now records the implemented complete00448E20 gameplay
+kernel and verified original rules provider. It compares404 native profiles,
+including modes0..13, every destination mask bit, positive transit usage and
+backtracking after queue eviction. The native uninitialized root-cost byte is a
+required explicit input; actual caller policy remains unresolved. Growth selection
+and mutations remain unscheduled, and no whole-scan or live equivalence is claimed.

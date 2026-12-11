@@ -2543,3 +2543,17 @@ cases, with actual native offset initialization and phase-exclusive code guards.
 All85 Debug/Release CTests pass; the new access tests also pass asset-free.
 Actual transport traversal00448E20, selection and mutations remain next, then live
 host migration and full-M1 evolution acceptance. M1-36/37 remain open as a whole.
+
+### Growth transport traversal
+
+`reports/m1/growth-transport.md` records complete00448E20 gameplay outputs,
+including14 modes, path backtracking, CRT order, traffic saturation and three
+transit usage counters. A verified36th table supplies its rules.404 native profiles
+cover all224 zone-mask combinations, signed loads/limits, explicit root scratch,
+positive transit completion and backtracking after ring eviction; six profiles
+require atomic rejection before native depth513 stack corruption. The native root
+cost byte remains an explicit required input, with actual caller policy unresolved.
+All86 Debug/Release CTests and61 resource tests pass, with asset-free rejection
+controls and exact native fixture regeneration.
+Candidate weighting/selection, footprint changes, decline and maintenance remain
+before full growth/live enablement. M1-36/37 and overall M1 acceptance remain open.

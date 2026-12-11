@@ -42,6 +42,12 @@ struct DemandTables
     std::array<double,4> industryFactors; // Native004D13C8, indices0..3
     std::array<double,5> coefficients; // Native004C28C0..004C28E0, binary64
 };
+struct GrowthTransportTables
+{
+    std::array<std::int16_t,4> dx,dy; //004D03F0/F8, direction order.
+    std::array<std::uint16_t,14> zoneMasks; //004D0400, indexed by raw zone.
+    std::array<std::uint8_t,4> continuationMasks; //004D041C.
+};
 struct StatisticsTables
 {
     std::array<std::uint8_t,144> buildingPollution; // IDs70..FF
@@ -76,6 +82,7 @@ std::optional<CityAdviceTables> OriginalCityAdviceTables();
 std::optional<EventDivisors> OriginalEventDivisors();
 std::optional<PlantRenewalCosts> OriginalPlantRenewalCosts();
 std::optional<SettlementFactors> OriginalSettlementFactors();
+std::optional<GrowthTransportTables> OriginalGrowthTransportTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();

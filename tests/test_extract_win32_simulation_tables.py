@@ -87,6 +87,8 @@ def test_rejected_notice_assets_preserve_outputs(tmp_path,mode):
 
 
 @pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
+    ('kGrowthTransportRules','growth_transport_rules',0x4d03f0,48,'B','unsigned8',
+     'af077a90958abfe0b38c083856fb700c54ce1f1cc5c24af0e5d9d8a339134921'),
     ('kSettlementFactors','settlement_factors',0x4d1d40,16,'h','signed16-le',
      'f47d9a0f37bdd53421813ecbcd34eaca716d5035e6ba85e732e8ae9ae60f9da1'),
     ('kPlantPricePrefix','plant_price_prefix',0x4c3c08,11,'i','signed32-le',

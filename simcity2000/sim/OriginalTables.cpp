@@ -5,6 +5,20 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<GrowthTransportTables> OriginalGrowthTransportTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    const auto& bytes=generated::kGrowthTransportRules;std::size_t offset=0;
+    const auto word=[&](){const auto v=static_cast<std::uint16_t>(bytes[offset]|(unsigned(bytes[offset+1])<<8));offset+=2;return v;};
+    GrowthTransportTables tables;
+    for(auto* field:{&tables.dx,&tables.dy})for(auto& v:*field){const auto bits=word();v=static_cast<std::int16_t>(bits<32768?int(bits):int(bits)-65536);}
+    for(auto& v:tables.zoneMasks)v=word();
+    for(auto& v:tables.continuationMasks)v=bytes[offset++];
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<SettlementFactors> OriginalSettlementFactors()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

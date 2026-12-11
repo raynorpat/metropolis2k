@@ -1,5 +1,8 @@
 #pragma once
 #include <cstdint>
+#include <optional>
+#include <string>
+#include "sim/OriginalTables.h"
 namespace sc2k::sim {
 struct CityModel;
 // Complete native0042B083, called before traffic search by00429D26. Tests
@@ -10,4 +13,22 @@ bool HasGrowthPowerAccess(const CityModel& city,std::int16_t x,std::int16_t y);
 // Complete00448D3D with the24 code-initialized00448BAA offsets. No center
 // check, traffic search, RNG or mutation. Offset addition narrows to signed16.
 bool HasNearbyGrowthTransport(const CityModel& city,std::int16_t x,std::int16_t y);
+class SimulationState;
+class Random;
+struct GrowthTransportInput
+{
+    GrowthTransportInput(std::int16_t px,std::int16_t py,std::int16_t z,std::int16_t amount,
+                         std::int16_t budget,std::uint8_t rootCost)
+        :x(px),y(py),zone(z),load(amount),limit(budget),rootBacktrackCost(rootCost){}
+    std::int16_t x,y,zone,load,limit;
+    std::uint8_t rootBacktrackCost; // Native uninitialized[EBP-624]; caller must supply.
+};
+// Complete00448E20 gameplay outputs: connection, CRT, XTRF and utility usage.
+// Native queue is ephemeral scratch. Mode arrays support depth512; pushing513
+// rejects transactionally before native stack corruption. Zone index0..13,
+// XTXT/XUND/XTRF, utilities and supplied tables are required. No implicit root byte.
+// Failure preserves model, random and connected; false connected is a valid result.
+bool FindGrowthTransport(CityModel& city,SimulationState& state,Random& random,
+    const GrowthTransportInput& input,const std::optional<GrowthTransportTables>& tables,
+    bool& connected,std::string& error);
 }
