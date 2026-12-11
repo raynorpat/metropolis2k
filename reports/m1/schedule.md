@@ -481,3 +481,10 @@ through the entity/special helpers, with one staged commit for all owners.
 A continuous native walk/tile/dispatcher capture matches48 repeated cases,
 1495 instructions, FNV8BAF77A1. Surface mode with disabled labels is explicit;
 other view paths, label auditing, panel callbacks and publication still gate23.
+
+`view-selection.md` now recovers resource/init gating and original redraw-path
+priority, including minimized statistics fallback and word-sized selectors.
+Its2048 repeated structural cases match120 instructions, FNV977609C5; every
+callee is explicitly stubbed. The statistics draw graph has no city/XTXT/RNG
+side effect under valid rendering state. Underground composition, labels,
+surrounding callbacks and scheduled publication still gate23.

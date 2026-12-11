@@ -1979,3 +1979,15 @@ Late failures preserve all owners; a valid retry matches the reference. All53
 tests pass Debug/Release, and the new test passes without assets. Other view
 paths, label side-effect auditing, panel callbacks and scheduled publication
 remain before23 can be enabled. Other M1 requirements remain open.
+
+### Original redraw path selection
+
+`reports/m1/view-selection.md` recovers0042D4E5 resource/init gating and path
+priority. A minimized window falls back from statistics to underground/surface;
+statistics mode and zoom retain original word width. The structural native
+oracle explicitly stubs all callees:2048 repeated cases,120 instructions,
+FNV977609C5. C++ checks all512 input/result profiles. The statistics draw-path
+audit finds no city/XTXT/RNG mutation under valid rendering state. All54 tests
+pass Debug/Release; the new test also passes without assets. Underground numeric
+composition, label auditing, remaining callbacks and publication still gate23.
+Other M1 requirements remain open.
