@@ -6,7 +6,7 @@
 
 **Date:** 2026-12-10
 **Status:** Approved by the user on 2026-12-10; execution started. Isolated power rebuild implemented; live session/scheduler publication remains open.
-**Task count:** 45 total: 10 completed, 35 remaining, including early funding task M1-07A.
+**Task count:** 45 total: 11 completed, 34 remaining, including early funding task M1-07A.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -915,22 +915,37 @@ serves the original priority set rather than an arbitrary set of equal size.
 
 #### M1-18: Recover the water model
 
-**Depends on:** M1-05/06/08/11. **Scope:** research, medium.
+**Depends on:** M1-03/05/06 and completed water-relevant M1-08/mapping inputs.
+**Scope:** research, medium.
 
 **Files:** `reports/m1/water.md`, reference manifests, attribution ledger.
 
-- [ ] Establish XUND pipe semantics, pump/source definitions, availability,
+**Execution clarification:** As with power research, source recovery relies on
+M1-03's established cadence rather than an executable scheduler. Isolated water
+accounting may consume supplied power flags before M1-17 is complete. Full
+M1-20 publication and the real power-loss phase-lag sequence explicitly retain
+M1-17 and the actual session/scheduler gates. Complete this native water gate
+before translation; catalog per-tile inputs alone do not prove network behavior.
+
+- [x] Establish XUND pipe semantics, pump/source definitions, availability,
   elevation/fresh/salt-water rules, supply/demand units and power dependencies.
-- [ ] Locate actual service/storage fields; do not assume water is represented
+- [x] Locate actual service/storage fields; do not assume water is represented
   by the same XBIT mask or the same algorithm as power.
-- [ ] Capture dry source, unpowered pump, disconnected pipe, loop, boundary and
+- [x] Capture dry source, unpowered pump, disconnected pipe, loop, boundary and
   capacity-shortfall cases, plus clearing and initial-load behavior.
 
 **Accept:** Every water output and dependency has a field/cadence reference.
 
+**Evidence:** `reports/m1/water.md`; complete native rebuild captured twice for
+48 fixtures, including stored/refilled tanks, rotation, unsigned wrapping and
+unpowered member sources. Input/output hashes and seven PE listings verified;
+five publication rejection controls passed. Independent review corrected the
+initial-load caller attribution. C++ water and live publication remain open.
+
 #### M1-19: Implement water-source and demand accounting
 
-**Depends on:** M1-07/07A/08/17/18. **Scope:** medium.
+**Depends on:** M1-18, completed water-input slices of M1-07/07A/08, and
+supplied powered flags or the isolated M1-15/16 power output. **Scope:** medium.
 
 **Files:** `simcity2000/sim/Water.h/.cpp`, `simcity2000/tests/test_water.cpp`.
 
@@ -944,7 +959,7 @@ serves the original priority set rather than an arbitrary set of equal size.
 
 #### M1-20: Propagate and publish water service
 
-**Depends on:** M1-09/11/19. **Scope:** medium.
+**Depends on:** M1-09/11/17/19. **Scope:** medium.
 
 **Files:** `Water.cpp`, `SimulationSchedule.cpp`, `simcity2000/tests/test_water.cpp`,
 `simcity2000/tests/test_simulation_session.cpp`.
