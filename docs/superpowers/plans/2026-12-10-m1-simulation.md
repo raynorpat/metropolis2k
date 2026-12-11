@@ -1770,3 +1770,14 @@ advisories. Canonical owners are MISC18/4010/B and MISC19/50B4/A; the loader
 and history were already correct. See `reports/m1/summary-bindings.md`.
 Native fingerprints remain unchanged. Whole callback and phase21 integration
 remain open.
+
+### Complete00458959 callback composition
+
+`reports/m1/monthly-callback.md` records137 repeated direct native callbacks
+from entry through original return, including the opening music RNG, all five
+following blocks, numeric availability setter and eight demo saved-input
+profiles. `UpdateMonthlyCallback` matches each complete packet and stages city,
+state, RNG and presentation effects together, including final-weather rejection
+after an unlock. This closes the00458959 composition prerequisite. Whole phase21
+still needs ordered demographics/history integration and explicit live
+environment/effect handling; finance, growth and whole M1 exit gates remain open.

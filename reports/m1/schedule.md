@@ -397,3 +397,9 @@ sum; session checks19→20 and terminal rejection at21. Census integer outputs
 and complete history0040F3DC are implemented as separate kernels, not a success
 substitute for the missing phase21 demand/macro/weather work. The first callback
 0041E9FA can consume CRT draws and must be modeled before enabling phase21.
+
+Subsequent recovery now composes complete00458959, including that opening
+callback, against137 direct native outputs; see `monthly-callback.md`.
+Complete00459429 and0040F3DC are separate recovered kernels. The schedule still
+requires their joint phase21 boundary, live environment and staged publication
+before returning success for that phase.
