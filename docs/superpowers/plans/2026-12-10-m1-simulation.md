@@ -2653,3 +2653,15 @@ regeneration remains identical. All92 Debug/Release CTests pass with no change
 to the39 original tables. Other zone0/entity/zone8/9/underground branches,
 full staggered scan, live Session/MFC migration and multi-year M1 acceptance
 remain open. This completes the military branch, not the whole growth pass.
+
+### Entity creation primitives
+
+`reports/m1/entity-creation-primitives.md` records complete00442CAD slot selection
+and0044389C heading arithmetic, dependencies for airport/seaport creation. The
+allocator neither reserves nor clears records; heading retains signed16 overflow
+and native half-distance comparisons. All2688 native cases repeat across four
+stack/register fills, and the C++ slot results/heading hashes match. Mixed
+occupied kinds, exhausted owners and joint INT16_MIN overflow are explicit.
+All93 Debug/Release CTests pass. Actual creation callbacks, their runtime owner,
+the other remaining growth branches, full scan/live migration and M1 acceptance
+remain open; the39-table provider and scheduled phases are unchanged.

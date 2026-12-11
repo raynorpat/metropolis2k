@@ -81,6 +81,10 @@ else()
 endif()
 add_test(NAME MilitaryGrowth COMMAND simcity2000_military_growth_tests)
 
+add_executable(simcity2000_entity_creation_primitive_tests test_entity_creation_primitives.cpp)
+target_link_libraries(simcity2000_entity_creation_primitive_tests PRIVATE sc2k_core)
+add_test(NAME EntityCreationPrimitives COMMAND simcity2000_entity_creation_primitive_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)
