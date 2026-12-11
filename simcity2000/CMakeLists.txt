@@ -85,6 +85,7 @@ add_library(sc2k_core STATIC
     sim/RemovalExplosion.cpp
     sim/DirtyRegion.cpp
     sim/UndergroundEdits.cpp
+    sim/TerrainReconstruction.cpp
     sim/MapLabel.cpp
     sim/EntitySprite.cpp
     sim/Statistics.cpp

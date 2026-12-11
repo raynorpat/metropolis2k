@@ -6,6 +6,7 @@
 #include "sim/EntitySprite.h"
 #include "sim/MapLabel.h"
 #include "sim/DirtyRegion.h"
+#include "sim/TerrainReconstruction.h"
 
 namespace sc2k::sim {
 struct WeatherTables
@@ -79,6 +80,7 @@ std::optional<MilestoneThresholds> OriginalMilestoneThresholds();
 std::optional<EntitySpriteTables> OriginalEntitySpriteTables();
 std::optional<EntityDirtyTables> OriginalEntityDirtyTables();
 std::optional<TileDirtyTables> OriginalTileDirtyTables();
+std::optional<TerrainReconstructionTables> OriginalTerrainReconstructionTables();
 // English original LoadStringA results under code page1252, keyed by the
 // requested UINT for signed-short neighbor kinds. Missing keys mean empty loads.
 std::optional<NeighbourNameResources> OriginalNeighbourNameResources();

@@ -2301,3 +2301,25 @@ No whole-M1 task is newly marked complete; wrapper/timers/phase0 remain open.
 Verification: all71 CTests pass after successful Debug/Release builds; the
 asset-free writer test, native controls, compilation, whitespace checks and
 fresh-context review pass. Resource extraction remains unchanged.
+
+### Terrain reconstruction and nested-call protocol
+
+`reports/m1/terrain-reconstruction.md` recovers numeric0043A199 using actual
+building/underground writers and an opaque move-only continuation for recursive
+removal. Begin returns NeedsRemoval without mutation; Continue retains original
+XBLD but reads fresh post-child owners/environment, consumes once on success,
+and remains retryable after atomic failure. It stores no borrowed model/table
+pointers. All832 main native profiles match (589 returns,243 child boundaries),
+3328 serialized cases with repeats,367 instructions,FNV3FA1AE45. Eight explicit
+post-child native snapshots also match32 packets,FNVC787D955; they establish
+parent-tail parity without claiming actual child-removal parity. Cached/live
+fire tests, source writer/zoning order, shape50 bit5 carry, signed water/masks,
+owner replacement and move/failure/retry semantics pass. The296-byte provider is
+pinned and gated; manifest count is34 with DATA_USA. All59 Python extractor/
+resource tests and fresh-context design/implementation review pass. The actual
+child dispatcher, removal/timer composition and phase0 remain open; no whole-M1
+task is newly marked complete.
+Verification: all72 CTests pass after successful Debug/Release builds; the
+asset-free provider/protocol check, all59 Python extractor/resource tests,
+native guards, compilation and whitespace checks pass. Original payloads remain
+ignored; actual nested removal and whole-wrapper/phase0 integration stay open.

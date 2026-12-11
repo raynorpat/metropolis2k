@@ -388,3 +388,35 @@ def test_rejected_tile_dirty_rules_preserve_outputs(tmp_path,monkeypatch,failure
     header.write_text('previous header');manifest.write_text('previous manifest')
     with pytest.raises(ValueError,match='tile dirty'):x.generate(DEMO,out)
     assert header.read_text()=='previous header' and manifest.read_text()=='previous manifest'
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_terrain_reconstruction_rules(tmp_path):
+    out=tmp_path/'generated_simulation';x.generate(DEMO,out)
+    match=re.search(r'kTerrainReconstructionRules\s*=\s*\{([^}]+)\}',(out/'SimulationTables.generated.h').read_text(encoding='utf-8'))
+    assert match is not None
+    raw=bytes(int(v.strip())for v in match.group(1).split(','));sources=[(0x4cf8f8,16),(0x4cf910,16),(0x4cf950,8),(0x4cf7e8,256)]
+    image=x.PEImage(DEMO.read_bytes());parts=[image.read_rva(va-0x400000,count)for va,count in sources]
+    digest='78662b2f7e8cb49548c4532c1717366012a8f68edd01cd836e7fe693cfd54b69'
+    assert raw==b''.join(parts) and len(raw)==296 and hashlib.sha256(raw).hexdigest()==digest
+    metadata=json.loads((out/'manifest.json').read_text())['tables']['terrain_reconstruction_rules']
+    assert metadata['count']==296 and metadata['bytes']==296 and metadata['sha256']==digest
+    assert [(int(s['va'],16),s['bytes'])for s in metadata['segments']]==sources
+    assert [s['sha256']for s in metadata['segments']]==[hashlib.sha256(p).hexdigest()for p in parts]
+
+
+@pytest.mark.parametrize('failure',['changed','truncated'])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_rejected_terrain_reconstruction_rules_preserve_outputs(tmp_path,monkeypatch,failure):
+    reader=x.PEImage
+    class BrokenRead(reader):
+        def read_rva(self,rva,size):
+            raw=super().read_rva(rva,size)
+            if rva==0xcf7e8:
+                return bytes([raw[0]^1])+raw[1:] if failure=='changed' else raw[:-1]
+            return raw
+    monkeypatch.setattr(x,'PEImage',BrokenRead)
+    out=tmp_path/'generated_simulation';out.mkdir()
+    header,manifest=out/'SimulationTables.generated.h',out/'manifest.json'
+    header.write_text('previous header');manifest.write_text('previous manifest')
+    with pytest.raises(ValueError,match='terrain reconstruction'):x.generate(DEMO,out)
+    assert header.read_text()=='previous header' and manifest.read_text()=='previous manifest'

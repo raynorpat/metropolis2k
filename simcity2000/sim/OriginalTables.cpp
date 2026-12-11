@@ -5,6 +5,23 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<TerrainReconstructionTables> OriginalTerrainReconstructionTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    static_assert(generated::kTerrainReconstructionRules.size()==296);
+    TerrainReconstructionTables tables;std::size_t offset=0;
+    for(auto* field:{&tables.dx,&tables.dy})for(auto& value:*field){
+        const auto raw=static_cast<unsigned>(generated::kTerrainReconstructionRules[offset])|
+            (static_cast<unsigned>(generated::kTerrainReconstructionRules[offset+1])<<8);offset+=2;
+        value=static_cast<std::int16_t>(raw<32768?int(raw):int(raw)-65536);
+    }
+    for(auto& value:tables.bits)value=generated::kTerrainReconstructionRules[offset++];
+    for(auto& value:tables.shapes)value=generated::kTerrainReconstructionRules[offset++];
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<TileDirtyTables> OriginalTileDirtyTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

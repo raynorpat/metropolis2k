@@ -194,6 +194,9 @@ add_test(NAME TileDirtyRegion COMMAND simcity2000_tile_dirty_tests)
 add_executable(simcity2000_underground_writer_tests test_underground_writer.cpp)
 target_link_libraries(simcity2000_underground_writer_tests PRIVATE sc2k_core)
 add_test(NAME UndergroundWriter COMMAND simcity2000_underground_writer_tests)
+add_executable(simcity2000_terrain_reconstruction_tests test_terrain_reconstruction.cpp)
+target_link_libraries(simcity2000_terrain_reconstruction_tests PRIVATE sc2k_core)
+add_test(NAME TerrainReconstruction COMMAND simcity2000_terrain_reconstruction_tests)
 
 add_executable(simcity2000_map_label_tests test_map_label.cpp)
 target_link_libraries(simcity2000_map_label_tests PRIVATE sc2k_core)
@@ -238,6 +241,8 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_entity_dirty_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_tile_dirty_tests PRIVATE
+        SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+    target_compile_definitions(simcity2000_terrain_reconstruction_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
       target_compile_definitions(simcity2000_map_label_tests PRIVATE
           SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
