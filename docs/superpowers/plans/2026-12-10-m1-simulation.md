@@ -1265,8 +1265,10 @@ or expenses are monthly cash movements is made merely because months exist.
 fixtures cover two explicitly supplied x87 precision profiles, policy/tax
 effects, caps and demand wrapping. Follow-up original runtime capture observes
 `027F`/FDIVflag0 at nine load sites and52 dispatcher boundaries; exact internal
-arithmetic-entry observation is not claimed. Table domains/providers, the
-derived `004B2FF0` counter, opening callback RNG effects,
+arithmetic-entry observation is not claimed. Hash-pinned demand table intervals
+and a typed load/reset owner for `004B2FF0` are implemented, with native byte,
+reload and asset-free checks. Consumer index validation, connection editing,
+opening callback RNG effects,
 remaining phase21 and finance-period captures remain gates. No whole task is
 completed by this bounded probe, and phase21 remains unsupported.
 

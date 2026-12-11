@@ -5,6 +5,13 @@
 #include <optional>
 
 namespace sc2k::sim {
+struct DemandTables
+{
+    // Verified lookup intervals, not permission to clamp malformed saved input.
+    std::array<std::int16_t,23> taxResponse; // Native004D11B8, indices0..22
+    std::array<double,4> industryFactors; // Native004D13C8, indices0..3
+    std::array<double,5> coefficients; // Native004C28C0..004C28E0, binary64
+};
 struct StatisticsTables
 {
     std::array<std::uint8_t,144> buildingPollution; // IDs70..FF
@@ -31,4 +38,5 @@ std::optional<BuildingSizes> OriginalBuildingSizes();
 std::optional<CornerMarkers> OriginalCornerMarkers();
 std::optional<ZoneBuildingTables> OriginalZoneBuildingTables();
 std::optional<StatisticsTables> OriginalStatisticsTables();
+std::optional<DemandTables> OriginalDemandTables();
 } // namespace sc2k::sim

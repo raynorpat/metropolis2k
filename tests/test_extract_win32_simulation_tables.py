@@ -14,6 +14,30 @@ EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
 MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 
 
+@pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
+    ('kDemandTaxResponse','demand_tax_response',0x4d11b8,23,'h','signed16-le',
+     '0a42171a4f828064dc8a386a22d3ce86c7810dd06109a42593c7913d6ae7df71'),
+    ('kDemandIndustryFactors','demand_industry_factors',0x4d13c8,4,'d','binary64-le',
+     '0a2695139ee159a62c65e790237e672faea6c7fc1b1fb57822762f98670d3f9c'),
+    ('kDemandCoefficients','demand_coefficients',0x4c28c0,5,'d','binary64-le',
+     'f6eaf4750f2929f783f2dddffb6a3f56e40953cae373525c78ea66d2996c9211'),
+])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_demand_tables(tmp_path,symbol,key,va,count,code,kind,digest):
+    out=tmp_path/'generated_simulation'
+    x.generate(DEMO,out)
+    header=(out/'SimulationTables.generated.h').read_text(encoding='utf-8')
+    match=re.search(symbol+r'\s*=\s*\{([^}]+)\}',header)
+    assert match is not None
+    decode=float if code=='d' else int
+    values=[decode(v.strip()) for v in match.group(1).split(',')]
+    raw=struct.pack('<'+str(count)+code,*values)
+    assert len(values)==count and hashlib.sha256(raw).hexdigest()==digest
+    manifest=json.loads((out/'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['tables'][key]==dict(va=f'{va:08X}',rva=f'{va-0x400000:08X}',
+        count=count,bytes=len(raw),type=kind,sha256=digest)
+
+
 @pytest.mark.parametrize('symbol,key,va,count,digest', [
     ('kBuildingPollution','building_pollution',0x4d14b8,144,
      '2a4be0498debbcb6b3d5fbe842c647bb21cbea10a05b76895b892627c762df04'),

@@ -54,6 +54,12 @@ def generate(exe: Path, out_dir: Path):
     corners = struct.unpack('<16H', corner_table)
     zone_headers, zone_metadata = [], {}
     for symbol, key, va, count, code, kind, digest, extra in [
+        ('kDemandTaxResponse','demand_tax_response',0x4d11b8,23,'h','signed16-le',
+         '0a42171a4f828064dc8a386a22d3ce86c7810dd06109a42593c7913d6ae7df71',{}),
+        ('kDemandIndustryFactors','demand_industry_factors',0x4d13c8,4,'d','binary64-le',
+         '0a2695139ee159a62c65e790237e672faea6c7fc1b1fb57822762f98670d3f9c',{}),
+        ('kDemandCoefficients','demand_coefficients',0x4c28c0,5,'d','binary64-le',
+         'f6eaf4750f2929f783f2dddffb6a3f56e40953cae373525c78ea66d2996c9211',{}),
         ('kBuildingPollution','building_pollution',0x4d14b8,144,'B','unsigned8',
          '2a4be0498debbcb6b3d5fbe842c647bb21cbea10a05b76895b892627c762df04',{'first_id':112}),
         ('kBuildingDensity','building_density',0x4d1548,86,'B','unsigned8',
@@ -72,7 +78,7 @@ def generate(exe: Path, out_dir: Path):
         if len(raw) != byte_count or hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError('original ' + key + ' length/hash mismatch')
         decoded = struct.unpack('<' + str(count) + code, raw)
-        cpp_type = 'std::int16_t' if code == 'h' else 'std::uint8_t'
+        cpp_type = {'h':'std::int16_t','B':'std::uint8_t','d':'double'}[code]
         zone_headers.append('inline constexpr std::array<' + cpp_type + ', ' + str(count) + '> '
                             + symbol + ' = {' + ', '.join(str(value) for value in decoded) + '};\n')
         zone_metadata[key] = dict(va=f'{va:08X}', rva=f'{va - image_base:08X}',

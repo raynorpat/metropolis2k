@@ -98,3 +98,16 @@ classification is inferred. OriginalStatisticsTables is unavailable without the
 current configure's original-data generation. Three new failing extraction
 cases passed after generation support; all13 extractor tests pass. Full hashes
 and source bounds are in statistics.md; no table values are committed.
+
+## RCI demand inputs
+
+Three more spans are supplied by `OriginalDemandTables`:23 signed16 tax-response
+entries at004D11B8,4 binary64 industry factors at004D13C8, and5 binary64 constants
+at004C28C0. These are explicitly verified lookup intervals; the native arithmetic
+does not acquire an upper clamp from the provider's shape. Addresses, hashes,
+producer ranges and remaining consumer gates are in `finance-demand.md`.
+All13 recovered table payloads validate before publication. Three new failing
+tests passed after extraction support; all16 extractor tests pass. C++ verifies
+the entire emitted payload fingerprints, including exact compiled double bytes.
+The asset-free configuration still reports unavailable with retained headers.
+No original coefficient arrays are committed.

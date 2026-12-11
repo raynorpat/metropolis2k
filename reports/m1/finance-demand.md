@@ -144,19 +144,59 @@ the latter independently. A typed implementation must preserve this lifetime,
 including reload behavior, instead of deriving it from an undifferentiated
 marker count.
 
+## Demand input implementation
+
+`OriginalDemandTables` now supplies three independently hash-verified intervals
+through the existing current-configuration asset gate. The source executable,
+generated arrays and extracted payloads remain uncommitted.
+
+| Input | Native address | Shape / encoding | SHA-256 |
+| --- | --- | --- | --- |
+| Tax response | 004D11B8 | 23 signed16 LE entries, indices0..22 | 0a42171a4f828064dc8a386a22d3ce86c7810dd06109a42593c7913d6ae7df71 |
+| Industry factor | 004D13C8 | 4 binary64 LE entries, indices0..3 | 0a2695139ee159a62c65e790237e672faea6c7fc1b1fb57822762f98670d3f9c |
+| Arithmetic coefficients | 004C28C0 | 5 binary64 LE entries | f6eaf4750f2929f783f2dddffb6a3f56e40953cae373525c78ea66d2996c9211 |
+
+These are verified extraction intervals, not proof that native code bounds-checks
+its indices or that the surrounding PE bytes are inaccessible. The provider
+does not clamp inputs. Native tax adjustment `004131F7` and budget-dialog spin
+handler `00414913` use0..20 for ordinary rates; `00464701` clamps the eleven
+industrial component rates before averaging them. Policy changes are applied
+after the account-rate read, as documented above. New-city `004266A2` stores
+the difficulty selection plus1; loading retains the saved low16 bits without
+validating that domain. Consumer checks and malformed-saved-input behavior
+must remain explicit in the later arithmetic implementation.
+
+`SimulationState::native004B2FF0` now owns the unsigned16 counter. A successful
+fresh load resets it to zero; a failed load preserves its old value, and building
+recount leaves it unchanged even on a marker-filled map. This follows demo-open
+`00426A53` setting engine mode10, then `00426068` calling `00409E20`, which calls
+`00409F06` and clears the native counter before file loading. MISC and combined
+utility initialization never derive it. Connection editing remains unimplemented;
+the address-based name avoids claiming an unproved transport classification.
+
+Three new extraction tests first failed for absent tables, then passed with
+exact provenance and reconstructed byte hashes. C++ provider checks verify the
+same native fingerprints, including binary64 bytes after decimal-literal
+compilation, and the asset-free configuration checks explicit unavailability
+despite retained generated output. State tests cover successful/failed reload
+and recount behavior. The16 extractor tests pass. No demand arithmetic or phase21
+execution is enabled by these input changes.
+All26 CTests pass in Debug and Release, the asset-free SimulationState test
+passes, and the combined simulation/resource extractor suite passes25 tests.
+Independent code and documentation review found no actionable issues.
+
 ## Remaining gates
 
 - Preserve the observed `027F`/flag0 runtime profile and explicit distinctions
   from the supplied `037F` experiment. Any claim of exact arithmetic-entry
   observation requires an additional breakpoint at that boundary.
-- Recover legal difficulty/tax domains and table extents from their producers
-  and UI controls. Extract/hash-pin required assets through the existing table
-  provider instead of committing original arrays or guessing bounds.
-- Recover `004B2FF0` initialization and lifetime. Native placement paths
+- Validate consumer difficulty/tax indices against the verified intervals;
+  finish malformed-input and floating-conversion edge contracts before translation.
+- Recover the remaining edit-operation lifetime of `004B2FF0`. Native placement paths
   `00452E46`/`0043CC91` increment it when installing XBLD FA after a boundary
   connection purchase, while demolition paths decrement it. This is evidence
   of a derived counter, not permission to substitute a count of all FA tiles.
-  It currently has no typed owner in SimulationState.
+  Its load/reset ownership is implemented; placement/removal updates are not.
 - Retain the opening callback `0041E9FA`'s conditional CRT draws. Its external
   object predicate and live-speed dependency remain part of full phase21;
   deferred audio presentation does not justify omitting simulation RNG draws.

@@ -5,6 +5,14 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<DemandTables> OriginalDemandTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return DemandTables{generated::kDemandTaxResponse,generated::kDemandIndustryFactors,generated::kDemandCoefficients};
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<StatisticsTables> OriginalStatisticsTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

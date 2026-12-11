@@ -3,6 +3,7 @@
 
 #include <climits>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <string>
 
@@ -109,6 +110,48 @@ int LimitsAndTransactionalLoad()
     Word(city, 0, 0);
     CHECK(!state.Load(city, error));
     CHECK(state.treasury == 123);
+    return 0;
+}
+
+int DemandInputs()
+{
+    sc2k::sim::CityModel city;
+    ValidClock(city);
+    // Marker-heavy maps do not reconstruct the independent native connection
+    // counter: original load clears it, and only later edits change it.
+    city.xtxt.emplace();city.xtxt->fill(0xfa);city.xbld.fill(0x19);
+    sc2k::sim::SimulationState state;
+    std::string error;
+    CHECK(state.Load(city,error));
+    CHECK(state.native004B2FF0==0);
+    state.native004B2FF0=65535;
+    state.RecountBuildingTiles(city);
+    CHECK(state.native004B2FF0==65535);
+    Word(city,6,51);
+    CHECK(!state.Load(city,error));
+    CHECK(state.native004B2FF0==65535);
+    Word(city,6,0);
+    CHECK(state.Load(city,error));
+    CHECK(state.native004B2FF0==0);
+    const auto tables=sc2k::sim::OriginalDemandTables();
+#ifdef SC2K_DEMO_DIR
+    CHECK(tables);
+    const auto hash=[](const auto& values) {
+        std::uint32_t h=2166136261u;
+        for(const auto& value:values) {
+            unsigned char bytes[sizeof(value)];std::memcpy(bytes,&value,sizeof(value));
+            for(auto byte:bytes)h=(h^byte)*16777619u;
+        }
+        return h;
+    };
+    // Full native byte fingerprints also prove emitted decimal double literals
+    // round-trip through the C++ compiler, not just the Python extractor.
+    CHECK(hash(tables->taxResponse)==0x13afd72au);
+    CHECK(hash(tables->industryFactors)==0xd43cf1cbu);
+    CHECK(hash(tables->coefficients)==0x75b61086u);
+#else
+    CHECK(!tables);
+#endif
     return 0;
 }
 
@@ -961,7 +1004,7 @@ int GoldenFiscalState()
 
 int main()
 {
-    if (FiscalDecode() || LimitsAndTransactionalLoad() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
+    if (FiscalDecode() || LimitsAndTransactionalLoad() || DemandInputs() || SettingsDecode() || CensusDecode() || IndustryDecode() ||
         BuildingCounts() || WeatherDecode() || GraphHistoryDecode() || GraphMaxima() || LabelDecode() || StatisticsDecode() || AvailabilityDecode() || NativeAvailability() || DemographicDecode() || MessageDecode() || RegionalDecode() || WaterLevelDecode() || RemainingMetadataDecode() || GoldenFiscalState()) return 1;
     std::printf("simulation state tests passed\n");
     return 0;
