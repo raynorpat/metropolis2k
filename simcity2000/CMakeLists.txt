@@ -80,6 +80,7 @@ add_library(sc2k_core STATIC
     sim/Phase24.cpp
     sim/MonthlyLedger.cpp
     sim/MonthlyFinance.cpp
+    sim/Phase0.cpp
     sim/AnnualMicro.cpp
     sim/ViewSelection.cpp
     sim/DirtyRedraw.cpp

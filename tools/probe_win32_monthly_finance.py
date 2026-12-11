@@ -16,6 +16,7 @@ from probe_win32_terrain import interval
 
 
 class Finance:
+    entry=0x463eec
     def __init__(self,profile):
         self.profile=profile;self.children=0 if profile in (0,1,5) else 1
         self.receiver=ACTIVE;self.calls=[];self.annual_entries=0;self.enable=None;self.waits=0

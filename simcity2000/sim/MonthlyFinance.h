@@ -60,4 +60,34 @@ private:
     MonthlyFinanceOperation();
     struct Impl;std::unique_ptr<Impl> impl_;
 };
+// Nonpublishing execution capability for an enclosing transaction. It is valid
+// only while that transaction owns the underlying monthly operation. No Commit
+// is exposed; all candidate-reference and explicit dispatch-boundary rules apply.
+class MonthlyFinanceExecution
+{
+public:
+    MonthlyFinanceStage Stage()const{return work_->Stage();}
+    std::int16_t& Month(){return work_->Month();}
+    CityModel& City(){return work_->City();}
+    SimulationState& State(){return work_->State();}
+    Random& Streams(){return work_->Streams();}
+    AnnualMicroRuntime& Runtime(){return work_->Runtime();}
+    DirtyRedrawRuntime& Redraw(){return work_->Redraw();}
+    const AnnualMicroOperation* Annual()const{return work_->Annual();}
+    bool Advance(const std::optional<SettlementFactors>& f,const NoticeInsertionInputs& n,std::string& e){return work_->Advance(f,n,e);}
+    bool ResumeAfterCallback(std::string& e){return work_->ResumeAfterCallback(e);}
+    bool StartAnnual(AnnualMicroView v,std::string& e){return work_->StartAnnual(v,e);}
+    bool AdvanceAnnual(const std::optional<PlantRenewalCosts>& c,const NoticeInsertionInputs& n,std::string& e){return work_->AdvanceAnnual(c,n,e);}
+    bool ResumeAnnualAfterCallback(std::string& e){return work_->ResumeAnnualAfterCallback(e);}
+    bool StartPlantRemoval(std::uint32_t t,std::uint16_t z,const PlantRemovalEnvironment& env,
+        const BuildingCatalog& c,const EntityDirtyTables& tables,std::string& e){return work_->StartPlantRemoval(t,z,env,c,tables,e);}
+    bool AdvancePlantRemoval(const PlantRemovalEnvironment& env,const PlantRemovalResources& r,PlantRemovalStepEffects& f,std::string& e){return work_->AdvancePlantRemoval(env,r,f,e);}
+    bool ResumePlantAfterWait(std::string& e){return work_->ResumePlantAfterWait(e);}
+    bool FinishPlantRemoval(std::string& e){return work_->FinishPlantRemoval(e);}
+    bool FinishAnnual(std::string& e){return work_->FinishAnnual(e);}
+private:
+    friend class Phase0Operation;
+    explicit MonthlyFinanceExecution(MonthlyFinanceOperation& work):work_(&work){}
+    MonthlyFinanceOperation* work_;
+};
 }

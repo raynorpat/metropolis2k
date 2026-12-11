@@ -116,9 +116,10 @@ def execute(pe, case, fill, finance=None):
             m.reg_write(UC_X86_REG_EAX,result);m.reg_write(UC_X86_REG_ESP,sp+4+boundaries[a]);m.reg_write(UC_X86_REG_EIP,u32(m,sp));return
         if a not in allowed:raise RuntimeError(f'annual removal escape {a:08X}')
         visited.add(a)
-    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.emu_start(0x463eec if finance else 0x440a94,STOP,count=1000000)
+    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.emu_start(finance.entry if finance else 0x440a94,STOP,count=1000000)
     expected=finance.children if finance else 1 if case<2 else 0 if case==2 else 2 if case==3 else 3
     if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or waits!=4*expected or removals!=expected:raise RuntimeError('incomplete composition')
+    if u32(cpu,0)!=0xffffffff:raise RuntimeError('root SEH chain not restored')
     if len(snapshots['entry'])!=expected or len(snapshots['return'])!=expected:raise RuntimeError('missing child snapshots')
     if not finance and dialogs!=([] if case<2 else [0x211,0x212]):raise RuntimeError('message order')
     packet=owners()+words([draws,waits,len(notices)])+b''.join(words(n) for n in notices)

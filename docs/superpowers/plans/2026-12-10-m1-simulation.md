@@ -2477,3 +2477,20 @@ receiver/month and real policy41 insertion with fresh resources. Full Debug/
 Release builds pass81 CTests; asset-free, all60 resource tests, exact native
 regeneration and fresh-context review checks pass. Outer phase0 budget,
 subscription newspaper, calendar refresh and census reset remain next.
+
+### Selected phase0 case kernel
+
+`reports/m1/phase0.md` records source-ordered title, conditional budget numeric
+wrapper, actual monthly child, subscription newspaper, late calendar refresh and
+eight scan-total clears. Budget entry/exit are cursor/status ports; actual
+Feedback(4) and all four music IDs remain numeric. Signed newspaper selection is
+read after construction. A nonpublishing monthly execution capability prevents
+early child Commit. Nine continuous native profiles across four stack fills and
+repeats reach1540 instructions, including parent edits during an actual annual
+plant wait that enable the fresh newspaper gate and retain scan totals until tail.
+All82 CTests pass after Debug/Release full builds, plus asset-free, exact new and
+unchanged prior native fixtures, Python compilation and fresh-context review.
+Session integration remains step6 of2026-12-11-phase0-dispatcher.md: explicit
+callback suspension, shared phase23 dirty/shadow owners, XMIC change detection,
+stable live pacing and single final tick publication. Phase0 is not yet enabled
+in SimulationSession; M1 remains open.
