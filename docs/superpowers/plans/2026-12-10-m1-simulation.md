@@ -2201,3 +2201,24 @@ marked complete.
 Verification: all 66 CTests pass in Debug/Release after successful builds;
 asset-free selection, negative controls, Python compilation and fresh-context
 review pass.
+
+### Partial-redraw numeric composition
+
+`UpdateDirtyRedraw` now composes numeric surface/underground overlays with
+0042DCFB cleanup state and ordered graphics intents, publishing model/labels/
+streams/runtime/effects transactionally. The actual special receiver aliases
+view clip and dirty storage; drawing also adjusts the persistent traversal clip.
+Statistics prefix arithmetic preserves signed-word wrapping. Rejected clipping
+retains the buffer binding and redraw word, unlike a successful draw. The
+invalidation snapshot precedes dirty sentinel reset and includes numeric sprite
+changes. The probe now executes real draw prefixes and cleanup in lifecycle
+mode; numeric walk/body tails remain boundaries. Surrounding removal animation,
+timers, special removal branches and phase0 integration remain open. No whole
+M1 task is newly marked complete by this composition.
+Lifecycle reference matches all 528 profiles / 2112 repeated serialized packets,
+287 instructions, FNV24384AA9. Real marker mutation/invalidation, signed-word
+statistics, brush selection and complete late-failure rollback pass, as does
+fresh-context source review.
+Composition verification: all67 CTests pass after successful Debug/Release
+builds; both asset-free redraw tests, Python compilation, lifecycle rejection
+controls and whitespace checks pass.

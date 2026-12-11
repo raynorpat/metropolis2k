@@ -27,6 +27,7 @@ struct DirtyRedrawInputs
 {
     ViewRenderInputs view;
     MarkerRectangle dirty,viewClip,client; // Explicit successful GetClientRect snapshot.
+    bool dirtyAliasesViewClip=false; // Special receiver004B3818 has clip at004B3948.
 };
 struct DirtyRedrawSelection
 {

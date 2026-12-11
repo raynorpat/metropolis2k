@@ -27,6 +27,7 @@ struct OverlayRequestRef
 };
 struct SurfaceSpriteEffects
 {
+    MarkerRectangle traversalClip; // Persistent004B0908 after the root's prefix adjustments.
     std::uint32_t crtDraws=0,feedbackDraws=0;
     std::vector<EntitySpriteRequest> requests;
     std::vector<MapLabelRequest> labels;

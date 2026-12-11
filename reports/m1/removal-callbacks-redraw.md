@@ -48,16 +48,70 @@ Other static timer handlers resolve to `00411BAE`, `004223E1`, `0046950A`,
 This inventory does not establish transitive purity or enumerate dynamically
 installed callbacks. The app-to-main-frame link is source-audited separately.
 
-## Remaining integration
+## Structural increment verification
 
-The selector does not acquire graphics resources, execute numeric draw roots,
-perform cleanup, reset dirty sentinels/bounds or invalidate windows. The full
-wrapper must preserve those ordered effects, including rejected-clip cleanup,
-and compose numeric drawing using the traversal clip rather than raster clip.
-Timer reentrancy and demo event side effects need explicit integration. Annual
-removal and phase 0 remain gated; no whole M1 task is marked complete here.
+The selector remains pure. The composition increment below supplies numeric
+drawing, cleanup/reset state and ordered graphics intents. Timer reentrancy and
+demo event side effects still need integration into the surrounding removal
+wrapper. Annual removal and phase 0 remain gated; no whole M1 task is marked
+complete here.
 Verification: successful Debug/Release builds and all 66 CTests pass in both
 configurations. The focused asset-free test also passes. Python compilation,
 wrong-input/output rejection controls, a mutated timer-binding rejection and
 fresh-context source review pass. No additional Python resource tests were
 needed because extraction/resource code did not change.
+
+## Partial-redraw composition
+
+`UpdateDirtyRedraw` composes the selector with the verified surface/underground
+numeric helpers. It publishes XTXT, normalized labels, all random streams,
+shadow mode, dirty/traversal/raster rectangles, redraw word and diagonal bounds
+together. A late missing metric or other numeric failure preserves every owner
+and the previous output packet. Statistics skips model overlays but retains its
+native clip-prefix arithmetic. Other city fields are read-only.
+
+The graphics adapter receives ordered initialization/acquire/prepare/DC/fill/
+draw/cleanup/release/invalidate intents. It must use the captured overlay rather
+than execute numeric drawing again. Fill uses the pre-prefix traversal clip;
+raster setup uses the separately clipped rectangle. Brush choice and palette
+rotation are captured independently of the selected render path. The invalidate
+rectangle captures dirty changes made by drawing before top is reset to -1000.
+Success clears raster scratch, buffer binding and the redraw word. Clip rejection
+retains the binding and redraw word, while resetting dirty top and diagonal
+bounds. Resource failure retains expansion and first intersection. Clean input
+leaves runtime state alone. No minimap refresh or UpdateWindow is emitted.
+
+The special receiver at004B3818 has its clip at004B3948, the shared dirty address.
+Its first intersection therefore observes the already-expanded dirty rectangle;
+it invalidates the entire window. This alias is explicit in the selector and
+composition. The draw prefixes subsequently adjust persistent004B0908: surface
+roots apply their own zoom constants; underground uses active-view zoom;
+statistics uses a signed 16-bit step, including reversal at zoom12 and zero at
+zoom13/29/31. SurfaceSpriteEffects now carries that resulting traversal clip.
+
+The probe's `--lifecycle` mode executes the original wrapper, clip helper,
+cleanup and all five draw prefixes. The numeric walk/body tails remain explicit
+boundaries. Odd profiles use the actual special receiver and its real alias.
+Native cleanup executes with an explicit pure SetRectEmpty adapter. Final
+packets cover dirty and
+clip state, redraw word, bounds, buffer-binding presence, ordered callbacks and
+invalidation rectangles. This is wrapper/prefix parity plus composition of
+previously verified numeric helpers, not a continuous native model/RNG test of
+the whole removal animation. Opaque graphics addresses and raster pixels remain
+adapter-owned. Five signed-word statistics controls each repeat across four
+stack fills; distinct brush controls cover surface, underground and statistics.
+
+Lifecycle reference: all 528 profiles match C++, with 2112 serialized packets
+and exact repeats across four stack fills. The executed wrapper/prefix/cleanup
+set contains 287 instructions; combined FNV is `24384AA9`. Real numeric marker
+drawing verifies CRT publication, stale-XTXT cleanup and expanded invalidation.
+Late numeric failure rolls back maps, normalized labels, all streams, shadow/
+dirty/clip/reset/binding state and the complete previous effect packet. The
+separate statistics and brush controls also pass. Source review found no
+confirmed actionable discrepancy.
+
+Composition verification: successful builds and all67 CTests pass in Debug
+(189.73s) and Release (56.82s). Both asset-free redraw tests pass. Python
+compilation, lifecycle input/output rejection controls and whitespace checks
+pass. Extraction/resource code did not change; its previous50-test baseline
+was not rerun for this increment.

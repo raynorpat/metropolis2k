@@ -25,7 +25,7 @@ bool UpdateSprites(CityModel& city,Random& random,const SurfaceSpriteEnvironment
     auto candidate=std::make_unique<CityModel>(city);Random next(random.State());
     std::unique_ptr<MapLabelRecords> nextLabels;
     const MapLabelEnvironment labelEnvironment{environment.labelsEnabled,environment.rotation,environment.neighbourNames};
-    auto shadow=shadowMode;auto rectangle=dirty;SurfaceSpriteEffects output;
+    auto shadow=shadowMode;auto rectangle=dirty;SurfaceSpriteEffects output;output.traversalClip=walk.clip;
     for(const auto& visit:walk.visits){
         if(underground){
             const int zoom=static_cast<int>(environment.entity.view.zoom);

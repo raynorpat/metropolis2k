@@ -34,7 +34,7 @@ DirtyRedrawSelection SelectDirtyRedrawPath(const DirtyRedrawInputs& inputs)
     const auto amount=std::uint32_t{20}<<shift;
     selected.expandedDirty.left=Signed(static_cast<std::uint32_t>(inputs.dirty.left)-amount);
     selected.expandedDirty.bottom=Signed(static_cast<std::uint32_t>(inputs.dirty.bottom)+amount);
-    selected.traversalClip=Intersect(inputs.viewClip,selected.expandedDirty);
+    selected.traversalClip=Intersect(inputs.dirtyAliasesViewClip?selected.expandedDirty:inputs.viewClip,selected.expandedDirty);
     const auto view=SelectViewRenderPath(inputs.view);selected.initializeRequested=view.initializeRequested;
     if(view.path==ViewRenderPath::None){selected.stage=DirtyRedrawStage::ResourcesUnavailable;return selected;}
     if(HasArea(*selected.traversalClip)){
