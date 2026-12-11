@@ -5,6 +5,16 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<SpecialZoneTables> OriginalSpecialZoneTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    SpecialZoneTables tables;tables.metadataKinds=generated::kBuildingMetadataKinds;
+    for(unsigned i=0;i<4;++i){tables.pierDx[i]=generated::kSpecialPierDirections[i];tables.pierDy[i]=generated::kSpecialPierDirections[i+4];}
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<GrowthBuildingTables> OriginalGrowthBuildingTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

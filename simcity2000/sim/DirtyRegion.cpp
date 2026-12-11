@@ -20,13 +20,15 @@ MarkerRectangle Union(const MarkerRectangle& a,const MarkerRectangle& b)
 }
 }
 bool UpdateEntityDirtyRegion(const CityModel& city,int slot,DirtyRedrawRuntime& runtime,
-    const EntityDirtyEnvironment& environment,const EntityDirtyTables& tables,
+    const EntityDirtyEnvironment& environment,const EntityDirtyTables* supplied,
     EntityDirtyEffects& effects,std::string& error)
 {
     if(slot<0||slot>=40||!city.xthg){error="Entity dirty region requires retained XTHG slot0..39";return false;}
     const auto* record=city.xthg->data()+slot*12;const auto kind=record[0];
     const auto noEffect=[&](){effects={};error.clear();return true;};
     if(kind==0)return noEffect();
+    if(!supplied){error="Entity dirty geometry requires entity rules";return false;}
+    const auto& tables=*supplied;
     if(kind>=tables.minimumZoom.size()){error="Entity dirty region type is outside0..16";return false;}
     if(environment.zoom<tables.minimumZoom[kind]||record[3]>=128||record[4]>=128)return noEffect();
     if(environment.zoom<0||environment.zoom>3){error="Entity dirty geometry requires zoom0..3";return false;}
@@ -54,9 +56,15 @@ bool UpdateEntityDirtyRegion(const CityModel& city,int slot,DirtyRedrawRuntime& 
     candidate.dirty=runtime.dirty.top==-1000?rectangle:Union(runtime.dirty,rectangle);
     runtime=candidate;effects={environment.automaticInvalidate!=0};error.clear();return true;
 }
+bool UpdateEntityDirtyRegion(const CityModel& city,int slot,DirtyRedrawRuntime& runtime,
+    const EntityDirtyEnvironment& environment,const EntityDirtyTables& tables,
+    EntityDirtyEffects& effects,std::string& error)
+{
+    return UpdateEntityDirtyRegion(city,slot,runtime,environment,&tables,effects,error);
+}
 bool UpdateTileDirtyRegion(const CityModel& city,std::int16_t x,std::int16_t y,
     DirtyRedrawRuntime& runtime,const TileDirtyEnvironment& environment,
-    const TileDirtyTables& tables,const EntityDirtyTables& entities,
+    const TileDirtyTables& tables,const EntityDirtyTables* entities,
     const std::vector<MarkerSpriteMetrics>& metrics,TileDirtyEffects& effects,std::string& error)
 {
     if(x<0||x>=128||y<0||y>=128){effects={};error.clear();return true;}
@@ -122,5 +130,12 @@ bool UpdateTileDirtyRegion(const CityModel& city,std::int16_t x,std::int16_t y,
         if(view.automaticInvalidate!=0)++output.activeInvalidations;
     }
     runtime=candidate;effects=output;error.clear();return true;
+}
+bool UpdateTileDirtyRegion(const CityModel& city,std::int16_t x,std::int16_t y,
+    DirtyRedrawRuntime& runtime,const TileDirtyEnvironment& environment,
+    const TileDirtyTables& tables,const EntityDirtyTables& entities,
+    const std::vector<MarkerSpriteMetrics>& metrics,TileDirtyEffects& effects,std::string& error)
+{
+    return UpdateTileDirtyRegion(city,x,y,runtime,environment,tables,&entities,metrics,effects,error);
 }
 }

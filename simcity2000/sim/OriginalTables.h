@@ -53,6 +53,11 @@ struct GrowthBuildingTables
     // Index = sector*4+class. Bases[20] aliases variants[0] in the source block.
     std::array<std::int16_t,21> bases,variants; //004CF3E6 and004CF40E.
 };
+struct SpecialZoneTables
+{
+    std::array<std::int16_t,4> pierDx,pierDy; //004CF448/450.
+    std::array<std::uint8_t,58> metadataKinds; //004CFBF0; building IDsC6..FF only.
+};
 struct StatisticsTables
 {
     std::array<std::uint8_t,144> buildingPollution; // IDs70..FF
@@ -89,6 +94,7 @@ std::optional<PlantRenewalCosts> OriginalPlantRenewalCosts();
 std::optional<SettlementFactors> OriginalSettlementFactors();
 std::optional<GrowthTransportTables> OriginalGrowthTransportTables();
 std::optional<GrowthBuildingTables> OriginalGrowthBuildingTables();
+std::optional<SpecialZoneTables> OriginalSpecialZoneTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();

@@ -28,6 +28,10 @@ struct EntityDirtyEffects{bool invalidateActive=false;}; // Whole active window,
 bool UpdateEntityDirtyRegion(const CityModel& city,int slot,DirtyRedrawRuntime& runtime,
     const EntityDirtyEnvironment& environment,const EntityDirtyTables& tables,
     EntityDirtyEffects& effects,std::string& error);
+// Nullable table owner is needed only after a reached nonzero entity kind.
+bool UpdateEntityDirtyRegion(const CityModel& city,int slot,DirtyRedrawRuntime& runtime,
+    const EntityDirtyEnvironment& environment,const EntityDirtyTables* tables,
+    EntityDirtyEffects& effects,std::string& error);
 struct TileDirtyTables
 {
     std::array<std::int16_t,72> surface{},underground{}; // 004CF4B0/004CF540.
@@ -51,5 +55,9 @@ struct TileDirtyEffects{std::uint32_t activeInvalidations=0;}; // Identical whol
 bool UpdateTileDirtyRegion(const CityModel& city,std::int16_t x,std::int16_t y,
     DirtyRedrawRuntime& runtime,const TileDirtyEnvironment& environment,
     const TileDirtyTables& tables,const EntityDirtyTables& entities,
+    const std::vector<MarkerSpriteMetrics>& metrics,TileDirtyEffects& effects,std::string& error);
+bool UpdateTileDirtyRegion(const CityModel& city,std::int16_t x,std::int16_t y,
+    DirtyRedrawRuntime& runtime,const TileDirtyEnvironment& environment,
+    const TileDirtyTables& tables,const EntityDirtyTables* entities,
     const std::vector<MarkerSpriteMetrics>& metrics,TileDirtyEffects& effects,std::string& error);
 }

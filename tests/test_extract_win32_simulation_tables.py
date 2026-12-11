@@ -87,6 +87,10 @@ def test_rejected_notice_assets_preserve_outputs(tmp_path,mode):
 
 
 @pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
+    ('kSpecialPierDirections','special_pier_directions',0x4cf448,8,'h','signed16-le',
+     '5234fbdc44443e2b1dcc0bac157a22c24e4fe5133671a73ea7ff972792fab400'),
+    ('kBuildingMetadataKinds','building_metadata_kinds',0x4cfbf0,58,'B','unsigned8',
+     '012ae7c62bf124c17357bef2f51efbe456cfca43e85c21549bd39505d0279689'),
     ('kGrowthBuildingRules','growth_building_rules',0x4cf3e6,82,'B','unsigned8',
      'bb738b0588821ba9a5f6de019b2379cc988da35bd9355d742954c12be0be9a1a'),
     ('kGrowthTransportRules','growth_transport_rules',0x4d03f0,48,'B','unsigned8',
@@ -180,6 +184,24 @@ def test_rejected_image_preserves_existing_outputs(tmp_path):
     assert header.read_text(encoding='utf-8') == 'previous header'
     assert manifest.read_text(encoding='utf-8') == 'previous manifest'
     assert source.read_bytes() == b'unsupported image'
+
+
+@pytest.mark.parametrize('rva,key',[(0xcf448,'special_pier_directions'),(0xcfbf0,'building_metadata_kinds')])
+@pytest.mark.parametrize('failure',['changed','truncated'])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_rejected_special_zone_rules_preserve_outputs(tmp_path,monkeypatch,rva,key,failure):
+    reader=x.PEImage
+    class BrokenRead(reader):
+        def read_rva(self,requested,size):
+            raw=super().read_rva(requested,size)
+            if requested==rva:return bytes([raw[0]^1])+raw[1:] if failure=='changed' else raw[:-1]
+            return raw
+    monkeypatch.setattr(x,'PEImage',BrokenRead)
+    out=tmp_path/'generated_simulation';out.mkdir()
+    header,manifest=out/'SimulationTables.generated.h',out/'manifest.json'
+    header.write_text('previous header');manifest.write_text('previous manifest')
+    with pytest.raises(ValueError,match=key):x.generate(DEMO,out)
+    assert header.read_text()=='previous header' and manifest.read_text()=='previous manifest'
 
 
 def test_requires_ignored_output_directory(tmp_path):

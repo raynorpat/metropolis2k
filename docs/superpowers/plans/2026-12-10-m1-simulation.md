@@ -2617,3 +2617,21 @@ also runs entirely asset-free, alongside15 API controls. All90 Debug/Release
 CTests pass; the original37-table provider is unchanged. Full growth scheduling
 still requires highway removal, other non-RCI callbacks, special-zone placement
 and complete scan composition. Live migration and overall M1 acceptance remain.
+
+### Special-zone placement
+
+`reports/m1/special-zone-placement.md` records complete0042C393, preclear0042D336
+and the reached special-building paths of004342F7 with actual count/underground
+writers and tile/entity dirty geometry. Runways count live cells, piers retain
+direction priority and parent writes, and2x2 child refusal preserves source
+preclear/postfix changes. F9 retains its exact search and ordered3x3 building/
+pipe writes. Unknown IDs and raw zone/power behavior match the native parent.
+Validation errors instead reject atomically, including late geometry/pipe errors.
+Two verified rule blocks bring the provider to39 tables. Entity rules become
+necessary only for reached active records, preserving existing dirty APIs.
+The1472-profile native matrix repeats over four fills with literal gameplay/
+runtime packets, selected ordered-child arguments and register/adapter guards.
+All profiles and17 API controls also pass asset-free. All91 Debug/Release CTests
+and72 resource checks pass. Remaining non-RCI callbacks, highway/removal and
+underground maintenance, full staggered scan, live Session/MFC migration and
+multi-year M1 acceptance are still open; the new helper is not yet scheduled.
