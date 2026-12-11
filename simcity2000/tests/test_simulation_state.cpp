@@ -134,8 +134,14 @@ int DemandInputs()
     CHECK(state.Load(city,error));
     CHECK(state.native004B2FF0==0);
     const auto tables=sc2k::sim::OriginalDemandTables();
+    const auto regional=sc2k::sim::OriginalRegionalTables();
+    const auto priorities=sc2k::sim::OriginalNoticePriorities();
 #ifdef SC2K_DEMO_DIR
-    CHECK(tables);
+    CHECK(tables && regional);
+    const auto assetDirectory=std::filesystem::path(SC2K_DEMO_DIR);
+    const bool noticeInputPresent=std::filesystem::is_regular_file(assetDirectory/"DATA_USA.IDX") &&
+        std::filesystem::is_regular_file(assetDirectory/"DATA_USA.DAT");
+    CHECK(priorities.has_value()==noticeInputPresent);
     const auto hash=[](const auto& values) {
         std::uint32_t h=2166136261u;
         for(const auto& value:values) {
@@ -149,8 +155,11 @@ int DemandInputs()
     CHECK(hash(tables->taxResponse)==0x13afd72au);
     CHECK(hash(tables->industryFactors)==0xd43cf1cbu);
     CHECK(hash(tables->coefficients)==0x75b61086u);
+    CHECK(hash(regional->controlFactors)==0x1b3d68e0u);
+    CHECK(hash(regional->coefficients)==0xd2b1e34bu);
+    if(priorities)CHECK(hash(*priorities)==0xebfcb157u);
 #else
-    CHECK(!tables);
+    CHECK(!tables && !regional && !priorities);
 #endif
     return 0;
 }

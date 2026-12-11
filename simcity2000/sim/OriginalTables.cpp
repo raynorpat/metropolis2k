@@ -5,6 +5,22 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<RegionalTables> OriginalRegionalTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return RegionalTables{generated::kRegionalFactors,generated::kRegionalCoefficients};
+#else
+    return std::nullopt;
+#endif
+}
+std::optional<NoticePriorities> OriginalNoticePriorities()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    return generated::kNoticePriorities;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<DemandTables> OriginalDemandTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

@@ -5,6 +5,12 @@
 #include <optional>
 
 namespace sc2k::sim {
+struct RegionalTables
+{
+    std::array<std::int16_t,4> controlFactors; // Native004D13E8, indices0..3
+    std::array<double,4> coefficients; // Native004C28E8..004C2900
+};
+using NoticePriorities = std::array<std::int16_t,80>; // DATA_USA resource1004
 struct DemandTables
 {
     // Verified lookup intervals, not permission to clamp malformed saved input.
@@ -39,4 +45,6 @@ std::optional<CornerMarkers> OriginalCornerMarkers();
 std::optional<ZoneBuildingTables> OriginalZoneBuildingTables();
 std::optional<StatisticsTables> OriginalStatisticsTables();
 std::optional<DemandTables> OriginalDemandTables();
+std::optional<RegionalTables> OriginalRegionalTables();
+std::optional<NoticePriorities> OriginalNoticePriorities();
 } // namespace sc2k::sim

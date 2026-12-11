@@ -103,7 +103,8 @@ if(SC2K_DEMO_DIR)
     set(_sc2k_tables_tool "${CMAKE_CURRENT_SOURCE_DIR}/../tools/extract_win32_simulation_tables.py")
     set(_sc2k_tables_out "${CMAKE_BINARY_DIR}/generated_simulation")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-        "${_sc2k_tables_tool}" "${SC2K_RSC_EXTRACTOR}" "${_sc2k_tables_demo}/simdemo.exe")
+        "${_sc2k_tables_tool}" "${SC2K_RSC_EXTRACTOR}" "${_sc2k_tables_demo}/simdemo.exe"
+        "${_sc2k_tables_demo}/DATA_USA.IDX" "${_sc2k_tables_demo}/DATA_USA.DAT")
     execute_process(COMMAND "${Python3_EXECUTABLE}" "${_sc2k_tables_tool}"
         --exe "${_sc2k_tables_demo}/simdemo.exe" --out-dir "${_sc2k_tables_out}"
         RESULT_VARIABLE _sc2k_tables_result ERROR_VARIABLE _sc2k_tables_error

@@ -111,3 +111,20 @@ tests passed after extraction support; all16 extractor tests pass. C++ verifies
 the entire emitted payload fingerprints, including exact compiled double bytes.
 The asset-free configuration still reports unavailable with retained headers.
 No original coefficient arrays are committed.
+
+## Regional and notice inputs
+
+Two more PE intervals supply `OriginalRegionalTables`:4 signed16 factors at
+004D13E8 and4 binary64 coefficients at004C28E8. `OriginalNoticePriorities` adds
+the80 signed16 entries of DATA_USA resource1004, independently verified against
+the supplied IDX/DAT pair and its big-endian-to-little-endian transformation.
+Source/payload/runtime hashes and native loader addresses are in `regional.md`.
+All16 supplied table payloads validate before publication.
+
+The data pair is optional beside the supplied executable. If both are absent,
+the notice provider returns `nullopt` while PE table providers remain enabled.
+Partial/changed supplied pairs reject generation, preserving old outputs. No
+zero-filled substitute is emitted. CMake tracks both additional input files.
+Twenty-four simulation-table tests and33 combined extractor checks pass; C++
+also verifies payload fingerprints and executable-only/asset-free availability.
+Original data arrays remain ignored and uncommitted.

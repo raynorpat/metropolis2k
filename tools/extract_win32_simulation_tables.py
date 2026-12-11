@@ -1,7 +1,8 @@
 """Generate original simulation table data into ignored generated_simulation/.
 
 Uses only stdlib and the existing PE reader. The caller supplies the original
-Win95 executable. Generated table values are game assets and must not be committed.
+Win95 executable and optionally its neighbouring DATA_USA IDX/DAT pair.
+Generated table values are game assets and must not be committed.
 """
 import argparse
 import hashlib
@@ -17,6 +18,30 @@ CORNER_HASH = 'f8047e76ddbd5451d68d989b720bcccf95e8acee15962db4a783f7fa06620203'
 BUILDING_SIZE_HASH = '2121b2e0b7a982f645d92ced57479da17ee69324317f7e6b18ba02c152545018'
 AVAILABILITY_HASH = '6fffc1a840c587e3e5222307ff97878bcf8de18f0a3ba589bf3f95640c96bb49'
 MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
+DATA_HASH = '4f77c04815c7a09eaa1ca1663b8166d12289a14ac986c1bed082d391fdb8b2ab'
+INDEX_HASH = '954a9ab70926e35847a921391acb82adc29da3fcbfca6f1fa9e27e2dcf09f8d0'
+
+
+def notice_priorities(directory):
+    """Optional original DATA_USA pair; partial/changed supplied assets fail."""
+    index_path,data_path=directory/'DATA_USA.IDX',directory/'DATA_USA.DAT'
+    if not index_path.exists() and not data_path.exists():return None,None
+    if not index_path.is_file() or not data_path.is_file():raise ValueError('DATA_USA requires both IDX and DAT')
+    index,data=index_path.read_bytes(),data_path.read_bytes()
+    if hashlib.sha256(index).hexdigest()!=INDEX_HASH or hashlib.sha256(data).hexdigest()!=DATA_HASH:
+        raise ValueError('unsupported DATA_USA source SHA-256')
+    records=list(struct.iter_unpack('<II',index))
+    position=next(i for i,(resource,_) in enumerate(records) if resource==1004)
+    offset=records[position][1];end=records[position+1][1]
+    raw=data[offset:end]
+    if len(raw)!=160 or hashlib.sha256(raw).hexdigest()!='7b10d8d2b15119b094801f36f78111301ea1bd129fe3f0d77d4a54e8b5046ad1':
+        raise ValueError('DATA_USA notice priority resource length/hash mismatch')
+    values=struct.unpack('>80h',raw)
+    digest=hashlib.sha256(struct.pack('<80h',*values)).hexdigest()
+    if digest!='74f8a0b1ef4a40b0ac154ac204bda126fd3bd6b527118f6518d62d9c470b435f':
+        raise ValueError('DATA_USA notice priority conversion hash mismatch')
+    return values,dict(resource_id=1004,offset=offset,count=80,bytes=160,type='signed16-be-to-le',
+                       source_sha256=hashlib.sha256(raw).hexdigest(),sha256=digest)
 
 
 def generate(exe: Path, out_dir: Path):
@@ -26,11 +51,13 @@ def generate(exe: Path, out_dir: Path):
     header = out_dir / 'SimulationTables.generated.h'
     manifest = out_dir / 'manifest.json'
     for target in (header, manifest):
-        if target.resolve() == exe or (target.exists() and target.samefile(exe)):
-            raise ValueError('generated output cannot overwrite the supplied executable')
+        for source in (exe,exe.parent/'DATA_USA.IDX',exe.parent/'DATA_USA.DAT'):
+            if source.exists() and (target.resolve()==source or (target.exists() and target.samefile(source))):
+                raise ValueError('generated output cannot overwrite the supplied executable or data')
     payload = exe.read_bytes()
     if hashlib.sha256(payload).hexdigest() != EXE_HASH:
         raise ValueError('unsupported executable SHA-256; expected pinned Win95 demo')
+    notices,notice_metadata=notice_priorities(exe.parent)
     image = PEImage(payload)
     pe_offset = struct.unpack_from('<I', payload, 0x3c)[0]
     image_base = struct.unpack_from('<I', payload, pe_offset + 24 + 28)[0]
@@ -54,6 +81,10 @@ def generate(exe: Path, out_dir: Path):
     corners = struct.unpack('<16H', corner_table)
     zone_headers, zone_metadata = [], {}
     for symbol, key, va, count, code, kind, digest, extra in [
+        ('kRegionalFactors','regional_factors',0x4d13e8,4,'h','signed16-le',
+         '0fbcefd41d94c83ff9689a6985e1803382071f81ac5f46def2e04c91ec55528f',{}),
+        ('kRegionalCoefficients','regional_coefficients',0x4c28e8,4,'d','binary64-le',
+         'd6d3d190e93bb6110a68f44cbbb0567415571ed481889e12635a294458d9771e',{}),
         ('kDemandTaxResponse','demand_tax_response',0x4d11b8,23,'h','signed16-le',
          '0a42171a4f828064dc8a386a22d3ce86c7810dd06109a42593c7913d6ae7df71',{}),
         ('kDemandIndustryFactors','demand_industry_factors',0x4d13c8,4,'d','binary64-le',
@@ -84,8 +115,11 @@ def generate(exe: Path, out_dir: Path):
         zone_metadata[key] = dict(va=f'{va:08X}', rva=f'{va - image_base:08X}',
                                  count=count, bytes=byte_count, type=kind, sha256=digest, **extra)
 
+    notice_header='inline constexpr std::optional<std::array<std::int16_t,80>> kNoticePriorities = '
+    notice_header+=('std::nullopt;\n' if notices is None else
+                   'std::array<std::int16_t,80>{'+', '.join(str(v) for v in notices)+'};\n')
     header_text = ('// Generated from caller-supplied original data. Do not commit.\n'
-                   '#pragma once\n#include <array>\n#include <cstdint>\n'
+                   '#pragma once\n#include <array>\n#include <cstdint>\n#include <optional>\n'
                    'namespace sc2k::sim::generated {\n'
                    'inline constexpr std::array<std::int32_t, 16> kGraphMinima = {'
                    + ', '.join(str(value) for value in values) + '};\n'
@@ -95,7 +129,7 @@ def generate(exe: Path, out_dir: Path):
                    + ', '.join(str(value) for value in sizes) + '};\n'
                    'inline constexpr std::array<std::uint16_t, 16> kCornerMarkers = {'
                    + ', '.join(str(value) for value in corners) + '};\n'
-                   + ''.join(zone_headers) + '}\n')
+                   + ''.join(zone_headers) + notice_header + '}\n')
     provenance = {'exe_sha256': EXE_HASH, 'image_base': f'{image_base:08X}',
                   'tables': {'graph_minima': {'va': '004CF180', 'rva': '000CF180',
                       'count': 16, 'bytes': 64, 'type': 'signed32-le', 'sha256': MINIMA_HASH},
@@ -108,6 +142,10 @@ def generate(exe: Path, out_dir: Path):
                       'count': 16, 'bytes': 32, 'type': 'unsigned16-le',
                       'rotations': 4, 'corners_per_rotation': 4, 'sha256': CORNER_HASH}}}
     provenance['tables'].update(zone_metadata)
+    provenance['notice_priorities_available']=notices is not None
+    if notices is not None:
+        provenance['data_assets']={'DATA_USA.IDX':INDEX_HASH,'DATA_USA.DAT':DATA_HASH}
+        provenance['tables']['notice_priorities']=notice_metadata
     manifest_text = json.dumps(provenance, indent=2) + '\n'
     # Validate both payloads and all identities before touching previous outputs.
     # Publish only complete files; build availability follows successful generation,

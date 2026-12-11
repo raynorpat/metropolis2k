@@ -1281,7 +1281,10 @@ The regional prefix of `00459429` is now captured through `004597C0`, including
 actual notice writes:115 repeated fixtures,113 defined120-byte outputs and two
 native IDIV faults. `reports/m1/regional.md` records threshold, random-order,
 notice-priority and cohort follow-up contracts. Priorities are supplied synthetic
-inputs; resource/provider recovery and translation remain open.
+inputs. Regional coefficients/factors and original DATA_USA resource1004 notice
+priorities are now hash-pinned providers, with explicit optional-data missingness,
+source protection and C++ byte checks. Regional translation, notice integration
+and the industry/cohort remainder remain open.
 
 #### M1-31: Implement funding and service-effect state
 

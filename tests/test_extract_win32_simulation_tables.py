@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import struct
 
 import pytest
@@ -14,6 +15,47 @@ EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
 MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 
 
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_notice_priorities(tmp_path):
+    out=tmp_path/'generated_simulation';x.generate(DEMO,out)
+    header=(out/'SimulationTables.generated.h').read_text()
+    match=re.search(r'kNoticePriorities\s*=\s*std::array<std::int16_t,80>\{([^}]+)\}',header)
+    assert match is not None
+    values=[int(v.strip()) for v in match.group(1).split(',')]
+    raw=struct.pack('<80h',*values)
+    digest='74f8a0b1ef4a40b0ac154ac204bda126fd3bd6b527118f6518d62d9c470b435f'
+    assert hashlib.sha256(raw).hexdigest()==digest
+    table=json.loads((out/'manifest.json').read_text())['tables']['notice_priorities']
+    assert table==dict(resource_id=1004,offset=160227,count=80,bytes=160,type='signed16-be-to-le',
+        source_sha256='7b10d8d2b15119b094801f36f78111301ea1bd129fe3f0d77d4a54e8b5046ad1',sha256=digest)
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_executable_only_has_no_notice_priorities(tmp_path):
+    source=tmp_path/'simdemo.exe';shutil.copyfile(DEMO,source)
+    out=tmp_path/'generated_simulation';x.generate(source,out)
+    assert 'kNoticePriorities = std::nullopt' in (out/'SimulationTables.generated.h').read_text()
+    assert 'notice_priorities' not in json.loads((out/'manifest.json').read_text())['tables']
+
+
+@pytest.mark.parametrize('mode',['partial_index','partial_data','changed_index','changed_data'])
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_rejected_notice_assets_preserve_outputs(tmp_path,mode):
+    source=tmp_path/'simdemo.exe';shutil.copyfile(DEMO,source)
+    for filename in ('DATA_USA.IDX','DATA_USA.DAT'):
+        if mode=='partial_index' and filename.endswith('DAT'):continue
+        if mode=='partial_data' and filename.endswith('IDX'):continue
+        shutil.copyfile(DEMO.parent/filename,tmp_path/filename)
+    if mode=='changed_index':(tmp_path/'DATA_USA.IDX').write_bytes(b'changed index')
+    if mode=='changed_data':(tmp_path/'DATA_USA.DAT').write_bytes(b'changed data')
+    out=tmp_path/'generated_simulation';out.mkdir()
+    (out/'SimulationTables.generated.h').write_text('previous header')
+    (out/'manifest.json').write_text('previous manifest')
+    with pytest.raises(ValueError,match='DATA_USA'):x.generate(source,out)
+    assert (out/'SimulationTables.generated.h').read_text()=='previous header'
+    assert (out/'manifest.json').read_text()=='previous manifest'
+
+
 @pytest.mark.parametrize('symbol,key,va,count,code,kind,digest', [
     ('kDemandTaxResponse','demand_tax_response',0x4d11b8,23,'h','signed16-le',
      '0a42171a4f828064dc8a386a22d3ce86c7810dd06109a42593c7913d6ae7df71'),
@@ -21,6 +63,10 @@ MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
      '0a2695139ee159a62c65e790237e672faea6c7fc1b1fb57822762f98670d3f9c'),
     ('kDemandCoefficients','demand_coefficients',0x4c28c0,5,'d','binary64-le',
      'f6eaf4750f2929f783f2dddffb6a3f56e40953cae373525c78ea66d2996c9211'),
+    ('kRegionalFactors','regional_factors',0x4d13e8,4,'h','signed16-le',
+     '0fbcefd41d94c83ff9689a6985e1803382071f81ac5f46def2e04c91ec55528f'),
+    ('kRegionalCoefficients','regional_coefficients',0x4c28e8,4,'d','binary64-le',
+     'd6d3d190e93bb6110a68f44cbbb0567415571ed481889e12635a294458d9771e'),
 ])
 @pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
 def test_native_demand_tables(tmp_path,symbol,key,va,count,code,kind,digest):

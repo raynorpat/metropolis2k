@@ -81,7 +81,8 @@ Constants occupy four binary64 entries at `004C28E8..004C2900`, SHA-256
 `d6d3d190e93bb6110a68f44cbbb0567415571ed481889e12635a294458d9771e`.
 The four signed16 factors at `004D13E8` have SHA-256
 `0fbcefd41d94c83ff9689a6985e1803382071f81ac5f46def2e04c91ec55528f`.
-These still require the original-data provider before production use.
+These are now supplied by `OriginalRegionalTables`; the arithmetic translation
+remains open.
 
 ## Notices and undefined cases
 
@@ -97,12 +98,59 @@ notices precede old equal-priority records; bytes5..7 become FF and byte4 is
 the low8 parameter. The final two records remain untouched. Fixtures cover
 normal,32767, equal and-32768 priorities, as well as both suppression gates.
 Original priorities come through resource ID1004 in `0046954D`, followed by
-16-bit transformation `00422EDC`. This probe does not recover that resource.
+16-bit transformation `00422EDC`. The prefix probe still uses synthetic priorities;
+the provider described below now recovers the original resource separately.
 The loader listing confirms `0046972B` pushes1004, `00469735` calls the thunk
 to `004248BA`, `004697B6` publishes the result at `004B621C`, and `004697BE`
 calls the thunk to `00422EDC`. A private disassembly is retained as
 `work/m1/regional-native/resource-loader.asm`; extraction of the resource itself
-is still required.
+is provided below.
+
+## Original resource and table providers
+
+The six8-byte records in `DATA_USA.IDX` use little-endian resource IDs and file
+offsets. Resource1004 starts at160227 and ends at the next record's offset160387.
+Its160 bytes are80 big-endian signed16 entries. Native `00422EDC` swaps each
+word through `00422F14`, yielding the little-endian numeric values returned by
+`OriginalNoticePriorities`. Priorities for IDs7/9/10 are all200. The verified
+payload extent does not establish an additional native index clamp or the
+contents of any allocator padding.
+
+| Input / output | SHA-256 |
+| --- | --- |
+| DATA_USA.IDX | 954a9ab70926e35847a921391acb82adc29da3fcbfca6f1fa9e27e2dcf09f8d0 |
+| DATA_USA.DAT | 4f77c04815c7a09eaa1ca1663b8166d12289a14ac986c1bed082d391fdb8b2ab |
+| Raw resource1004 | 7b10d8d2b15119b094801f36f78111301ea1bd129fe3f0d77d4a54e8b5046ad1 |
+| Decoded runtime priority bytes | 74f8a0b1ef4a40b0ac154ac204bda126fd3bd6b527118f6518d62d9c470b435f |
+
+`extract_win32_simulation_tables.py` validates both supplied files, the payload
+and decoded bytes before publishing generated output. The optional pair is read
+beside the supplied executable. If both files are absent, PE tables remain
+available but notice priorities are explicitly `nullopt`. A partial or changed
+pair is rejected without altering previous outputs. Generated arrays stay
+ignored; no original priorities are committed. CMake tracks both files along
+with the executable and generator, so current configuration determines availability.
+
+`OriginalRegionalTables` supplies the four factors and four binary64 constants
+above. All16 recovered table payloads, when supplied, validate before publication.
+The new extraction tests first failed, then passed with the providers. C++ byte
+fingerprints are `1B3D68E0` (factors), `D2B1E34B` (constants), and `EBFCB157`
+(priorities). An isolated x86 compile with current executable-only output and
+the original-table macro enabled verifies that PE tables exist while priorities
+remain absent. The asset-free build verifies unavailable providers despite stale
+headers. Four temporary hardlink controls prove neither generated output can
+alias either supplied data file; the inputs remain unchanged.
+
+The24 simulation-table extraction checks and33 combined simulation/resource
+checks pass, including either missing member, either corrupted file, independent
+byte hashes and output preservation. Independent review corrected the C++ test's
+initial assumption that any demo directory necessarily supplied the optional
+pair. The optional notice provider does not select newspaper policy or silently
+authorize omitting a notice when its data is unavailable.
+All28 CTests pass in both Debug and Release. The asset-free SimulationState
+check and executable-only provider compile also pass. Independent code and
+documentation review found no remaining actionable issues after the optional
+availability test was corrected.
 
 Zero control A is not universally repaired before IDIV. Case50 faults at
 `00459552` after three CRT draws. Case51 starts with signed control A=-1,
