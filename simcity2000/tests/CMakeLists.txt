@@ -195,6 +195,8 @@ if(SC2K_DEMO_DIR)
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_entity_sprite_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
+      target_compile_definitions(simcity2000_map_label_tests PRIVATE
+          SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_special_area_tests PRIVATE
         SC2K_DEMO_DIR="${_sc2k_test_demo_dir}")
     target_compile_definitions(simcity2000_session_tests PRIVATE

@@ -2034,3 +2034,13 @@ remain before23 can be enabled. Other M1 requirements remain open.
 handles signed kind IDs and empty loads, and rejects overflow atomically.
 Resource extraction/resolution and session ownership remain unfinished;
 this core operation alone does not enable phase23 or complete a plan task.
+
+### Original neighbor-name resource source
+
+`reports/m1/neighbour-resources.md` supplies the verified English/CP1252 resource
+map through the existing successful-generation gate. All65536 signed-kind
+requests match host Windows LoadStringA;1048 nonempty records have packed SHA256
+3f7594b02ff4f8e7ff9adbc4370638d241c6e151435d085fb88ffd3355d890b6.
+All45 extractor/resource tests pass, and complete C++ map serialization is
+checked alongside the existing label corpus. Assets remain ignored. The
+session's load/reload name ownership and enclosing callbacks still gate23.

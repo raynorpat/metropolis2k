@@ -5,6 +5,30 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<NeighbourNameResources> OriginalNeighbourNameResources()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    const auto& bytes=generated::kNeighbourNameResources;
+    static_assert(generated::kNeighbourNameResources.size()==28843);
+    NeighbourNameResources resources;std::size_t offset=0;
+    const auto read=[&](unsigned count){
+        std::uint32_t value=0;
+        for(unsigned i=0;i<count;++i)value|=static_cast<std::uint32_t>(bytes[offset++])<<(i*8);
+        return value;
+    };
+    while(offset<bytes.size()){
+        if(bytes.size()-offset<6)return std::nullopt;
+        const auto requested=read(4),length=read(2);
+        if(length>bytes.size()-offset)return std::nullopt;
+        if(!resources.emplace(requested,std::string(reinterpret_cast<const char*>(bytes.data()+offset),length)).second)
+            return std::nullopt;
+        offset+=length;
+    }
+    return resources;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<EntitySpriteTables> OriginalEntitySpriteTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

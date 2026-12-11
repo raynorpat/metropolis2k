@@ -1,4 +1,5 @@
 #include "sim/MapLabel.h"
+#include "sim/OriginalTables.h"
 #include <cstdio>
 #include <initializer_list>
 #define CHECK(c) do{if(!(c)){std::fprintf(stderr,"FAIL label:%d: %s\n",__LINE__,#c);return 1;}}while(0)
@@ -30,6 +31,19 @@ unsigned Output(const MapLabelRecords& labels,const MapLabelEffects& effects)
 }
 int main()
 {
+    const auto originalNames=OriginalNeighbourNameResources();
+#ifdef SC2K_DEMO_DIR
+    CHECK(originalNames&&originalNames->size()==1048);
+    unsigned resourceHash=2166136261u;
+    const auto addResource=[&](unsigned value,unsigned bytes){for(unsigned b=0;b<bytes;++b)resourceHash=(resourceHash^((value>>(8*b))&255))*16777619u;};
+    for(const auto& entry:*originalNames){
+        addResource(entry.first,4);addResource(static_cast<unsigned>(entry.second.size()),2);
+        for(unsigned char byte:entry.second)addResource(byte,1);
+    }
+    CHECK(resourceHash==0x8E127C9Du);
+#else
+    CHECK(!originalNames);
+#endif
     NeighbourNameRecords names;for(auto& row:names)row.fill(0xa5);
     NeighbourNameResources resources{{548,"Neighbor"},{546,"Signed"},{33314,std::string(31,'x')}};
     std::string nameError;

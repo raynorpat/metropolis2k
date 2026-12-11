@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include "sim/EntitySprite.h"
+#include "sim/MapLabel.h"
 
 namespace sc2k::sim {
 struct WeatherTables
@@ -65,4 +66,7 @@ std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();
 std::optional<EntitySpriteTables> OriginalEntitySpriteTables();
+// English original LoadStringA results under code page1252, keyed by the
+// requested UINT for signed-short neighbor kinds. Missing keys mean empty loads.
+std::optional<NeighbourNameResources> OriginalNeighbourNameResources();
 } // namespace sc2k::sim

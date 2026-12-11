@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 import tempfile
 
-from extract_win32_rsrc import PEImage
+from extract_win32_rsrc import PEImage, parse_string_table
 
 EXE_HASH = '4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0'
 CORNER_HASH = 'f8047e76ddbd5451d68d989b720bcccf95e8acee15962db4a783f7fa06620203'
@@ -21,6 +21,7 @@ MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 DATA_HASH = '4f77c04815c7a09eaa1ca1663b8166d12289a14ac986c1bed082d391fdb8b2ab'
 INDEX_HASH = '954a9ab70926e35847a921391acb82adc29da3fcbfca6f1fa9e27e2dcf09f8d0'
 ENTITY_SPRITE_HASH = '1c4b61d72db1dc7812493479908e711bd8bad8813fe664bb442212c76245e870'
+NEIGHBOUR_RESOURCE_HASH = '3f7594b02ff4f8e7ff9adbc4370638d241c6e151435d085fb88ffd3355d890b6'
 ENTITY_SPRITE_SEGMENTS = [
     ('base_sprites',0x4cff10,17,'h'),('minimum_zoom',0x4cff38,17,'h'),
     ('direction_frames',0x4cffa8,8,'B'),('direction_flips',0x4cffb0,8,'I'),
@@ -44,6 +45,38 @@ def entity_sprite_rules(image):
     if len(packed)!=319 or hashlib.sha256(packed).hexdigest()!=ENTITY_SPRITE_HASH:
         raise ValueError('original entity sprite rules length/hash mismatch')
     return packed,dict(count=319,bytes=319,type='segmented-rule-bytes',sha256=ENTITY_SPRITE_HASH,segments=segments)
+
+
+def neighbour_name_resources(image):
+    """Pinned English/CP1252 LoadStringA results keyed by requested UINT.
+
+    All signed-short kinds cover every low-word string ID. Encode the inverse
+    mapping here so callers use the original full UINT (including wraparound).
+    Only nonempty results need storage; absent entries mean empty loads.
+    """
+    blocks=sorted((r for r in image.resources() if r.rtype==6),key=lambda r:r.name)
+    source=b''.join(r.data for r in blocks)
+    source_hash='543d411da49adaf3962adecb94137ae59faec1a641d627c32fc2a3b31278ab4a'
+    if len(blocks)!=84 or any(r.language!=1033 or not isinstance(r.name,int) for r in blocks):
+        raise ValueError('unsupported neighbor string resource layout/language')
+    if hashlib.sha256(source).hexdigest()!=source_hash:
+        raise ValueError('original neighbor string resource source hash mismatch')
+    records=[]
+    for block in blocks:
+        for index,text in parse_string_table(block.data):
+            if not text:continue
+            resource_id=(block.name-1)*16+index
+            kind=(resource_id-0x223)&0xffff
+            if kind>=0x8000:kind-=0x10000
+            requested=(kind+0x223)&0xffffffff
+            raw=text.encode('cp1252')[:254] # Original LoadStringA capacity255.
+            records.append((requested,raw))
+    records.sort()
+    packed=b''.join(struct.pack('<IH',requested,len(raw))+raw for requested,raw in records)
+    if len(records)!=1048 or len(packed)!=28843 or hashlib.sha256(packed).hexdigest()!=NEIGHBOUR_RESOURCE_HASH:
+        raise ValueError('original neighbor resource conversion hash mismatch')
+    return packed,dict(count=len(records),bytes=len(packed),type='uint32-length16-ansi-records',
+        language=1033,code_page=1252,capacity=255,source_sha256=source_hash,sha256=NEIGHBOUR_RESOURCE_HASH)
 
 
 def notice_resource(directory,resource_id,code,source_digest,digest,kind):
@@ -169,6 +202,10 @@ def generate(exe: Path, out_dir: Path):
     zone_headers.append('inline constexpr std::array<std::uint8_t,319> kEntitySpriteRules = {'+
                         ', '.join(str(v)for v in entity_rules)+'};\n')
     zone_metadata['entity_sprite_rules']=entity_metadata
+    neighbour_resources,neighbour_metadata=neighbour_name_resources(image)
+    zone_headers.append('inline constexpr std::array<std::uint8_t,28843> kNeighbourNameResources = {'+
+                        ', '.join(str(v)for v in neighbour_resources)+'};\n')
+    zone_metadata['neighbour_name_resources']=neighbour_metadata
     notice_header='inline constexpr std::optional<std::array<std::int16_t,80>> kNoticePriorities = '
     notice_header+=('std::nullopt;\n' if notices is None else
                    'std::array<std::int16_t,80>{'+', '.join(str(v) for v in notices)+'};\n')

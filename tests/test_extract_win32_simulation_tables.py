@@ -16,6 +16,21 @@ MINIMA_HASH = 'b70d74b475bd9c0dc4573a04882b87b9841111d8348694413263cdccef4ded06'
 
 
 @pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
+def test_native_neighbour_name_resources(tmp_path):
+    out=tmp_path/'generated_simulation';x.generate(DEMO,out)
+    header=(out/'SimulationTables.generated.h').read_text()
+    match=re.search(r'kNeighbourNameResources\s*=\s*\{([^}]+)\}',header)
+    assert match is not None
+    raw=bytes(int(v.strip())for v in match.group(1).split(','))
+    assert len(raw)==28843
+    assert hashlib.sha256(raw).hexdigest()=='3f7594b02ff4f8e7ff9adbc4370638d241c6e151435d085fb88ffd3355d890b6'
+    metadata=json.loads((out/'manifest.json').read_text())['tables']['neighbour_name_resources']
+    assert metadata['count']==1048 and metadata['bytes']==28843
+    assert metadata['code_page']==1252 and metadata['language']==1033
+    assert metadata['source_sha256']=='543d411da49adaf3962adecb94137ae59faec1a641d627c32fc2a3b31278ab4a'
+
+
+@pytest.mark.skipif(not DEMO.exists(), reason='caller-supplied original absent')
 def test_native_notice_priorities(tmp_path):
     out=tmp_path/'generated_simulation';x.generate(DEMO,out)
     header=(out/'SimulationTables.generated.h').read_text()
