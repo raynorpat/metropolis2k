@@ -9,6 +9,7 @@
 #include "sim/Availability.h"
 #include "sim/Phase22.h"
 #include "sim/Phase23.h"
+#include "sim/Phase24.h"
 
 #include <memory>
 #include <string>
@@ -31,6 +32,7 @@ struct SimulationInputs
     StatisticsScratch::Storage scratch;
     std::optional<Phase22Runtime> phase22; // Explicit runtime initialization; no implicit scenario/app policy.
     std::optional<Phase23Inputs> phase23;
+    std::optional<EventSelectionRuntime> phase24; // Explicit native event coordinates.
 };
 struct CalendarSnapshot
 {
@@ -61,6 +63,7 @@ struct AdvanceResult
     std::optional<PendingDecision> decision;
     Phase22Effects phase22Effects; // Only from this committed tick.
     Phase23Effects phase23Effects; // Numeric frames and ordered callback intents; committed tick only.
+    Phase24Effects phase24Effects;
     std::optional<std::int16_t> stopCode;
     UnlockEffects unlockEffects; // Only from this successful committed step.
     std::string call, error;
@@ -93,6 +96,7 @@ public:
     void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
     const std::optional<Phase22Runtime>& Phase22State() const;
     std::optional<Phase23Runtime> Phase23State() const;
+    std::optional<EventSelectionRuntime> Phase24State() const;
     std::optional<PendingDecision> PendingChoice() const;
     // Queue a matching answer once. A paused live clock delays continuation.
     bool ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error);

@@ -294,6 +294,45 @@ int Phase22Session()
     return 0;
 }
 
+int Phase24Session()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,23);Word(*city,27,11);Word(*city,7,1);
+    SimulationInputs inputs({7,1,9},StatisticsScratch::Storage{});
+    inputs.phase24=EventSelectionRuntime{123,-456};
+    SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),0,0},OriginalNoticeDecayRates()}};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));
+    CHECK(session.Phase24State()&&session.Phase24State()->x==123);
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::NotDue);
+    session.Heartbeat();const auto before=session.RandomStreams();const auto advanced=session.TryAdvance(environment);
+    CHECK(advanced.status==AdvanceStatus::Advanced&&advanced.completed&&advanced.phase==24&&advanced.step==24);
+    CHECK(advanced.phase24Effects.events.size()==5&&advanced.phase24Effects.advice.code==-2);
+    CHECK(advanced.phase24Effects.status.weather==11&&session.Calendar().steps==24);
+    CHECK(session.RandomStreams().game==before.game&&session.RandomStreams().feedback==before.feedback);
+    // No event eligibility yet: elapsedSteps/25 is below the original divisor.
+    CHECK(advanced.phase24Effects.selection.crtDraws==0&&session.Phase24State()->x==123);
+    session.Heartbeat();const auto unavailable=session.TryAdvance(environment);
+    CHECK(unavailable.phase==0&&unavailable.status==AdvanceStatus::Failed&&unavailable.phase24Effects.events.empty());
+    CHECK(session.Calendar().steps==24);
+    // Missing explicit location owner fails the attempt and preserves the clock.
+    inputs.phase24.reset();CHECK(session.Load(*city,inputs,error));session.Heartbeat();
+    const auto missing=session.TryAdvance(environment);
+    CHECK(missing.status==AdvanceStatus::Failed&&missing.phase==24&&missing.phase24Effects.events.empty());
+    CHECK(session.Calendar().steps==23&&!session.Phase24State());
+    inputs.phase24=EventSelectionRuntime{123,-456};CHECK(session.Load(*city,inputs,error));session.Heartbeat();
+    CHECK(session.TryAdvance().status==AdvanceStatus::Failed&&session.Calendar().steps==23);
+    CHECK(session.Phase24State()->x==123);
+    Word(*city,7,65535);CHECK(session.Load(*city,inputs,error));session.Heartbeat();
+    const auto streams=session.RandomStreams();const auto* snapshot=&session.City();
+    const auto late=session.TryAdvance(environment);
+    CHECK(late.status==AdvanceStatus::Failed&&!late.completed&&!late.calendarChanged&&!late.cityChanged);
+    CHECK(late.phase24Effects.events.empty()&&!late.phase24Effects.advice.statusResource);
+    CHECK(session.Calendar().steps==23&&&session.City()==snapshot&&session.Phase24State()->x==123);
+    CHECK(session.RandomStreams().crt==streams.crt&&session.RandomStreams().feedback==streams.feedback);
+    CHECK(session.TryAdvance(environment).status==AdvanceStatus::Failed); // Failure latches until reload.
+    return 0;
+}
+
 int Phase23Session()
 {
     if(!OriginalGraphMinima())return 0;
@@ -424,6 +463,6 @@ int FullAvailabilityOnLoad()
 
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad()) return 1;
+    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

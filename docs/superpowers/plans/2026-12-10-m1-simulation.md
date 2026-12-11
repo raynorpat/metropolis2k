@@ -2115,3 +2115,15 @@ simulation or PRNG mutation was found in the inspected normal callbacks.
 The persistent PE binding audit, changed-handler negative control, Python
 compilation and whitespace checks pass. Transactional phase24 composition and
 session publication remain open; no task count changes here.
+
+### Phase24 transaction and session publication
+
+`reports/m1/phase24.md` connects advice and event selection with explicit
+session-owned event coordinates and ordered presentation intents. Status inputs
+are captured before the event tail. Late failures roll back notice history,
+random streams, coordinates and calendar and clear effect packets. Focused
+composition/session tests, asset-free tests and fresh-context review pass.
+All62 CTests pass in Debug and Release after successful builds.
+Phase24 is enabled in the session; phase0 finance, growth3..18, deterministic
+long runs and the live MFC adapter remain open. No full-month or whole-M1
+completion is claimed.

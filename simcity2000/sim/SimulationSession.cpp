@@ -12,13 +12,14 @@
 namespace sc2k::sim {
 struct SimulationSession::Snapshot
 {
-    Snapshot(const CityModel& input,const SimulationInputs& inputs) : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22),phase23(inputs.phase23) {}
+    Snapshot(const CityModel& input,const SimulationInputs& inputs) : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22),phase23(inputs.phase23),phase24(inputs.phase24) {}
     CityModel city;
     SimulationState state;
     StatisticsScratch scratch;
     Random random;
     std::optional<Phase22Runtime> phase22;
     std::optional<Phase23Inputs> phase23;
+    std::optional<EventSelectionRuntime> phase24;
 };
 
 struct SimulationSession::PendingStep
@@ -136,6 +137,11 @@ std::optional<PendingDecision> SimulationSession::PendingChoice() const
 {
     return pending_?std::optional<PendingDecision>(pending_->decision):std::nullopt;
 }
+std::optional<EventSelectionRuntime> SimulationSession::Phase24State() const
+{
+    if(!Ready())throw std::logic_error("Simulation session is not loaded");
+    return committed_->phase24;
+}
 bool SimulationSession::ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error)
 {
     if(!pending_||pending_->decision.id!=id||pending_->answer){error="Simulation decision is absent, stale or already answered";return false;}
@@ -157,7 +163,7 @@ AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,Adv
 AdvanceResult SimulationSession::Reject(AdvanceResult result,std::uint32_t checkpoint)
 {
     pending_.reset();clock_.RestoreTime(checkpoint);
-    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.phase22Effects={};result.phase23Effects={};result.unlockEffects={};result.stopCode.reset();
+    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.phase22Effects={};result.phase23Effects={};result.phase24Effects={};result.unlockEffects={};result.stopCode.reset();
     result.cityChanged=result.calendarChanged=false;failed_=true;failure_=result;return result;
 }
 
@@ -225,6 +231,13 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
                     *environment->phase23,neighbourNames_,*tables,candidate->phase23->metrics,result.phase23Effects,result.error))
                     return Publish(std::move(candidate),std::move(result));
             }
+        }else if(result.phase==24){
+            if(!environment)result.error="Simulation phase24 requires an explicit notice environment";
+            else if(!candidate->phase24)result.error="Simulation phase24 requires explicit initial event coordinates";
+            else if(UpdatePhase24(candidate->city,candidate->state,candidate->random,*candidate->phase24,
+                static_cast<std::int32_t>(clock_.ElapsedSteps()),OriginalCityAdviceTables(),environment->notices.insertion,
+                OriginalEventDivisors(),result.phase24Effects,result.error))
+                return Publish(std::move(candidate),std::move(result));
         }else{
             UnlockEffects effects;bool executed;
             if(environment){

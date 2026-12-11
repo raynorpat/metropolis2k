@@ -12,7 +12,7 @@ class StatisticsScratch;
 // Native first root for diagnostics. Compound phases retain their full future gate.
 const char* PhaseEntry(unsigned phase);
 // Only recovered, implemented phases may succeed. No substitute/no-op pass path.
-// Resumable phase22 and transactional phase23 dispatch live in SimulationSession; these stateless
+// Resumable phase22 and transactional phases23/24 live in SimulationSession; these stateless
 // overloads cannot substitute for those runtime owners.
 bool ExecuteSimulationPhase(unsigned phase, CityModel& city, SimulationState& state,
     StatisticsScratch& scratch,Random& random, std::string& error);
