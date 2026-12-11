@@ -236,6 +236,11 @@ clear scenario state and request an app-state change, so it is a real terminal/
 decision path, not a diagnostic-only message. M1-30/34 owns normal bankruptcy
 behavior; M1-11 owns one-time step/terminal publication.
 
+`terminal.md` subsequently captures complete0040FE6C and implements its raw32
+runtime changes and ordered requests against256 repeated native cases. The
+surrounding goal/countdown/bankruptcy predicates and session terminal boundary
+remain open; this callback alone does not enable phase22.
+
 ### Phases 23 and 24: publication versus simulation effects
 
 `00497662(document,null,2,0)` iterates the document's views via virtual slots and

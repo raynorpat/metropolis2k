@@ -298,3 +298,9 @@ milestone block against928 repeated native cases, including original threshold
 data, notice/setter/reservation/refresh order and complete-state rollback. The
 scenario/bankruptcy tail and session decision continuation still prevent phase22
 success. Normal/annual/low-funds finance contracts remain open.
+
+`terminal.md` now captures and implements shared0040FE6C numerical behavior
+against256 repeated native cases. It preserves raw32 flags and pre-clear ordered
+sound/text/dialog requests, distinguishing scenario success from city stop.
+The enclosing goal predicates/countdown and strict treasury guard are recovered
+there but still need joint tail execution/composition and session publication.

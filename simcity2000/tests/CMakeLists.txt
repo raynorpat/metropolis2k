@@ -117,6 +117,10 @@ target_link_libraries(simcity2000_special_area_tests PRIVATE sc2k_core)
 add_test(NAME SpecialArea COMMAND simcity2000_special_area_tests)
 add_test(NAME Milestones COMMAND simcity2000_special_area_tests milestones)
 
+add_executable(simcity2000_terminal_tests test_terminal.cpp)
+target_link_libraries(simcity2000_terminal_tests PRIVATE sc2k_core)
+add_test(NAME Terminal COMMAND simcity2000_terminal_tests)
+
 # Resolve the caller-supplied demo directory once so the golden tests get an
 # absolute path. Relative paths are resolved against the repository root
 # (simcity2000/tests/../..), matching -DSC2K_DEMO_DIR=work/win95.

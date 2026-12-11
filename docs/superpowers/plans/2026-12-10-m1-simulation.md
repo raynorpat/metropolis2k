@@ -1849,3 +1849,13 @@ ordering and visible request snapshots. Whole output and entry-owner fingerprint
 match; late failures roll back prior index/notice/map/RNG/effect changes. The
 explicit answer is resolved before this component; scenario/bankruptcy handling
 and one-time session decision suspension/continuation still gate phase22.
+
+### Shared phase22 ending callback
+
+`reports/m1/terminal.md` captures complete0040FE6C through return at four stack
+fills:256 repeated cases,109 native instructions. `ApplyTerminalCallback` matches
+all64 outcome/runtime profiles with raw32 owner preservation, modal lifetime,
+pre-clear sound/text/dialog snapshots and a new-stop flag distinct from incoming
+cityActive. Original sound-disabled wrapper and CString lifetime execute in the
+oracle; text/dialog roots are explicit frontend adapters. The surrounding goal
+predicates/countdown/treasury guard and session publication remain open.
