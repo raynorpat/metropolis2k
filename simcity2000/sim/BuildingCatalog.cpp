@@ -7,6 +7,10 @@ namespace sc2k::sim {
 BuildingCatalog::BuildingCatalog() : sizes_(OriginalBuildingSizes()), corners_(OriginalCornerMarkers()),
     zoneBuildings_(OriginalZoneBuildingTables()) {}
 
+BuildingCatalog::BuildingCatalog(std::optional<BuildingSizes> sizes,std::optional<CornerMarkers> corners,
+    std::optional<ZoneBuildingTables> zoneBuildings)
+    : sizes_(sizes),corners_(corners),zoneBuildings_(zoneBuildings) {}
+
 PlantPowerContribution BuildingCatalog::PowerPlantContribution(int tileId, std::uint16_t altitude,
     std::uint8_t weatherB, std::uint8_t weatherC, std::optional<std::uint16_t> draw)
 {

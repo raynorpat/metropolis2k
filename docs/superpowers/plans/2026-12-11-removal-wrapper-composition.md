@@ -42,3 +42,14 @@ special-branch results.
 
 Completed precursor: UpdateRemovalRedraw now composes the full contiguous common
 postlude. See reports/m1/removal-redraw.md for native trace scope and checks.
+
+Implemented plant-route core: PlantRemovalOperation provides candidate ownership,
+actual retained-index entity prefix, cached receiver geometry, one frame per
+Advance, four explicit Waiting/Resume boundaries, actual footprint mutation and
+numeric postlude. Terminal candidates are sealed and Commit is single-use.
+Unanimated calls skip animation-only geometry/resources.84 native-reference
+profiles execute the original wrapper, origin, CRT, dirty and tile writers with
+specified post-wait snapshots. They establish cached/live composition, not actual
+timer-handler parity. See reports/m1/plant-removal.md. The live timer adapter,
+general special branches and recursive dispatcher remain required before enabling
+AnnualMicro/phase0; the original plan's full objective is unchanged.

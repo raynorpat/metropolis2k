@@ -2340,3 +2340,21 @@ special branches and phase0 remain open; no whole-M1 task is newly complete.
 Verification: all73 CTests pass after successful Debug/Release builds, plus the
 focused asset-free test, exact regenerated fixture comparison, Python compilation,
 whitespace checks and fresh-context implementation/provenance review.
+
+### Staged plant removal route
+
+`reports/m1/plant-removal.md` composes the actual C9..CF size4 removal route:
+origin query, retained-index entity dirty, cached receiver geometry, four real
+frame/wait boundaries, footprint mutation and numeric common postlude. Candidate
+owners accept dispatched timer changes; root publication is single-use after
+completion. No live timer adapter or whole-removal parity is claimed.84 native
+profiles cover seven plants, three zooms, animation on/off and ground/water,
+four stack fills plus repeats,722 instructions. Sprite packets, frame dirty/CRT,
+final map, sound and draw counts agree under explicit post-wait snapshots.
+Active nonzero entity prefix, changed-origin water choice, unanimated resource
+reachability, callback dirty/state retention, sealed owners and late failure
+rollback are tested. The live wait dispatcher, unsupported removal branches,
+AnnualMicro/phase0 and remaining full-M1 work remain open.
+Verification: all74 CTests pass after successful Debug/Release builds, plus the
+focused asset-free test, exact regenerated native fixture comparison, Python
+compilation, whitespace checks and fresh-context design/implementation review.

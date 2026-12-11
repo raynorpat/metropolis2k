@@ -103,6 +103,7 @@ add_library(sc2k_core STATIC
     sim/BuildingEdits.cpp
     sim/BuildingRemoval.cpp
     sim/RemovalRedraw.cpp
+    sim/PlantRemoval.cpp
     sim/TerrainEvolution.cpp
     sim/Traffic.cpp
     sim/History.cpp

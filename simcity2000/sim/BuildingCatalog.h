@@ -36,6 +36,9 @@ class BuildingCatalog
 {
 public:
     BuildingCatalog();
+    // Explicit resource owners for headless callers; absent rules stay unavailable.
+    BuildingCatalog(std::optional<BuildingSizes> sizes,std::optional<CornerMarkers> corners,
+        std::optional<ZoneBuildingTables> zoneBuildings);
 
     // Base native power units per eligible visited tile, before network/policy
     // totals. Pure conversion: the caller owns eligibility and CRT draw order.
