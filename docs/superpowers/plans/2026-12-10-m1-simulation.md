@@ -1277,6 +1277,11 @@ and playback-state inputs are explicit; integration must choose no silent audio
 policy. Connection editing, callback integration,
 remaining phase21 and finance-period captures remain gates. No whole task is
 completed by this bounded arithmetic slice, and phase21 remains unsupported.
+The regional prefix of `00459429` is now captured through `004597C0`, including
+actual notice writes:115 repeated fixtures,113 defined120-byte outputs and two
+native IDIV faults. `reports/m1/regional.md` records threshold, random-order,
+notice-priority and cohort follow-up contracts. Priorities are supplied synthetic
+inputs; resource/provider recovery and translation remain open.
 
 #### M1-31: Implement funding and service-effect state
 
