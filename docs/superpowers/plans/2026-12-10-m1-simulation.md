@@ -2635,3 +2635,21 @@ All profiles and17 API controls also pass asset-free. All91 Debug/Release CTests
 and72 resource checks pass. Remaining non-RCI callbacks, highway/removal and
 underground maintenance, full staggered scan, live Session/MFC migration and
 multi-year M1 acceptance are still open; the new helper is not yet scheduled.
+
+### Military-zone scan composition
+
+`reports/m1/military-growth.md` records complete00429D26 zone7 decisions through
+the next tile, composing actual special-zone placement. A production selector
+retains signed sector sums/doubles/divisions and source priority; the executor
+owns CRT admission, native0-only fallback and mode5 existing-F9 suppression.
+API errors roll back city/state/CRT/runtime/effects, including late pipe/corner
+failure. Different accepted-but-unbuilt choices are verified against native
+selected IDs rather than inferred from identical final maps.
+The824-profile native parent-entry corpus repeats over four fills with literal
+native packets, child IDs/returns and guarded stack/adapters. C++ packet hashes
+and streams match, including a signed asymmetric/raw-zone discriminator. All
+profiles and13 API controls pass asset-free; standalone1472-profile placement
+regeneration remains identical. All92 Debug/Release CTests pass with no change
+to the39 original tables. Other zone0/entity/zone8/9/underground branches,
+full staggered scan, live Session/MFC migration and multi-year M1 acceptance
+remain open. This completes the military branch, not the whole growth pass.

@@ -16,7 +16,7 @@ from probe_win32_terrain import setup,BUILD,FLAGS,ZONES,COUNTS,SECTORS
 from probe_win32_growth_access import fnv
 from probe_win32_entity_dirty import USER
 
-STACK,STOP,VIEW,UNION=0x2008000,0x200f000,0x2002000,0x200f100
+STACK,STOP,VIEW,UNION,TLS=0x2008000,0x200f000,0x2002000,0x200f100,0x2001000
 ALTM,TERRAIN,UNDER,TEXT,METRICS,THINGS=(0x3050000+i*0x10000 for i in range(6))
 SINGLES=(0xe1,0xe2,0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xea)
 BLOCKS=(0xee,0xef,0xf0,0xf1,0xf2,0xf6)
@@ -113,44 +113,54 @@ RANGES=((0x42c393,0x42cfd9),(0x42d336,0x42d48e),(0x4342f7,0x4347c8),(0x435488,0x
 
 
 @cache
-def context(pe):
+def context(pe,parent=False):
     imports={i.name.decode():i.address for e in pe.DIRECTORY_ENTRY_IMPORT for i in e.imports if i.name}
     decoder=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32);thunks=set()
-    entries={a for a,b in RANGES}|{0x477937,0x40af21}
-    for lo,hi in RANGES:
+    ranges=RANGES+(((0x429d26,0x42aca4),(0x479d15,0x479d37)) if parent else ())
+    entries={a for a,b in ranges}|{0x477937,0x40af21,0x47f4ab}
+    for lo,hi in ranges:
         for ins in decoder.disasm(pe.get_data(lo-0x400000,hi-lo),lo):
             if ins.mnemonic=='call' and ins.op_str.startswith('0x'):
                 target=int(ins.op_str,16)
                 if 0x400000<=target<0x500000 and resolve(pe,target) in entries:thunks.add(target)
-    return imports['UnionRect'],frozenset(thunks)
+    return imports['UnionRect'],frozenset(thunks),ranges
 
 
-def execute(pe,profile,fill):
-    f=fixture(profile);build,flags,zones,alt,terrain,under,text=f['planes'];cpu=setup(pe,build,flags,zones);union,thunks=context(pe)
+def execute(pe,profile,fill,supplied=None):
+    f=fixture(profile) if supplied is None else supplied;parent='military_mode' in f
+    build,flags,zones,alt,terrain,under,text=f['planes'];cpu=setup(pe,build,flags,zones);union,thunks,ranges=context(pe,parent);geometry_profile=f.get('geometry_profile',profile)
     for table,base,stride,plane in ((0x4b3a10,ALTM,256,alt),(0x4b2b58,TERRAIN,128,terrain),(0x4b3dd0,UNDER,128,under),(0x4b3200,TEXT,128,text)):
         cpu.mem_map(base,0x10000);cpu.mem_write(base,plane)
         for row in range(128):put(cpu,table+row*4,base+row*stride)
     cpu.mem_map(METRICS,0x10000);cpu.mem_map(THINGS,0x10000);put(cpu,0x4b3db8,METRICS);put(cpu,0x4b3034,THINGS)
     cpu.mem_write(0x4cff38,bytes(34));cpu.mem_write(0x4d00a0,bytes(17));cpu.mem_write(0x4d00b8,bytes(17));cpu.mem_write(0x4d00d0,bytes(17))
-    if profile==321:
+    if geometry_profile==321:
         cpu.mem_write(THINGS,bytes((1,0,0,f['x'],f['y'],0,0,0,0,0,0,0)))
         put(cpu,0x4d00a1,40,1);put(cpu,0x4d00b9,37,1);put(cpu,0x4d00d1,25,1)
-    for i in range(1500):cpu.mem_write(METRICS+i*8+4,struct.pack('<2H',(i*13+profile)%127+1,(i*7+profile)%97+1))
-    for i in range(72):put(cpu,0x4cf4b0+i*2,(i*3+profile)%100,2);put(cpu,0x4cf540+i*2,(i*5+profile)%100,2)
+    for i in range(1500):cpu.mem_write(METRICS+i*8+4,struct.pack('<2H',(i*13+geometry_profile)%127+1,(i*7+geometry_profile)%97+1))
+    for i in range(72):put(cpu,0x4cf4b0+i*2,(i*3+geometry_profile)%100,2);put(cpu,0x4cf540+i*2,(i*5+geometry_profile)%100,2)
     for a,v,n in ((VIEW+0x140,f['zoom'],2),(VIEW+0x142,f['automatic'],4),(0x4b3918,f['origin'][0],2),(0x4b391c,f['origin'][1],2),(0x4d1cd8,0,4),(0x4d1ce4,f['labels'],4),(0x4b202c,f['rotation'],2),(union,UNION,4),(0x4b301c,0xfffe,2),(COUNTS+0x1ba,f['ddcount'],2)):put(cpu,a,v,n)
     cpu.mem_write(VIEW+0x130,struct.pack('<4i',-100000,-100000,100000,100000));cpu.mem_write(0x4b3948,struct.pack('<4i',*f['dirty']))
     for a,v in zip((0x4b3a00,0x4b3c24,0x4b2de4,0x4b3420),(1000,1000,0,0)):put(cpu,a,v,2)
     cpu.mem_write(STACK-0x2000,bytes([fill])*0x2000)
-    for i,v in enumerate((STOP,f['x'],f['y'],f['building'],f['zone'])):put(cpu,STACK+i*4,v&0xffffffff)
+    for i,v in enumerate((STOP,f['x'],f['y']) if parent else (STOP,f['x'],f['y'],f['building'],f['zone'])):put(cpu,STACK+i*4,v&0xffffffff)
+    if parent:
+        put(cpu,0x4b50e4,f['military_mode'],1);put(cpu,TLS+20,f['seed']);cpu.mem_write(SECTORS,struct.pack('<16H',*f['sectors']))
     canaries={r:v^(fill*0x01010101) for r,v in ((UC_X86_REG_EBP,0x12345678),(UC_X86_REG_EBX,0xa1b2c3d4),(UC_X86_REG_ESI,0xf0e0d0c0),(UC_X86_REG_EDI,0x76543210))}
     for r,v in canaries.items():cpu.reg_write(r,v)
-    cpu.reg_write(UC_X86_REG_ESP,STACK);visited=set();calls=[];dirty_zones=[];invalidations=0
+    cpu.reg_write(UC_X86_REG_ESP,STACK);visited=set();calls=[];dirty_zones=[];invalidations=0;draws=0;attempts=[];pending=None
     def instruction(m,a,n,data):
-        nonlocal invalidations
+        nonlocal invalidations,draws,pending
         if a==STOP:m.emu_stop();return
-        if a in (0x477937,0x40af21,UNION):
+        if parent and a==0x42ac67:m.emu_stop();return
+        if pending is not None and a==pending:
+            accepted=m.reg_read(UC_X86_REG_EAX)
+            if accepted not in (0,1):raise RuntimeError('military child return')
+            attempts[-1]['accepted']=bool(accepted);pending=None
+        if a in (0x477937,0x40af21,UNION) or (parent and a==0x47f4ab):
             sp=m.reg_read(UC_X86_REG_ESP);ret=u32(m,sp);adjust=0;result=0
             if a==0x477937:result=VIEW
+            elif a==0x47f4ab:result=TLS
             elif a==0x40af21:
                 if m.reg_read(UC_X86_REG_ECX)!=VIEW or u32(m,sp+4) or u32(m,sp+8):raise RuntimeError('special-zone invalidate binding')
                 invalidations+=1;adjust=8
@@ -160,23 +170,33 @@ def execute(pe,profile,fill):
                 ra=wintypes.RECT(*struct.unpack('<4i',m.mem_read(left,16)));rb=wintypes.RECT(*struct.unpack('<4i',m.mem_read(right,16)));out=wintypes.RECT()
                 result=int(USER.UnionRect(ctypes.byref(out),ctypes.byref(ra),ctypes.byref(rb)));m.mem_write(dst,struct.pack('<4i',out.left,out.top,out.right,out.bottom));adjust=12
             m.reg_write(UC_X86_REG_EAX,result);m.reg_write(UC_X86_REG_ESP,sp+4+adjust);m.reg_write(UC_X86_REG_EIP,ret);return
-        if not(a in thunks or any(lo<=a<hi for lo,hi in RANGES)):raise RuntimeError(f'special-zone code escaped {a:08X} at {profile}')
+        if not(a in thunks or any(lo<=a<hi for lo,hi in ranges)):raise RuntimeError(f'special-zone code escaped {a:08X} at {profile}')
         visited.add(a)
+        if a==0x479d15:draws+=1
+        if parent and a==0x42c393:
+            sp=m.reg_read(UC_X86_REG_ESP);pending=u32(m,sp);attempts.append(dict(building=u32(m,sp+12)&65535))
         if a in (0x42d336,0x4342f7,0x435488,0x435840,0x42e439,0x42b083,0x43f82f,0x443c05):
             sp=m.reg_read(UC_X86_REG_ESP);argc={0x4342f7:4,0x435488:3,0x435840:3,0x43f82f:3,0x443c05:1}.get(a,2)
             args=tuple(u32(m,sp+i*4)&65535 for i in range(1,argc+1));calls.append((a,args))
             if a==0x42e439:dirty_zones.append(m.mem_read(ZONES+args[0]*128+args[1],1)[0]&15)
     def written(m,access,a,n,v,data):
-        if not any(lo<=a and a+n<=hi for lo,hi in ((STACK-0x2000,STACK),(STACK+4,STACK+6),(STACK+8,STACK+10),(BUILD,BUILD+16384),(FLAGS,FLAGS+16384),(ZONES,ZONES+16384),(UNDER,UNDER+16384),(COUNTS,COUNTS+512),(SECTORS,SECTORS+32),(0x4b301c,0x4b301e),(0x4b3948,0x4b3958),(0x4b3a00,0x4b3a02),(0x4b3c24,0x4b3c26),(0x4b2de4,0x4b2de6),(0x4b3420,0x4b3422))):raise RuntimeError(f'special-zone write escaped {a:08X}/{n}')
-    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written);cpu.emu_start(0x42c393,STOP,count=100000)
+        spans=((STACK-0x2000,STACK),(STACK+4,STACK+6),(STACK+8,STACK+10),(BUILD,BUILD+16384),(FLAGS,FLAGS+16384),(ZONES,ZONES+16384),(UNDER,UNDER+16384),(COUNTS,COUNTS+512),(SECTORS,SECTORS+32),(0x4b301c,0x4b301e),(0x4b3948,0x4b3958),(0x4b3a00,0x4b3a02),(0x4b3c24,0x4b3c26),(0x4b2de4,0x4b2de6),(0x4b3420,0x4b3422))+(((TLS+20,TLS+24),(0x4b08f8,0x4b08fa)) if parent else ())
+        if not any(lo<=a and a+n<=hi for lo,hi in spans):raise RuntimeError(f'special-zone write escaped {a:08X}/{n}')
+    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written);cpu.emu_start(0x429d26 if parent else 0x42c393,STOP,count=100000)
     result=cpu.reg_read(UC_X86_REG_EAX)
-    if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or result not in (0,1):raise RuntimeError('special-zone return/frame incomplete')
-    if any(cpu.reg_read(r)!=v for r,v in canaries.items()):raise RuntimeError('special-zone callee-saved register clobber')
+    if parent:
+        if cpu.reg_read(UC_X86_REG_EIP)!=0x42ac67 or cpu.reg_read(UC_X86_REG_ESP)!=STACK-0x34 or cpu.reg_read(UC_X86_REG_EBP)!=STACK-4 or pending is not None:raise RuntimeError('military parent frame/boundary incomplete')
+        if any(u32(cpu,STACK-offset)!=canaries[r] for r,offset in ((UC_X86_REG_EBP,4),(UC_X86_REG_EBX,0x2c),(UC_X86_REG_ESI,0x30),(UC_X86_REG_EDI,0x34))):raise RuntimeError('military saved parent frame clobber')
+    else:
+        if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or result not in (0,1):raise RuntimeError('special-zone return/frame incomplete')
+        if any(cpu.reg_read(r)!=v for r,v in canaries.items()):raise RuntimeError('special-zone callee-saved register clobber')
     for base,plane in ((ALTM,alt),(TERRAIN,terrain),(TEXT,text)):
         if bytes(cpu.mem_read(base,len(plane)))!=plane:raise RuntimeError('special-zone read-only plane mutated')
     packet=b''.join(bytes(cpu.mem_read(a,n))for a,n in ((BUILD,16384),(FLAGS,16384),(ZONES,16384),(UNDER,16384),(COUNTS,512),(SECTORS,32),(0x4b301c,2),(0x4b3948,16)))
-    packet+=b''.join(bytes(cpu.mem_read(a,2))for a in(0x4b3a00,0x4b3c24,0x4b2de4,0x4b3420))+struct.pack('<2I',invalidations,result)
-    return dict(profile=profile,hash=fnv(packet),accepted=bool(result),invalidations=invalidations,calls=calls,dirty_zones=dirty_zones),packet,visited
+    packet+=b''.join(bytes(cpu.mem_read(a,2))for a in(0x4b3a00,0x4b3c24,0x4b2de4,0x4b3420))+struct.pack('<2I',invalidations,u32(cpu,TLS+20) if parent else result)
+    if parent:row=dict(profile=profile,hash=fnv(packet),invalidations=invalidations,calls=calls,dirty_zones=dirty_zones,attempts=attempts,draws=draws)
+    else:row=dict(profile=profile,hash=fnv(packet),accepted=bool(result),invalidations=invalidations,calls=calls,dirty_zones=dirty_zones)
+    return row,packet,visited
 
 
 def validate_rows(rows):
