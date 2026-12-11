@@ -82,6 +82,7 @@ add_library(sc2k_core STATIC
     sim/AnnualMicro.cpp
     sim/ViewSelection.cpp
     sim/DirtyRedraw.cpp
+    sim/RemovalExplosion.cpp
     sim/MapLabel.cpp
     sim/EntitySprite.cpp
     sim/Statistics.cpp

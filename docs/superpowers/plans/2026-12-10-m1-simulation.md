@@ -2222,3 +2222,21 @@ fresh-context source review.
 Composition verification: all67 CTests pass after successful Debug/Release
 builds; both asset-free redraw tests, Python compilation, lifecycle rejection
 controls and whitespace checks pass.
+
+### Generic removal explosion frame
+
+`reports/m1/removal-explosion.md` records numeric0044B0E2..0044B23E and the
+real0044C28C dirty helper. `UpdateRemovalExplosionFrame` matches all192 native
+profiles /768 serialized cases with exact repeats,147 instructions,
+FNV4CC86865. It preserves signed geometry, two CRT draws per sprite, active-view
+dirty width, raw sound/automatic flags and ordered graphics/audio/wait intents.
+Each frame publishes transactionally, then the caller must consume timer/audio
+state changes before resuming the next frame with current random streams.
+Preparation rejection still reaches drawing as in the original. Late failure
+rolls back every owned output; resume, mutation and fresh-context provenance
+checks pass. The entire removal wrapper and annual/phase0 paths remain gated
+on origin/special cases, dirty walks, actual timer handling and integration.
+No whole-M1 task is newly marked complete.
+Verification: all68 CTests pass after successful Debug/Release builds; the
+asset-free frame test, native controls, Python compilation, whitespace checks
+and fresh-context review pass.
