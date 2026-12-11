@@ -1,5 +1,6 @@
 #include "sim/Advisories.h"
 #include "sim/SimulationState.h"
+#include "sim/CityModel.h"
 #include "sim/Random.h"
 #include <climits>
 #include <cstdio>
@@ -13,7 +14,7 @@ unsigned Fixture(SimulationState& s,unsigned c)
 {
     s.buildingTileCounts[0xd7]=1;s.feedback.sectorMask=31;s.regionalDemand.controlB=3;
     s.graphHistory[4][0]=s.graphHistory[5][0]=s.graphHistory[7][0]=50;
-    s.support.native004B31F8=25;s.demographics.selectedSupportAverageB=80;s.demographics.selectedSupportAverageA=60;s.treasury=-99;
+    s.support.native004B31F8=25;s.demographics.selectedSupportAverageA=80;s.demographics.selectedSupportAverageB=60;s.treasury=-99;
     const unsigned values[]={6,5,4,3,2,1,0,0x8000,0x7fff};
     for(unsigned i=0;i<9;++i)s.messages.notices[i]={{static_cast<std::uint16_t>(i),static_cast<std::uint16_t>(values[i])},{static_cast<std::uint8_t>(50+i),0,1,2}};
     s.messages.articles[5]={1,2,3,4,5};
@@ -21,7 +22,7 @@ unsigned Fixture(SimulationState& s,unsigned c)
     else if(c==65)s.graphHistory[4][0]=s.graphHistory[5][0]=s.graphHistory[7][0]=INT_MAX;
     else if(c==66){s.graphHistory[4][0]=-1;s.graphHistory[5][0]=0;s.graphHistory[7][0]=1;s.support.native004B31F8=0xffffffff;}
     else if(c==67){s.graphHistory[4][0]=s.graphHistory[5][0]=s.graphHistory[7][0]=15;s.support.native004B31F8=128;}
-    else if(c>=68&&c<=75){const unsigned b[]={0,1,79,80,81,159,160,0xffffffff},a[]={0,1,59,60,61,119,120,0xffffffff};s.demographics.selectedSupportAverageB=b[c-68];s.demographics.selectedSupportAverageA=a[c-68];}
+    else if(c>=68&&c<=75){const unsigned b[]={0,1,79,80,81,159,160,0xffffffff},a[]={0,1,59,60,61,119,120,0xffffffff};s.demographics.selectedSupportAverageA=b[c-68];s.demographics.selectedSupportAverageB=a[c-68];}
     else if(c==76)s.buildingTileCounts[0xd7]=0;
     else if(c==77)s.buildingTileCounts[0xd7]=-1;
     else if(c==78){s.buildingTileCounts[0xd7]=32767;s.feedback.sectorMask=0;}
@@ -30,7 +31,7 @@ unsigned Fixture(SimulationState& s,unsigned c)
     else if(c==82)for(auto& n:s.messages.notices)n.words[0]=65535;
     else if(c==85){const unsigned p[]={0xffff,0x8000,0x7fff,0,1,2,3,0xffff,0x8000};for(unsigned i=0;i<9;++i)s.messages.notices[i].words[1]=static_cast<std::uint16_t>(p[i]);}
     else if(c==86)for(auto& n:s.messages.notices)n.words[1]=10;
-    else if(c==87){s.graphHistory[4][0]=s.graphHistory[5][0]=s.graphHistory[7][0]=INT_MAX;s.support.native004B31F8=0x80000000;s.demographics.selectedSupportAverageB=s.demographics.selectedSupportAverageA=0xffffffff;}
+    else if(c==87){s.graphHistory[4][0]=s.graphHistory[5][0]=s.graphHistory[7][0]=INT_MAX;s.support.native004B31F8=0x80000000;s.demographics.selectedSupportAverageA=s.demographics.selectedSupportAverageB=0xffffffff;}
     return c<64?c:1;
 }
 AdvisoryInputs Inputs(unsigned c)
@@ -78,5 +79,19 @@ int MissingAndInvalidInputs()
     CHECK(!InsertNotice(s->messages,Inputs(0).insertion,80,0,error));CHECK(!error.empty());CHECK(Fingerprint(s->messages,r)==hash);
     return 0;
 }
+int LoadedSummaryBindings()
+{
+    auto city=std::make_unique<CityModel>();
+    const auto word=[&](unsigned index,unsigned value){for(unsigned i=0;i<4;++i)city->misc[index*4+i]=static_cast<std::uint8_t>(value>>(24-i*8));};
+    word(0,0x122);word(3,1950);word(1019,3);
+    // Actual loader4282BE: MISC18 ->4010, and4282C7: MISC19 ->50B4.
+    // Native advisory profile1 has4010=60 and50B4=80.
+    word(18,60);word(19,80);
+    auto s=std::make_unique<SimulationState>();std::string error;CHECK(s->Load(*city,error));
+    const auto loaded4010=s->demographics.selectedSupportAverageB,loaded50B4=s->demographics.selectedSupportAverageA;
+    const auto seed=Fixture(*s,1);s->demographics.selectedSupportAverageB=loaded4010;s->demographics.selectedSupportAverageA=loaded50B4;
+    Random r({1,seed,2});CHECK(UpdateAdvisories(*s,r,Inputs(1),error));
+    CHECK(Fingerprint(s->messages,r)==0x386fd8e3u);return 0;
 }
-int main(){return NativeCases()||MissingAndInvalidInputs();}
+}
+int main(){return NativeCases()||MissingAndInvalidInputs()||LoadedSummaryBindings();}

@@ -22,7 +22,7 @@ Only messages and CRT change. It reads these existing owners:
 |004B50E0 | raw16 `feedback.sectorMask`, bits0..4 consumed |
 |004B5080 /5084 /508C heads | graph4/5/7 sample0: signed32 traffic/pollution/crime |
 |004B31F8 | raw32 abandoned share, compared as signed32 here |
-|004B50B4 /004B4010 | saved selected supportB/A, compared unsigned |
+|004B50B4 /004B4010 | saved selected supportA/B, compared unsigned |
 
 These are the saved graph heads and summaries present before the later
 demographic/history calls in the dispatcher. The kernel does not compute fresh
@@ -43,10 +43,10 @@ After notice1, the selection sequence is exact:
 4. Consume two CRT draws for signed abandoned share. Draw&63 below it inserts
    notice21; the next draw&3 above it inserts notice66. A rawFFFFFFFF share is
    signed−1, so it follows the low-value branch rather than a huge percentage.
-5. Consume CRT%80 once for selected supportB. If supportB<80 unsigned, a draw
-   strictly greater inserts19. Otherwise a draw strictly below supportB−80
+5. Consume CRT%80 once for selected supportA. If supportA<80 unsigned, a draw
+   strictly greater inserts19. Otherwise a draw strictly below supportA−80
    inserts64. Do not clamp large raw summaries.
-6. Consume CRT%60 once for selected supportA. The analogous threshold60 branches
+6. Consume CRT%60 once for selected supportB. The analogous threshold60 branches
    insert20 or65. Equality on either threshold/remainder does not insert.
 
 All these notices have parameter0 except7 and8 as specified. In the captured

@@ -13,7 +13,7 @@ struct Calendar { std::int16_t base=1950,elapsed=34; };
 Calendar Fixture(SimulationState& s,Random& random,unsigned c)
 {
     Calendar calendar;s.census.period.emplace();s.census.period->sectorUnits[2]=500;
-    s.demographics.selectedSupportAverageB=80;
+    s.demographics.selectedSupportAverageA=80;
     for(unsigned i=0;i<11;++i)s.industries[i]={static_cast<std::int16_t>(25+i*3),7,11+i*3};
     s.feedback.pollutionIndustryModifier=0x7ace;s.feedback.industryPeakModifier=0x1357;
     s.treasury=-99;RandomState rng{0x12345678,1,1};
@@ -29,20 +29,20 @@ Calendar Fixture(SimulationState& s,Random& random,unsigned c)
     else if(c>=10&&c<=25){const Calendar dates[]={{1900,0},{1900,49},{1900,50},{1950,0},{1950,49},{1950,50},{2000,49},{2050,49},{2050,50},{2100,0},{2150,0},{1899,0},{1900,-1},{1900,-49},{1950,-49},{1950,-1}};calendar=dates[c-10];}
     else if(c==26)s.settings.policies=0x80000;
     else if(c==27)s.census.period->increase=1;
-    else if(c>=28&&c<=35){const unsigned support[]={0,59,60,100,101,130,131,0xffffffffu};s.demographics.selectedSupportAverageB=support[c-28];}
-    else if(c==36||c==37){s.settings.policies=0x80000;s.census.period->increase=1;s.demographics.selectedSupportAverageB=c==36?131:101;}
+    else if(c>=28&&c<=35){const unsigned support[]={0,59,60,100,101,130,131,0xffffffffu};s.demographics.selectedSupportAverageA=support[c-28];}
+    else if(c==36||c==37){s.settings.policies=0x80000;s.census.period->increase=1;s.demographics.selectedSupportAverageA=c==36?131:101;}
     else if(c==38){for(auto& i:s.industries)i.quantity=0;s.industries[0].quantity=0xffffffffu;s.industries[1].quantity=1;}
     else if(c==39){for(auto& i:s.industries)i.quantity=0xffffffffu;s.census.period->sectorUnits[2]=0;}
     else if(c==40){for(auto& i:s.industries)i.quantity=0;s.census.period->sectorUnits[2]=0xfffffffeu;}
     else if(c==41)s.census.period->sectorUnits[2]=0xffffffffu;
-    else if(c==42){for(auto& i:s.industries){i.smoothedDemand=32767;i.taxRatePercent=-32768;}s.demographics.selectedSupportAverageB=131;}
+    else if(c==42){for(auto& i:s.industries){i.smoothedDemand=32767;i.taxRatePercent=-32768;}s.demographics.selectedSupportAverageA=131;}
     else if(c==43)for(auto& i:s.industries){i.smoothedDemand=-32768;i.taxRatePercent=32767;}
     else if(c==44)for(auto& i:s.industries)i.quantity=0;
     else if(c==45)calendar={32767,32767};
     else if(c==46)calendar={1900,199};
     else if(c==47)calendar={1900,200};
     else if(c==48){rng.crt=0xf01bf641;rng.feedback=0x1234;}
-    else if(c==49){s.census.period->increase=0xffffffffu;s.settings.policies=0x80000;s.demographics.selectedSupportAverageB=130;rng.feedback=0x1234;}
+    else if(c==49){s.census.period->increase=0xffffffffu;s.settings.policies=0x80000;s.demographics.selectedSupportAverageA=130;rng.feedback=0x1234;}
     random=Random(rng);return calendar;
 }
 unsigned Fingerprint(const SimulationState& s,const Random& random)

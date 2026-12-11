@@ -83,11 +83,11 @@ Each of11 industries then executes in order:
 | --- | --- | --- |
 | policy0x80000 | 0,1,2,5 | 0.9 |
 | raw census increase nonzero | 4 | 1.1 |
-| unsigned support B>130 | 6,9 | 1.2 |
-| unsigned support B in101..130 | 2,5,7,8,6,9 | 1.1 |
-| unsigned support B<60 | 6,9 | 0.8 |
+| unsigned support A>130 | 6,9 | 1.2 |
+| unsigned support A in101..130 | 2,5,7,8,6,9 | 1.1 |
+| unsigned support A<60 | 6,9 | 0.8 |
 
-Support B in60..100 applies none of its conditional multipliers. These are
+Support A in60..100 applies none of its conditional multipliers. These are
 local working weights: policy/tax adjustments do not overwrite the saved
 smoothed scores or saved tax rates. The four binary64 multipliers at
 `004C2908..004C2920` have SHA-256

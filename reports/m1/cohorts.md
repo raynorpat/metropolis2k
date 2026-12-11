@@ -35,8 +35,8 @@ unexpected instruction-limit case. Stale-output rejection preserves the prior
 manifest and all244 binary outputs. Python compilation and diff checks pass.
 
 Packing is little endian:20 populationu32,20 supportAu32,20 supportBu32,
-increase, decrease, selected population percent, selected supportB, selected
-supportA, CRT state (six finalu32). Original arrays and binaries remain ignored
+increase, decrease, selected population percent, selected supportA (50B4), selected
+supportB (4010), CRT state (six finalu32). Original arrays and binaries remain ignored
 under `work/m1/cohorts-native`; no original asset table is needed by this block.
 
 ## Owners and input interpretation
@@ -54,13 +54,13 @@ under `work/m1/cohorts-native`; no original asset table is needed by this block.
 | `004B3028 +1C` | rawu32 scan slot7, abandoned units |
 | `004B5510` | pollution sumu32 |
 | `004B3640` | raw policy flags |
-| `004B50B4` | saved `selectedSupportAverageB`, consumed before summary rewrite |
-| `004B4060` / `004B4010` | saved selected percent / supportA summary |
+| `004B50B4` | saved `selectedSupportAverageA`, consumed before summary rewrite |
+| `004B4060` / `004B4010` | saved selected percent / supportB summary |
 
-The existing selected-summary names follow saved field ownership. The native
-summary at50B4 divides the20BC supportA array;4010 divides the3670 supportB
-array. Preserve the established address mapping rather than swapping arrays
-to make the field names appear consistent.
+MISC19 owns native50B4 and `selectedSupportAverageA`; its summary divides
+the20BC supportA array. MISC18 owns native4010 and
+`selectedSupportAverageB`; its summary divides the3670 supportB array.
+See `summary-bindings.md` for the load-to-consumer correction.
 
 All integer products/additions/subtractions below retain low32 bits unless
 explicitly stated. Native unsigned DIV and signed IDIV are distinct. Integer
@@ -131,7 +131,7 @@ reuse rather than repairing it into conventional stochastic rounding.
 
 If the raw32 birth count is nonzero, add it to cohort0 and period.decrease.
 SupportB receives `35*births + (coefficient-35)*unsigned_min(birthBudget,births)`.
-SupportA receives unsigned `low32(births*oldSelectedSupportB)/5`.
+SupportA receives unsigned `low32(births*oldSelectedSupportA)/5`.
 
 Compare period.decrease against period.increase unsigned. Equality leaves both
 counters unchanged. If decrease is smaller, subtract it from increase and fill

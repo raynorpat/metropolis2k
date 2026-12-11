@@ -34,14 +34,14 @@ bool UpdateAdvisories(SimulationState& state,Random& random,const AdvisoryInputs
     const auto abandoned=Signed(state.support.native004B31F8);
     if(static_cast<int>(next.Crt()&63u)<abandoned&&!notice(21,0))return false;
     if(static_cast<int>(next.Crt()&3u)>abandoned&&!notice(66,0))return false;
-    const auto supportB=state.demographics.selectedSupportAverageB;
-    const auto drawB=next.Crt()%80u;
-    if(supportB<80u){if(drawB>supportB&&!notice(19,0))return false;}
-    else if(drawB<supportB-80u&&!notice(64,0))return false;
     const auto supportA=state.demographics.selectedSupportAverageA;
-    const auto drawA=next.Crt()%60u;
-    if(supportA<60u){if(drawA>supportA&&!notice(20,0))return false;}
-    else if(drawA<supportA-60u&&!notice(65,0))return false;
+    const auto drawA=next.Crt()%80u;
+    if(supportA<80u){if(drawA>supportA&&!notice(19,0))return false;}
+    else if(drawA<supportA-80u&&!notice(64,0))return false;
+    const auto supportB=state.demographics.selectedSupportAverageB;
+    const auto drawB=next.Crt()%60u;
+    if(supportB<60u){if(drawB>supportB&&!notice(20,0))return false;}
+    else if(drawB<supportB-60u&&!notice(65,0))return false;
     state.messages=std::move(messages);random=next;error.clear();return true;
 }
 }

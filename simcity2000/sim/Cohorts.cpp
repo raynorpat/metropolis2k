@@ -135,20 +135,20 @@ bool UpdateCohortPopulation(SimulationState& state,Random& random,std::string& e
     if(static_cast<int>(next.Crt()%300)<Signed(threshold))++births;
     if(births!=0){
         cohorts[0].supportTotalB+=births*35u+(coefficient-35u)*std::min(birthBudget,births);
-        const std::uint32_t product=births*d.selectedSupportAverageB;
+        const std::uint32_t product=births*d.selectedSupportAverageA;
         cohorts[0].supportTotalA+=product/5u;
         cohorts[0].population+=births;period.decrease+=births;
     }
     if(!Reconcile(s,next,error))return false;
-    d.selectedPopulationPercent=d.selectedSupportAverageB=d.selectedSupportAverageA=0;
+    d.selectedPopulationPercent=d.selectedSupportAverageA=d.selectedSupportAverageB=0;
     for(unsigned i=4;i<=10;++i){
         d.selectedPopulationPercent+=cohorts[i].population;
-        d.selectedSupportAverageB+=cohorts[i].supportTotalA;
-        d.selectedSupportAverageA+=cohorts[i].supportTotalB;
+        d.selectedSupportAverageA+=cohorts[i].supportTotalA;
+        d.selectedSupportAverageB+=cohorts[i].supportTotalB;
     }
     if(d.selectedPopulationPercent!=0){
-        d.selectedSupportAverageA/=d.selectedPopulationPercent;
         d.selectedSupportAverageB/=d.selectedPopulationPercent;
+        d.selectedSupportAverageA/=d.selectedPopulationPercent;
         const auto divisor=s.census.population+1u;
         if(divisor==0){error="Cohort native divisor is zero at 0045A249";return false;}
         d.selectedPopulationPercent=(d.selectedPopulationPercent*100u)/divisor;

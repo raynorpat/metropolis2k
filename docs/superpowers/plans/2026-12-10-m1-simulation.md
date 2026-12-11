@@ -1761,3 +1761,12 @@ execution across3088 repeated cases matches the C++ checksum465C0A2D. Debug and
 Release each pass17 tests; independent review found no correctness issues.
 See `reports/m1/buildings.md` and `runtime-state.md`. M1-07/08 remain open;
 network traversal, allocation and storage refill are not implemented by this slice.
+
+### Integration prerequisite: demographic summary ownership
+
+Before composing the complete `00458959` callback, a load-to-advisory
+regression exposed reversed summary references in industry, cohorts and
+advisories. Canonical owners are MISC18/4010/B and MISC19/50B4/A; the loader
+and history were already correct. See `reports/m1/summary-bindings.md`.
+Native fingerprints remain unchanged. Whole callback and phase21 integration
+remain open.

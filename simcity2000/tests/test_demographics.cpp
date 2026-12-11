@@ -19,7 +19,7 @@ Context Fixture(SimulationState& s,unsigned c)
     for(unsigned j=0;j<20;++j){const auto n=100+j*7;s.demographics.cohorts[j]={n,n*(50+j),n*(30+j*3)};}
     s.buildingTileCounts[0xd1]=s.buildingTileCounts[0xd6]=9;s.buildingTileCounts[0xd9]=16;
     s.accounts[7].rate=s.accounts[8].rate=s.accounts[9].rate=100;s.accounts[0].amount=1000;s.statistics.pollution=1000;
-    s.demographics.selectedPopulationPercent=0x12345678;s.demographics.selectedSupportAverageB=80;s.demographics.selectedSupportAverageA=0x87654321;
+    s.demographics.selectedPopulationPercent=0x12345678;s.demographics.selectedSupportAverageA=80;s.demographics.selectedSupportAverageB=0x87654321;
     s.feedback.pollutionIndustryModifier=0x7ace;s.feedback.industryPeakModifier=0x1357;s.treasury=-99;s.regionalDemand.previousSectorTotal=987654;
     for(unsigned j=0;j<9;++j){auto& n=s.messages.notices[j];n.words={static_cast<std::uint16_t>(100+j),static_cast<std::uint16_t>((8-j)*3)};n.bytes={static_cast<std::uint8_t>(50+j),0,1,2};}
     // Synthetic input overrides materialized from the whole-function probe,
@@ -46,12 +46,12 @@ Context Fixture(SimulationState& s,unsigned c)
     case 3:
         context.crt=9;
         s.regionalDemand.controlA=0;
-        s.demographics.selectedSupportAverageB=101;
+        s.demographics.selectedSupportAverageA=101;
         break;
     case 4:
         context.crt=9;
         s.regionalDemand.controlA=65535;
-        s.demographics.selectedSupportAverageB=131;
+        s.demographics.selectedSupportAverageA=131;
         break;
     case 5:
         context.crt=9;
@@ -61,14 +61,14 @@ Context Fixture(SimulationState& s,unsigned c)
         s.census.period->increase=500;
         s.census.period->decrease=100;
         s.settings.policies=524288;
-        s.demographics.selectedSupportAverageB=131;
+        s.demographics.selectedSupportAverageA=131;
         break;
     case 6:
         context.crt=9;
         s.census.period->increase=100;
         s.census.period->decrease=500;
         s.settings.policies=524288;
-        s.demographics.selectedSupportAverageB=101;
+        s.demographics.selectedSupportAverageA=101;
         s.regionalDemand.neighbours[0].quantityA=4294967295u;
         s.regionalDemand.neighbours[0].quantityB=4294967295u;
         s.regionalDemand.neighbours[1].quantityA=4294967295u;
@@ -261,8 +261,8 @@ Context Fixture(SimulationState& s,unsigned c)
         s.census.period->increase=4294967295u;
         s.settings.policies=4294967295u;
         s.demographics.selectedPopulationPercent=4294967295u;
-        s.demographics.selectedSupportAverageB=4294967295u;
         s.demographics.selectedSupportAverageA=4294967295u;
+        s.demographics.selectedSupportAverageB=4294967295u;
         s.buildingTileCounts[209]=0;
         s.buildingTileCounts[214]=0;
         s.buildingTileCounts[217]=0;
@@ -295,7 +295,7 @@ Context Fixture(SimulationState& s,unsigned c)
         s.regionalDemand.quantityB=1800000;
         s.regionalDemand.controlA=2;
         s.regionalDemand.controlB=2;
-        s.demographics.selectedSupportAverageB=131;
+        s.demographics.selectedSupportAverageA=131;
         s.industries[0].smoothedDemand=32767;
         s.industries[1].smoothedDemand=32767;
         s.industries[2].smoothedDemand=32767;
@@ -552,7 +552,7 @@ Context Fixture(SimulationState& s,unsigned c)
         context.crt=43;
         s.census.period->increase=1;
         s.settings.policies=526176;
-        s.demographics.selectedSupportAverageB=131;
+        s.demographics.selectedSupportAverageA=131;
         break;
     case 22:
         context.crt=19;
@@ -563,7 +563,7 @@ Context Fixture(SimulationState& s,unsigned c)
         s.census.period->increase=4294967295u;
         s.census.period->decrease=4294967295u;
         s.settings.policies=524288;
-        s.demographics.selectedSupportAverageB=101;
+        s.demographics.selectedSupportAverageA=101;
         s.regionalDemand.neighbours[0].quantityA=1;
         s.regionalDemand.neighbours[0].quantityB=1;
         s.regionalDemand.neighbours[1].quantityA=999;
@@ -675,7 +675,7 @@ unsigned Fingerprint(const SimulationState& s,const Random& r)
     for(const auto& i:s.industries)add(i.smoothedDemand,2);for(const auto& i:s.industries)add(i.taxRatePercent,2);for(const auto& i:s.industries)add(i.quantity,4);
     add(s.feedback.pollutionIndustryModifier,2);add(s.feedback.industryPeakModifier,2);
     for(const auto& c:s.demographics.cohorts)add(c.population,4);for(const auto& c:s.demographics.cohorts)add(c.supportTotalA,4);for(const auto& c:s.demographics.cohorts)add(c.supportTotalB,4);
-    add(s.census.period->increase,4);add(s.census.period->decrease,4);add(s.demographics.selectedPopulationPercent,4);add(s.demographics.selectedSupportAverageB,4);add(s.demographics.selectedSupportAverageA,4);
+    add(s.census.period->increase,4);add(s.census.period->decrease,4);add(s.demographics.selectedPopulationPercent,4);add(s.demographics.selectedSupportAverageA,4);add(s.demographics.selectedSupportAverageB,4);
     add(r.State().crt,4);add(r.State().feedback,4);return h;
 }
 int NativeCases()

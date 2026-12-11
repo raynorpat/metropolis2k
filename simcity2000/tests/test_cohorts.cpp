@@ -17,7 +17,7 @@ unsigned Fixture(SimulationState& s,unsigned c)
     for(unsigned i=0;i<20;++i){const auto n=100+i*7;d.cohorts[i]={n,n*(50+i),n*(30+i*3)};}
     s.buildingTileCounts[0xd1]=9;s.buildingTileCounts[0xd6]=9;s.buildingTileCounts[0xd9]=16;
     s.accounts[7].rate=s.accounts[8].rate=s.accounts[9].rate=100;s.accounts[0].amount=1000;
-    s.statistics.pollution=1000;d.selectedPopulationPercent=0x12345678;d.selectedSupportAverageB=80;d.selectedSupportAverageA=0x87654321;
+    s.statistics.pollution=1000;d.selectedPopulationPercent=0x12345678;d.selectedSupportAverageA=80;d.selectedSupportAverageB=0x87654321;
     s.treasury=-99;unsigned seed=1;
     if(c==1)census.population=0;
     else if(c==2){d.cohorts={};census.population=1;}
@@ -50,7 +50,7 @@ unsigned Fixture(SimulationState& s,unsigned c)
     else if(c==60){census.population=1;census.scanTotals[7]=0x33333333;}
     else if(c==61){for(auto& cohort:d.cohorts)cohort={0,0xffffffffu,0xffffffffu};census.population=0xffffffffu;census.scanTotals[7]=1;}
     else if(c==62){seed=0xf01bf641;s.settings.policies=0x760;p.increase=123;p.decrease=456;}
-    else if(c==63){d.selectedPopulationPercent=d.selectedSupportAverageA=d.selectedSupportAverageB=0xffffffffu;s.settings.policies=0xffffffffu;s.buildingTileCounts[0xd1]=s.buildingTileCounts[0xd6]=s.buildingTileCounts[0xd9]=0;s.accounts[7].rate=s.accounts[8].rate=s.accounts[9].rate=-1;}
+    else if(c==63){d.selectedPopulationPercent=d.selectedSupportAverageB=d.selectedSupportAverageA=0xffffffffu;s.settings.policies=0xffffffffu;s.buildingTileCounts[0xd1]=s.buildingTileCounts[0xd6]=s.buildingTileCounts[0xd9]=0;s.accounts[7].rate=s.accounts[8].rate=s.accounts[9].rate=-1;}
     else if(c==64){d.cohorts={};census.population=1;p.decrease=1;}
     return seed;
 }
@@ -61,7 +61,7 @@ unsigned Fingerprint(const SimulationState& s,const Random& r)
     for(const auto& c:s.demographics.cohorts)add(c.supportTotalA);
     for(const auto& c:s.demographics.cohorts)add(c.supportTotalB);
     add(s.census.period?s.census.period->increase:0);add(s.census.period?s.census.period->decrease:0);
-    add(s.demographics.selectedPopulationPercent);add(s.demographics.selectedSupportAverageB);add(s.demographics.selectedSupportAverageA);add(r.State().crt);return h;
+    add(s.demographics.selectedPopulationPercent);add(s.demographics.selectedSupportAverageA);add(s.demographics.selectedSupportAverageB);add(r.State().crt);return h;
 }
 int NativeCases()
 {

@@ -75,7 +75,7 @@ bool UpdateIndustryState(SimulationState& state,Random& random,
         if(candidate->settings.policies&0x80000u)
             for(unsigned j:{0u,1u,2u,5u})Scale(weights[j],k[0]);
         if(candidate->census.period->increase!=0)Scale(weights[4],k[1]);
-        const auto support=candidate->demographics.selectedSupportAverageB;
+        const auto support=candidate->demographics.selectedSupportAverageA;
         if(support>130){Scale(weights[6],k[2]);Scale(weights[9],k[2]);}
         else if(support>100)for(unsigned j:{2u,5u,7u,8u,6u,9u})Scale(weights[j],k[1]);
         else if(support<60){Scale(weights[6],k[3]);Scale(weights[9],k[3]);}

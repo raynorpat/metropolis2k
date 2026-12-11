@@ -126,8 +126,8 @@ struct DemographicState
     // Separate saved summaries.00459429 later recalculates from cohorts4..10;
     // loading must not replace them, even if saved records are inconsistent.
     std::uint32_t selectedPopulationPercent = 0; // native100*count/(population+1)
-    std::uint32_t selectedSupportAverageB = 0;
-    std::uint32_t selectedSupportAverageA = 0;
+    std::uint32_t selectedSupportAverageB = 0; // MISC18, native004B4010, cohort supportTotalB/count.
+    std::uint32_t selectedSupportAverageA = 0; // MISC19, native004B50B4, cohort supportTotalA/count.
 };
 
 struct IndustryRecord
