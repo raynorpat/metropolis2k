@@ -2572,3 +2572,16 @@ promotion/expansion0042B8C7, selection, maintenance and full scan composition mu
 follow before growth3..18/live enablement and full-M1 evolution acceptance.
 Full87-test Debug/Release suites and62 resource tests pass, with final focused
 checks in both configurations and asset-free validation controls.
+
+### Growth expansion and candidate selection
+
+`reports/m1/growth-expansion.md` records full0042C26A/0042C151/0042B8C7: exact
+candidate fields/exclusions, anchor/road priority, live perimeter splitting and
+source renewal.1104 pure cases and1096 mutation profiles repeat across four
+stack fills, with literal native packet equality, all anchor ties, composed
+threshold boundaries, every cleanup slot and observable split ordering.17 API
+controls and all pure cases run asset-free. These complete the expansion
+primitives; scan weights/accounting, maintenance and complete RCI composition
+remain before growth/live scheduling and full-M1 acceptance.
+All88 Debug/Release CTests pass, with asset-free pure/control checks and exact
+native fixture regeneration. The original37-table resource provider is unchanged.

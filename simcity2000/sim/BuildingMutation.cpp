@@ -4,8 +4,10 @@
 #include "sim/SimulationState.h"
 #include "sim/Random.h"
 #include "sim/MapLayers.h"
+#include "sim/Growth.h"
 #include <algorithm>
 #include <memory>
+#include <initializer_list>
 namespace sc2k::sim {
 namespace {
 std::int16_t Word(int value)
@@ -60,6 +62,70 @@ void Publish(CityModel& city,SimulationState& state,Candidate& candidate)
 {
     city=std::move(candidate.city);state=std::move(candidate.state);
 }
+bool Split(CityModel& city,SimulationState& state,Random& random,std::int16_t x,
+    std::int16_t y,const std::optional<GrowthBuildingTables>& tables,std::string& error)
+{
+    const auto index=TileIndex(x,y);
+    if(!index){error="Growth split origin is outside the verified map";return false;}
+    const auto marker=city.xzon[*index]&0xf0;unsigned corner;
+    switch(marker){case 0x10:corner=0;break;case 0x20:corner=1;break;case 0x40:corner=2;break;case 0x80:corner=3;break;
+    default:error="Growth split anchor would read an undefined native orientation";return false;}
+    const auto orientation=(corner-unsigned(state.controls.rotation))&3;
+    if(orientation==0||orientation==1)y=Word(y+1);
+    if(orientation==1||orientation==2)x=Word(x-1);
+    for(const auto& offset:std::array<std::array<int,2>,4>{{{0,0},{1,0},{1,-1},{0,-1}}})
+        if(!Renew(city,state,random,{Word(x+offset[0]),Word(y+offset[1]),1,4},tables,std::nullopt,error))return false;
+    return true;
+}
+bool HasExpansionRoadCorner(const CityModel& city,int x,int y)
+{
+    const auto matches=[&](int px,int py,std::initializer_list<int> ids){
+        const auto index=TileIndex(px,py);return index&&std::find(ids.begin(),ids.end(),city.xbld[*index])!=ids.end();
+    };
+    if(x>0&&y<=126&&matches(x-1,y+1,{0x23,0x27,0x28,0x2b}))return true;
+    if(x>0&&y>2&&matches(x-1,y-3,{0x24,0x28,0x29,0x2b}))return true;
+    if(x<125&&y>2&&matches(x+3,y-3,{0x25,0x29,0x2a,0x2b}))return true;
+    return x<125&&y<127&&matches(x+3,y+1,{0x26,0x2a,0x27,0x2b});
+}
+bool Expand(CityModel& city,SimulationState& state,Random& random,GrowthExpansionInput in,
+    const std::optional<GrowthBuildingTables>& tables,const std::optional<CornerMarkers>& corners,std::string& error)
+{
+    const auto renew=[&](int x,int y,int cls){return Renew(city,state,random,{Word(x),Word(y),Word(cls),3},tables,corners,error);};
+    if(in.buildingClass==0)return renew(in.x,in.y,1);
+    if(in.buildingClass==2)return renew(in.x,in.y,3);
+    const auto origin=TileIndex(in.x,in.y);
+    if(!origin){error="Growth expansion altitude origin is outside the verified map";return false;}
+    const auto height=static_cast<std::int16_t>(city.altm[*origin]&31);
+    const auto eligible=[&](int x,int y,int ceiling){return IsGrowthExpansionCandidate(city,Word(x),Word(y),height,in.zone,Word(ceiling));};
+    if(in.buildingClass==1){
+        unsigned mask=0;int x=in.x,y=in.y;
+        if(eligible(x+1,y,0x8c))mask|=1;
+        if(eligible(x,y+1,0x8c))mask|=4;
+        if(eligible(x+1,y+1,0x8c))mask|=2;
+        if(mask==7)return renew(x,y+1,2);
+        if(eligible(x,y-1,0x8c))mask|=0x10;
+        if(eligible(x+1,y-1,0x8c))mask|=8;
+        if((mask&0x19)==0x19)return renew(x,y,2);
+        --x;
+        if(eligible(x,y,0x8c))mask|=0x40;
+        if(eligible(x,y+1,0x8c))mask|=0x20;
+        if((mask&0x64)==0x64)return renew(x,y+1,2);
+        if(eligible(x,y-1,0x8c))mask|=0x80;
+        if((mask&0xd0)==0xd0)return renew(x,y,2);
+        return true;
+    }
+    constexpr int ring[][2]={{0,0},{0,-1},{0,-2},{1,-2},{2,-2},{2,-1},{2,0},{1,0}};
+    for(unsigned candidate=0;candidate<4;++candidate){
+        const int x=in.x-int(candidate&1),y=in.y+int(candidate/2);bool accepted=true;
+        for(const auto& offset:ring)if(!eligible(x+offset[0],y+offset[1],0xae)){accepted=false;break;}
+        if(!accepted||!HasExpansionRoadCorner(city,x,y))continue;
+        for(const auto& offset:ring){const auto px=Word(x+offset[0]),py=Word(y+offset[1]);
+            if(city.xbld[int(px)*128+py]>0x8b&&!Split(city,state,random,px,py,tables,error))return false;
+        }
+        return renew(x,y,4);
+    }
+    return true;
+}
 }
 bool RenewGrowthBuilding(CityModel& city,SimulationState& state,Random& random,
     GrowthBuildingInput input,const std::optional<GrowthBuildingTables>& tables,
@@ -101,5 +167,21 @@ bool ConvertGrowthF7Block(CityModel& city,SimulationState& state,
     }
     if(!Anchors(candidate->city,candidate->state,x,y-1,1,corners,error))return false;
     Publish(city,state,*candidate);error.clear();return true;
+}
+bool SplitGrowthFootprint(CityModel& city,SimulationState& state,Random& random,
+    std::int16_t x,std::int16_t y,const std::optional<GrowthBuildingTables>& tables,std::string& error)
+{
+    auto candidate=std::make_unique<Candidate>(city,state);Random next(random.State());
+    if(!Split(candidate->city,candidate->state,next,x,y,tables,error))return false;
+    Publish(city,state,*candidate);random=next;error.clear();return true;
+}
+bool ExpandGrowthBuilding(CityModel& city,SimulationState& state,Random& random,
+    GrowthExpansionInput input,const std::optional<GrowthBuildingTables>& tables,
+    const std::optional<CornerMarkers>& corners,std::string& error)
+{
+    if(input.buildingClass<0||input.buildingClass>3){error.clear();return true;}
+    auto candidate=std::make_unique<Candidate>(city,state);Random next(random.State());
+    if(!Expand(candidate->city,candidate->state,next,input,tables,corners,error))return false;
+    Publish(city,state,*candidate);random=next;error.clear();return true;
 }
 }

@@ -13,6 +13,10 @@ bool HasGrowthPowerAccess(const CityModel& city,std::int16_t x,std::int16_t y);
 // Complete00448D3D with the24 code-initialized00448BAA offsets. No center
 // check, traffic search, RNG or mutation. Offset addition narrows to signed16.
 bool HasNearbyGrowthTransport(const CityModel& city,std::int16_t x,std::int16_t y);
+// Complete0042C26A: compare low5 altitude and low4 zone with the full requested
+// words, apply signed building ceiling and exact road/rail exclusions. No RNG.
+bool IsGrowthExpansionCandidate(const CityModel& city,std::int16_t x,std::int16_t y,
+    std::int16_t height,std::uint16_t zone,std::int16_t ceiling);
 class SimulationState;
 class Random;
 struct GrowthTransportInput

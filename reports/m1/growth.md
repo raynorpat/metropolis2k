@@ -89,3 +89,8 @@ growth-building-mutation.md adds complete renewal, abandonment/subdivision and
 F7 conversion primitives with count-aware tile writes.1112 native profiles cover
 their maps, counters and random states; selection, expansion and maintenance still
 need composition before the staggered scan is enabled.
+
+growth-expansion.md now records complete candidate eligibility, anchored splitting
+and expansion through those actual mutations. Native anchor ties, threshold/
+field boundaries, all cleanup slots and order-sensitive child work are covered.
+The surrounding RCI weights/accounting, maintenance and complete pass remain open.

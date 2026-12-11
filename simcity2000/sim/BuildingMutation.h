@@ -23,4 +23,18 @@ bool AbandonGrowthBuilding(CityModel& city,SimulationState& state,Random& random
 // Original0042B630: fixed F7 block, zone erased after count-aware writes; no RNG.
 bool ConvertGrowthF7Block(CityModel& city,SimulationState& state,
     std::int16_t x,std::int16_t y,const std::optional<CornerMarkers>& corners,std::string& error);
+// Original0042C151: query one valid anchor nibble, map it using rotation's low2
+// bits, and perform four ordered class1/sector4 renewals. Bad origin/marker rejects
+// atomically instead of reading undefined native memory/stack. No corners needed.
+bool SplitGrowthFootprint(CityModel& city,SimulationState& state,Random& random,
+    std::int16_t x,std::int16_t y,const std::optional<GrowthBuildingTables>& tables,std::string& error);
+struct GrowthExpansionInput {std::int16_t x,y,buildingClass;std::uint16_t zone;};
+// Complete0042B8C7: fixed candidate order, source corner-road tests, live perimeter
+// splitting and actual sector3 renewal. Classes outside0..3 are no-ops; rejected
+// candidates need no resources/draws. Classes1/3 require a valid altitude origin.
+// A successful final edge no-op retains earlier split work. Any error rolls back
+// all city/state/random work, including earlier private child mutations.
+bool ExpandGrowthBuilding(CityModel& city,SimulationState& state,Random& random,
+    GrowthExpansionInput input,const std::optional<GrowthBuildingTables>& tables,
+    const std::optional<CornerMarkers>& corners,std::string& error);
 }

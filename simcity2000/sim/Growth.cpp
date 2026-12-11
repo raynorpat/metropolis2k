@@ -166,4 +166,12 @@ bool FindGrowthTransport(CityModel& city,SimulationState& state,Random& random,
     if(usedBus)utilities.native004B11A0+=input.load;
     *city.xtrf=traffic;random=next;connected=found;error.clear();return true;
 }
+bool IsGrowthExpansionCandidate(const CityModel& city,std::int16_t x,std::int16_t y,
+    std::int16_t height,std::uint16_t zone,std::int16_t ceiling)
+{
+    const auto index=TileIndex(x,y);if(!index)return false;
+    const auto id=city.xbld[*index];
+    return (city.altm[*index]&31)==height&&(city.xzon[*index]&15)==zone&&
+        id<ceiling&&!Road(id)&&!Rail(id);
+}
 }
