@@ -464,3 +464,9 @@ banks in startup order, retaining1448 known entries and52 unknown slots. Native
 metadata import and endian/copy helpers match32 repeated captures, including
 32767 records. Original dimensions and rules are available; view traversal,
 remaining callbacks and scheduled publication still gate23.
+
+`viewport-walk.md` records the surface outer traversal boundary:72 repeated
+native cases across all three zooms match fill variants, including strict
+horizontal clipping and signed-word screen arguments. Tile callbacks have
+additional early returns before marker dispatch; this oracle does not yet
+establish visibility/RNG parity or enable23.

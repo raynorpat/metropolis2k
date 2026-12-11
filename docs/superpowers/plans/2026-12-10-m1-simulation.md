@@ -1948,3 +1948,11 @@ lookups reject unknown reached dimensions without committing RNG/effects.
 Eight profiles including32767 records match32 repeated native captures and93
 instructions. Original rules and dimensions are now sourced; viewport traversal,
 remaining callbacks and phase23 publication remain open. Other M1 gates remain.
+
+### Surface viewport traversal evidence
+
+`reports/m1/viewport-walk.md` and the native probe capture the three original
+surface outer walks:72 repeated cases,236 instructions, FNV7EC15A3D. Full-map
+cases prove16384 unique visits in diagonal order; strict horizontal clipping
+and word-sized callback coordinates are retained. Tile-level visibility gates,
+underground/statistics paths and scheduled publication remain open before23.
