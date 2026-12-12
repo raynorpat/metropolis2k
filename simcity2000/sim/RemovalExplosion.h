@@ -21,7 +21,7 @@ struct RemovalExplosionEvent
 {
     RemovalExplosionEventKind kind=RemovalExplosionEventKind::Sprite;
     std::uint32_t value=0; // Sprite request index, sound ID or wait milliseconds.
-    std::optional<MarkerRectangle> rectangle; // Invalidation: absent = whole window.
+    std::optional<MarkerRectangle> rectangle; // Prepare snapshot supplied by wrapper; invalidation absent = whole window.
 };
 struct RemovalExplosionEffects
 {

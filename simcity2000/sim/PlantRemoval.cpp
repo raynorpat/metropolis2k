@@ -82,6 +82,7 @@ bool PlantRemovalOperation::Advance(const PlantRemovalEnvironment& environment,c
     if(next.stage!=PlantRemovalStage::Ready){error="Plant removal is not ready to advance";return false;}
     PlantRemovalStepEffects output;
     if(next.input.animated&&next.frame<4){
+        const auto prepareClip=next.input.mainReceiver?next.runtime.dirty:environment.redraw.viewClip;
         RemovalExplosionRuntime frameRuntime{next.runtime.dirty,next.soundStarted};
         RemovalExplosionInput input{4,next.input.receiverZoom,next.frame,environment.tile.view.zoom,
             next.baseX,next.baseY,environment.tile.view.automaticInvalidate,next.input.mainReceiver};
@@ -89,6 +90,7 @@ bool PlantRemovalOperation::Advance(const PlantRemovalEnvironment& environment,c
         if(!UpdateRemovalExplosionFrame(next.random,frameRuntime,input,resources.metrics,frame,error)){
             next.stage=PlantRemovalStage::Failed;return false;
         }
+        frame.events.front().rectangle=prepareClip;next.runtime.rasterClip={};
         next.runtime.dirty=frameRuntime.dirty;next.soundStarted=frameRuntime.soundStarted;
         ++next.frame;next.stage=PlantRemovalStage::Waiting;output.frame=std::move(frame);
     }else{

@@ -18,7 +18,7 @@ int main()
 {
     std::string error;auto city=std::make_unique<CityModel>();auto state=std::make_unique<SimulationState>();
     city->xtxt.emplace();city->xthg.emplace();Random random({7,11,9});DirtyRedrawRuntime runtime;
-    runtime.dirty={0,-1000,0,0};runtime.diagonalBounds={1000,1000,0,0};
+    runtime.dirty={0,-1000,0,0};runtime.diagonalBounds={1000,1000,0,0};runtime.rasterClip={1,2,3,4};runtime.shadowMode=0xa5;runtime.bufferBound=true;
     BuildingSizes sizes{};sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);
     BuildingCatalog catalog(sizes,corners,std::nullopt);
     for(int dx=0;dx<4;++dx)for(int dy=0;dy<4;++dy)city->xbld[(17+dx)*128+29-dy]=0xc9;
@@ -27,13 +27,18 @@ int main()
     PlantRemovalEnvironment env;env.tile.view.clip={-10000,-10000,10000,10000};
     TileDirtyTables tiles;EntityDirtyTables entities;NeighbourNameRecords names{};EntitySpriteTables sprites;
     std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});PlantRemovalResources resources{tiles,entities,names,sprites,metrics};
-    auto operation=PlantRemovalOperation::Begin(*city,*state,random,runtime,{17,29,0,true,false},env,catalog,entities,error);
+    auto operation=PlantRemovalOperation::Begin(*city,*state,random,runtime,{17,29,0,true,true},env,catalog,entities,error);
     CHECK(operation&&operation->EntryEffects().acquireBitmapBuffer);
     CHECK(operation->Stage()==PlantRemovalStage::Ready);
     PlantRemovalStepEffects effects;Random expected(random.State());
     for(unsigned frame=0;frame<4;++frame){
+        const auto prepare=operation->Runtime().dirty;
         CHECK(operation->Advance(env,resources,effects,error));
         CHECK(operation->Stage()==PlantRemovalStage::Waiting&&effects.frame&&effects.frame->crtDraws==32);
+        CHECK(effects.frame->events.front().rectangle.has_value());
+        const auto actual=*effects.frame->events.front().rectangle;CHECK(actual.left==prepare.left&&actual.top==prepare.top&&actual.right==prepare.right&&actual.bottom==prepare.bottom);
+        CHECK(operation->Runtime().rasterClip.left==0&&operation->Runtime().rasterClip.top==0&&operation->Runtime().rasterClip.right==0&&operation->Runtime().rasterClip.bottom==0);
+        CHECK(operation->Runtime().shadowMode==0xa5&&operation->Runtime().bufferBound);
         CHECK(effects.frame->events.back().kind==RemovalExplosionEventKind::Wait&&effects.frame->events.back().value==100);
         CHECK(effects.frame->requests.size()==16);
         for(unsigned n=0;n<32;++n)expected.Crt();

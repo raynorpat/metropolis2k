@@ -1,5 +1,10 @@
 # Staged plant removal
 
+Follow-up: the tunnel-removal verification also corrected this wrapper's numeric
+raster cleanup and early Prepare rectangle snapshots. See
+[tunnel-removal.md](tunnel-removal.md) for the native scratch/alias evidence and
+regressions. The historical checks below precede that correction.
+
 `PlantRemovalOperation` composes the C9..CF size4 path through0044A2B1 using the
 recovered origin query, entity dirty prefix, explosion frames, footprint mutation
 and common numeric redraw. Other branches reject explicitly. This is the plant

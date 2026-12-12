@@ -1,5 +1,10 @@
 # Bridge-chain removal operation
 
+Follow-up: the tunnel-removal verification also corrected this wrapper's numeric
+raster cleanup and early Prepare rectangle snapshots. See
+[tunnel-removal.md](tunnel-removal.md) for the native scratch/alias evidence and
+regressions. The historical checks below precede that correction.
+
 BridgeRemovalOperation reconstructs selected size1/size2 chain routes of
 0044A2B1 through return. It composes the original origin/classifier, endpoint
 terrain, span body, tile/entity dirty helpers, building/underground writers and

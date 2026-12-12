@@ -38,7 +38,7 @@ struct BridgeRemovalEvent
     BridgeRemovalEventKind kind=BridgeRemovalEventKind::TileDirty;
     std::int16_t x=0,y=0;
     std::uint32_t value=0; // Span index, sound ID or wait milliseconds.
-    std::optional<MarkerRectangle> rectangle; // Receiver invalidation: absent=whole window, erase=true.
+    std::optional<MarkerRectangle> rectangle; // Prepare argument snapshot; receiver invalidation absent=whole window.
 };
 struct BridgeRemovalStepEffects
 {

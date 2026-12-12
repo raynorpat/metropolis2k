@@ -62,8 +62,11 @@ int main()
     }
     // Whole-window invalidation belongs to the cached receiver identity. Real
     // dispatch may advance every stream before the common redraw resumes.
-    {ChainFixture f(3);std::string error;auto operation=BridgeRemovalOperation::Begin(*f.city,*f.state,f.random,f.runtime,{static_cast<std::int16_t>(f.f.x),static_cast<std::int16_t>(f.f.y),0,true,true},f.Environment(),f.Catalog(),f.entities,error);CHECK(operation);
+    {ChainFixture f(3);std::string error;f.runtime.rasterClip={1,2,3,4};f.runtime.shadowMode=0xa5;f.runtime.bufferBound=true;auto operation=BridgeRemovalOperation::Begin(*f.city,*f.state,f.random,f.runtime,{static_cast<std::int16_t>(f.f.x),static_cast<std::int16_t>(f.f.y),0,true,true},f.Environment(),f.Catalog(),f.entities,error);CHECK(operation);
         BridgeRemovalStepEffects step;CHECK(operation->Advance(f.Environment(),f.Resources(),step,error));CHECK(operation->Stage()==BridgeRemovalStage::Waiting);
+        bool prepared=false;for(const auto& e:step.events)if(e.kind==BridgeRemovalEventKind::PrepareRaster){CHECK(e.rectangle&&e.rectangle->left==0&&e.rectangle->top==-1000&&e.rectangle->right==0&&e.rectangle->bottom==0);prepared=true;}CHECK(prepared);
+        CHECK(operation->Runtime().rasterClip.left==0&&operation->Runtime().rasterClip.top==0&&operation->Runtime().rasterClip.right==0&&operation->Runtime().rasterClip.bottom==0);
+        CHECK(operation->Runtime().shadowMode==0xa5&&operation->Runtime().bufferBound);
         bool whole=false;for(const auto& e:step.events)if(e.kind==BridgeRemovalEventKind::InvalidateReceiver)whole=!e.rectangle;CHECK(whole);
         operation->Streams().Game(19);operation->Streams().Feedback(7);const auto after=operation->Streams().State();f.Wait(operation->Streams(),operation->Runtime());
         CHECK(operation->ResumeAfterWait(error));CHECK(operation->Advance(f.Environment(),f.Resources(),step,error));CHECK(operation->Commit(*f.city,*f.state,f.random,f.runtime,error));CHECK(f.random.State().game==after.game&&f.random.State().feedback==after.feedback);

@@ -110,7 +110,7 @@ bool BridgeRemovalOperation::Advance(const BridgeRemovalEnvironment& environment
             }else{n.corner=0;n.phase=leading?Phase::StartSpans:Phase::AnimationEnd;}break;}
         case Phase::StartSpans:
             n.x=Word(n.x+n.dx);n.y=Word(n.y+n.dy);
-            if(n.input.animated){event(BridgeRemovalEventKind::Sound,0,0,504);n.sound=true;event(BridgeRemovalEventKind::PrepareRaster);}
+            if(n.input.animated){event(BridgeRemovalEventKind::Sound,0,0,504);n.sound=true;output.events.push_back({BridgeRemovalEventKind::PrepareRaster,0,0,0,n.input.mainReceiver?n.runtime.dirty:environment.redraw.viewClip});}
             n.phase=Phase::Forward;break;
         case Phase::Forward:{
             std::int16_t classification=13;bool bridge=false;
@@ -126,7 +126,7 @@ bool BridgeRemovalOperation::Advance(const BridgeRemovalEnvironment& environment
             if(!i||(n.city.xbit[*i]&4)==0)if(!lower()||!terrain(n.x,n.y))return fail();break;}
         case Phase::AnimationEnd:
             n.phase=Phase::Postlude;
-            if(n.input.animated){event(BridgeRemovalEventKind::Cleanup);
+            if(n.input.animated){event(BridgeRemovalEventKind::Cleanup);n.runtime.rasterClip={};
                 output.events.push_back({BridgeRemovalEventKind::InvalidateReceiver,0,0,0,n.input.mainReceiver?std::optional<MarkerRectangle>{}:std::optional<MarkerRectangle>{n.runtime.dirty}});
                 event(BridgeRemovalEventKind::Present);if(!n.sound)event(BridgeRemovalEventKind::Sound,0,0,504);
                 event(BridgeRemovalEventKind::Wait,0,0,100);n.stage=BridgeRemovalStage::Waiting;}break;

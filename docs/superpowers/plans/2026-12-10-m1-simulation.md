@@ -2807,3 +2807,24 @@ explicit caller preconditions; live MFC adapter wiring is still required.
 Tunnel, port-cluster and ordinary fallback removals, remaining growth maintenance,
 full staggered scan, frame movement, live migration and multi-year M1 acceptance
 remain open.
+
+### Tunnel removal lifecycle and renderer scratch
+
+`reports/m1/tunnel-removal.md` records the3F..42 route through0044A2B1 return.
+Both endpoint explosions/four CRT calls and presentation are unconditional;
+animation gates only sound and the100ms filtered pump. Explicit Presenting and
+Waiting returns preserve real callback/dispatch ordering before current-context
+numeric redraw at the terminal coordinate. The scan retains interior structures
+while clearing elevation high bits and stops at any portal ID. Exact Prepare
+snapshots handle the special receiver's dirty-rectangle alias.
+All194 native packet digests match over four literal-repeat fills, including
+an underground witness separating both portal height-update orderings. Public
+controls exercise late/post-callback failure and successful numeric surface
+redraw with changed metadata/random. Plant and bridge wrappers also now empty
+rasterClip at Cleanup and capture their early Prepare rectangles; regressions
+failed before both corrections. All three affected owner suites pass asset-free.
+All102 Debug/Release CTests pass; independent code/reference reviews complete.
+No table or scheduled phase was added. Actual presentation/paint and timer work
+remain explicit caller preconditions pending live adapter wiring. Port clusters,
+ordinary fallback removal, remaining growth maintenance/full scan, frame movement,
+live migration and multi-year M1 acceptance remain open.
