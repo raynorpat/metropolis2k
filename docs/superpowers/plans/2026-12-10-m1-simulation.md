@@ -2828,3 +2828,27 @@ No table or scheduled phase was added. Actual presentation/paint and timer work
 remain explicit caller preconditions pending live adapter wiring. Port clusters,
 ordinary fallback removal, remaining growth maintenance/full scan, frame movement,
 live migration and multi-year M1 acceptance remain open.
+
+### Port-cluster removal lifecycle
+
+`reports/m1/port-cluster-removal.md` records the DD/DE and DF/E0 routes through
+0044A2B1 return. The original bounded LIFO ring retains duplicate pops and drops
+its oldest pending entry on overflow. Airport rubble randomness is consumed on
+every pop; seaport replacement consumes none. Native mask/order, asymmetric
+water/ground sprite heights, cached/live scales and the south X-vs-Y guard are
+preserved. Traversal and common redraw use the original click despite moved
+origins; the signed size2 bridge classifier and cached size remain distinct.
+Animation has explicit presentation and timer returns before fresh-context
+redraw. Ready owners are read-only, failures seal private state and publication
+is single-use. Size1 origin does not prematurely validate unused rotation.
+All98 native packet digests match across four literal-repeat fills; independent
+reference review additionally matched all14,464,958 bytes and26,666 pop records,
+including12,452 duplicate pops and432 dropped entries. All53,332 counter writes
+were checked individually. Six profiles were independently replayed at four
+fills. Public controls cover unsafe reads, callback edits/failure and successful
+numeric redraw. All103 Debug/Release CTests pass, and the new suite passes
+asset-free. No table or scheduled phase was added. Actual graphics binding,
+presentation/paint and timer dispatch remain host preconditions pending live
+adapter wiring. Ordinary fallback removal, remaining growth maintenance/full
+staggered scan, frame movement, live migration and multi-year M1 acceptance
+remain open.

@@ -443,3 +443,7 @@ if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
         set_tests_properties(${_name} PROPERTIES TIMEOUT 25)
     endforeach()
 endif()
+
+add_executable(simcity2000_port_cluster_removal_tests test_port_cluster_removal.cpp)
+target_link_libraries(simcity2000_port_cluster_removal_tests PRIVATE sc2k_core)
+add_test(NAME PortClusterRemoval COMMAND simcity2000_port_cluster_removal_tests)

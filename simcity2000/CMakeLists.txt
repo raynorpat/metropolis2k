@@ -117,6 +117,7 @@ add_library(sc2k_core STATIC
     sim/BridgeRemovalSpan.cpp
     sim/BridgeRemoval.cpp
     sim/TunnelRemoval.cpp
+    sim/PortClusterRemoval.cpp
     sim/BuildingRemoval.cpp
     sim/RemovalRedraw.cpp
     sim/PlantRemoval.cpp
