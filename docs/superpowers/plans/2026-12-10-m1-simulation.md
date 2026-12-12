@@ -2966,3 +2966,15 @@ exclude external callback draws. All108 Debug/Release tests and four affected
 asset-free suites pass. No new table or scheduled phase was added. Complete
 staggered traversal/caller composition is next; frame movement, live adapters
 and multi-year/live M1 acceptance remain open.
+
+### Complete growth traversal recovery
+
+`reports/m1/growth-scan-traversal.md` records87 complete original00429D26
+profiles through actual cdecl return, with numeric maintenance children, all16
+scheduled offsets, empty/noncanonical starts and a shared16-pass city sweep.
+Actual loaded branch inputs, cached prologue fields and exactly ordered footer
+stores are checked. The sweep observes32 earlier-pass surface changes. Independent
+funding and signed/unsigned threshold witnesses reject wrong account/compare
+models. No C++ scan or scheduled phase was added by this research gate. The
+complete owned pass and Session consumer composition are next; frame movement,
+live adapters and multi-year/live M1 acceptance remain open.

@@ -1,0 +1,59 @@
+# Complete staggered growth scan
+
+Driver: dev-test-driven and native recovery, inline under approved M1.
+Contract: original00429D26 and schedule phases3..18. Doubt: yes for every gate.
+
+- [x] Recover whole-pass traversal/prologue/footer with original normal returns.
+  Capture all16 scheduled offsets, empty passes and sequential16-pass coverage;
+  mixed road/rail/small-bridge/highway-preserve/underground-writer cases must
+  execute their actual numeric children, not replace them with a tile oracle.
+  Record reached coordinates/branch inputs in order, cached corner/F7 state,
+  native stack/callee-saved/cdecl return, streams, counters and dirty footer.
+  Include noncanonical positive direct starts and empty starts128; unsafe
+  negative starts stay explicit errors in the owned interface. No scheduling.
+- [ ] Add a failing complete-scan owner integration test. Implement private
+  City/State/Random/EntityCreationRuntime/Dirty owners and x-major/y-inner step4
+  traversal. Capture pass receiver, rotation-selected corner and signed-count
+  versus unsigned-population F7 comparison exactly once. Dispatch actual tile
+  helpers by original zone/surface precedence, with no duplicated admission.
+  Preserve the source cached tile identity at every suspended continuation.
+  Resolve the unconditional prologue mask from the four-WORD TileDirtyTables
+  table, not the separate16-WORD placement corners. Invalid rotation fails even
+  on an empty pass. Plain zone0 IDs<1D advance without allocating a maintenance
+  owner or copying the full city for each tile. Reached transport root-cost
+  scratch is a lazy per-search source with explicit supplied bytes; two searches
+  must support unequal bytes and skipped/no-power paths require none. Never
+  silently initialize the original unresolved stack input. Resources are lazy.
+- [ ] Compose real GrowthMaintenance child entry/Center/Present/Wait/Frontend/
+  nested/tail boundaries, plus ordered port/military numeric effects and vehicle
+  runtime. Callback mutations remain inside private owners and later tiles read
+  them; captured pass context stays fixed. Finish one tile before advancing.
+  Emit footer dirty.top=-1000 only on completed scan; single final publication.
+  Failed numeric paths seal; incomplete/wrong-stage calls do not publish.
+  Tile maintenance owners restart their leaf IDs; add a pass-wide invocation
+  generation to physical bitmap identity (or share a pass-wide call owner).
+  Two root removals with nested retry must not reuse a host binding key. Preserve
+  per-tile typed/ordered invalidations and ship sound, not pass aggregate counts.
+- [ ] Extend original continuous captures to mixed RCI, military/port, vehicle,
+  metadata and removal trajectories crossing later scan positions. Compare
+  ordered selected requests and full relevant owners, not only visit counts.
+  Prove cached F7/corner despite callback/count/rotation edits, fresh environment
+  per reached host boundary, and actual first/last-position failures.
+  Use deliberately different4/16-WORD corner tables; change rotation at Center
+  then reach both RCI admission and aircraft orientation/placement. Verify every
+  dirty field other than the source footer's top is preserved on an empty pass.
+- [ ] Connect phases3..18 through Session with explicit frame/dirty/view inputs,
+  resource provenance and actual callback consumers. Keep phase12 calendar order.
+  Add deterministic complete-month trajectories and no-assets/atomic-error tests.
+  Growth pending calls must not appear as phase22 decisions: test pending-kind
+  exclusivity, stale claims, reset/reload and reentrant dispatch/cleanup. Direct
+  asset-free owner tests supply prologue masks and fail on a child resource first
+  reached at the last tile; Session load's earlier asset gate is not this proof.
+- [ ] Independent code/reference review, required Debug/Release/asset-free checks,
+  evidence/M1 coverage update and local commit. Full month integration precedes
+  frame movement/live adapters and multi-year/live M1 acceptance.
+
+Risks: the original growth transport search reads an uninitialized root byte;
+native evidence needs an explicit scratch environment, not a fabricated default.
+Graphics effects and live timer behavior remain host work. A full numeric pass
+without host callbacks is not sufficient evidence for complete live simulation.
