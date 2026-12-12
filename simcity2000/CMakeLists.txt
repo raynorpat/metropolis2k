@@ -111,6 +111,7 @@ add_library(sc2k_core STATIC
     sim/PortGrowth.cpp
     sim/EntityCreation.cpp
     sim/EntityTransport.cpp
+    sim/GrowthVehicles.cpp
     sim/BuildingRemoval.cpp
     sim/RemovalRedraw.cpp
     sim/PlantRemoval.cpp

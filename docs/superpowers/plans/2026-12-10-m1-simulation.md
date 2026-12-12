@@ -2719,3 +2719,23 @@ table-free/synthetic profiles and the15 API/identity controls. All96 Debug/Relea
 CTests and78 table/name checks pass. Parent train/ferry growth admission, other
 zone0/underground maintenance, complete staggered scan, frame runtime/movement,
 live Session/MFC migration and multi-year M1 acceptance remain open.
+
+### Growth train/ferry admission
+
+`reports/m1/growth-vehicle-admission.md` records complete selected zone0 ED/F8
+admission through next-tile0042AC67 with actual train/ferry callbacks. The initial
+Feedback(128) result rejoins the vehicle suffix regardless of value; only center
+power reaches the second Feedback(4) gate. Signed ED/4 and F8/9 quotas are read
+after that gate and retain exact truncated values, including signed extremes.
+Parent and child draws roll back on missing reached owners; normal child caps
+retain their distinct table/marker access rules. No first draw may be duplicated
+by the future full scan dispatcher.
+All1040 native profiles repeat across four fills with exact quota scalars and
+child coordinate bindings. C++ packet hashes, quotas, streams and readonly owner
+checks match. Added alternate/edge coordinates, unrelated XBIT flags, nearby-only
+power and late child failure controls catch errors hidden by final-state no-ops.
+All520 synthetic profiles and22 API/domain controls pass asset-free. All97 Debug/
+Release CTests pass. No table or scheduled phase was added. FB..FE metadata,
+highway/tunnel removal, other underground work, complete staggered scan, frame
+runtime/movement, live Session/MFC migration and multi-year M1 acceptance remain
+open.
