@@ -35,8 +35,9 @@ Contract: original00429D26 and schedule phases3..18. Doubt: yes for every gate.
   Two root removals with nested retry must not reuse a host binding key. Preserve
   per-tile typed/ordered invalidations and ship sound, not pass aggregate counts.
   Implemented: owned maintenance forwarding and five complete native removal
-  passes; separate two-root generation and nested-tail repair tests. Combined
-  two-root/retry and positive ordered port/military evidence remain open.
+  passes; combined nested-tail repair followed by a callback-installed second
+  root now verifies invocation-scoped keys. Positive ordered port/military
+  evidence remains open.
 - [ ] Extend original continuous captures to mixed RCI, military/port, vehicle,
   metadata and removal trajectories crossing later scan positions. Compare
   ordered selected requests and full relevant owners, not only visit counts.
@@ -45,6 +46,9 @@ Contract: original00429D26 and schedule phases3..18. Doubt: yes for every gate.
   Use deliberately different4/16-WORD corner tables; change rotation at Center
   then reach both RCI admission and aircraft orientation/placement. Verify every
   dirty field other than the source footer's top is preserved on an empty pass.
+  Implemented follow-up: callback-installed downstream FB metadata reaches its
+  actual feedback and timed XMIC write after the second root; full owner packet
+  matches. Remaining positive families and cached RCI/aircraft evidence are open.
 - [ ] Connect phases3..18 through Session with explicit frame/dirty/view inputs,
   resource provenance and actual callback consumers. Keep phase12 calendar order.
   Add deterministic complete-month trajectories and no-assets/atomic-error tests.

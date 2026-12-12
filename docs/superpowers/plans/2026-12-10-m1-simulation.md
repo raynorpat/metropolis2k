@@ -2992,3 +2992,15 @@ affected scan/RCI suites also pass without original assets. No phase was enabled
 Broader positive mixed-family and combined multi-root/retry evidence precedes
 Session integration. Frame movement, live adapters and multi-year/live M1
 acceptance remain open.
+
+### Cross-tile removal and metadata evidence
+
+The owned growth corpus now includes nested-tail repair followed by a second
+callback-installed root, then a downstream FB metadata update. Seven complete
+native profiles match; the original five digests remain unchanged. Active and
+retired frame keys, captured receivers, no-op-only empty steps and the exact
+metadata write boundary have explicit guards. GrowthScan passes focused Debug,
+Release and asset-free checks. Production C++ is unchanged in this follow-up.
+Positive port/military intents, remaining mixed-family/cached-context evidence,
+Session integration, frame movement, live adapters and multi-year/live M1
+acceptance remain open.

@@ -108,3 +108,48 @@ across later positions, combined nested retry followed by a second real root,
 and ordered positive port/military effects still need the plan's next evidence
 gate. Session pending-kind/claim/reload integration, phase12 calendar ordering,
 frame movement, live adapters and multi-year/live M1 acceptance remain open.
+
+## Cross-tile nested return and metadata follow-up
+
+The removal corpus now has seven complete profiles. Its original five digests
+are unchanged. Profile5 installs a highway at28/28 during the first root's final
+wait. After the nested C9 child returns, the portable test repairs the first
+parent's failed terrain tail without replay, then traversal reaches the newly
+installed highway. The second actual Center snapshot replaces that target with0;
+actual general removal therefore selects its native no-op route. Both notices
+execute and the source returns normally after all675 visits.
+
+The exposed keys must be `(invocation1,root1)`, `(invocation1,child2)`, and
+`(invocation2,root1)`. At both failed-tail and repaired boundaries, the active key
+must equal the saved first-root key, with depth1 and the captured pass view.
+Each installed root's actual receiver is checked against its pending request.
+Empty removal steps are allowed only for that second root's completed Noop;
+they cannot silently replace earlier ordinary/bridge/tunnel effects. Native
+entry observes the second receiver's fresh zoom0; the portable replay supplies
+that value at entry. The portable Noop branch itself does not use zoom.
+
+Profile6 also installs FB at28/32 during the callback. On the later loaded visit,
+the source executes its own Feedback128 and writes XMIC record byte1 fromA5 to4.
+XVAL32, crime64 and pollution96 produce occupancy8; missing water halves it to4.
+The native store must be at0042A3F2, on the exact loaded FB/80 visit, after its
+single metadata feedback call. C++ checks the transition across that tile's
+Advance, not only at final Commit. Full XMIC and all three coarse maps join the
+output packet. Metadata does not create a third maintenance invocation or get
+miscounted as a maintenance admission; the final feedback stream still includes
+its actual draw.
+
+The992680-byte seven-profile capture has SHA256
+`1c15d57fa80f38e224cc61bfbddd5b9bc1f86f9c8398fbaaed69f3793d592d04`
+and reaches2201 instructions. Profiles5/6 each have three general calls, five
+waits and146 CRT draws, compared with145 in the original surface cases. Four
+fills match; the two new literal packets also match fills23/CD. Focused
+GrowthScan passes Debug/Release and the asset-free build. Production C++ is
+unchanged in this follow-up; the previous full109-test runs are not claimed as
+new runs. Fresh adversarial Astra review corrected active/retired-key, receiver,
+overbroad-empty-step, metadata-timing and invocation-count proof gaps, with no
+material issue remaining in the revised fixtures.
+
+Combined nested-retry/second-root and positive downstream metadata evidence are
+closed. Positive ordered port/military intents, remaining positive mixed-family
+trajectories and native cached-context/aircraft tests still precede Session
+integration. M1 remains open.
