@@ -143,6 +143,7 @@ add_library(sc2k_core STATIC
     render/MapRenderer.cpp
     render/DataMap.cpp
     ui/MapNavigation.cpp
+    ui/StatusSnapshot.cpp
     ui/ToolLayout.cpp
 )
 target_link_libraries(sc2k_core PUBLIC gdi32 user32)

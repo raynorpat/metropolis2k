@@ -1,8 +1,20 @@
 #pragma once
 
 #include <afxwin.h>
+#include <afxext.h>
+#include "ui/StatusSnapshot.h"
 
 class CSimcityDoc;
+
+class CCityStatusBar : public CStatusBar
+{
+public:
+    bool Initialize(CWnd* frame);
+    void Present(const sc2k::ui::StatusSnapshot& snapshot);
+    void DrawItem(LPDRAWITEMSTRUCT item) override;
+private:
+    sc2k::ui::StatusSnapshot current_;
+};
 
 // MDI frame (Task 2: CMainFrame bases CMDIFrameWnd).
 class CMainFrame : public CMDIFrameWnd
@@ -13,6 +25,7 @@ public:
     CMainFrame() = default;
     ~CMainFrame() override = default;
     CSimcityDoc* ActiveCity();
+    void RefreshStatus();
 
 protected:
     afx_msg int OnCreate(LPCREATESTRUCT create);
@@ -24,4 +37,6 @@ protected:
     afx_msg void OnUpdateCityMap(CCmdUI* command);
 
     DECLARE_MESSAGE_MAP()
+private:
+    CCityStatusBar status_;
 };

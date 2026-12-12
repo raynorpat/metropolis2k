@@ -36,6 +36,10 @@ add_executable(simcity2000_palette_cycle_tests test_palette_cycle.cpp)
 target_link_libraries(simcity2000_palette_cycle_tests PRIVATE sc2k_core)
 add_test(NAME PaletteCycle COMMAND simcity2000_palette_cycle_tests)
 
+add_executable(simcity2000_status_tests test_status_snapshot.cpp)
+target_link_libraries(simcity2000_status_tests PRIVATE sc2k_core)
+add_test(NAME StatusSnapshot COMMAND simcity2000_status_tests)
+
 add_executable(simcity2000_simulation_tests test_simulation.cpp)
 target_link_libraries(simcity2000_simulation_tests PRIVATE sc2k_core)
 add_test(NAME Simulation COMMAND simcity2000_simulation_tests)

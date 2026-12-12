@@ -1,4 +1,5 @@
 #include "SimcityDoc.h"
+#include "MainFrame.h"
 #include "SimcityApp.h"
 #include "data/CityFile.h"
 #include "render/PaletteCycle.h"
@@ -12,6 +13,14 @@
 #endif
 
 IMPLEMENT_DYNCREATE(CSimcityDoc, CDocument)
+
+namespace {
+void RefreshCityStatus()
+{
+    if (auto* frame = DYNAMIC_DOWNCAST(CMainFrame, theApp.m_pMainWnd))
+        frame->RefreshStatus();
+}
+}
 
 struct CSimcityDoc::LiveSimulation {
     sc2k::sim::SimulationSession session;
@@ -74,6 +83,8 @@ void CSimcityDoc::DeleteContents()
     mapPalette_ = {};
     cityLabel_.Empty();
     CDocument::DeleteContents();
+    // Closing the last hidden MDI child need not activate another window.
+    RefreshCityStatus();
 }
 
 void CSimcityDoc::ToggleUnderground()
@@ -111,6 +122,7 @@ bool CSimcityDoc::AdvanceSimulation()
         if (!result) return false;
         if (result->completed) {
             if (result->calendarChanged) UpdateDateTitle();
+            RefreshCityStatus();
             if (result->mapChanged) UpdateAllViews(nullptr, MapChanged);
             else if (result->statisticsChanged) UpdateAllViews(nullptr, StatisticsChanged);
             if (!live.host.ConsumeCommitted(*result, error)) break;
@@ -143,11 +155,9 @@ bool CSimcityDoc::AdvanceSimulation()
 void CSimcityDoc::UpdateDateTitle()
 {
     if (!Ready()) return;
-    static const char* const months[] = {
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     CString title;
-    const auto calendar = Session().Calendar();
-    title.Format("%s - %s %u", cityLabel_.GetString(), months[calendar.month], calendar.year);
+    const auto date = sc2k::ui::StatusSnapshot::Read(&Session()).Date();
+    title.Format("%s - %s", cityLabel_.GetString(), date.c_str());
     SetTitle(title);
 }
 
@@ -157,6 +167,7 @@ void CSimcityDoc::OnSpeed(UINT command)
     const auto speed = command == ID_SPEED_SWALLOW ? sc2k::sim::Speed::Swallow
         : static_cast<sc2k::sim::Speed>(command - ID_SPEED_PAUSE + 1);
     simulation_->session.SetSpeed(speed);
+    RefreshCityStatus();
 }
 
 void CSimcityDoc::OnUpdateSpeed(CCmdUI* command)

@@ -10,8 +10,29 @@
 #include <climits>
 #include <cstdio>
 #include <cstring>
+#include <afxext.h>
 
 namespace {
+bool CheckDemandGraph(CStatusBar& status)
+{
+    if (!(status.GetPaneStyle(1) & SBPS_OWNERDRAW)) return false;
+    CDC dc;
+    CBitmap bitmap;
+    if (!dc.CreateCompatibleDC(nullptr) || !bitmap.CreateBitmap(48, 24, 1, 32, nullptr)) return false;
+    auto* old = dc.SelectObject(&bitmap);
+    if (!old) return false;
+    DRAWITEMSTRUCT draw{};
+    draw.itemID = 1;
+    draw.rcItem = {0, 0, 48, 24};
+    draw.hDC = dc.GetSafeHdc();
+    status.DrawItem(&draw);
+    // DEMOCITY starts with demand 1277, 1865, 2000. At extent 10 that is 6, 9, 10 pixels.
+    const bool matches = dc.GetPixel(12,6) == RGB(0,255,0) && dc.GetPixel(12,5) == ::GetSysColor(COLOR_BTNFACE) &&
+        dc.GetPixel(24,3) == RGB(0,0,255) && dc.GetPixel(36,2) == RGB(233,233,74);
+    dc.SelectObject(old);
+    return matches;
+}
+
 // Paint through the view's normal cache into an offscreen 32-bit target.
 // Hidden MDI children do not receive the usual visible WM_PAINT sequence.
 std::vector<DWORD> PaintMap(CSimcityView& view)
@@ -121,6 +142,9 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     POSITION position = city->GetFirstViewPosition();
     auto* view = city->GetNextView(position);
     frame->MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
+    auto* status = DYNAMIC_DOWNCAST(CStatusBar, frame->GetDlgItem(AFX_IDW_STATUS_BAR));
+    if (!status || status->GetPaneText(0).IsEmpty())
+        return fail("Status area did not show the active city.");
     if (city->Session().Calendar().steps == 9623 && city->Session().State().controls.difficulty == 0) {
         for (int attempt = 0; attempt < 3; ++attempt) {
             frame->SendMessage(WM_TIMER, 1);
@@ -145,6 +169,9 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         city->Session().CurrentSpeed() != sc2k::sim::Speed::Cheetah)
         return fail("Clock check: initial demo clock or active document is wrong.");
 
+    if (status->GetPaneText(0) != "Jan 1982    Population 9,330    Funds $967,006    R +1277   C +1865   I +2000")
+        return fail("Status area disagrees with demo MISC values.");
+    if (!CheckDemandGraph(*status)) return fail("Status demand graph has incorrect colors or heights.");
     const UINT commands[] = {ID_SPEED_PAUSE, ID_SPEED_TURTLE, ID_SPEED_LLAMA,
                             ID_SPEED_CHEETAH, ID_SPEED_SWALLOW};
     auto menuState = [&](UINT selected, bool enabled) {
@@ -190,6 +217,8 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     if (city->Session().Calendar().steps != 9611)
         return fail("Clock check: timer/idle routing did not advance exactly once.");
     frame->SendMessage(WM_COMMAND, ID_SPEED_PAUSE);
+    const auto pausedText = status->GetPaneText(0);
+    if (pausedText.Find("*PAUSED*") != 0) return fail("Status missed pause.");
     for (int i = 0; i < 8; ++i) {
         beat();
         const auto& colors = city->MapPalette().colors;
@@ -199,7 +228,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
             std::memcmp(&colors[224], &master[slow], sizeof(master[0])))
             return fail("Palette timing drifted while paused.");
     }
-    if (city->Session().Calendar().steps != 9611 || OnIdle(1))
+    if (city->Session().Calendar().steps != 9611 || OnIdle(1) || status->GetPaneText(0) != pausedText)
         return fail("Clock check: pause advanced or kept requesting idle work.");
     frame->SendMessage(WM_COMMAND, ID_SPEED_CHEETAH);
     OnIdle(1);
@@ -223,6 +252,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
 
     // Open a separate document through the template's normal creation path.
     // OpenDocumentFile would intentionally reuse the already-open same path.
+    const auto runningStatus = status->GetPaneText(0);
     auto* other = DYNAMIC_DOWNCAST(CSimcityDoc, cityTemplate_->CreateNewDocument());
     const CString demoPath((dataDirectory_ / "DEMOCITY.SC2").c_str());
     if (!other || !other->OnOpenDocument(demoPath))
@@ -231,6 +261,15 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     if (!otherFrame) return fail("Clock check: independent document frame could not load.");
     cityTemplate_->InitialUpdateFrame(otherFrame, other, FALSE);
     frame->MDIActivate(otherFrame);
+    frame->SendMessage(WM_COMMAND, ID_SPEED_PAUSE);
+    const auto otherStatus = status->GetPaneText(0);
+    frame->MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
+    if (status->GetPaneText(0) != runningStatus)
+        return fail("Inactive document left its pause indicator on the active city.");
+    frame->MDIActivate(otherFrame);
+    if (otherStatus.Find("*PAUSED*") != 0 || status->GetPaneText(0) != otherStatus)
+        return fail("Activating a paused document did not restore its status.");
+    frame->SendMessage(WM_COMMAND, ID_SPEED_CHEETAH);
     for (int i = 0; i < 3; ++i) beat();
     if (city->Session().Calendar().steps != 9613 || other->Session().Calendar().steps != 9613)
         return fail("Clock check: inactive or independent document stepped incorrectly.");
@@ -254,7 +293,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         return fail("Clock check: two views advanced more than one clock step.");
     for (int i = 0; i < 11; ++i) beat();
     if (city->Session().Calendar().month != 1 || city->Session().Calendar().year != 1982 ||
-        city->GetTitle().Find("Feb 1982") < 0)
+        city->GetTitle().Find("Feb 1982") < 0 || status->GetPaneText(0).Find("Feb 1982") != 0)
         return fail("Clock check: month transition did not update the document title.");
     position = city->GetFirstViewPosition();
     while (position) {
@@ -392,6 +431,12 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         const auto step = city->Session().Calendar().steps;
         if (!OnIdle(1) || city->Session().Calendar().steps != step + 1)
             return fail("Live year stopped before completing its next tick.");
+        const auto& state = city->Session().State();
+        const auto date = city->Session().Calendar();
+        const sc2k::ui::StatusSnapshot expected{date.year, date.month, state.census.population,
+            state.treasury, state.census.demand, false};
+        if (status->GetPaneText(0) != expected.Text().c_str())
+            return fail("Status area did not follow the committed city.");
         const auto updates = second->MapUpdates() - b;
         const auto& current = city->City();
         const bool mapChanged = prior->xbld != current.xbld || prior->xzon != current.xzon ||
@@ -400,7 +445,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         const bool statsChanged = prior->xtrf != current.xtrf || prior->xplt != current.xplt ||
             prior->xval != current.xval || prior->xcrm != current.xcrm || prior->xplc != current.xplc ||
             prior->xfir != current.xfir || prior->xpop != current.xpop || prior->xrog != current.xrog;
-        if (updates != mapChanged || first->MapUpdates() - a != (mapChanged || statsChanged))
+        if (updates != unsigned(mapChanged) || first->MapUpdates() - a != unsigned(mapChanged || statsChanged))
             return fail("Map invalidation disagrees with committed layers.");
         if (statsChanged && !mapChanged) statisticsOnly = true;
         if (prior->xbld != current.xbld) {
@@ -428,6 +473,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     if (!hash) return fail(error.c_str());
     std::printf("SC2K live year %s\n", hash->c_str());
     city->OnCloseDocument(); // deletes the document and both map frames
+    if (!status->GetPaneText(0).IsEmpty()) return fail("Closed city left stale status text.");
     if (frame->ActiveCity() || !menuState(0, false))
         return fail("Clock check: empty workspace retains an active city or speed command.");
     beat();

@@ -9,6 +9,51 @@
 
 IMPLEMENT_DYNAMIC(CMainFrame, CMDIFrameWnd)
 
+bool CCityStatusBar::Initialize(CWnd* frame)
+{
+    if (!Create(frame) || !SetIndicators(nullptr, 2)) return false;
+    // MFC reserves pane ID zero for temporary menu and idle messages.
+    SetPaneInfo(0, 0xE740, SBPS_STRETCH, 1);
+    SetPaneInfo(1, 0xE741, SBPS_OWNERDRAW, 48);
+    SetPaneText(1, "");
+    return true;
+}
+
+void CCityStatusBar::Present(const sc2k::ui::StatusSnapshot& snapshot)
+{
+    const bool redraw = current_.demand != snapshot.demand || current_.month != snapshot.month;
+    if (!redraw && current_.year == snapshot.year && current_.population == snapshot.population &&
+        current_.funds == snapshot.funds && current_.paused == snapshot.paused) return;
+    current_ = snapshot;
+    SetPaneText(0, current_.Text().c_str());
+    if (redraw) {
+        CRect graph;
+        GetItemRect(1, &graph);
+        InvalidateRect(graph, FALSE);
+    }
+}
+
+void CCityStatusBar::DrawItem(LPDRAWITEMSTRUCT item)
+{
+    auto* dc = CDC::FromHandle(item->hDC);
+    CRect r(item->rcItem);
+    dc->FillSolidRect(r, ::GetSysColor(COLOR_BTNFACE));
+    if (current_.month >= 12 || r.Height() < 5 || r.Width() < 12) return;
+    const int mid = r.CenterPoint().y;
+    const int extent = (r.Height() - 3) / 2;
+    const int halfWidth = r.Width() / 12;
+    // RGB components from 004CEE90, in residential, commercial, industrial order.
+    const COLORREF colors[] = {RGB(0,255,0), RGB(0,0,255), RGB(233,233,74)};
+    dc->FillSolidRect(r.left + 2, mid, r.Width() - 4, 1, ::GetSysColor(COLOR_BTNSHADOW));
+    for (int i = 0; i < 3; ++i) {
+        const int height = current_.BarHeight(i, extent);
+        if (!height) continue;
+        const int x = r.left + (i + 1) * r.Width() / 4;
+        dc->FillSolidRect(x - halfWidth, height > 0 ? mid - height : mid + 1,
+                          2 * halfWidth, abs(height), colors[i]);
+    }
+}
+
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_WM_CREATE()
     ON_WM_DESTROY()
@@ -22,6 +67,10 @@ END_MESSAGE_MAP()
 int CMainFrame::OnCreate(LPCREATESTRUCT create)
 {
     if (CMDIFrameWnd::OnCreate(create) == -1) return -1;
+    if (!status_.Initialize(this)) {
+        theApp.ReportFailure("Unable to create the city status bar.");
+        return -1;
+    }
     if (!SetTimer(1, sc2k::sim::SimulationClock::kHeartbeatMilliseconds, nullptr)) {
         theApp.ReportFailure("Unable to start the simulation timer.");
         return -1;
@@ -40,6 +89,13 @@ CSimcityDoc* CMainFrame::ActiveCity()
     auto* child = MDIGetActive();
     auto* city = child ? DYNAMIC_DOWNCAST(CSimcityDoc, child->GetActiveDocument()) : nullptr;
     return city && city->Ready() ? city : nullptr;
+}
+
+void CMainFrame::RefreshStatus()
+{
+    if (!status_.GetSafeHwnd() || !::IsWindow(m_hWndMDIClient)) return;
+    auto* city = ActiveCity();
+    status_.Present(sc2k::ui::StatusSnapshot::Read(city ? &city->Session() : nullptr));
 }
 
 void CMainFrame::OnTimer(UINT_PTR timer)
