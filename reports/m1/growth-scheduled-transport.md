@@ -55,3 +55,10 @@ its wording correction distinguishes reaching powered RCI from starting the
 search when the required input is absent. Other Task4 scheduled mixed child trajectories, Task5
 complete-month/cross-phase proof, movement, Win32 callbacks and multiyear/live
 M1 acceptance remain open.
+
+The later [constant scratch policy](growth-constant-scratch.md) now checks both
+root0 and rootA5 across four fills and exposes their computed packets through
+Session's explicit constant input. Strict callback-appended sequences and the
+original missing-byte failure remain covered. The enclosing growth Session
+subplan has since completed its mixed and complete-month proof; actual headless
+host, frame and live M1 integration remain separate work.

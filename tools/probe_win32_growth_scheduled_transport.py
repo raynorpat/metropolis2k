@@ -62,11 +62,15 @@ def run(exe,out):
         row,packet,visited=base.execute(pe,0,fill,f,Continuation(pe));seen.update(visited)
         if baseline is not None and baseline!=(row,packet):raise RuntimeError('scheduled transport fill dependence')
         baseline=row,packet
-    control,_,_=base.execute(pe,0,0,f,Continuation(pe,0xa5))
+    control_baseline=None
+    for fill in (0,0x5a,0xa5,0xff):
+        control,control_packet,_=base.execute(pe,0,fill,f,Continuation(pe,0xa5))
+        if control_baseline is not None and control_baseline!=(control,control_packet):raise RuntimeError('A5 root-cost control fill dependence')
+        control_baseline=control,control_packet
     if control['owner_hash']==row['owner_hash']:raise RuntimeError('root cost discriminator missing')
     out.mkdir(parents=True,exist_ok=True)
     targets[0].write_text(json.dumps(dict(exe_sha256=HASH,initialization=f['initialization'],unique_instructions=len(seen),case=row,root_control=control),indent=2)+'\n',encoding='utf-8');targets[1].write_bytes(packet)
-    targets[2].write_text('// Computed native powered transport owners; probe_win32_growth_scheduled_transport.py.\n#pragma once\ninline constexpr unsigned growthScheduledTransportExpected[]={0x%08xu,0x%08xu};\n'%(row['before_hash'],row['owner_hash']),encoding='utf-8')
+    targets[2].write_text('// Computed native powered transport owners; probe_win32_growth_scheduled_transport.py.\n#pragma once\ninline constexpr unsigned growthScheduledTransportExpected[]={0x%08xu,0x%08xu};\n'%(row['before_hash'],row['owner_hash'])+'inline constexpr unsigned growthScheduledTransportA5Expected[]={0x%08xu,0x%08xu};\n'%(control['before_hash'],control['owner_hash']),encoding='utf-8')
     print('Canonical powered transport: four fills and root-cost control',hex(row['owner_hash']))
 
 

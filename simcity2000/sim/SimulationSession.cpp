@@ -49,6 +49,7 @@ struct SimulationSession::PendingStep
     std::unique_ptr<GrowthScanOperation> growth;
     std::optional<PendingGrowthCall> growthCallback;
     std::vector<GrowthTransportScratch> scratchInputs;std::size_t scratchCursor=0;
+    std::optional<std::uint8_t> transportRootCost;
     std::optional<RemovalReceiver> repairReturn;
     std::optional<PendingPhase0Call> callback;
     bool callbackResolved=false;
@@ -331,6 +332,7 @@ bool SimulationSession::RepairGrowthUnderground(std::uint64_t id,const std::arra
 bool SimulationSession::AppendGrowthScratch(std::uint64_t id,const std::vector<GrowthTransportScratch>& values,std::string& error)
 {
     try{RequireGrowthCallback(id,true);}catch(const std::logic_error& e){error=e.what();return false;}
+    if(!values.empty()&&pending_->transportRootCost.has_value()){error="Growth scratch sequence conflicts with captured constant root cost policy";return false;}
     pending_->scratchInputs.insert(pending_->scratchInputs.end(),values.begin(),values.end());error.clear();return true;
 }
 
@@ -394,6 +396,7 @@ AdvanceResult SimulationSession::ContinueGrowth(const SimulationEnvironment* env
         resources.special={OriginalSpecialZoneTables(),OriginalCornerMarkers(),tiles?&*tiles:nullptr,entities?&*entities:nullptr,&metrics};resources.vehicles=transport?&*transport:nullptr;
         GrowthScanEnvironment input{live->tile,{},environment->notices.insertion};
         input.transportRootCost=[&](std::int16_t x,std::int16_t y)->std::optional<std::uint8_t>{
+            if(attempt.transportRootCost.has_value())return attempt.transportRootCost;
             if(attempt.scratchCursor>=attempt.scratchInputs.size())return std::nullopt;
             const auto& value=attempt.scratchInputs[attempt.scratchCursor];if(value.x!=x||value.y!=y)return std::nullopt;++attempt.scratchCursor;return value.cost;
         };
@@ -614,13 +617,14 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
         }else if(result.phase>=3&&result.phase<=18){
             if(!candidate->growth)result.error="Simulation growth requires explicit frame runtime";
             else if(!environment||!environment->growth||(!environment->growth->receiver||!environment->growth->receiver->receiverToken))result.error="Simulation growth requires its registered pass receiver and live environment";
+            else if(environment->growth->transportRootCost.has_value()&&!environment->growth->transportScratch.empty())result.error="Growth constant root cost conflicts with coordinate scratch sequence";
             else{
                 const auto tiles=OriginalTileDirtyTables();
                 if(!tiles)result.error="Simulation growth requires original prologue corner masks";
                 else if(nextCallbackId_==std::numeric_limits<std::uint64_t>::max())result.error="Growth operation identity exhausted";
                 else{
                     auto attempt=std::make_unique<PendingStep>();attempt->checkpoint=checkpoint;attempt->result=result;attempt->operationId=nextCallbackId_++;
-                    const auto offset=result.phase-3;attempt->scratchInputs=environment->growth->transportScratch;
+                    const auto offset=result.phase-3;attempt->scratchInputs=environment->growth->transportScratch;attempt->transportRootCost=environment->growth->transportRootCost;
                     attempt->growth=GrowthScanOperation::Begin(candidate->city,candidate->state,candidate->random,*candidate->growth,candidate->redraw,
                         {static_cast<std::int16_t>(offset/4),static_cast<std::int16_t>(offset%4)},*environment->growth->receiver,tiles->corners,result.error);
                     if(attempt->growth){attempt->candidate=std::move(candidate);pending_=std::move(attempt);return ContinueGrowth(environment);}

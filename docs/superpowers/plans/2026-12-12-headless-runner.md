@@ -51,10 +51,10 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 
 ### Task3: Explicit headless host and reached scratch policy (S2)
 
-- [ ] Write Session regressions: explicit constant0 matches native-root0 fixture,
+- [x] Write Session regressions: explicit constant0 matches native-root0 fixture,
   absent byte still fails, sequence/policy conflict is atomic, callback changes
   cannot replace the captured policy, explicit A5 matches its native witness.
-- [ ] Add only the owned data policy required by those cases. No arbitrary
+- [x] Add only the owned data policy required by those cases. No arbitrary
   callback during numeric work and no guessed root default.
 - [ ] Write headless-host tests before each supported request family: ownership,
   ordered intents, unknown-route decline, exception/cleanup and repair rejection.
@@ -198,3 +198,22 @@ This limitation is recorded, not represented as a file-symlink test pass.
 Task2 is complete. CLI process/relocation/alternate-asset and demo integration
 gates remain in Tasks5/6, with actual headless host and scratch policy next in
 Task3. No milestone-wide completion or live-render acceptance is claimed.
+
+## Task3 scratch-policy increment
+
+The first two Task3 items are complete. GrowthEnvironment::transportRootCost is
+optional, captured per pass and mutually exclusive with strict coordinate bytes.
+It remains lazy and reusable; callback environment changes cannot replace it,
+nonempty appends conflict, and missing bytes preserve their exact old failure.
+Native0/A5 packets now agree across four fills each; both are checked through
+Session. The unused-source, entry rollback and two-search reuse cases also pass.
+See [evidence](../../../reports/m1/growth-constant-scratch.md).
+
+Fresh review is clear. Full Debug116/116 (906.15s), full Release116/116 (181.16s)
+and asset-free Session/driver2/2 (0.55s) pass after successful builds; an initial
+full Debug build returned1 and a logged unchanged-source retry succeeded. The
+original positive native packet SHA-256 remains unchanged.
+
+Task3 is still open: implement the explicit headless host, ordered intent/resource
+ownership tests and real leased sprite-buffer metrics. No new default root byte,
+headless execution, live publication or milestone completion is claimed here.

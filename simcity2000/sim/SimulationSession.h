@@ -83,6 +83,10 @@ struct GrowthEnvironment
     TileDirtyEnvironment tile;
     std::vector<GrowthTransportScratch> transportScratch; // Copied into the attempt; consumed only at reached searches.
     std::vector<Phase0RemovalInput> removalReceivers; // Fresh unique registered receiver snapshots.
+    // Explicit headless input, captured at pass entry and used only when a
+    // transport search is reached. Mutually exclusive with a nonempty strict
+    // coordinate sequence; no implicit native root byte is inferred.
+    std::optional<std::uint8_t> transportRootCost;
 };
 struct SimulationEnvironment
 {
