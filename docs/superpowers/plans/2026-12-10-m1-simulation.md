@@ -3162,3 +3162,14 @@ full Session calendar/continuation checks and fresh review pass. See
 [evidence](../../../reports/m1/growth-scheduled-special.md). Task4 remains open
 for scheduled nested/Frontend trajectories; Task5 complete-month/cross-phase,
 movement, physical callbacks and multiyear/live acceptance remain open.
+
+
+Scheduled Frontend increment: native/Session canonical phase3 entry/exit
+projected owners agree for real underground-maintenance F3 removal, ordered
+Mark5/Menu masks, callback treasury/later-FB edits and metadata processing.
+Four native fills and omitted-edit control pass. Session verifies private
+publication, full calendar, success/failure identity retirement and lazy
+missing-metric rollback after Frontend. Targeted Debug/Release/asset-free checks
+and fresh review pass. See [evidence](../../../reports/m1/growth-scheduled-frontend.md).
+Scheduled nested retry/two-root evidence remains for Task4; Task5 complete-month/
+cross-phase, movement, physical callbacks and multiyear/live acceptance stay open.

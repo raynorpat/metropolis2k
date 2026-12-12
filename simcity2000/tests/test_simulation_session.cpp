@@ -9,6 +9,7 @@
 #include "growth_scheduled_f7_expected.h"
 #include "growth_scheduled_transport_expected.h"
 #include "growth_scheduled_special_expected.h"
+#include "growth_scheduled_frontend_expected.h"
 
 #include <climits>
 #include <cstdio>
@@ -779,17 +780,25 @@ int GrowthRemovalCallbacks()
 int GrowthFrontendWithoutMetrics()
 {
     if(!OriginalGraphMinima())return 0;
-    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0);city->xtxt.emplace();city->xund.emplace();city->xbld[4*128+4]=0xf3;city->xzon[4*128+4]=10;(*city->xund)[4*128+4]=35;
-    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0);city->xtxt.emplace();city->xund.emplace();city->xbld[4*128+4]=0xf3;city->xzon[4*128+4]=10;(*city->xund)[4*128+4]=35;Word(*city,1018,1);city->xzon[4*128+8]=0x80;(*city->xtxt)[4*128+8]=51;(*city->xmic)[0]=0xfb;(*city->xmic)[1]=0xa5;
+    std::array<unsigned,256> counts{};for(auto id:city->xbld)++counts[id];for(unsigned id=0;id<256;++id)Word(*city,124+id,counts[id]);
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();inputs.growth->redraw.dirty={11,22,33,44};inputs.growth->redraw.diagonalBounds={1000,1000,0,0};
     SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->removalReceivers.push_back({123,0,{},false});
-    SimulationSession session;std::string error;for(bool available:{false,true}){inputs.phase23.reset();if(available){inputs.phase23.emplace();inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});}CHECK(session.Load(*city,inputs,error));session.Heartbeat();auto result=session.TryAdvance(env);unsigned frontend=0,entries=0,tails=0;
-    while(result.status==AdvanceStatus::NeedsCallback){const auto call=*result.growthCallback;CHECK(session.ClaimGrowthCallback(call.id,error));
+    SimulationSession session;std::string error;
+    const auto snapshot=[&](){unsigned h=2166136261u;const auto add=[&](unsigned v,unsigned n){for(unsigned i=0;i<n;++i)h=(h^((v>>(i*8))&255))*16777619u;};const auto& c=session.City();
+        for(const auto* plane:{&c.xbld,&c.xbit,&c.xzon,&*c.xund})for(auto v:*plane)add(v,1);for(auto v:session.State().buildingTileCounts)add(static_cast<std::uint16_t>(v),2);for(auto v:*c.xthg)add(v,1);for(auto v:*c.xtxt)add(v,1);for(auto v:*c.xmic)add(v,1);for(const auto* plane:{&*c.xval,&*c.xcrm,&*c.xplt})for(auto v:*plane)add(v,1);
+        const auto r=session.RandomStreams();add(r.game,4);add(r.feedback,2);add(r.crt,4);const auto g=*session.GrowthState();for(auto v:{g.redraw.dirty.left,g.redraw.dirty.top,g.redraw.dirty.right,g.redraw.dirty.bottom})add(v,4);for(auto v:session.State().census.sectorCounts)add(v,2);add(session.State().support.native004B301C,2);add(session.State().availability.masks[5],4);add(session.State().treasury,4);
+        for(const auto& rect:{g.redraw.traversalClip,g.redraw.rasterClip})for(auto v:{rect.left,rect.top,rect.right,rect.bottom})add(v,4);add(g.redraw.shadowMode,4);add(g.redraw.redrawWord,2);add(g.redraw.bufferBound,1);for(auto v:g.redraw.diagonalBounds)add(v,2);return h;};
+    env.growth->removalReceivers[0].environment.tile.view.clip={-100000,-100000,100000,100000};env.growth->removalReceivers[0].environment.redraw.viewClip={-100000,-100000,100000,100000};
+for(bool available:{false,true}){inputs.phase23.reset();if(available){inputs.phase23.emplace();inputs.phase23->runtime={0,inputs.growth->redraw.dirty};inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});}CHECK(session.Load(*city,inputs,error));CHECK(snapshot()==growthScheduledFrontendExpected[0]);const auto initialCalendar=session.Calendar();const auto calendarUnchanged=[&](){const auto now=session.Calendar();return now.steps==initialCalendar.steps&&now.year==initialCalendar.year&&now.month==initialCalendar.month&&now.phase==initialCalendar.phase&&now.season==initialCalendar.season;};session.Heartbeat();auto result=session.TryAdvance(env);unsigned frontend=0,entries=0,tails=0;std::vector<GrowthCallbackKind> order;
+    while(result.status==AdvanceStatus::NeedsCallback){CHECK(result.growthCallback&&order.size()<3);const auto call=*result.growthCallback;order.push_back(call.kind);CHECK(session.ClaimGrowthCallback(call.id,error)&&snapshot()==growthScheduledFrontendExpected[0]&&calendarUnchanged());
         if(call.kind==GrowthCallbackKind::Entry)++entries;
-        else if(call.kind==GrowthCallbackKind::Frontend){++frontend;const auto* effect=std::get_if<OrdinaryRemovalStepEffects>(&*call.removal);CHECK(effect&&effect->prefix&&effect->prefix->availability);session.GrowthCallbackState(call.id).treasury=777;}
+        else if(call.kind==GrowthCallbackKind::Frontend){++frontend;CHECK(call.removal);const auto* effect=std::get_if<OrdinaryRemovalStepEffects>(&*call.removal);CHECK(effect&&effect->prefix&&effect->prefix->availability);CHECK(effect->prefix->availability->count==2&&effect->prefix->availability->events[0].kind==AvailabilitySetterEffectKind::Mark5&&effect->prefix->availability->events[0].mask5==0&&effect->prefix->availability->events[1].kind==AvailabilitySetterEffectKind::Menu&&effect->prefix->availability->events[1].mask5==1);session.GrowthCallbackState(call.id).treasury=777;session.GrowthCallbackCity(call.id).xbld[4*128+8]=0xfb;}
         else{CHECK(call.kind==GrowthCallbackKind::Tail);++tails;}
-        CHECK(session.ResolveGrowthCallback(call.id,error));result=session.TryAdvance(env);
+        CHECK(snapshot()==growthScheduledFrontendExpected[0]&&calendarUnchanged());CHECK(session.ResolveGrowthCallback(call.id,error));CHECK(snapshot()==growthScheduledFrontendExpected[0]&&calendarUnchanged());result=session.TryAdvance(env);
     }
-    CHECK(frontend==1&&entries==1);if(available)CHECK(result.completed&&tails==1&&session.State().treasury==777);else CHECK(result.status==AdvanceStatus::Failed&&tails==0&&result.error.find("sprite metric")!=std::string::npos&&session.Calendar().steps==2&&session.City().xbld[4*128+4]==0xf3&&!session.Phase23State());}return 0;
+    const auto expectedOrder=available?std::vector<GrowthCallbackKind>{GrowthCallbackKind::Entry,GrowthCallbackKind::Frontend,GrowthCallbackKind::Tail}:std::vector<GrowthCallbackKind>{GrowthCallbackKind::Entry,GrowthCallbackKind::Frontend};CHECK(order==expectedOrder);
+    CHECK(frontend==1&&entries==1);if(available)CHECK(result.completed&&tails==1&&session.State().treasury==777&&session.Calendar().steps==initialCalendar.steps+1&&session.Calendar().phase==3&&session.Calendar().year==initialCalendar.year&&session.Calendar().month==initialCalendar.month&&session.Calendar().season==initialCalendar.season&&snapshot()==growthScheduledFrontendExpected[1]&&(*session.City().xmic)[1]==3&&!session.PendingGrowthCallback()&&!session.PendingGrowthOperationId());else CHECK(result.status==AdvanceStatus::Failed&&tails==0&&result.error.find("sprite metric")!=std::string::npos&&calendarUnchanged()&&snapshot()==growthScheduledFrontendExpected[0]&&session.City().xbld[4*128+4]==0xf3&&!session.Phase23State()&&!session.PendingGrowthCallback()&&!session.PendingGrowthOperationId());}return 0;
 }
 int RunGrowthNestedRepair(bool invalidReceiver)
 {
