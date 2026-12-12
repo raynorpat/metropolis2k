@@ -11,7 +11,7 @@ Contract: original00429D26 and schedule phases3..18. Doubt: yes for every gate.
   native stack/callee-saved/cdecl return, streams, counters and dirty footer.
   Include noncanonical positive direct starts and empty starts128; unsafe
   negative starts stay explicit errors in the owned interface. No scheduling.
-- [ ] Add a failing complete-scan owner integration test. Implement private
+- [x] Add a failing complete-scan owner integration test. Implement private
   City/State/Random/EntityCreationRuntime/Dirty owners and x-major/y-inner step4
   traversal. Capture pass receiver, rotation-selected corner and signed-count
   versus unsigned-population F7 comparison exactly once. Dispatch actual tile
@@ -34,6 +34,9 @@ Contract: original00429D26 and schedule phases3..18. Doubt: yes for every gate.
   generation to physical bitmap identity (or share a pass-wide call owner).
   Two root removals with nested retry must not reuse a host binding key. Preserve
   per-tile typed/ordered invalidations and ship sound, not pass aggregate counts.
+  Implemented: owned maintenance forwarding and five complete native removal
+  passes; separate two-root generation and nested-tail repair tests. Combined
+  two-root/retry and positive ordered port/military evidence remain open.
 - [ ] Extend original continuous captures to mixed RCI, military/port, vehicle,
   metadata and removal trajectories crossing later scan positions. Compare
   ordered selected requests and full relevant owners, not only visit counts.

@@ -22,6 +22,11 @@ MIXED_START=16*3+len(EXTRA)+1+len(GATES)
 FUNDING_START=MIXED_START+16
 CASES=FUNDING_START+4
 
+def owner_hash(packet):
+    # CRT/feedback call counts remain native diagnostics. The public owner
+    # compares their resulting streams, not inferred synthetic draw receipts.
+    return fnv(packet[:66106]+packet[66114:])
+
 def fixture(case):
     mixed=case>=16;variant=case%16;starts=[(variant//4,variant%4)]
     if case>=48:starts=[EXTRA[case-48]]if case<56 else[(i//4,i%4)for i in range(16)]if case==56 else[(128,0)]if case<MIXED_START else[((case-MIXED_START)//4,(case-MIXED_START)%4)]if case<FUNDING_START else[(0,0)]
@@ -112,7 +117,7 @@ def execute(pe,case,fill,control=None):
     return dict(case=case,starts=f['starts'],hash=fnv(packet),visits=len(visits),changed_inputs=changed,crt=draws[0],feedback=draws[1],contexts=contexts,families=families,writers=writers,footers=footers),packet,seen
 
 def run(exe,out):
-    exe,out=exe.resolve(),out.resolve();root=Path('work/m1').resolve();targets=[out/'growth-scan.json',out/'growth-scan.bin']
+    exe,out=exe.resolve(),out.resolve();root=Path('work/m1').resolve();targets=[out/'growth-scan.json',out/'growth-scan.bin',out/'growth_scan_expected.h']
     if not out.is_relative_to(root)or any(not p.resolve().is_relative_to(root)or p.is_symlink()or(p.exists()and p.stat().st_nlink!=1)or p==exe or(p.exists()and p.samefile(exe))for p in targets):raise ValueError('unaliased outputs must stay under work/m1')
     raw=exe.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=HASH:raise ValueError('unsupported executable')
@@ -146,7 +151,9 @@ def run(exe,out):
         if str(error)!='scan cdecl return/callee-saved registers':raise
     else:raise RuntimeError('corrupted callee-save negative control accepted')
     controls=dict(wrong_account_profiles=differences,isolated_account_differences=isolated,wrong_zero_extension=wrong_zero_extension,wrong_max_only=wrong_max_only,clobbered_save_rejected=True)
-    out.mkdir(parents=True,exist_ok=True);targets[0].write_text(json.dumps(dict(exe_sha256=HASH,scope=__doc__,unique_instructions=len(seen),controls=controls,cases=rows),indent=2)+'\n',encoding='utf-8');targets[1].write_bytes(b''.join(packets));print(f'{CASES} scan profiles, two fills, {len(seen)} instructions; controls {controls}',flush=True)
+    out.mkdir(parents=True,exist_ok=True);targets[0].write_text(json.dumps(dict(exe_sha256=HASH,scope=__doc__,unique_instructions=len(seen),controls=controls,cases=rows),indent=2)+'\n',encoding='utf-8');targets[1].write_bytes(b''.join(packets))
+    targets[2].write_text('// Original complete growth scan owner projection; probe_win32_growth_scan.py.\n#pragma once\ninline constexpr unsigned growthScanExpected[]={'+','.join(f'0x{owner_hash(b):08x}u'for b in packets)+'};\n',encoding='utf-8')
+    print(f'{CASES} scan profiles, two fills, {len(seen)} instructions; controls {controls}',flush=True)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--exe',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();run(a.exe,a.out)

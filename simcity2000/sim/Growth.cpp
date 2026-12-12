@@ -196,8 +196,10 @@ bool DecideRci(CityModel& city,SimulationState& state,Random& random,std::int16_
 {
     const int cls=tile.buildingClass,sector=int(tile.zone-1)/2;int growth=0,decline=4000;
     if(HasGrowthPowerAccess(city,x,y)){
+        const auto scratch=context.transportRootCostSource?context.transportRootCostSource():context.transportRootBacktrackCost;
+        if(!scratch){error="Reached growth transport requires its root scratch byte";return false;}
         bool connected;
-        if(!FindGrowthTransport(city,state,random,{x,y,static_cast<std::int16_t>(tile.zone),static_cast<std::int16_t>(cls),100,context.transportRootBacktrackCost},resources.transport,connected,error))return false;
+        if(!FindGrowthTransport(city,state,random,{x,y,static_cast<std::int16_t>(tile.zone),static_cast<std::int16_t>(cls),100,*scratch},resources.transport,connected,error))return false;
         if(connected){growth=SignedWord(int(state.census.demand[sector])+2000);decline=SignedWord(4000-growth);}
     }
     const auto renew=[&](){return RenewGrowthBuilding(city,state,random,{x,y,static_cast<std::int16_t>(cls),static_cast<std::int16_t>(sector)},resources.buildings,resources.corners,error);};

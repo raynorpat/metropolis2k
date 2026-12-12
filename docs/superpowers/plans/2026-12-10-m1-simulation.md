@@ -2978,3 +2978,17 @@ funding and signed/unsigned threshold witnesses reject wrong account/compare
 models. No C++ scan or scheduled phase was added by this research gate. The
 complete owned pass and Session consumer composition are next; frame movement,
 live adapters and multi-year/live M1 acceptance remain open.
+
+### Owned staggered growth pass
+
+`reports/m1/growth-scan-owner.md` records the private whole-pass owner and actual
+tile-helper dispatch. All87 numeric whole-pass projections and five complete
+removal passes match, including674 later positions after each removal tile.
+Callback owners, final-only publication, late failure rollback, invocation-scoped
+removal identities, cached mask and per-search scratch binding are covered.
+Initializer, actual Present suspension and typed resource-init/receiver receipts
+have explicit native/C++ guards. Both full configurations pass109 tests; the
+affected scan/RCI suites also pass without original assets. No phase was enabled.
+Broader positive mixed-family and combined multi-root/retry evidence precedes
+Session integration. Frame movement, live adapters and multi-year/live M1
+acceptance remain open.

@@ -189,6 +189,7 @@ def execute(pe,case,fill,cache,consumer=None):
         if consumer is not None and consumer.writable(a,n):return
         if not any(lo<=a and a+n<=hi for lo,hi in ranges):raise RuntimeError(f'chain write escape {a:08X}/{n}')
     cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written)
+    if consumer is not None and hasattr(consumer,'initialize'):consumer.initialize(cpu)
     try:cpu.emu_start(consumer.start if consumer is not None else 0x44a2b1,STOP,count=500000)
     except Exception as error:raise RuntimeError(f'chain case{case} fill{fill} EIP{cpu.reg_read(UC_X86_REG_EIP):08X}')from error
     if consumer is not None:consumer.finish(cpu,roots,waits)

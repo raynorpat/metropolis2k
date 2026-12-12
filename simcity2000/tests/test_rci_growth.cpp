@@ -120,9 +120,11 @@ int main()
     static_assert(sizeof(rciGrowthExpected)/sizeof(rciGrowthExpected[0])==918);
     const GrowthRciResources resources{OriginalZoneBuildingTables(),OriginalGrowthTransportTables(),OriginalGrowthBuildingTables(),OriginalCornerMarkers()};
     for(unsigned profile=0;profile<918;++profile){RciFixture f(profile,*resources.corners);Random random({7,f.seed,9}),expected(random.State());std::string error;
-        const GrowthRciContext context(OriginalTileDirtyTables()->corners[f.rotation],static_cast<std::uint32_t>(f.count*2500)<f.population,static_cast<std::uint8_t>(f.root));
+        GrowthRciContext context(OriginalTileDirtyTables()->corners[f.rotation],static_cast<std::uint32_t>(f.count*2500)<f.population,static_cast<std::uint8_t>(profile>=916?f.root^0xa5:f.root));unsigned scratchBindings=0;
+        if(profile>=916)context.transportRootCostSource=[&]()->std::optional<std::uint8_t>{++scratchBindings;return static_cast<std::uint8_t>(f.root);};
         const auto alt=f.city->altm;const auto text=f.city->xtxt,under=f.city->xund;const auto value=f.city->xval;
         for(unsigned i=0;i<f.tiles;++i)CHECK(UpdateRciGrowthTile(*f.city,*f.state,random,17,static_cast<std::int16_t>(29+i*4),context,resources,error)&&error.empty());
+        CHECK(scratchBindings==(profile>=916?f.tiles:0));
         CHECK(Snapshot(f,random)==rciGrowthExpected[profile].hash);for(unsigned i=0;i<rciGrowthExpected[profile].draws;++i)expected.Crt();CHECK(random.State().crt==expected.State().crt&&random.State().game==7&&random.State().feedback==9);
         CHECK(f.city->altm==alt&&f.city->xtxt==text&&f.city->xund==under&&f.city->xval==value);
     }

@@ -107,6 +107,7 @@ add_library(sc2k_core STATIC
     sim/BuildingMutation.cpp
     sim/Growth.cpp
     sim/GrowthMaintenance.cpp
+    sim/GrowthScan.cpp
     sim/SpecialZonePlacement.cpp
     sim/MilitaryGrowth.cpp
     sim/PortGrowth.cpp

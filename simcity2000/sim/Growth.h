@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <functional>
 #include "sim/OriginalTables.h"
 namespace sc2k::sim {
 struct CityModel;
@@ -37,11 +38,12 @@ bool FindGrowthTransport(CityModel& city,SimulationState& state,Random& random,
     bool& connected,std::string& error);
 struct GrowthRciContext
 {
-    GrowthRciContext(std::uint16_t mask,bool gate,std::uint8_t rootCost)
+    GrowthRciContext(std::uint16_t mask,bool gate,std::optional<std::uint8_t> rootCost)
         :cachedCornerMask(mask),cachedF7Gate(gate),transportRootBacktrackCost(rootCost){}
     std::uint16_t cachedCornerMask;
     bool cachedF7Gate;
-    std::uint8_t transportRootBacktrackCost;
+    std::optional<std::uint8_t> transportRootBacktrackCost; // Required only on actual powered transport entry.
+    std::function<std::optional<std::uint8_t>()> transportRootCostSource; // Per-search binding; no dispatch or owner mutation.
 };
 struct GrowthRciResources
 {
