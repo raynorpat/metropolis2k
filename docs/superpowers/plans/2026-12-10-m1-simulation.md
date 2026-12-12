@@ -2870,3 +2870,22 @@ asset-free. No table or scheduled phase was added. The ordinary wrapper's
 animation/frontend returns, footprint/terrain/redraw composition and full removal
 dispatcher remain open under2026-12-11-ordinary-removal.md. Remaining growth/full
 scan, frame movement, live migration and multi-year M1 acceptance still follow.
+
+### Removal origin early returns
+
+`reports/m1/origin-fast-paths.md` records a prerequisite found during ordinary
+removal review. Native table sizes outside2..4 preserve the click immediately;
+size0 no longer enters marker normalization or requires absent corners. Raw
+removal queries ignore rotation on native singleton/aligned/fast-size exits,
+while bounded QueryOrigin retains its valid-rotation and bounded-result policy.
+Reached marker reads and owned input bounds still reject unsafe cases. The
+size0 edge regression failed first, then passed. Four synthetic matrices cover
+1,024 byte-ID/rotation cases, including144 distinct signed table results and
+exact transport writes. Independent strict emulation replayed all4,096 fill
+variants and matched6,144 packet bytes. All104 Debug/Release CTests pass and
+the catalog suite passes asset-free. No table or random draw was added.
+Ordinary-wrapper composition remains open. Its terrain tail's targets are
+provably just-cleared footprint cells(XBLD<=4); no unreachable child-return API
+is required. The existing bridge endpoint continuation remains necessary.
+Remaining growth/full scan, movement, live migration and multi-year/live M1
+acceptance remain open.

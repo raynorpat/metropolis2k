@@ -2,6 +2,7 @@
 #include "sim/CityModel.h"
 #include "sim/Random.h"
 #include "sim/Funding.h"
+#include "origin_fast_paths_expected.h"
 
 #include <climits>
 #include <cstdio>
@@ -30,6 +31,39 @@ int OriginLimits()
     CHECK(!catalog.QueryOrigin(city, 63, 62, 0));
     CHECK(!sc2k::sim::OriginalCornerMarkers());
 #endif
+    return 0;
+}
+
+int OriginFastPaths()
+{
+    using namespace sc2k::sim;
+    CityModel city;city.xbld[127*128+127]=0xfb;city.xzon.fill(0xf0);
+    BuildingSizes sizes;sizes.fill(0);BuildingCatalog zeroCatalog(sizes,std::nullopt,std::nullopt);
+    const auto zero=zeroCatalog.QueryOrigin(city,127,127,0);
+    CHECK(zero&&zero->x==127&&zero->y==127&&zero->size==0);
+    CHECK(!zeroCatalog.QueryOrigin(city,127,127,4)); // Bounded public rotation contract.
+    static_assert(std::size(originFastPathsExpected)==4,"All native fast-path groups required");
+    const int rawSizes[]={-1,0,1,5},rotations[]={65535,4,32768,3},positions[][2]={{127,127},{0,0},{63,62},{17,29}};
+    for(unsigned family=0;family<4;++family){
+        for(unsigned i=0;i<sizes.size();++i)sizes[i]=static_cast<std::int16_t>(family==0?-1-int(i):rawSizes[family]);
+        BuildingCatalog catalog(sizes,std::nullopt,std::nullopt);
+        unsigned hash=2166136261u;const auto word=[&](int n){const auto value=static_cast<unsigned>(n);hash=(hash^(value&255))*16777619u;hash=(hash^((value>>8)&255))*16777619u;};
+        for(unsigned tile=0;tile<256;++tile){const int x=positions[family][0],y=positions[family][1];city.xbld[x*128+y]=static_cast<std::uint8_t>(tile);
+            const auto result=catalog.QueryRemovalOrigin(city,x,y,rotations[family]);CHECK(result);
+            if(family==0&&tile==0x70)CHECK(result->size==-1); // Signed result, not just matching low bits.
+            word(result->size);word(result->x);word(result->y);
+        }
+        CHECK(hash==originFastPathsExpected[family]);
+    }
+    for(int outside:{-1,128,INT_MIN,INT_MAX}){
+        CHECK(!zeroCatalog.QueryRemovalOrigin(city,outside,0,65535));
+        CHECK(!zeroCatalog.QueryRemovalOrigin(city,0,outside,65535));
+    }
+    CornerMarkers corners;corners.fill(0xf0);
+    city.xbld[64*128+64]=0x70;
+    for(int size:{2,3,4}){sizes.fill(static_cast<std::int16_t>(size));BuildingCatalog catalog(sizes,corners,std::nullopt);
+        for(int rotation:{-1,4,65535})CHECK(!catalog.QueryRemovalOrigin(city,64,64,rotation));
+    }
     return 0;
 }
 
@@ -336,7 +370,7 @@ int StationSources()
 
 int main()
 {
-    if (OriginLimits() || NativeOrigins() || ZoneDefinitions() || PlantPower() || WaterInputs() || StationSources()) return 1;
+    if (OriginLimits() || OriginFastPaths() || NativeOrigins() || ZoneDefinitions() || PlantPower() || WaterInputs() || StationSources()) return 1;
     const sc2k::sim::BuildingCatalog catalog;
     for (int id : {-1, 256, INT_MIN, INT_MAX}) CHECK(!catalog.FootprintSize(id));
 

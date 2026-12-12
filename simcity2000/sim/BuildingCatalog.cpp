@@ -108,14 +108,17 @@ std::optional<FootprintOrigin> BuildingCatalog::QueryRemovalOrigin(const CityMod
 std::optional<FootprintOrigin> BuildingCatalog::ResolveOrigin(const CityModel& city,int x,int y,int rotation,bool allowOutside) const
 {
     const auto index = TileIndex(x, y);
-    if (!index || rotation < 0 || rotation > 3) return std::nullopt;
+    if (!index || (!allowOutside && (rotation < 0 || rotation > 3))) return std::nullopt;
     const int tile = city.xbld[*index];
     const auto size = FootprintSize(tile);
     if (!size) return std::nullopt;
     if ((tile >= 0x49 && tile <= 0x50) || (tile >= 0x61 && tile <= 0x6b))
         return FootprintOrigin{x & ~1, (y & ~1) + 1, 2};
-    if (*size == 1) return FootprintOrigin{x, y, 1};
-    if (!corners_) return std::nullopt;
+    // Native table sizes other than2..4 return before any marker/rotation read.
+    // Keep the bounded query's public rotation contract at entry, but removal
+    // validates raw saved rotation only when this native path actually uses it.
+    if (*size != 2 && (*size < 3 || *size > 4)) return FootprintOrigin{x, y, *size};
+    if (rotation < 0 || rotation > 3 || !corners_) return std::nullopt;
     const auto markerAt = [&](int row, int column) -> std::optional<std::uint16_t> {
         const auto cell = TileIndex(row, column);
         if (!cell) return std::nullopt;

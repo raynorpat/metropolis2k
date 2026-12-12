@@ -18,6 +18,11 @@ necessary dependency of full building maintenance and staggered growth scans.
   Observe same-value native writes and exact reached metadata-read order; test
   asymmetric/second origins, decoy record bytes and stale effect replacement/
   preservation on success/failure respectively.
+- [x] Correct native origin early returns before lifecycle composition. High
+  table sizes outside2..4 preserve click without corners/rotation, including0.
+  Removal query defers rotation validation until reached marker lookup; bounded
+  QueryOrigin retains its public valid-rotation contract. Native guarded proof,
+  failing catalog regression, focused/asset-free/full checks and review.
 - [ ] Compose ordinary wrapper with original input, cached origin/size/type/
   receiver scale, original-click water choice but resolved ALTM, special FB..FF
   dirty.top reset and generic explosion frames. Separate post-Present/real wait
@@ -27,9 +32,12 @@ necessary dependency of full building maintenance and staggered growth scans.
   metadata/count/random semantics. Cover sizes0..4 and safe derived outside
   origins; reject reached unsafe native reads, not arbitrary unused fields.
 - [ ] Complete post-footprint terrain calls: four corners for49..50/61..6B,
-  otherwise size1/type<70/nonzero current terrain single call. Preserve actual
-  child removal continuations and fresh-tail return/retry rules before common
-  original-click/cached-size redraw. Native end-to-end evidence, successful
+  otherwise size1/type<70/nonzero current terrain single call. Prove the local
+  footprint invariant: every in-map terrain target was just replaced by0..4;
+  terrain updates only its own tile, so recursive removal cannot be reached in
+  this ordinary tail. Guard the precise XBLD<=4 invariant in native captures and fail closed
+  if a future helper violates it; do not add unreachable child-return API.
+  Finish common original-click/cached-size redraw. Native end-to-end evidence, successful
   numeric draw controls, independent review and full regressions before commit.
 - [ ] Compose entry routing/no-op/bridge/tunnel/port/ordinary selection without
   rerunning acquisition/entity prefix. Migrate required growth/annual consumers
@@ -38,3 +46,22 @@ necessary dependency of full building maintenance and staggered growth scans.
 Actual graphics binding, frontend execution, presentation and timer dispatch
 remain explicit host responsibilities until live Session/MFC migration. Full
 growth scan, frame movement and multi-year/live demo acceptance remain required.
+
+Ordinary lifecycle refinement: Ready is const-only; Presenting, Waiting and
+Frontend expose private callback owners. Frames keep entry projection/scale,
+while metrics/active dirty width are current. Split frame sound/wait intents
+from Present; the first post-Present return starts sound once, every frame then
+requires the actual filtered100ms pump before the next frame/prefix. Prefix
+availability effects require a Frontend return before footprint cleanup. D7 has
+no frontend call. Animation computes projection even for size0, including
+FB..FF dirty.top reset, but size0 emits no frame/presentation/wait. Allow raw
+unused unanimated receiver zoom; validate only reached owned reads. Exceptions
+seal private operations. Commit replaces exclusive root owners once.
+
+Design review refinements: native size0 returns the original click, not a marker-
+adjusted origin; table sizes outside2..4 are all immediate returns. Mark5 is a
+toolbar-only update using its event's old mask; Menu sees the new mask and may
+edit working game owners before footprint cleanup. Capture those edits to mask,
+XBLD/XTER and CRT, including same-value setter and zero-to-nonzero cases. Prove
+terrain entry XBLD<=4, seed targets and nearby non-targets above12, and make an
+earlier terrain update raise ALTM to distinguish later neighbor-read ordering.
