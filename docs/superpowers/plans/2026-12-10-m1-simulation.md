@@ -347,10 +347,10 @@ The existing configured build uses `simcity2000/` as its source directory.
 For a new checkout, use the repository's Visual Studio Win32 configure command
 with `-DSC2K_DEMO_DIR=work/win95`; do not configure against the repository root.
 
-M1-12 introduces this **proposed** CLI, unavailable at the time of this plan:
+M1-12 provides this CLI. Create the output directory before running it.
 
 ```powershell
-build/bin/Debug/sc2k_simulate.exe --city work/win95/DEMOCITY.SC2 --ticks 3000 --seed-game 1 --seed-crt 1 --seed-feedback 1 --report work/m1/demo-10y.json
+build/bin/Release/simcity2000_simulate.exe --city work/win95/DEMOCITY.SC2 --ticks 3000 --seed-game 1 --seed-crt 1 --seed-feedback 1 --growth-root-cost 0 --report work/m1/demo-10y.json
 ```
 
 It runs 3,000 simulation steps, which is ten years, not 3,000 months. Reports
@@ -822,11 +822,11 @@ state, restores time/RNG and remains terminal until reload.
 **Files:** `simcity2000/tools/Simulate.cpp`, `simcity2000/tests/test_simulation_runner.cpp`,
 `simcity2000/CMakeLists.txt`.
 
-- [ ] Add `SimulationRunner` cases for an exact requested step count, invalid
+- [x] Add `SimulationRunner` cases for an exact requested step count, invalid
   input/seed, output failure, recorded decisions and early stop detection.
-- [ ] Implement the CLI in section 5, an explicit decision-script option and
+- [x] Implement the CLI in section 5, an explicit decision-script option and
   report comparison. Drive Swallow through the shared `TryAdvance` path.
-- [ ] Emit input/config hashes, build/contract version, seeds/final RNG state,
+- [x] Emit input/config hashes, build/contract version, seeds/final RNG state,
   completed ticks, dates, phase, stop reason, scalar/layer summaries and a
   canonical semantic-state digest. Report an in-progress decision/attempted failed
   tick separately; neither counts as completed. Never hash raw C++ object memory.

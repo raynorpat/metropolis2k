@@ -1,0 +1,413 @@
+{
+  "0": {
+    "engine_contract": "sc2k-session-numeric-v1",
+    "build_identity": "sc2k-build-v1:78e688abacf378465e6ce199234abb5d819f0b66d3ae291067eb1e90eed5aac5",
+    "policy": "canonical-headless-v1",
+    "artifacts": {
+      "city": "9c4c6e3698c6c3754c8add96bceb9514f6ae03da77475b07d6c27ab59fe42da4",
+      "sprites-large": "82855409f35f0ead2118b6de5961a5576086601eededb391a2d504b8b050404a",
+      "sprites-smallmed": "d9a24ba5168b2eb10100acc63848122bf6cb508d1611c04d67b86067b54bf686",
+      "sprites-special": "c1d4e4d8a2d18ab96a46c9d1ee24c0ca02e1ec7a2f03588e6db61ba3bd101a25",
+      "table-manifest": "9c08790a6475f7384468d44e9cf98b7859d8d6617894c7b323487eba25b6d69a"
+    },
+    "configuration_sha256": "0771cedbb27f3fc2cd600b059de6b877bc8c6149c83c380533823911864a8f5f",
+    "initial_random": {
+      "game": 1,
+      "crt": 1,
+      "feedback": 1
+    },
+    "requested": 0,
+    "completed": 0,
+    "outcome": "requested-complete",
+    "gameplay_sha256": "88ea5c296b9cdb446401e8893f633fa999da231b6dbea868e99d00e5a2beb652",
+    "summary": {
+      "calendar": {
+        "steps": 9610,
+        "year": 1982,
+        "month": 0,
+        "phase": 10,
+        "season": 0
+      },
+      "random": {
+        "game": 1,
+        "crt": 1,
+        "feedback": 1
+      },
+      "population": 9330,
+      "treasury": 967006,
+      "utilities": {
+        "powerCapacity": 704,
+        "powerMetric": 96,
+        "waterSupply": 1289,
+        "waterMetric": 49
+      },
+      "statistics": {
+        "landValue": 40477,
+        "crime": 2253,
+        "traffic": 9592,
+        "pollution": 9302
+      },
+      "layers": {
+        "ALTM": {
+          "size": 16384,
+          "sum": 554934,
+          "sha256": "1b70627f784f354d4f6cbccab3197d89387279613b27d43d52e999af685c3f7a"
+        },
+        "XTER": {
+          "size": 16384,
+          "sum": 94012,
+          "sha256": "9ced95f648f7b7720ef697485f5faad95952f2bcd53cafe5f8261671dc2ebeb7"
+        },
+        "XBLD": {
+          "size": 16384,
+          "sum": 143943,
+          "sha256": "8cf3f790e3b095d801f9ac836cabe8ea4f4a2a07821700a5cddaf713d64f5331"
+        },
+        "XZON": {
+          "size": 16384,
+          "sum": 117366,
+          "sha256": "379ce24be0e54adf6dc1aa49a833bb200b605b453123686db876b868148f28e6"
+        },
+        "XBIT": {
+          "size": 16384,
+          "sum": 211055,
+          "sha256": "2172b3e92ab8eac240c93bc1cf42c0d31b39f2b7b6cce2c86c267502671d7dd5"
+        },
+        "XUND": {
+          "size": 16384,
+          "sum": 7418,
+          "sha256": "8a9ae02a98cf159027c67daf1641ec7824ccf0086cc5fbaa391eed17403940fe"
+        },
+        "XTXT": {
+          "size": 16384,
+          "sum": 5765,
+          "sha256": "4ba3d09fa80f1483303a59decae1502ff0197c0fa28309f3750c012549e97d19"
+        },
+        "XMIC": {
+          "size": 1200,
+          "sum": 73661,
+          "sha256": "168a0aad1c63a13baaf7c7573d44dc5c5c1104301ec0cbed7093ed325f829a55"
+        },
+        "XTHG": {
+          "size": 480,
+          "sum": 18808,
+          "sha256": "efbfdb59ebb6ce99638b7374c0a51687d2089c95f60b9cc94e95b066f46dd239"
+        },
+        "XTRF": {
+          "size": 4096,
+          "sum": 11308,
+          "sha256": "46ee86127f57f004645847016f59b76dcc930d607d81808858a88e90d1abdca1"
+        },
+        "XPLT": {
+          "size": 4096,
+          "sum": 9302,
+          "sha256": "acd40b4490727e1b7641b6cb28a1576b9400523ea12000e5812857559114349e"
+        },
+        "XVAL": {
+          "size": 4096,
+          "sum": 40477,
+          "sha256": "1ad7f8af7d493db0caa1bcbf4a0ff463ec5e06e7c124737316d1381505802060"
+        },
+        "XCRM": {
+          "size": 4096,
+          "sum": 2253,
+          "sha256": "762892835680289d9c7c5895c2e4950f7716db0b049883590c6cde241e188d44"
+        },
+        "XPLC": {
+          "size": 1024,
+          "sum": 8797,
+          "sha256": "34518b9365a63c058a55de631efbbb2294249baf81129fef9a4778bcce217195"
+        },
+        "XFIR": {
+          "size": 1024,
+          "sum": 4768,
+          "sha256": "3df24f427126cb02356f25e4e1121f109917d32054251f1808c25a72e106ea42"
+        },
+        "XPOP": {
+          "size": 1024,
+          "sum": 5236,
+          "sha256": "6174c4ccde5572354e35379c899de4342e9ca857d100055e4bb7dcd528294279"
+        },
+        "XROG": {
+          "size": 1024,
+          "sum": 130070,
+          "sha256": "1000c5ece873b4d3c0950eda101b09a971ff0f62643db29717ed0e3d8c56fd28"
+        }
+      }
+    }
+  },
+  "25": {
+    "engine_contract": "sc2k-session-numeric-v1",
+    "build_identity": "sc2k-build-v1:78e688abacf378465e6ce199234abb5d819f0b66d3ae291067eb1e90eed5aac5",
+    "policy": "canonical-headless-v1",
+    "artifacts": {
+      "city": "9c4c6e3698c6c3754c8add96bceb9514f6ae03da77475b07d6c27ab59fe42da4",
+      "sprites-large": "82855409f35f0ead2118b6de5961a5576086601eededb391a2d504b8b050404a",
+      "sprites-smallmed": "d9a24ba5168b2eb10100acc63848122bf6cb508d1611c04d67b86067b54bf686",
+      "sprites-special": "c1d4e4d8a2d18ab96a46c9d1ee24c0ca02e1ec7a2f03588e6db61ba3bd101a25",
+      "table-manifest": "9c08790a6475f7384468d44e9cf98b7859d8d6617894c7b323487eba25b6d69a"
+    },
+    "configuration_sha256": "0771cedbb27f3fc2cd600b059de6b877bc8c6149c83c380533823911864a8f5f",
+    "initial_random": {
+      "game": 1,
+      "crt": 1,
+      "feedback": 1
+    },
+    "requested": 25,
+    "completed": 25,
+    "outcome": "requested-complete",
+    "gameplay_sha256": "ebd32afb1746b1d862fce3c7269e2490ac36261787f9c73de9302dea1fe64117",
+    "summary": {
+      "calendar": {
+        "steps": 9635,
+        "year": 1982,
+        "month": 1,
+        "phase": 10,
+        "season": 0
+      },
+      "random": {
+        "game": 1,
+        "crt": 2510725461,
+        "feedback": 6824
+      },
+      "population": 9550,
+      "treasury": 967006,
+      "utilities": {
+        "powerCapacity": 704,
+        "powerMetric": 96,
+        "waterSupply": 1289,
+        "waterMetric": 49
+      },
+      "statistics": {
+        "landValue": 40385,
+        "crime": 2249,
+        "traffic": 9406,
+        "pollution": 9247
+      },
+      "layers": {
+        "ALTM": {
+          "size": 16384,
+          "sum": 554934,
+          "sha256": "1b70627f784f354d4f6cbccab3197d89387279613b27d43d52e999af685c3f7a"
+        },
+        "XTER": {
+          "size": 16384,
+          "sum": 94012,
+          "sha256": "9ced95f648f7b7720ef697485f5faad95952f2bcd53cafe5f8261671dc2ebeb7"
+        },
+        "XBLD": {
+          "size": 16384,
+          "sum": 143940,
+          "sha256": "f934796326b9e1e07592c3f7e19091cb9e9a3c615e6fe874b03a191aa71c10ba"
+        },
+        "XZON": {
+          "size": 16384,
+          "sum": 117366,
+          "sha256": "379ce24be0e54adf6dc1aa49a833bb200b605b453123686db876b868148f28e6"
+        },
+        "XBIT": {
+          "size": 16384,
+          "sum": 211055,
+          "sha256": "2172b3e92ab8eac240c93bc1cf42c0d31b39f2b7b6cce2c86c267502671d7dd5"
+        },
+        "XUND": {
+          "size": 16384,
+          "sum": 7418,
+          "sha256": "8a9ae02a98cf159027c67daf1641ec7824ccf0086cc5fbaa391eed17403940fe"
+        },
+        "XTXT": {
+          "size": 16384,
+          "sum": 5765,
+          "sha256": "4ba3d09fa80f1483303a59decae1502ff0197c0fa28309f3750c012549e97d19"
+        },
+        "XMIC": {
+          "size": 1200,
+          "sum": 73661,
+          "sha256": "168a0aad1c63a13baaf7c7573d44dc5c5c1104301ec0cbed7093ed325f829a55"
+        },
+        "XTHG": {
+          "size": 480,
+          "sum": 18808,
+          "sha256": "efbfdb59ebb6ce99638b7374c0a51687d2089c95f60b9cc94e95b066f46dd239"
+        },
+        "XTRF": {
+          "size": 4096,
+          "sum": 11222,
+          "sha256": "7cb970ac8d6665e8e022d194bd6b30dc8151c2bae7a6ef5706bc6dc3be0448b7"
+        },
+        "XPLT": {
+          "size": 4096,
+          "sum": 9247,
+          "sha256": "1e5e7aecef95d06963063d65e3ed3c17a80d91d99d5ba0b2dc04b50582da7f83"
+        },
+        "XVAL": {
+          "size": 4096,
+          "sum": 40385,
+          "sha256": "1ed4259c00c6c67995bd26fbdf64bcd0752d7ef8e4d549a8b99b3c5f9669667a"
+        },
+        "XCRM": {
+          "size": 4096,
+          "sum": 2249,
+          "sha256": "e0ae3bb3ac394e0f76b69849532dc0c54ef945954fb0316f513af47f8f6c46c7"
+        },
+        "XPLC": {
+          "size": 1024,
+          "sum": 8797,
+          "sha256": "34518b9365a63c058a55de631efbbb2294249baf81129fef9a4778bcce217195"
+        },
+        "XFIR": {
+          "size": 1024,
+          "sum": 4768,
+          "sha256": "3df24f427126cb02356f25e4e1121f109917d32054251f1808c25a72e106ea42"
+        },
+        "XPOP": {
+          "size": 1024,
+          "sum": 5280,
+          "sha256": "434dacb540414160416da89d267209024259522bb1b096c75bce9dc47b913e40"
+        },
+        "XROG": {
+          "size": 1024,
+          "sum": 130100,
+          "sha256": "50128096c203581a0fff171a1205c6b83ddff7ccd469a21f6649ad39483c9c37"
+        }
+      }
+    }
+  },
+  "300": {
+    "engine_contract": "sc2k-session-numeric-v1",
+    "build_identity": "sc2k-build-v1:78e688abacf378465e6ce199234abb5d819f0b66d3ae291067eb1e90eed5aac5",
+    "policy": "canonical-headless-v1",
+    "artifacts": {
+      "city": "9c4c6e3698c6c3754c8add96bceb9514f6ae03da77475b07d6c27ab59fe42da4",
+      "sprites-large": "82855409f35f0ead2118b6de5961a5576086601eededb391a2d504b8b050404a",
+      "sprites-smallmed": "d9a24ba5168b2eb10100acc63848122bf6cb508d1611c04d67b86067b54bf686",
+      "sprites-special": "c1d4e4d8a2d18ab96a46c9d1ee24c0ca02e1ec7a2f03588e6db61ba3bd101a25",
+      "table-manifest": "9c08790a6475f7384468d44e9cf98b7859d8d6617894c7b323487eba25b6d69a"
+    },
+    "configuration_sha256": "0771cedbb27f3fc2cd600b059de6b877bc8c6149c83c380533823911864a8f5f",
+    "initial_random": {
+      "game": 1,
+      "crt": 1,
+      "feedback": 1
+    },
+    "requested": 300,
+    "completed": 300,
+    "outcome": "requested-complete",
+    "gameplay_sha256": "e5706c80f96c12b116d9739a9580beeffd932b3031f40967999f8304e10b2fa8",
+    "summary": {
+      "calendar": {
+        "steps": 9910,
+        "year": 1983,
+        "month": 0,
+        "phase": 10,
+        "season": 0
+      },
+      "random": {
+        "game": 1103527590,
+        "crt": 310410599,
+        "feedback": 20567
+      },
+      "population": 10300,
+      "treasury": 967281,
+      "utilities": {
+        "powerCapacity": 704,
+        "powerMetric": 97,
+        "waterSupply": 1478,
+        "waterMetric": 43
+      },
+      "statistics": {
+        "landValue": 39763,
+        "crime": 2391,
+        "traffic": 9843,
+        "pollution": 9213
+      },
+      "layers": {
+        "ALTM": {
+          "size": 16384,
+          "sum": 554934,
+          "sha256": "1b70627f784f354d4f6cbccab3197d89387279613b27d43d52e999af685c3f7a"
+        },
+        "XTER": {
+          "size": 16384,
+          "sum": 94012,
+          "sha256": "9ced95f648f7b7720ef697485f5faad95952f2bcd53cafe5f8261671dc2ebeb7"
+        },
+        "XBLD": {
+          "size": 16384,
+          "sum": 144686,
+          "sha256": "60f79c1b15d9da1d180055acb5ba9f907282abafe7d87b8b9e0159b6779e26bb"
+        },
+        "XZON": {
+          "size": 16384,
+          "sum": 116166,
+          "sha256": "527ca7f4a8ad373dc461911c476711621dbbc45d16528fa7c2819c31e0a921a7"
+        },
+        "XBIT": {
+          "size": 16384,
+          "sum": 211295,
+          "sha256": "9c94ae28c8bb1685d234cb802550f53f0b233259509f08adc902df2d86869b65"
+        },
+        "XUND": {
+          "size": 16384,
+          "sum": 7418,
+          "sha256": "8a9ae02a98cf159027c67daf1641ec7824ccf0086cc5fbaa391eed17403940fe"
+        },
+        "XTXT": {
+          "size": 16384,
+          "sum": 5972,
+          "sha256": "2f7e940f61e0aa172d9d27c19db0e9da75a3377913fe6d28e2298c03a2cd8886"
+        },
+        "XMIC": {
+          "size": 1200,
+          "sum": 73718,
+          "sha256": "151a26b6a6db6d68c18564ae9d69e4075d61acce90f44ec305c3294dcb312e4e"
+        },
+        "XTHG": {
+          "size": 480,
+          "sum": 18691,
+          "sha256": "1e490c48a13c489abbb9b24dbbdb98fad347b0930e09f541b55ed201b51d886c"
+        },
+        "XTRF": {
+          "size": 4096,
+          "sum": 11677,
+          "sha256": "b24cb1f39632cad356a680a464b6edb4e2962c331c0537eedb77e94ee0806118"
+        },
+        "XPLT": {
+          "size": 4096,
+          "sum": 9213,
+          "sha256": "26d58b7783e60bb8116d307206f22ae33f5876704688515232fdf66771a97398"
+        },
+        "XVAL": {
+          "size": 4096,
+          "sum": 39763,
+          "sha256": "11675f9114caa257037e003b2fc1c4eaa152d57e26ee544b0e66efd10bbc001a"
+        },
+        "XCRM": {
+          "size": 4096,
+          "sum": 2391,
+          "sha256": "99318285d540eeda8ebf6c2c38f962e1ed72e09e34348f156449ad51a8ac0801"
+        },
+        "XPLC": {
+          "size": 1024,
+          "sum": 8801,
+          "sha256": "b7b61524a9e2590cd74ca5b606766226c5e8bb835d339f4b2943ebc9ba1848e1"
+        },
+        "XFIR": {
+          "size": 1024,
+          "sum": 4772,
+          "sha256": "95f92b6b2b5a99c43a0e7219fe55d21cbc83e0e6da0406ffbcc51273a86129d7"
+        },
+        "XPOP": {
+          "size": 1024,
+          "sum": 5308,
+          "sha256": "08ee3ee25cc6e0d3e348635b2d0f90352b77beafe898ee09d0a2d1c110c45672"
+        },
+        "XROG": {
+          "size": 1024,
+          "sum": 129999,
+          "sha256": "b977dcb8aaa791595b76d12183f1e3abc539b04c3ae09d24f46175a32c177a6e"
+        }
+      }
+    }
+  }
+}

@@ -549,4 +549,11 @@ if(Python3_Interpreter_FOUND)
         "${CMAKE_CURRENT_SOURCE_DIR}/check_simulate_cli.py" "$<TARGET_FILE:simcity2000_simulate>"
         "$<TARGET_FILE:simcity2000_simulation_report_tests>"
         "${_runner_identity_dir}/RunnerBuildIdentity.manifest" "$<BOOL:${SC2K_DEMO_DIR}>")
+    if(SC2K_DEMO_DIR)
+        set(_demo_replay "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/check_demo_evolution.py"
+            "$<TARGET_FILE:simcity2000_simulate>" "${_sc2k_tables_demo}"
+            "${_runner_identity_dir}/RunnerBuildIdentity.manifest")
+        add_test(NAME DemoSimulation COMMAND ${_demo_replay} 25 300)
+        add_test(NAME SimulationEvolution COMMAND ${_demo_replay} 3000 30000 CONFIGURATIONS Release)
+    endif()
 endif()

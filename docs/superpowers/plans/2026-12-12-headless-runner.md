@@ -100,12 +100,12 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 
 ### Task6: Asset-backed runner acceptance and reconciliation (S6)
 
-- [ ] Complete an explicit demo25-step month and300-step year; record exact
+- [x] Complete an explicit demo25-step month and300-step year; record exact
   completed counts and causes of each stop. Fix genuine defects with failing
   regressions, never convert a reconstruction error to an accepted early stop.
-- [ ] Repeat those runs and compare canonical reports. Preserve input/config/
+- [x] Repeat those runs and compare canonical reports. Preserve input/config/
   contract identities, RNG and layer summaries without checking in asset data.
-- [ ] Reconcile M1-12 docs and CLI examples; list remaining M1-13/41/42/43 and
+- [x] Reconcile M1-12 docs and CLI examples; list remaining M1-13/41/42/43 and
   frame/live work. Final review, test evidence and commit. Do not mark M1 done.
 
 ## Risks and review
@@ -523,3 +523,12 @@ simulation baseline was changed to hide those errors.
 
 Task5 is complete. Task6 still owns repeatable asset-backed25/300 acceptance and
 M1-12 reconciliation; preliminary successful runs alone do not complete M1.
+
+## Task 6 evidence
+
+The [replay report](../../../reports/m1/replay-baselines.md) records the completed
+month and year, repeated comparisons and observed longer runs. DemoSimulation
+exercises the CLI with original inputs and verifies counts, layer changes,
+calendar, utility availability, source integrity and report equality. M1-12 is
+complete. Live ownership and publication, pacing comparisons, frame movement,
+physical callbacks and integrated acceptance remain separate M1 obligations.
