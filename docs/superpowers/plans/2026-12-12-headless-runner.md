@@ -18,6 +18,8 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   SHA-256, canonical JSON, protected input leases and atomic output/comparison.
 - tools/HeadlessSpriteAssets.h/.cpp: leased raw-bank hashes and owned metrics
   via the existing decoder/importer; no path reopens.
+- tools/HeadlessNumericProfile.h/.cpp: immutable named initial owners and the
+  complete field-by-field numeric/environment configuration record.
 - tools/HeadlessRemovalConsumer.h/.cpp: ordered typed removal/tile intents,
   logical binding stack and bounded diagnostic trace.
 - tools/HeadlessSimulationHost.h/.cpp: explicit effect consumption and logical
@@ -60,12 +62,12 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   cannot replace the captured policy, explicit A5 matches its native witness.
 - [x] Add only the owned data policy required by those cases. No arbitrary
   callback during numeric work and no guessed root default.
-- [ ] Write headless-host tests before each supported request family: ownership,
+- [x] Write headless-host tests before each supported request family: ownership,
   ordered intents, unknown-route decline, exception/cleanup and repair rejection.
 - [x] Load actual metrics with existing SpriteBank/BuildSpriteMetrics. Add a
   buffer entry point to the existing loader so metrics and hashes consume the
   same leased bytes; preserve its current path-loader behavior. Review/commit.
-- [ ] Record all numeric profile inputs while integrating the headless host;
+- [x] Record all numeric profile inputs while integrating the headless host;
   verify its handlers/configuration against existing driver/reference tests.
 
 ### Task4: Exact-count runner and decision scripts (S3)
@@ -316,3 +318,44 @@ numeric input profile (including runtime/environment fields and explicit root
 policy), then integrate with the exact-count runner. Task4/5/6 and the milestone's
 live/frame/multi-year acceptance remain open. No full-suite or demo CLI acceptance
 is claimed by this increment.
+
+## Task3 immutable numeric profile evidence
+
+HeadlessNumericProfile now owns the canonical-headless-v1 SimulationInputs and
+SimulationEnvironment as immutable values. Its configuration is computed from
+those same values, with every optional-presence flag, runtime/environment
+member, ordered collection, notice table element and sprite metric preserved.
+The [design initialization inventory](../specs/2026-12-12-headless-runner-design.md#canonical-headless-v1-numeric-initialization)
+freezes the explicit experiment inputs. Scratch/array RLE is computed from the
+actual words, not a hardcoded zero label. Root omission, zero and255 remain
+distinct. Original notice-table availability is preserved, including asset-free
+absence. No saved entity counts or arbitrary scratch bytes are inferred.
+Budget and both newspaper mechanisms have explicit no-pump policy entries.
+
+The first profile build failed at its absent API. Fresh independent review
+confirmed the complete public field inventory and consistent shared redraw
+seeds, then identified the missing newspaper policy entry and underspecified
+baseline/seed tests. The clean policy regression failed before its fix. An
+independently assembled fixed key/value fixture now checks the entire map after
+normalizing only build-dependent notice table records; independent expansion
+checks the original table contents. Distinct7/11/9 seeds detect stream swaps.
+The test catches missing-map exceptions so regressions report failure instead
+of blocking on a runtime dialog (one such owned test was explicitly stopped
+while developing the missing-key assertion, then replaced by a clean failure).
+
+With compiled tables, two independent 50-tick synthetic runs use this exact
+profile, production host and exclusive driver in Swallow pacing. They execute
+all25 phases twice across steps274..324/year1951, compare complete canonical
+committed gameplay bytes, and verify initial profile owners remain unchanged.
+This is a numeric-profile integration witness, not demo CLI or stress acceptance.
+Asset-free builds run the entire fixed-profile/table-absence suite and explicitly
+skip only the compiled-table trajectory. The final reviewed checks passed after
+successful builds: focused Debug profile1/1 (6.27s), Release profile/host/removal
+3/3 (6.62s), separate asset-free Debug3/3 (8.83s). Fresh follow-up review found no
+remaining material S2 issue. No full-suite verification is claimed for this
+increment.
+
+Task3 is complete as a reusable owned policy/host component. Task4 must copy its
+configuration into reports and pass these exact owners into the run; Task5/6
+still require process, publication, demo and comparison acceptance. M1 remains
+open, including actual live/frame publication and multi-year validation.

@@ -162,3 +162,38 @@ independently expected non-calendar gameplay field or layer change at25/300, or
 an independently driven Session witness. Repeated identical reports and exact
 counts alone cannot prove simulation. Executable tests include quoted Windows
 paths containing spaces and Unicode.
+
+## Canonical-headless-v1 numeric initialization
+
+This freezes the S2 experiment inputs, not recovered desktop startup defaults.
+All optional phase0/growth/22/23/24 input owners are present. Statistics scratch
+is 16384 signed zero words. Annual query word is0 and locale is `USA`. All nine
+vehicle runtime fields, all dirty/redraw rectangles/words/diagonal bounds and
+bitmap presence, scenario countdown/goals, and event coordinates are0. Terminal
+cityActive is1; its other four raw flags are0. Supplied seeds remain raw bits.
+Metrics are copied exactly from the leased SPECIAL/LARGE/SMALLMED importer.
+
+Environment playbackState is1. Notice resourcesUnavailable/suppressed are0;
+original priority/decay tables retain their actual optional availability. Phase23
+documentUpdatesBlocked and overlay flags are0, with no registered windows.
+Phase0 minimized is explicitly false, annual receiver is token1/main=false,
+and primary removal is token1/zoom0/main=false, with no additional receivers.
+Growth receiver is token1/main=false, registered removal list contains that same
+one receiver, strict scratch sequence is empty, and optional root cost is copied
+exactly from the supplied option. Its source is `absent` or `constant` explicitly.
+Every removal environment uses activeViewToken1. Tile/overlay origins, zooms,
+clips, rotation, mode/label/statistics/automatic-invalidate flags and aliasing are0.
+Backing store, bitmap and initialization success are explicitly false; client
+and view clips are empty zero rectangles.
+
+The profile owns immutable SimulationInputs and SimulationEnvironment. Its
+configuration map is generated from those exact values, including optional
+presence, every runtime/environment member, complete ordered receiver lists,
+notice tables, and sprite dimensions/presence. Homogeneous arrays may use a
+recorded run-length decimal representation (`count*value`), calculated from the
+actual array; sprite metrics use ordered `present:height:width` entries. Nothing
+is serialized by raw object memory, nor are arbitrary native scratch bytes
+inferred. Path hashes and compiled-table identity remain report artifact fields.
+The callback contract additionally records unchanged-budget, no physical
+viewport edit, no message pump/sleep, logical bitmap and no fabricated repair
+policies. Trace limits remain diagnostic report fields, outside numeric identity.

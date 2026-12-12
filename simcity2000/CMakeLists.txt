@@ -182,7 +182,7 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(sc2k_core PRIVATE SC2K_HAS_ORIGINAL_TABLES=1)
 endif()
 
-add_library(sc2k_runner STATIC tools/RunnerOptions.cpp tools/ReportHash.cpp tools/GameplayEncoding.cpp tools/SimulationReport.cpp tools/ReportFiles.cpp tools/HeadlessSpriteAssets.cpp tools/HeadlessSimulationHost.cpp tools/HeadlessRemovalConsumer.cpp)
+add_library(sc2k_runner STATIC tools/RunnerOptions.cpp tools/ReportHash.cpp tools/GameplayEncoding.cpp tools/SimulationReport.cpp tools/ReportFiles.cpp tools/HeadlessSpriteAssets.cpp tools/HeadlessSimulationHost.cpp tools/HeadlessRemovalConsumer.cpp tools/HeadlessNumericProfile.cpp)
 target_link_libraries(sc2k_runner PUBLIC sc2k_core PRIVATE bcrypt)
 if(SC2K_DEMO_DIR)
     file(SHA256 "${_sc2k_tables_out}/manifest.json" _sc2k_table_manifest_sha256)
