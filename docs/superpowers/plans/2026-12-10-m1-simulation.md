@@ -5,8 +5,8 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** Approved by the user on 2026-12-10; execution started. Phases1,2,19..23 now run through the session with their required explicit contexts. Full scheduler and live MFC migration remain open.
-**Task count:** 45 total: 17 completed, 28 remaining, including early funding task M1-07A.
+**Status:** Approved by the user on 2026-12-10; execution continues. The core Session now routes all25 phases, with scheduled callback/native evidence and complete-month/year-boundary tests. Runner, live MFC migration/publication, remaining frame work and multi-year/live acceptance remain open.
+**Task count:** 45 milestone tasks: M1-01 through M1-44 plus early funding task M1-07A. Per-task evidence and the latest completion records below track execution.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
 and in the existing MFC renderer.
@@ -3181,3 +3181,14 @@ ordered sprites now match original-provider native reference, completing the
 Debug/Release/asset-free checks and review pass. Task5 complete-month/cross-phase
 proof is next; M1 remains open for that work, movement, physical callbacks and
 multiyear/live acceptance.
+
+
+Growth Session Task5 and its five-task integration plan are complete. Two actual
+25-phase months cross a year boundary with distinct offset counter trajectories,
+phase0 reset/growth accumulation/phase21 consumption, independent tick/call/
+calendar checks and in-flight pause semantics. The phase22 paused-decision tests
+remain in the suite. Full109-test Debug/Release suites pass (256.79s/54.73s),
+asset-free checks pass2/2 and review has no remaining material findings. See
+[completion evidence](../../../reports/m1/growth-session-month.md). Continue the
+milestone-wide headless runner, live session migration/publication, remaining
+frame work and multi-year/live acceptance. M1 remains open.

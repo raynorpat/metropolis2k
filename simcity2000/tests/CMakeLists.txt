@@ -155,7 +155,7 @@ add_executable(simcity2000_initial_utility_tests test_initial_utilities.cpp)
 target_link_libraries(simcity2000_initial_utility_tests PRIVATE sc2k_core)
 add_test(NAME InitialUtilities COMMAND simcity2000_initial_utility_tests)
 
-add_executable(simcity2000_session_tests test_simulation_session.cpp)
+add_executable(simcity2000_session_tests test_simulation_session.cpp test_simulation_month.cpp)
 target_link_libraries(simcity2000_session_tests PRIVATE sc2k_core)
 add_test(NAME SimulationSession COMMAND simcity2000_session_tests)
 

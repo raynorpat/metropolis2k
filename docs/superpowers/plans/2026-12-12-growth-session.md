@@ -64,7 +64,7 @@ does not waive remaining mixed-family evidence or live/multi-year acceptance.
    First failing tests: callback edits alter later tile outcomes and attempt-scoped
    input cursor retires on rejection; last-tile resource failure cannot publish.
 
-5. [ ] Verify complete-month Session trajectories with headless callback consumers.
+5. [x] Verify complete-month Session trajectories with headless callback consumers.
    Cover phase0 through24, pause/resume, month/year boundaries and all16 growth
    offsets; preserve existing phase22 decision tests. Assert ordered phase/tick
    identities and eight counters cleared by phase0, accumulated by growth and
@@ -204,3 +204,16 @@ to its current evidence. Focused Debug/Release/asset-free checks and fresh revie
 pass; representative default chain profiles retain their old four-fill hashes.
 Task5 complete-month/cross-phase proof is next. Movement, actual Win32 callbacks
 and multiyear/live M1 acceptance remain open.
+
+
+Task5 completed: actual Session executes two complete25-phase months across
+December/January. Distinct counter vectors cover all16 offsets, all8 counters
+reset/accumulate/finalize, phase21's abandoned ratio is nonzero and checked,
+step/call/calendar ordering is independent, and in-flight pause behavior is
+verified alongside the preserved phase22 decision tests. Full109-test Debug
+and Release suites pass sequentially (256.79s/54.73s); focused asset-free checks
+pass2/2. Fresh review reports no remaining material findings. See
+[evidence](../../../reports/m1/growth-session-month.md). All five tasks in this
+Session integration plan are complete. The milestone-wide runner, live document
+migration/publication, remaining frame work and multi-year/live acceptance
+remain open; this does not complete M1.
