@@ -2,7 +2,7 @@
 
 #include <afxwin.h>
 #include "sim/CityModel.h"
-#include "sim/SimulationClock.h"
+#include "sim/SimulationSession.h"
 
 // A validated city shared by all MDI views of this document.
 class CSimcityDoc : public CDocument
@@ -10,13 +10,14 @@ class CSimcityDoc : public CDocument
     DECLARE_DYNCREATE(CSimcityDoc)
 
 public:
-    CSimcityDoc() = default;
-    ~CSimcityDoc() override = default;
+    CSimcityDoc();
+    ~CSimcityDoc() override;
     BOOL OnOpenDocument(LPCTSTR path) override;
     void DeleteContents() override;
-    const sc2k::sim::CityModel& City() const { return city_; }
-    bool Ready() const { return ready_; }
-    const sc2k::sim::SimulationClock& Clock() const { return clock_; }
+    const sc2k::sim::CityModel& City() const { return Session().City(); }
+    bool Ready() const { return simulation_ != nullptr; }
+    const sc2k::sim::SimulationSession& Session() const;
+    static constexpr LPARAM MapChanged = 1;
     void Heartbeat();
     bool AdvanceSimulation();
     void UpdateDateTitle();
@@ -26,9 +27,7 @@ protected:
     afx_msg void OnUpdateSpeed(CCmdUI* command);
     DECLARE_MESSAGE_MAP()
 private:
-    sc2k::sim::CityModel city_;
-    sc2k::sim::HeartbeatRuntime heartbeat_;
-    sc2k::sim::SimulationClock clock_{heartbeat_};
+    struct LiveSimulation;
+    std::unique_ptr<LiveSimulation> simulation_;
     CString cityLabel_;
-    bool ready_ = false;
 };

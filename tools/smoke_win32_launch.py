@@ -1,6 +1,7 @@
 """Bounded black-box startup check; no UI automation or game assets in source."""
 
 import argparse
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -49,6 +50,12 @@ def run(exe: Path, case: str) -> None:
                             if case == "clock-limit":
                                 misc[16:20] = (0x7fffffff).to_bytes(4, "big")
                                 speed = 5
+                            elif case == "tick-failure":
+                                misc[16:20] = (9623).to_bytes(4, "big")
+                                misc[28:32] = bytes(4)
+                                misc[112:116] = bytes(4)  # No pending event.
+                                misc[4096:4100] = bytes(4)  # Enable event selection.
+                                speed = 5
                             else:
                                 speed = 0
                             misc[4076:4080] = speed.to_bytes(4, "big")
@@ -72,16 +79,31 @@ def run(exe: Path, case: str) -> None:
             result = subprocess.run(
                 [str(target), "--smoke-test"], cwd=root,
                 capture_output=True, text=True, errors="replace",
-                timeout=10, startupinfo=startup,
+                timeout=60 if case == "success" else 10, startupinfo=startup,
             )
         except subprocess.TimeoutExpired as error:
-            raise RuntimeError("startup did not finish within 10 seconds") from error
+            raise RuntimeError("startup exceeded its time limit") from error
         output = result.stdout + result.stderr
-        if case in ("success", "clock-limit"):
+        if case == "tick-failure":
+            if (result.returncode != 1 or output.count("Event selection reached a zero native divisor") != 1
+                    or "SC2K failed tick remained stopped" not in output):
+                raise RuntimeError(f"Wrong failed tick handling: {output}")
+        elif case in ("success", "clock-limit"):
             marker = "SC2K live clock OK" if case == "success" else "SC2K clock limit OK"
             if (result.returncode != 0 or "SC2K startup/render OK" not in output or
                     marker not in output or(case=="success"and"SC2K removal wait OK"not in output)):
                 raise RuntimeError(f"startup failed ({result.returncode}): {output}")
+            if case == "success":
+                if "SC2K shared map updates OK" not in output:
+                    raise RuntimeError("Missing committed map publication check")
+                report = root / "reference.json"
+                subprocess.run([exe.with_name("simcity2000_simulate.exe"), "--city",
+                                exe.parent / "data_files" / "DEMOCITY.SC2", "--ticks", "300",
+                                "--seed-game", "1", "--seed-crt", "1", "--seed-feedback", "1",
+                                "--growth-root-cost", "0", "--report", report], check=True, timeout=60)
+                expected = json.loads(report.read_bytes())["gameplay_sha256"]
+                if "SC2K live year " + expected not in output:
+                    raise RuntimeError(f"Live and headless year differ: {output}")
         else:
             expected = "could not open" if case == "missing-city" else "chunk 'MISC'"
             if case == "clock-invalid":
@@ -96,6 +118,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--exe", type=Path, required=True)
     parser.add_argument("--case", choices=("success", "missing-city", "corrupt-city",
-                                          "clock-invalid", "clock-limit"), default="success")
+                                          "clock-invalid", "clock-limit", "tick-failure"), default="success")
     args = parser.parse_args()
     run(args.exe.resolve(strict=True), args.case)

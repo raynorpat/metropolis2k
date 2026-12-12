@@ -1,11 +1,47 @@
 #include "SimcityApp.h"
 #include "SimcityDoc.h"
+#include "SimcityView.h"
+#include "tools/GameplayEncoding.h"
+#include "tools/ReportHash.h"
+#include <vector>
+#include <algorithm>
 #include "MainFrame.h"
 #include "resource.h"
 #include <climits>
 #include <cstdio>
 
 namespace {
+// Paint through the view's normal cache into an offscreen 32-bit target.
+// Hidden MDI children do not receive the usual visible WM_PAINT sequence.
+std::vector<DWORD> PaintMap(CSimcityView& view)
+{
+    constexpr int width = 800, height = 600;
+    CRect client;
+    view.GetClientRect(&client);
+    if (client.Width() != width || client.Height() != height)
+        view.SetWindowPos(nullptr, 0, 0, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+    CDC dc;
+    if (!dc.CreateCompatibleDC(nullptr)) return {};
+    BITMAPINFO info{};
+    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    info.bmiHeader.biWidth = width;
+    info.bmiHeader.biHeight = -height;
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    void* pixels = nullptr;
+    CBitmap bitmap;
+    if (!bitmap.Attach(::CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, nullptr, 0))) return {};
+    auto* old = dc.SelectObject(&bitmap);
+    if (!old) return {};
+    view.OnDraw(&dc);
+    ::GdiFlush();
+    dc.SelectObject(old);
+    auto* start = static_cast<DWORD*>(pixels);
+    if (std::all_of(start, start + width * height, [start](DWORD pixel) { return pixel == *start; }))
+        return {};
+    return {start, start + width * height};
+}
+
 class ModalClockCheck : public CDialog
 {
 public:
@@ -20,7 +56,7 @@ protected:
     }
     afx_msg LRESULT OnProbe(WPARAM, LPARAM)
     {
-        before_ = city_->Clock().ElapsedSteps();
+        before_ = city_->Session().Calendar().steps;
         for (int i = 0; i < 8; ++i) frame_->SendMessage(WM_TIMER, 1);
         // Return to the modal pump and allow it to become idle before a later
         // timer checks the date. A synchronous assertion would not test this.
@@ -31,7 +67,7 @@ protected:
     {
         if (timer != 2) { CDialog::OnTimer(timer); return; }
         KillTimer(2);
-        unchanged = city_->Clock().ElapsedSteps() == before_;
+        unchanged = city_->Session().Calendar().steps == before_;
         EndDialog(IDOK);
     }
     DECLARE_MESSAGE_MAP()
@@ -49,7 +85,7 @@ class RemovalWaitClockCheck : public CWnd
 {
 public:
     RemovalWaitClockCheck(CSimcityApp& app,CMainFrame& frame,CSimcityDoc& city)
-        :app_(app),frame_(frame),city_(city),before_(city.Clock().ElapsedSteps()){}
+        :app_(app),frame_(frame),city_(city),before_(city.Session().Calendar().steps){}
     ~RemovalWaitClockCheck(){if(GetSafeHwnd())DestroyWindow();}
     bool observed=true;
     unsigned callbacks=0;
@@ -58,7 +94,7 @@ protected:
     {
         ++callbacks;observed&=app_.RemovalInProgress();
         frame_.SendMessage(WM_TIMER,1);app_.OnIdle(1);
-        observed&=city_.Clock().ElapsedSteps()==before_;
+        observed&=city_.Session().Calendar().steps==before_;
         if(timer==1){
             observed&=PostMessage(WM_TIMER,2)!=FALSE;
             for(unsigned attempt=0;attempt<32&&callbacks<2;++attempt)app_.WaitForRemovalAnimation(0);
@@ -83,18 +119,28 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     POSITION position = city->GetFirstViewPosition();
     auto* view = city->GetNextView(position);
     frame->MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
-    if (city->Clock().ElapsedSteps() == INT_MAX) {
+    if (city->Session().Calendar().steps == 9623 && city->Session().State().controls.difficulty == 0) {
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            frame->SendMessage(WM_TIMER, 1);
+            if (OnIdle(1) || city->Session().Calendar().steps != 9623)
+                return fail("Failed simulation published state or retried idle.");
+        }
+        std::puts("SC2K failed tick remained stopped");
+        return true;
+    }
+    const auto loadedBuildings = city->City().xbld;
+    if (city->Session().Calendar().steps == INT_MAX) {
         frame->SendMessage(WM_TIMER, 1);
-        if (city->Clock().CurrentSpeed() != sc2k::sim::Speed::Swallow || OnIdle(1) ||
-            city->Clock().ElapsedSteps() != INT_MAX)
+        if (city->Session().CurrentSpeed() != sc2k::sim::Speed::Swallow || OnIdle(1) ||
+            city->Session().Calendar().steps != INT_MAX)
             return fail("Clock check: saturated Swallow did not terminate idle work.");
         std::puts("SC2K clock limit OK: Swallow stops at INT_MAX");
         std::fflush(stdout);
         return true;
     }
-    if (frame->ActiveCity() != city || city->Clock().ElapsedSteps() != 9610 ||
-        city->Clock().Year() != 1982 || city->Clock().Month() != 0 ||
-        city->Clock().CurrentSpeed() != sc2k::sim::Speed::Cheetah)
+    if (frame->ActiveCity() != city || city->Session().Calendar().steps != 9610 ||
+        city->Session().Calendar().year != 1982 || city->Session().Calendar().month != 0 ||
+        city->Session().CurrentSpeed() != sc2k::sim::Speed::Cheetah)
         return fail("Clock check: initial demo clock or active document is wrong.");
 
     const UINT commands[] = {ID_SPEED_PAUSE, ID_SPEED_TURTLE, ID_SPEED_LLAMA,
@@ -116,7 +162,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     };
     for (unsigned i = 0; i < 5; ++i) {
         frame->SendMessage(WM_COMMAND, commands[i]);
-        if (city->Clock().CurrentSpeed() != static_cast<sc2k::sim::Speed>(i + 1) ||
+        if (city->Session().CurrentSpeed() != static_cast<sc2k::sim::Speed>(i + 1) ||
             !menuState(commands[i], true))
             return fail("Clock check: speed command or checked menu state is wrong.");
     }
@@ -136,18 +182,18 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         ::MsgWaitForMultipleObjects(0, nullptr, FALSE, 20, QS_TIMER);
     }
     if (!receivedTimer) return fail("Clock check: no real simulation timer arrived.");
-    if (!OnIdle(0) || city->Clock().ElapsedSteps() != 9610)
+    if (!OnIdle(0) || city->Session().Calendar().steps != 9610)
         return fail("Clock check: simulation ran before base MFC idle work finished.");
     OnIdle(1);
-    if (city->Clock().ElapsedSteps() != 9611)
+    if (city->Session().Calendar().steps != 9611)
         return fail("Clock check: timer/idle routing did not advance exactly once.");
     frame->SendMessage(WM_COMMAND, ID_SPEED_PAUSE);
     for (int i = 0; i < 8; ++i) beat();
-    if (city->Clock().ElapsedSteps() != 9611 || OnIdle(1))
+    if (city->Session().Calendar().steps != 9611 || OnIdle(1))
         return fail("Clock check: pause advanced or kept requesting idle work.");
     frame->SendMessage(WM_COMMAND, ID_SPEED_CHEETAH);
     OnIdle(1);
-    if (city->Clock().ElapsedSteps() != 9612)
+    if (city->Session().Calendar().steps != 9612)
         return fail("Clock check: resume lost coalesced pending work.");
 
     // Use the actual MFC modal loop with a resource-free, immediately completed
@@ -162,7 +208,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         modal.DoModal() != IDOK || !modal.unchanged)
         return fail("Clock check: the modal loop advanced or failed to run.");
     OnIdle(1);
-    if (city->Clock().ElapsedSteps() != 9613 || OnIdle(1))
+    if (city->Session().Calendar().steps != 9613 || OnIdle(1))
         return fail("Clock check: modal timer work did not coalesce to one step.");
 
     // Open a separate document through the template's normal creation path.
@@ -176,10 +222,10 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     cityTemplate_->InitialUpdateFrame(otherFrame, other, FALSE);
     frame->MDIActivate(otherFrame);
     for (int i = 0; i < 3; ++i) beat();
-    if (city->Clock().ElapsedSteps() != 9613 || other->Clock().ElapsedSteps() != 9613)
+    if (city->Session().Calendar().steps != 9613 || other->Session().Calendar().steps != 9613)
         return fail("Clock check: inactive or independent document stepped incorrectly.");
     frame->MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
-    if (OnIdle(1) || city->Clock().ElapsedSteps() != 9613)
+    if (OnIdle(1) || city->Session().Calendar().steps != 9613)
         return fail("Clock check: inactive document accumulated catch-up work.");
     other->OnCloseDocument();
 
@@ -191,13 +237,13 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
             return fail("Clock check: map view has a different document.");
         ++views;
     }
-    if (views != 2 || frame->ActiveCity() != city || city->Clock().ElapsedSteps() != 9613)
+    if (views != 2 || frame->ActiveCity() != city || city->Session().Calendar().steps != 9613)
         return fail("Clock check: new map view reset or duplicated the clock.");
     beat();
-    if (city->Clock().ElapsedSteps() != 9614)
+    if (city->Session().Calendar().steps != 9614)
         return fail("Clock check: two views advanced more than one clock step.");
     for (int i = 0; i < 11; ++i) beat();
-    if (city->Clock().Month() != 1 || city->Clock().Year() != 1982 ||
+    if (city->Session().Calendar().month != 1 || city->Session().Calendar().year != 1982 ||
         city->GetTitle().Find("Feb 1982") < 0)
         return fail("Clock check: month transition did not update the document title.");
     position = city->GetFirstViewPosition();
@@ -213,33 +259,86 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     }
     frame->SendMessage(WM_COMMAND, ID_SPEED_SWALLOW);
     beat();
-    const auto before = city->Clock().ElapsedSteps();
-    if (!OnIdle(0) || city->Clock().ElapsedSteps() != before)
+    const auto before = city->Session().Calendar().steps;
+    if (!OnIdle(0) || city->Session().Calendar().steps != before)
         return fail("Clock check: Swallow bypassed base MFC idle processing.");
     for (LONG count = 1; count <= 3; ++count)
-        if (!OnIdle(count) || city->Clock().ElapsedSteps() != before + count)
+        if (!OnIdle(count) || city->Session().Calendar().steps != before + count)
             return fail("Clock check: increasing idle counts did not take one Swallow step each.");
 
     RemovalWaitClockCheck wait(*this,*frame,*city);
     if(!wait.CreateEx(0,AfxRegisterWndClass(0),"",0,0,0,0,0,HWND_MESSAGE,nullptr)||
         !wait.PostMessage(WM_TIMER,1))return fail("Removal wait check: unable to create timer probe.");
-    const auto beforeWait=city->Clock().ElapsedSteps();
+    const auto beforeWait=city->Session().Calendar().steps;
     for(unsigned attempt=0;attempt<32&&wait.callbacks<2;++attempt)WaitForRemovalAnimation(0);
-    if(!wait.observed||wait.callbacks!=2||RemovalInProgress()||city->Clock().ElapsedSteps()!=beforeWait)
+    if(!wait.observed||wait.callbacks!=2||RemovalInProgress()||city->Session().Calendar().steps!=beforeWait)
         return fail("Removal wait check: nested timer dispatch ran simulation idle or lost busy state.");
-    if(!OnIdle(1)||city->Clock().ElapsedSteps()!=beforeWait+1)
+    if(!OnIdle(1)||city->Session().Calendar().steps!=beforeWait+1)
         return fail("Removal wait check: simulation idle did not resume after the outer wait.");
     wait.DestroyWindow();
     std::puts("SC2K removal wait OK: real MFC filtering, nested timers, busy idle gate and resume");
 
+    position = city->GetFirstViewPosition();
+    auto* first = static_cast<CSimcityView*>(city->GetNextView(position));
+    auto* second = static_cast<CSimcityView*>(city->GetNextView(position));
+    PaintMap(*first);
+    PaintMap(*second);
+    first->SendMessage(WM_KEYDOWN, VK_HOME);
+    second->SendMessage(WM_KEYDOWN, VK_HOME);
+    const auto initial = PaintMap(*first);
+    if (initial.empty() || PaintMap(*second) != initial)
+        return fail("Shared views did not paint the same initial map.");
+    first->SendMessage(WM_KEYDOWN, VK_RIGHT);
+    const auto panned = PaintMap(*first);
+    if (panned.empty() || panned == initial || PaintMap(*second) != initial)
+        return fail("Pan failed to remain view-local.");
+    first->SendMessage(WM_KEYDOWN, VK_ADD);
+    const auto zoomed = PaintMap(*first);
+    if (zoomed.empty() || zoomed == panned || PaintMap(*second) != initial)
+        return fail("Zoom failed to remain view-local.");
+    first->SendMessage(WM_KEYDOWN, VK_SUBTRACT);
+    first->SendMessage(WM_KEYDOWN, VK_HOME);
+    if (PaintMap(*first) != initial) return fail("Reset failed to restore the original viewport.");
+    bool changed = false, quiet = false;
+    while (city->Session().Calendar().steps < 9910) {
+        const auto prior = std::make_unique<sc2k::sim::CityModel>(city->City());
+        const auto a = first->MapUpdates(), b = second->MapUpdates();
+        const auto step = city->Session().Calendar().steps;
+        if (!OnIdle(1) || city->Session().Calendar().steps != step + 1)
+            return fail("Live year stopped before completing its next tick.");
+        const auto updates = first->MapUpdates() - a;
+        if (updates > 1 || second->MapUpdates() - b != updates)
+            return fail("Shared map publication counts disagree.");
+        const auto& current = city->City();
+        const bool mapChanged = prior->xbld != current.xbld || prior->xzon != current.xzon ||
+            prior->altm != current.altm || prior->xter != current.xter || prior->xbit != current.xbit;
+        if (bool(updates) != mapChanged) return fail("Map invalidation disagrees with committed layers.");
+        if (prior->xbld != current.xbld) {
+            if (!updates) return fail("Committed building change left a stale view.");
+            changed = true;
+        }
+        if (!updates && city->Session().Calendar().phase == 0) quiet = true;
+    }
+    if (!changed || !quiet) return fail("Live year lacked changed or unchanged map steps.");
+    const auto finalMap = PaintMap(*first);
+    if (finalMap.empty() || finalMap == initial || PaintMap(*second) != finalMap)
+        return fail("Shared views did not paint the same evolved city.");
+    std::puts("SC2K shared map updates OK");
+    std::string error;
+    const auto bytes = sc2k::tools::EncodeSessionGameplay(city->Session(), error);
+    if (!bytes) return fail(error.c_str());
+    const auto hash = sc2k::tools::Sha256(*bytes, error);
+    if (!hash) return fail(error.c_str());
+    std::printf("SC2K live year %s\n", hash->c_str());
     city->OnCloseDocument(); // deletes the document and both map frames
     if (frame->ActiveCity() || !menuState(0, false))
         return fail("Clock check: empty workspace retains an active city or speed command.");
     beat();
     if (OnIdle(1)) return fail("Clock check: empty workspace kept requesting idle work.");
     auto* reloaded = DYNAMIC_DOWNCAST(CSimcityDoc, cityTemplate_->OpenDocumentFile(demoPath, FALSE));
-    if (!reloaded || !reloaded->Ready() || reloaded->Clock().ElapsedSteps() != 9610 ||
-        reloaded->Clock().CurrentSpeed() != sc2k::sim::Speed::Cheetah)
+    if (!reloaded || !reloaded->Ready() || reloaded->City().xbld != loadedBuildings ||
+        reloaded->Session().Calendar().steps != 9610 ||
+        reloaded->Session().CurrentSpeed() != sc2k::sim::Speed::Cheetah)
         return fail("Clock check: reopening the city did not reset its clock.");
     std::puts("SC2K live clock OK: timer, commands, modal, documents, shared views, dates, close/reload");
     std::fflush(stdout);

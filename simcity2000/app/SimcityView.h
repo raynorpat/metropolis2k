@@ -15,6 +15,8 @@ public:
 
     void OnDraw(CDC* pDC) override;
     void OnInitialUpdate() override;
+    void OnUpdate(CView* sender, LPARAM hint, CObject* object) override;
+    unsigned MapUpdates() const { return mapUpdates_; }
 
 protected:
     afx_msg void OnSize(UINT type, int width, int height);
@@ -33,6 +35,7 @@ private:
     sc2k::render::Dib dib_;
     sc2k::ui::MapNavigation navigation_;
     bool dirty_ = true;
+    unsigned mapUpdates_ = 0;
     bool dragging_ = false;
     CPoint dragPoint_;
     CString renderError_;

@@ -1634,3 +1634,14 @@ added fixed month/season/year assertions and annual-guard negative cases.
 Repeated JSON outputs were identical and wrong-target hash rejection passed.
 These verify structure, not original pass execution or whole-city evolution.
 No application behavior changed; M1-04 state/load recovery is next.
+
+## M1 integrated demo (2026-12-12)
+
+The [acceptance record](../reports/m1/acceptance.md) maps all 25 calendar
+phases to implementations and original pass evidence. The CLI and MFC
+document now run the same session. Starting at step 9,610 with seeds 1/1/1
+and root cost 0, the first year ends at 9,910 with 10,300 residents and a
+treasury of 967,281. The MFC smoke run matches the CLI gameplay digest and
+both map views paint the evolved city. Fresh headless processes compare
+equal through 30,000 steps. See [replay evidence](../reports/m1/replay-baselines.md)
+for the controlled inputs and limits of this comparison.

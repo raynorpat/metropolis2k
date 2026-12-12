@@ -160,6 +160,7 @@ struct AdvanceResult
     std::uint32_t step = 0; // Attempted tick for failure/suspension; completed tick otherwise.
     unsigned phase = 0;
     bool calendarChanged = false, cityChanged = false;
+    bool mapChanged = false; // Committed layers read by MapRenderer.
     bool completed=false; // Includes a valid terminal tick; false for later stopped attempts.
     std::optional<PendingDecision> decision;
     std::optional<PendingPhase0Call> callback;

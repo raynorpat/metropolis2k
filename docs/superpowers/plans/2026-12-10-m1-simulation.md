@@ -5,7 +5,7 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** Approved by the user on 2026-12-10; execution continues. The core Session now routes all25 phases, with scheduled callback/native evidence and complete-month/year-boundary tests. Runner, live MFC migration/publication, remaining frame work and multi-year/live acceptance remain open.
+**Status:** The [M1 review build](../../../reports/m1/acceptance.md) runs all 25 numeric phases in the CLI and MFC app. Replays cover up to 100 years. Original desktop callback and movement differences remain documented for review. Human acceptance is pending.
 **Task count:** 45 milestone tasks: M1-01 through M1-44 plus early funding task M1-07A. Per-task evidence and the latest completion records below track execution.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
@@ -74,7 +74,7 @@ A decline may be correct. M1 passes only with explained changes, conservation
 checks, explicit reference comparisons and reproducible runs. Different outputs
 must not be excused with a tolerance chosen after seeing the reconstruction.
 
-## 2. What the repository actually has
+## 2. Repository state when planning began
 
 `simcity2000/data/CityFile.cpp` validates 21 known chunk formats, but currently
 retains only MISC, ALTM, XTER, XBLD, XZON and XBIT in `CityModel`. The remaining
@@ -841,11 +841,11 @@ those measurements may be reported separately. Early stop exits distinctly.
 
 **Files:** `simcity2000/app/SimcityDoc.h/.cpp`, `SimcityApp.cpp`, `ClockSmoke.cpp`.
 
-- [ ] Extend the launch check to require document/session agreement across
+- [x] Extend the launch check to require document/session agreement across
   close/reload, independent documents, shared views and blocked/error outcomes.
-- [ ] Delegate existing City/Clock, heartbeat, speed and step handling to the
+- [x] Delegate existing City/Clock, heartbeat, speed and step handling to the
   session. Remove duplicate mutable city/clock ownership from the document.
-- [ ] Preserve current menu, timer, modal, pause, saturation and title behavior.
+- [x] Preserve current menu, timer, modal, pause, saturation and title behavior.
   Keep completed-calendar publication distinct from live pacing state; surface
   terminal errors once without an idle retry/report loop. Keep the calendar
   runnable as real passes are connected in subsequent tasks.
@@ -1566,11 +1566,11 @@ drift does not reorder passes or refresh a layer earlier than the original.
 
 **Files:** `simcity2000/app/SimcityDoc.cpp`, `SimcityView.h/.cpp`, `ClockSmoke.cpp`.
 
-- [ ] Add a real session/publication check where a deterministic committed tile
+- [x] Add a real session/publication check where a deterministic committed tile
   change invalidates both shared view caches, and a calendar-only step does not.
-- [ ] Use a document update hint/revision for committed model changes; redraw
+- [x] Use a document update hint/revision for committed model changes; redraw
   changed map content after the step without exposing an in-progress footprint.
-- [ ] Verify visible growth/decline, pan/zoom, shared views, inactive documents
+- [x] Verify visible growth/decline, pan/zoom, shared views, inactive documents
   and close/reload while simulation is running; retain existing error handling.
 
 **Accept:** The live map represents the same committed city as headless reports.
@@ -1583,12 +1583,12 @@ Do not add overlays, tool palettes or a new dashboard to prove this.
 **Files:** `simcity2000/tests/test_simulation_evolution.cpp`, runner/report support
 only as needed, `reports/m1/replay-baselines.md`.
 
-- [ ] Add `SimulationEvolution` runs for 300, 3,000 and 30,000 steps (one, ten
+- [x] Add `SimulationEvolution` runs for 300, 3,000 and 30,000 steps (one, ten
   and one hundred years), with explicit seeds/settings/decision scripts and
   original references or predeclared invariant expectations. One- and ten-year
   demo cases must complete their full requested step counts. Resolve supported
   routine choices through recorded scripts rather than treating them as success stops.
-- [ ] Verify repeated runs match canonical reports; compare semantic state after
+- [x] Verify repeated runs match canonical reports; compare semantic state after
   equal completed steps under Turtle/Llama/Cheetah/Swallow and pause/resume scripts,
   with the same explicit legacy callback/environment policy.
 - [ ] Detect population/jobs/inventory inconsistency, stale utility flags,
@@ -1611,7 +1611,7 @@ Do not regenerate expected baselines from the new code to make divergence pass.
 **Files:** `reports/m1/acceptance.md`, reference/run manifests; code only for
 specific diagnosed defects, each with its own regression before correction.
 
-- [ ] Compare original and reconstructed runs from equivalent state, settings,
+- [x] Compare original and reconstructed runs from equivalent state, settings,
   seeds and choices. Use exact pass/state comparisons where controlled inputs
   are available; otherwise record the unavailable controls and bounded claims.
 - [ ] Inspect live demo evolution across monthly/annual boundaries: utilities,
@@ -1632,11 +1632,11 @@ Exact wall-time matching remains M4 and is not confused with correct tick order.
 **Files:** this plan, `docs/findings.md`, original reconstruction plan/design,
 `reports/m1/acceptance.md`, attribution ledger as required.
 
-- [ ] Run full Debug/Release builds and CTests; audit tracked files for original
+- [x] Run full Debug/Release builds and CTests; audit tracked files for original
   assets/captures and preserve unrelated working-tree changes.
-- [ ] Map every applicable normal-city scheduled operation to implementation
+- [x] Map every applicable normal-city scheduled operation to implementation
   and verification evidence; list any accepted bounded deviation with its effect.
-- [ ] Present the runnable city, deterministic reports and known limits for
+- [x] Present the runnable city, deterministic reports and known limits for
   human M1 review. Mark M1 accepted only after explicit user sign-off.
 
 **Accept:** All exit criteria below are evidenced, and the M2 entry gate remains
@@ -1694,12 +1694,12 @@ interpretation of the same field or random stream.
 - [ ] All applicable normal-city simulation operations have attributed ownership,
   phase/cadence and implemented state effects; no unexplained state-changing call
   or placeholder pass is counted as complete.
-- [ ] Supplied demo runs through at least ten simulated years (3,000 steps) with
+- [x] Supplied demo runs through at least ten simulated years (3,000 steps) with
   explicit seeds/settings/choices, completed-step proof and causal state changes.
 - [ ] One-hundred-year headless stress run completes or reaches a predeclared,
   independently evidenced original terminal condition, without crashes, corrupt
   state or leaks. Routine unresolved decisions do not satisfy this criterion.
-- [ ] Replays are deterministic; speed, rendering and view count do not change
+- [x] Replays are deterministic; speed, rendering and view count do not change
   semantic simulation outcomes after equal steps, identical decision inputs
   and the same declared legacy callback/environment policy.
 - [ ] Utility, census, statistics and financial invariants hold; local reference
@@ -3192,3 +3192,16 @@ asset-free checks pass2/2 and review has no remaining material findings. See
 [completion evidence](../../../reports/m1/growth-session-month.md). Continue the
 milestone-wide headless runner, live session migration/publication, remaining
 frame work and multi-year/live acceptance. M1 remains open.
+
+### Integrated M1 review build, 2026-12-12
+
+The [headless runner](2026-12-12-headless-runner.md) is complete. The
+[acceptance record](../../../reports/m1/acceptance.md) supersedes earlier
+progress notes on the CLI, document migration, live publication and replay.
+M1-13 and M1-41 now use a session per document and update all attached maps
+when the committed renderer inputs change. The first live year matches the
+CLI digest under the same logical policy. The [replay record](../../../reports/m1/replay-baselines.md)
+covers the M1-42 runs and M1-43 performance samples. Remaining open checks
+include full desktop callback and entity movement equivalence, integrated
+long-run invariant coverage beyond the measured checkpoints, and direct
+interactive review. The user has not yet accepted M1.

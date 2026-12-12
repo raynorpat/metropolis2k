@@ -32,6 +32,12 @@ void CSimcityView::OnInitialUpdate()
 
 void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 
+void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
+{
+    if (hint == CSimcityDoc::MapChanged) ++mapUpdates_;
+    Changed();
+}
+
 void CSimcityView::OnDraw(CDC* dc)
 {
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());

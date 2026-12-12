@@ -151,3 +151,11 @@ pixel-registered or full-game parity. Original tool/status panels, labels,
 traffic/animation, simulation progression and viewport/input timing remain in
 M1–M4. Human review of this runnable M0 passed on 2026-12-10: the user
 confirmed "review passes, looks good". The M1 entry gate is satisfied.
+
+## M1 review build
+
+The document now owns a simulation session, logical callback host and driver.
+Views paint only committed map data. The same engine runs in the console
+application. The [acceptance record](../../../reports/m1/acceptance.md)
+describes the tested replay policy, original evidence and remaining desktop
+differences. The M1 review is separate from the earlier M0 sign-off.

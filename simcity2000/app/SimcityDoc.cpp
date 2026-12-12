@@ -2,12 +2,28 @@
 #include "SimcityApp.h"
 #include "data/CityFile.h"
 #include "resource.h"
+#include "sim/SpriteMetrics.h"
+#include "tools/HeadlessNumericProfile.h"
+#include "tools/HeadlessSimulationHost.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #endif
 
 IMPLEMENT_DYNCREATE(CSimcityDoc, CDocument)
+
+struct CSimcityDoc::LiveSimulation {
+    sc2k::sim::SimulationSession session;
+    sc2k::tools::HeadlessSimulationHost host;
+    sc2k::sim::Phase0CallbackDriver driver;
+    bool stopped = false;
+    bool advancing = false;
+    explicit LiveSimulation(const sc2k::tools::HeadlessNumericProfile& profile)
+        : host(profile.Environment(), 0), driver(session, host) {}
+};
+CSimcityDoc::CSimcityDoc() = default;
+CSimcityDoc::~CSimcityDoc() = default;
+const sc2k::sim::SimulationSession& CSimcityDoc::Session() const { return simulation_->session; }
 
 BEGIN_MESSAGE_MAP(CSimcityDoc, CDocument)
     ON_COMMAND_RANGE(ID_SPEED_PAUSE, ID_SPEED_CHEETAH, &CSimcityDoc::OnSpeed)
@@ -26,8 +42,16 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
         return FALSE;
     }
     std::string error;
-    const auto clock=sc2k::sim::SimulationClock::PrepareLoad(loaded.city,error);
-    if (!clock) {
+    std::vector<sc2k::sim::MarkerSpriteMetrics> metrics;
+    if (!sc2k::sim::BuildSpriteMetrics(theApp.special, theApp.large, theApp.smallmed, metrics, error)) {
+        theApp.ReportFailure(error.c_str());
+        return FALSE;
+    }
+    // Use the declared demo replay inputs until desktop startup state is recovered.
+    auto profile = std::make_unique<sc2k::tools::HeadlessNumericProfile>(
+        sc2k::sim::RandomState{1,1,1}, std::move(metrics), std::uint8_t{0});
+    auto next = std::make_unique<LiveSimulation>(*profile);
+    if (!next->session.Load(loaded.city, profile->Inputs(), error)) {
         CString message;
         message.Format("Unable to load %s\n\n%s", path, error.c_str());
         theApp.ReportFailure(message);
@@ -35,59 +59,89 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
     }
     cityLabel_ = loaded.city.name.empty()
         ? CString(std::filesystem::path(path).stem().c_str()) : CString(loaded.city.name.c_str());
-    city_ = std::move(loaded.city);
-    clock_.CommitLoad(*clock);
-    ready_ = true;
+    simulation_ = std::move(next);
     SetModifiedFlag(FALSE);
     return TRUE;
 }
 
 void CSimcityDoc::DeleteContents()
 {
-    ready_ = false;
-    city_ = {};
-    clock_.Reset();
+    simulation_.reset();
     cityLabel_.Empty();
     CDocument::DeleteContents();
 }
 
 void CSimcityDoc::Heartbeat()
 {
-    if (ready_) clock_.Heartbeat();
+    if (Ready() && !simulation_->stopped) simulation_->session.Heartbeat();
 }
 
 bool CSimcityDoc::AdvanceSimulation()
 {
-    const auto month = clock_.Month();
-    if (!ready_ || !clock_.TryStep()) return false;
-    // City passes will be dispatched here in subsequent M1 slices. Calendar
-    // changes update captions without rerendering the unchanged tile model.
-    if (clock_.Month() != month) UpdateDateTitle();
-    return true;
+    using namespace sc2k::sim;
+    if (!Ready() || simulation_->stopped || simulation_->advancing) return false;
+    auto& live = *simulation_;
+    live.advancing = true;
+    struct Guard { bool& flag; ~Guard() { flag = false; } } guard{live.advancing};
+    std::string error;
+    for (;;) {
+        const auto result = live.driver.Advance();
+        if (!result) return false;
+        if (result->completed) {
+            if (result->calendarChanged) UpdateDateTitle();
+            if (result->mapChanged) UpdateAllViews(nullptr, MapChanged);
+            if (!live.host.ConsumeCommitted(*result, error)) break;
+            if (result->status != AdvanceStatus::Stopped) return true;
+            live.stopped = true;
+            AfxMessageBox("City simulation has ended.", MB_OK);
+            return false;
+        }
+        if (result->status == AdvanceStatus::NeedsCallback) {
+            if (live.driver.DispatchPending(error) == Phase0DispatchStatus::Handled) continue;
+            break;
+        }
+        if (result->status == AdvanceStatus::NeedsDecision && result->decision &&
+            result->decision->kind == DecisionKind::SpecialAreaOffer) {
+            const int answer = AfxMessageBox("Reserve land for a military base?", MB_YESNO | MB_ICONQUESTION);
+            if ((answer == IDYES || answer == IDNO) &&
+                live.session.ResolveDecision(result->decision->id, answer, error)) continue;
+            break;
+        }
+        if (result->status == AdvanceStatus::NotDue || result->status == AdvanceStatus::Paused ||
+            result->status == AdvanceStatus::ClockLimit || result->status == AdvanceStatus::Busy) return false;
+        error = result->error;
+        break;
+    }
+    live.stopped = true;
+    AfxMessageBox(error.empty() ? "Simulation could not continue." : error.c_str(), MB_ICONERROR);
+    return false;
 }
 
 void CSimcityDoc::UpdateDateTitle()
 {
-    if (!ready_) return;
+    if (!Ready()) return;
     static const char* const months[] = {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     CString title;
-    title.Format("%s - %s %u", cityLabel_.GetString(), months[clock_.Month()], clock_.Year());
+    const auto calendar = Session().Calendar();
+    title.Format("%s - %s %u", cityLabel_.GetString(), months[calendar.month], calendar.year);
     SetTitle(title);
 }
 
 void CSimcityDoc::OnSpeed(UINT command)
 {
-    if (!ready_) return;
+    if (!Ready() || simulation_->stopped) return;
     const auto speed = command == ID_SPEED_SWALLOW ? sc2k::sim::Speed::Swallow
         : static_cast<sc2k::sim::Speed>(command - ID_SPEED_PAUSE + 1);
-    clock_.SetSpeed(speed);
+    simulation_->session.SetSpeed(speed);
 }
 
 void CSimcityDoc::OnUpdateSpeed(CCmdUI* command)
 {
-    command->Enable(ready_);
-    const UINT selected = clock_.CurrentSpeed() == sc2k::sim::Speed::Swallow
-        ? ID_SPEED_SWALLOW : ID_SPEED_PAUSE + static_cast<UINT>(clock_.CurrentSpeed()) - 1;
-    command->SetRadio(ready_ && command->m_nID == selected);
+    const bool enabled = Ready() && !simulation_->stopped;
+    command->Enable(enabled);
+    const auto speed = enabled ? Session().CurrentSpeed() : sc2k::sim::Speed::Pause;
+    const UINT selected = speed == sc2k::sim::Speed::Swallow
+        ? ID_SPEED_SWALLOW : ID_SPEED_PAUSE + static_cast<UINT>(speed) - 1;
+    command->SetRadio(enabled && command->m_nID == selected);
 }
