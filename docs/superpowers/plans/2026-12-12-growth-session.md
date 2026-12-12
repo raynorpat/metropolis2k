@@ -131,3 +131,16 @@ checks pass. See [evidence](../../../reports/m1/growth-scheduled-callback.md).
 This covers no-op removal and later metadata only; Task4 remains open for other
 mixed scheduled callback/provider witnesses, followed by Task5 full-month proof
 and the remaining live/multiyear M1 acceptance.
+
+
+Scheduled RCI/aircraft context increment: canonical phase3 native and Session
+projected entry/exit owner hashes agree with original providers and actual Load
+initialization. Center changes rotation/population/random and installs later DD
+and abandoned RCI. The RCI contribution retains the cached entry mask; aircraft
+orientation observes live rotation. Four native literal fills and separate
+mask/rotation negative controls pass. Public packet/calendar stay unchanged
+after claimed Center edits, after resolve, and at later boundaries. Targeted
+Debug/Release/asset-free Session checks and final review pass. See
+[evidence](../../../reports/m1/growth-scheduled-context.md). Positive original-
+provider F7, other scheduled mixed child trajectories and Task5 complete-month
+proof remain open, along with movement and live/multiyear acceptance.
