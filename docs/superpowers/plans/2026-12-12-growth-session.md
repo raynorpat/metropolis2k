@@ -108,3 +108,14 @@ suites pass in 265.41s/54.35s; focused asset-free checks pass 2/2.
 See [evidence](../../../reports/m1/growth-callback-driver.md). Task 4 scheduled
 native/provider/vehicle witnesses and Task 5 complete-month acceptance remain open,
 as do physical Win32 growth callbacks, frame movement and multi-year/live M1.
+
+
+Scheduled train/ferry increment: native canonical phase3 and Session post-Load
+entry/exit owner hashes agree for ED saved8/frame1, F8 saved36/frame3, and F8
+saved18/frame1 with one first-terminal water candidate. Actual utility init,
+1024-tile native returns, updated-count negative controls, four literal fills,
+and unchanged prior utility corpus are verified. Focused Session Debug/Release
+and asset-free tests pass. See [evidence](../../../reports/m1/growth-scheduled-vehicles.md). This closes
+the repeated ED/F8 admission witness only. Remaining Task4 mixed scheduled
+callback/provider comparisons, Task5 complete-month/cross-phase proof, frame
+movement, physical Win32 growth callbacks and multiyear/live acceptance stay open.

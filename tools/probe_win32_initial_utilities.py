@@ -51,8 +51,8 @@ def fixture(variant):
     return [building,flags,altitude,zones,terrain,text],scratch,counts,bonds
 
 
-def capture(pe,variant):
-    planes,seed,counts,bonds=fixture(variant)
+def capture(pe,variant,supplied=None):
+    planes,seed,counts,bonds=fixture(variant) if supplied is None else supplied
     cpu=Uc(UC_ARCH_X86,UC_MODE_32)
     cpu.mem_map(0x400000,0x200000);cpu.mem_write(0x400000,pe.get_memory_mapped_image())
     cpu.mem_map(0x2000000,0x10000);cpu.mem_map(SCRATCH,0x8000);cpu.mem_write(SCRATCH,seed)
