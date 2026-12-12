@@ -61,6 +61,7 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
         ? CString(std::filesystem::path(path).stem().c_str()) : CString(loaded.city.name.c_str());
     simulation_ = std::move(next);
     turns_ = 0;
+    underground_ = false;
     SetModifiedFlag(FALSE);
     return TRUE;
 }
@@ -70,6 +71,13 @@ void CSimcityDoc::DeleteContents()
     simulation_.reset();
     cityLabel_.Empty();
     CDocument::DeleteContents();
+}
+
+void CSimcityDoc::ToggleUnderground()
+{
+    if (!Ready()) return;
+    underground_ = !underground_;
+    UpdateAllViews(nullptr, UndergroundChanged);
 }
 
 void CSimcityDoc::Rotate(bool clockwise)

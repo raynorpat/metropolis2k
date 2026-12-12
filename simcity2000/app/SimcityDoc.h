@@ -19,6 +19,9 @@ public:
     const sc2k::sim::SimulationSession& Session() const;
     static constexpr LPARAM MapChanged = 1;
     static constexpr LPARAM RotationChanged = 2;
+    static constexpr LPARAM UndergroundChanged = 3;
+    bool Underground() const { return underground_; }
+    void ToggleUnderground();
     int Turns() const { return turns_; }
     void Rotate(bool clockwise);
     void Heartbeat();
@@ -34,4 +37,5 @@ private:
     std::unique_ptr<LiveSimulation> simulation_;
     CString cityLabel_;
     int turns_ = 0;
+    bool underground_ = false;
 };

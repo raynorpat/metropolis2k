@@ -36,6 +36,7 @@ void CSimcityView::OnInitialUpdate()
     GetClientRect(&client);
     navigation_.Resize(client.Width(), client.Height());
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
+    navigation_.SetUnderground(doc->Underground());
     if (doc->Ready()) navigation_.SetTurns(doc->City(), doc->Turns());
     Changed();
 }
@@ -45,6 +46,10 @@ void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
 {
     if (hint == CSimcityDoc::MapChanged) ++mapUpdates_;
+    if (hint == CSimcityDoc::UndergroundChanged) {
+        navigation_.SetUnderground(static_cast<CSimcityDoc*>(GetDocument())->Underground());
+        lastPick_.reset();
+    }
     if (hint == CSimcityDoc::RotationChanged) {
         const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
         navigation_.SetTurns(doc->City(), doc->Turns());
@@ -99,6 +104,10 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
 {
     const int step = (::GetKeyState(VK_SHIFT) & 0x8000) ? 128 : 32;
     switch (key) {
+    case 'U':
+        if (!(flags & KF_REPEAT) && !(::GetKeyState(VK_CONTROL) & 0x8000))
+            static_cast<CSimcityDoc*>(GetDocument())->ToggleUnderground();
+        return;
     case VK_OEM_4: case VK_OEM_6:
         static_cast<CSimcityDoc*>(GetDocument())->Rotate(key == VK_OEM_6);
         return;

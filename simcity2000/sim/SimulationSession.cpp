@@ -215,7 +215,8 @@ AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,Adv
     const auto& before = committed_->city;
     const auto& after = candidate->city;
     result.mapChanged = before.altm != after.altm || before.xter != after.xter ||
-        before.xbld != after.xbld || before.xzon != after.xzon || before.xbit != after.xbit;
+        before.xbld != after.xbld || before.xzon != after.xzon || before.xbit != after.xbit ||
+        before.xund != after.xund;
     result.cityChanged=candidate->city.xbld!=committed_->city.xbld||candidate->city.xbit!=committed_->city.xbit||candidate->city.xzon!=committed_->city.xzon||candidate->city.xtxt!=committed_->city.xtxt||
         candidate->city.xmic!=committed_->city.xmic||candidate->city.xthg!=committed_->city.xthg||candidate->city.altm!=committed_->city.altm||candidate->city.xter!=committed_->city.xter||candidate->city.xund!=committed_->city.xund||
         candidate->city.xtrf!=committed_->city.xtrf||candidate->city.xplt!=committed_->city.xplt||candidate->city.xval!=committed_->city.xval||

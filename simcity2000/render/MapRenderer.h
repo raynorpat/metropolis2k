@@ -20,6 +20,7 @@ struct Viewport
     int originY = 0;
     std::uint8_t background = 0;
     int turns = 0; // Counterclockwise quarter turns relative to the loaded planes.
+    bool underground = false;
 };
 
 struct ScreenPoint { std::int64_t x = 0, y = 0; };
@@ -46,7 +47,7 @@ public:
     static std::optional<MapTile> Pick(const sim::CityModel& city, const Viewport& viewport,
                                        int screenX, int screenY);
 
-    // Normal above-ground map. Banks are borrowed for
+    // Surface or underground map. Banks are borrowed for
     // this call only. Small/medium use SMALLMED.DAT; large uses LARGE.DAT.
     // SPECIAL.DAT supplies medium transport/buildings absent from SMALLMED.
     // The optional empty special bank is useful with self-contained banks.

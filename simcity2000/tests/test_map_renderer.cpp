@@ -306,6 +306,17 @@ bool DemoCity()
         }
         // Panning must be a translation of the same city, including clipping.
         std::vector<unsigned char> pixels(d.Pixels(), d.Pixels() + d.Stride() * d.Height());
+        for (int turn = 0; turn < 4; ++turn) {
+            auto underground = v;
+            underground.turns = turn;
+            underground.underground = true;
+            const auto result = MapRenderer::Render(city.city, d, large, smallmed, underground, special);
+            if (!result) std::fprintf(stderr, "underground turn %d: %s\n", turn, result.error.c_str());
+            CHECK(result && result.spritesDrawn > 1000);
+            CHECK(!std::equal(pixels.begin(), pixels.end(), d.Pixels()));
+        }
+        CHECK(MapRenderer::Render(city.city, d, large, smallmed, v, special));
+        CHECK(std::equal(pixels.begin(), pixels.end(), d.Pixels()));
         for (int turns = 1; turns <= 4; ++turns) {
             auto rotated = v;
             rotated.turns = turns % 4;

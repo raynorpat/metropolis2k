@@ -1,5 +1,6 @@
 #include "render/MapRenderer.h"
 #include "render/TileBlitter.h"
+#include "sim/ViewportTraversal.h"
 #include <algorithm>
 #include <vector>
 
@@ -89,10 +90,23 @@ void TurnBuilding(int& id, bool& mirror)
     }
 }
 
+int TurnUnderground(int id, int turns)
+{
+    // 004D10E8, indexed by XUND. Crossing orientation alternates each turn.
+    for (int i = 0; i < turns; ++i) {
+        if (id == 1 || id == 2) id = 3 - id;
+        else if (id == 16 || id == 17) id = 33 - id;
+        else if (id == 31 || id == 32) id = 63 - id;
+        else if (id >= 3 && id <= 14) id = PreviousDirection(id, 3 + (id-3)/4*4);
+        else if (id >= 18 && id <= 29) id = PreviousDirection(id, 18 + (id-18)/4*4);
+    }
+    return id;
+}
+
 ScreenPoint ProjectDisplay(int x, int y, std::uint16_t altm, int terrain, const Viewport& viewport)
 {
     const int scale = Scale(viewport.zoom);
-    const int elevation = terrain < 16 ? altm & 31 : (altm >> 5) & 31;
+    const int elevation = viewport.underground || terrain < 16 ? altm & 31 : (altm >> 5) & 31;
     return {viewport.originX + (std::int64_t(x) - y) * 4 * scale,
             viewport.originY + (std::int64_t(x) + y) * 2 * scale - elevation * 3 * scale};
 }
@@ -133,6 +147,16 @@ public:
             return Fail("invalid terrain " + std::to_string(terrain) +
                         " at tile " + std::to_string(x) + "," + std::to_string(y));
         const auto p = ProjectDisplay(x, y, city_.altm[i], terrain, viewport_);
+        if (viewport_.underground && (p.y + 4*scale_ < 0 || p.y > target_.Height() + 8LL*scale_))
+            return true;
+
+        int building = city_.xbld[i];
+        bool mirror = (city_.xbit[i] & 2) != 0;
+        if (building >= 14 && building < 112)
+            for (int j = 0; j < turns_; ++j) TurnBuilding(building, mirror);
+        constexpr int anchors[] = {0x80,0x10,0x20,0x40}; // 004C3F00
+        const bool anchor = (city_.xzon[i] & anchors[orientation_]) != 0;
+        if (viewport_.underground) return Underground(i, p, terrain, building, mirror, anchor);
 
         // Exposed front map edges are stacked ground and water side faces.
         if (x == 127 || y == 127) {
@@ -150,10 +174,6 @@ public:
             }
         }
 
-        int building = city_.xbld[i];
-        bool mirror = (city_.xbit[i] & 2) != 0;
-        if (building >= 14 && building < 112)
-            for (int j = 0; j < turns_; ++j) TurnBuilding(building, mirror);
         const int zone = city_.xzon[i] & 15;
         if (building == 0 || building < 29) {
             // Bare zoned land and rubble/trees use the zone diamond on flats.
@@ -164,8 +184,6 @@ public:
             return Bottom(base_ + building, p.x,
                           p.y - (terrain == 13 ? 3 * scale_ : 0));
         }
-        constexpr int anchors[] = {0x80,0x10,0x20,0x40}; // 004C3F00
-        const bool anchor = (city_.xzon[i] & anchors[orientation_]) != 0;
         if (building < 112) {
             // 97..107 are 2x2 transport structures. Underlays use display axes.
             if (building >= 97 && building <= 107) {
@@ -192,6 +210,53 @@ public:
     }
 
 private:
+    bool Underground(std::size_t i, ScreenPoint p, int terrain, int building, bool mirror, bool anchor)
+    {
+        // 0042EE48 uses the soil sprite's top for every XUND layer, even
+        // when the selected pipe or subway sprite has a different height.
+        if (terrain == 31) return Fail("reserved underground terrain 31");
+        const int soil = 305 + (terrain >= 48 ? 0 : std::min(terrain & 15, 13));
+        const auto* metric = Find(base_ + soil);
+        if (!metric) return false;
+        const auto top = p.y - metric->height;
+        const auto altm = city_.altm[i];
+        const int depth = (altm >> 10) & 31;
+        if (depth == 1 && !Bottom(base_ + 62 + terrain, p.x, p.y)) return false;
+        if (depth > 1 && !Bottom(base_ + 352, p.x, p.y + (depth-1)*3*scale_)) return false;
+
+        const int und = city_.xund ? TurnUnderground((*city_.xund)[i], turns_) : 0;
+        if (und > 35) return Fail("invalid XUND " + std::to_string(und));
+        const auto flags = city_.xbit[i];
+        const bool served = (flags & 0x30) == 0x30;
+        if (und >= 16 && und <= 32) {
+            if (!Draw(base_ + 318 + und + (served ? 116 : 0), p.x, top)) return false;
+        } else {
+            if (und && !Draw(base_ + 318 + und, p.x, top)) return false;
+            if (flags & 0x20) {
+                if (!Draw(base_ + (served ? 467 : 351), p.x, top)) return false;
+            } else if (!und && !Draw(base_ + soil, p.x, top)) return false;
+        }
+
+        // Default transport and zone visibility. Underground buildings
+        // use a zone diamond instead of their surface footprint.
+        if (building < 14) return true;
+        int id = base_ + building;
+        if (building >= 112) {
+            constexpr int zones[] = {3,0,0,1,1,2,2,4,4,4,4,4,4,4,4,4};
+            id = base_ + 354 + zones[city_.xzon[i] & 15];
+            if (!Draw(id, p.x, top)) return false;
+        } else {
+            const bool wide = building >= 97 && building <= 107;
+            if (flags & 4) p.y += ((altm & 31) - ((altm >> 5) & 31))*3*scale_;
+            else if (!wide && soil == 318) p.y -= 3*scale_;
+            if (wide) return !anchor || Bottom(id, p.x, p.y + 2*scale_, mirror);
+            if (!Bottom(id, p.x, p.y, mirror)) return false;
+        }
+        if ((flags & 0xc0) != 0x80) return true;
+        const auto* sprite = Find(id);
+        return sprite && Draw(base_ + 386, p.x + sprite->width/2 - 4*scale_, p.y - 4*scale_);
+    }
+
     bool Fail(const std::string& message) { result_.error = message; return false; }
     const data::Sprite* Find(int id)
     {
@@ -270,7 +335,7 @@ std::optional<MapTile> MapRenderer::Pick(const sim::CityModel& city, const Viewp
         if (x < 0 || y < 0) continue;
         const MapTile tile{static_cast<int>(x), static_cast<int>(y)};
         const auto altm = city.altm[Index(tile.x, tile.y, viewport.turns)];
-        const int height = std::max(altm & 31, (altm >> 5) & 31);
+        const int height = viewport.underground ? altm & 31 : std::max(altm & 31, (altm >> 5) & 31);
         if ((advanceX ? x : y) * step - height * 3 * scale < (advanceX ? u : v))
             best = tile;
     }
@@ -290,7 +355,21 @@ MapRenderResult MapRenderer::Render(const sim::CityModel& city, Dib& target,
     Frame frame(city, target, viewport, result);
     if (special && !frame.Load(special)) return result;
     if (!frame.Load(viewport.zoom == Zoom::Large ? large : smallmed)) return result;
-    target.Clear(viewport.background);
+    target.Clear(viewport.underground ? 7 : viewport.background);
+    // Reuse the numeric traversal only within its signed-word origin range.
+    // Wide pans use the full diagonal pass so coordinates never wrap.
+    if (viewport.underground && viewport.originX >= INT16_MIN && viewport.originX <= INT16_MAX &&
+        viewport.originY >= INT16_MIN && viewport.originY <= INT16_MAX) {
+        const sim::MarkerSpriteEnvironment view{static_cast<unsigned>(viewport.zoom),
+            static_cast<std::int16_t>(viewport.originX), static_cast<std::int16_t>(viewport.originY)};
+        sim::SurfaceTraversal walk;
+        if (!sim::BuildUndergroundTraversal(view, {0,0,target.Width(),target.Height()}, walk, result.error))
+            return result;
+        for (const auto& visit : walk.visits)
+            if (!frame.Tile(visit.x, visit.y)) return result;
+        result.ok = true;
+        return result;
+    }
     // Original diagonal painter order: sum first, then first coordinate.
     for (int sum = 0; sum <= 254; ++sum) {
         for (int x = std::max(0, sum - 127); x <= std::min(127, sum); ++x) {

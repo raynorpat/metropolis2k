@@ -288,6 +288,20 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     const auto initial = PaintMap(*first);
     if (initial.empty() || PaintMap(*second) != initial)
         return fail("Shared views did not paint the same initial map.");
+    for (UINT speed : {ID_SPEED_PAUSE, ID_SPEED_SWALLOW}) {
+        frame->SendMessage(WM_COMMAND, speed);
+        std::string error;
+        const auto prior = sc2k::tools::EncodeSessionGameplay(city->Session(), error);
+        if (!prior) return fail(error.c_str());
+        first->SendMessage(WM_KEYDOWN, 'U');
+        const auto underground = PaintMap(*first);
+        if (underground.empty() || underground == initial || PaintMap(*second) != underground)
+            return fail("Underground toggle did not repaint both views.");
+        second->SendMessage(WM_KEYDOWN, 'U');
+        if (PaintMap(*first) != initial || PaintMap(*second) != initial ||
+            sc2k::tools::EncodeSessionGameplay(city->Session(), error) != prior)
+            return fail("Underground toggle changed surface pixels or simulation state.");
+    }
     first->SendMessage(WM_KEYDOWN, VK_RIGHT);
     const auto panned = PaintMap(*first);
     if (panned.empty() || panned == initial || PaintMap(*second) != initial)
@@ -317,6 +331,9 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     first->SendMessage(WM_KEYDOWN, VK_HOME);
     if (PaintMap(*first) != initial) return fail("Reset failed to restore the original viewport.");
     bool changed = false, quiet = false;
+    first->SendMessage(WM_KEYDOWN, 'U');
+    const auto below = PaintMap(*first);
+    if (below.empty() || below == initial) return fail("Missing underground map before advancing.");
     while (city->Session().Calendar().steps < 9910) {
         const auto prior = std::make_unique<sc2k::sim::CityModel>(city->City());
         const auto a = first->MapUpdates(), b = second->MapUpdates();
@@ -328,7 +345,8 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
             return fail("Shared map publication counts disagree.");
         const auto& current = city->City();
         const bool mapChanged = prior->xbld != current.xbld || prior->xzon != current.xzon ||
-            prior->altm != current.altm || prior->xter != current.xter || prior->xbit != current.xbit;
+            prior->altm != current.altm || prior->xter != current.xter || prior->xbit != current.xbit ||
+            prior->xund != current.xund;
         if (bool(updates) != mapChanged) return fail("Map invalidation disagrees with committed layers.");
         if (prior->xbld != current.xbld) {
             if (!updates) return fail("Committed building change left a stale view.");
@@ -337,8 +355,12 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         if (!updates && city->Session().Calendar().phase == 0) quiet = true;
     }
     if (!changed || !quiet) return fail("Live year lacked changed or unchanged map steps.");
+    const auto evolvedBelow = PaintMap(*first);
+    if (evolvedBelow.empty() || PaintMap(*second) != evolvedBelow)
+        return fail("Underground views diverged during simulation.");
+    second->SendMessage(WM_KEYDOWN, 'U');
     const auto finalMap = PaintMap(*first);
-    if (finalMap.empty() || finalMap == initial || PaintMap(*second) != finalMap)
+    if (finalMap.empty() || finalMap == initial || finalMap == evolvedBelow || PaintMap(*second) != finalMap)
         return fail("Shared views did not paint the same evolved city.");
     std::puts("SC2K shared map updates OK");
     std::string error;
