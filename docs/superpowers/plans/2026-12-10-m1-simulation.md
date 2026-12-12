@@ -3099,3 +3099,15 @@ and asset-free tests pass. See [evidence](../../../reports/m1/growth-scheduled-v
 the repeated ED/F8 admission witness only. Remaining Task4 mixed scheduled
 callback/provider comparisons, Task5 complete-month/cross-phase proof, frame
 movement, physical Win32 growth callbacks and multiyear/live acceptance stay open.
+
+
+Scheduled callback/metadata increment: canonical phase3 native and Session
+entry/exit projected owner hashes agree after actual utility initialization.
+Center edits feed a later FB metadata update, with ordered Center/Entry/Tail,
+explicit maintenance notice count, private publication, four literal native
+fills and omitted-edit negative control. Original shared-harness lookup bytes
+are restored from the supplied PE. Focused Debug/Release/asset-free Session
+checks pass. See [evidence](../../../reports/m1/growth-scheduled-callback.md).
+This covers no-op removal and later metadata only; Task4 remains open for other
+mixed scheduled callback/provider witnesses, followed by Task5 full-month proof
+and the remaining live/multiyear M1 acceptance.
