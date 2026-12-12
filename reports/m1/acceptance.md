@@ -94,4 +94,9 @@ profile does not play removal animations or run the original demo countdown.
 The original pass comparisons support local claims. There is no matched
 whole-year native capture proving identical long-term evolution.
 
-Human acceptance remains open. M2 has not started.
+## Sign-off
+
+On 2026-12-12 the user accepted the review build at `c3e7767` and requested
+the move to M2. M1 is closed with the limits above. The sign-off covers
+the demonstrated simulation behavior. Outstanding compatibility questions
+remain documented for later work.

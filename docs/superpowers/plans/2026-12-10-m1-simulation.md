@@ -5,7 +5,7 @@
 > Research gates must pass before the dependent implementation begins.
 
 **Date:** 2026-12-10
-**Status:** The [M1 review build](../../../reports/m1/acceptance.md) runs all 25 numeric phases in the CLI and MFC app. Replays cover up to 100 years. Original desktop callback and movement differences remain documented for review. Human acceptance is pending.
+**Status:** Accepted and closed on 2026-12-12 at `c3e7767`. The [acceptance record](../../../reports/m1/acceptance.md) documents the 25 numeric phases, century replay and compatibility limits. Earlier unchecked technical items are historical work records. See the [M2 plan](2026-12-12-m2-tools-ui.md) for the next milestone.
 **Task count:** 45 milestone tasks: M1-01 through M1-44 plus early funding task M1-07A. Per-task evidence and the latest completion records below track execution.
 **Goal:** The supplied demo city evolves over simulated months and years with
 credible population, treasury, utility service and statistics, verified headlessly
@@ -1708,7 +1708,7 @@ interpretation of the same field or random stream.
   documents/views, modal decisions and shutdown remain usable.
 - [ ] Debug/Release builds and all required tests pass; no copyrighted assets or
   memory captures are tracked; existing unrelated changes remain untouched.
-- [ ] User reviews the runnable M1 and accepts the documented limits before M2.
+- [x] User reviews the runnable M1 and accepts the documented limits before M2.
 
 ## 9. Risks and working assumptions
 
@@ -3204,4 +3204,5 @@ CLI digest under the same logical policy. The [replay record](../../../reports/m
 covers the M1-42 runs and M1-43 performance samples. Remaining open checks
 include full desktop callback and entity movement equivalence, integrated
 long-run invariant coverage beyond the measured checkpoints, and direct
-interactive review. The user has not yet accepted M1.
+interactive review. The user subsequently accepted this build on 2026-12-12
+and requested M2. The original desktop differences remain recorded above.

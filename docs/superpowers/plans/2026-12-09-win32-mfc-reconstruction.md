@@ -386,7 +386,7 @@ is satisfied.
 Each milestone below begins only after the previous milestone's exit gate is signed off, and gets its own detailed task-by-task implementation plan following the same binary-as-spec Ghidra workflow.
 
 ### M1: Simulation
-- The [M1 simulation plan](2026-12-10-m1-simulation.md) now has a runnable review build. The [acceptance record](../../../reports/m1/acceptance.md) describes shared document and CLI simulation, deterministic replay and the remaining compatibility limits. Human sign-off is pending.
+- The user accepted the [M1 simulation build](../../../reports/m1/acceptance.md) on 2026-12-12. The [M1 plan](2026-12-10-m1-simulation.md) is closed with its documented compatibility limits.
 - **Goal:** Monthly simulation tick, zoning, building growth, power/water distribution, land value, crime, and pollution.
 - **Entry gate:** M0 Exit Gate passed; `sim/CityModel` holds the M0 tile/metadata arrays and will be extended with all M1 simulation arrays from `.sc2`.
 - **Ghidra attribution targets:** Simulation tick dispatcher, power/water grid propagation, RCI demand and zone growth, land-value/crime/pollution/traffic map passes, budget/treasury update, PRNG (`reports/win32_functions.tsv`).
@@ -399,6 +399,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** Demo city evolves over simulated months/years with plausible values verified by automated tick tests and live rendering.
 
 ### M2: Tools and UI
+- **In progress.** See the [M2 task plan](2026-12-12-m2-tools-ui.md) and [command inventory](../../../reports/m2/commands.md).
 - **Goal:** Full interactive demo UIâ€”tool palette, status bar, dialogs (budget, disasters, newspaper, query/graphs), map controls (rotation, underground, overlays), and scenario behavior.
 - **Entry gate:** M1 Exit Gate passed.
 - **Ghidra attribution targets:** Tool palette window & hit-testing, tile editing (bulldoze, zone, road/rail/power/water placement, cost checks), dialog classes (`CDialog` subclasses and `DoDataExchange`/message maps), newspaper generator, underground/overlay renderers, scenario/demo triggers.

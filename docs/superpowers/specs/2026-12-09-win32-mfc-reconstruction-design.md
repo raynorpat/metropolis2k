@@ -158,4 +158,4 @@ The document now owns a simulation session, logical callback host and driver.
 Views paint only committed map data. The same engine runs in the console
 application. The [acceptance record](../../../reports/m1/acceptance.md)
 describes the tested replay policy, original evidence and remaining desktop
-differences. The M1 review is separate from the earlier M0 sign-off.
+differences. The user accepted M1 on 2026-12-12 and authorized M2.
