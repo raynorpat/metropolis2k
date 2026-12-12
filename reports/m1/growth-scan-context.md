@@ -37,6 +37,7 @@ continuation support was added. The generated hash header matches its test copy.
 Focused GrowthScan passes Debug, Release and separate asset-free Debug builds.
 Fresh adversarial review found replay-binding, hardcoded-receipt and unexpected-
 effect gaps; all were corrected and checked. No production C++ change is needed.
-Remaining: positive cached F7 conversion after callback edits, further mixed
+Follow-up: [positive cached F7 conversion](growth-scan-f7.md) is now verified.
+Remaining: further mixed
 vehicle/callback trajectories, complete Session wiring, frame movement, live
 adapters and multi-year/live M1 acceptance.

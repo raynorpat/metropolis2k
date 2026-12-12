@@ -3044,3 +3044,15 @@ literal fills, existing-probe compatibility and focused Debug/Release/asset-free
 checks pass. See [evidence](../../../reports/m1/growth-scan-context.md). Positive
 cached F7 conversion, remaining mixed trajectories, Session integration and
 subsequent frame/live/multi-year acceptance remain open.
+
+### Positive cached F7 conversion completed
+
+The follow-up complete native pass now proves positive F7 conversion after
+Center makes the live predicate false. Actual helper entry and four ordered
+writers, boundary maps/counts, cached admission and live placement corners match
+the portable asset-free owner replay. The live-gate negative control fails the
+required conversion witness. Four fills and focused Debug/Release/asset-free
+checks pass; the prior profile hash is preserved. See
+[evidence](../../../reports/m1/growth-scan-f7.md). This supersedes the earlier
+pending-F7 notes. Other mixed trajectories, Session integration, frame movement,
+live adapters and multi-year/live M1 acceptance remain open.
