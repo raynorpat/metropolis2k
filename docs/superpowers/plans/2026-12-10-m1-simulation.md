@@ -3173,3 +3173,11 @@ missing-metric rollback after Frontend. Targeted Debug/Release/asset-free checks
 and fresh review pass. See [evidence](../../../reports/m1/growth-scheduled-frontend.md).
 Scheduled nested retry/two-root evidence remains for Task4; Task5 complete-month/
 cross-phase, movement, physical callbacks and multiyear/live acceptance stay open.
+
+
+Growth Session Task4 is complete: scheduled nested retry/two-root ownership and
+ordered sprites now match original-provider native reference, completing the
+[Task4 evidence audit](../../../reports/m1/growth-scheduled-nested.md). Targeted
+Debug/Release/asset-free checks and review pass. Task5 complete-month/cross-phase
+proof is next; M1 remains open for that work, movement, physical callbacks and
+multiyear/live acceptance.

@@ -172,10 +172,12 @@ def execute(pe,case,fill,cache,consumer=None):
                 if consumer is not None:consumer.after_present(m)
             elif a==0x44c72d:
                 if u32(m,sp+4)!=100:raise RuntimeError('chain wait duration')
-                event(11,value=100);waits+=1;put(m,TLS+20,u32(m,TLS+20)^(0x12345678+waits))
-                for target,value,width in((ACTIVE+0x140,waits%3,2),(ACTIVE+0x142,waits%2,4),(RECEIVER+0x140,(f['receiver']+waits)%3,2),(0x4b3918,1000+waits,2),(0x4b391c,2000+waits,2),(0x4b394c,-700-waits,4),(0x4b302c,waits%2,2),(0x4b3418,7+waits,2)):put(m,target,value,width)
-                for view,base in((RECEIVER,0x11110000),(ACTIVE,0x22220000)):
-                    put(m,view+0x44,base+waits);put(m,view+0x48,(5 if view==RECEIVER else 10)+waits,2)
+                event(11,value=100);waits+=1;
+                if not (consumer is not None and getattr(consumer,"owns_wait_snapshot",False)):
+                    put(m,TLS+20,u32(m,TLS+20)^(0x12345678+waits))
+                    for target,value,width in((ACTIVE+0x140,waits%3,2),(ACTIVE+0x142,waits%2,4),(RECEIVER+0x140,(f['receiver']+waits)%3,2),(0x4b3918,1000+waits,2),(0x4b391c,2000+waits,2),(0x4b394c,-700-waits,4),(0x4b302c,waits%2,2),(0x4b3418,7+waits,2)):put(m,target,value,width)
+                    for view,base in((RECEIVER,0x11110000),(ACTIVE,0x22220000)):
+                        put(m,view+0x44,base+waits);put(m,view+0x48,(5 if view==RECEIVER else 10)+waits,2)
                 if consumer is not None:consumer.after_wait(m,waits)
             elif a in(UNION,INTERSECT):
                 dst,left,right=(u32(m,sp+i)for i in(4,8,12));ra=wintypes.RECT(*rect(left));rb=wintypes.RECT(*rect(right));out=wintypes.RECT()

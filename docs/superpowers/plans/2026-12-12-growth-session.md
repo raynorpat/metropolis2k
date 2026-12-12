@@ -49,7 +49,7 @@ does not waive remaining mixed-family evidence or live/multi-year acceptance.
    an attempt identity before first search with success/failure/reset cleanup.
    A callback-free pass can consume scratch and fail; it must retire that cursor.
 
-4. [ ] Prove remaining mixed callback/vehicle trajectories through Session.
+4. [x] Prove remaining mixed callback/vehicle trajectories through Session.
    Scheduled starts and post-Load state require new native captures or proved
    canonical prefix/suffix and initialized-state equivalence. Existing direct
    starts such as (17,25) cannot retain their visit digests through Session.
@@ -193,3 +193,14 @@ missing-metric rollback after Frontend. Targeted Debug/Release/asset-free checks
 and fresh review pass. See [evidence](../../../reports/m1/growth-scheduled-frontend.md).
 Scheduled nested retry/two-root evidence remains for Task4; Task5 complete-month/
 cross-phase, movement, physical callbacks and multiyear/live acceptance stay open.
+
+
+Task4 completed: the scheduled nested/two-root native reference matches both
+uninterrupted and twice-repaired Session owners and64 ordered sprite requests.
+Original reached providers, actual Load entry, distinct receivers, binding keys,
+private publication and final calendar/retirement checks pass. The completion
+[audit](../../../reports/m1/growth-scheduled-nested.md) maps every Task4 witness
+to its current evidence. Focused Debug/Release/asset-free checks and fresh review
+pass; representative default chain profiles retain their old four-fill hashes.
+Task5 complete-month/cross-phase proof is next. Movement, actual Win32 callbacks
+and multiyear/live M1 acceptance remain open.
