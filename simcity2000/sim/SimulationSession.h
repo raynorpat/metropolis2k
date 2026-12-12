@@ -202,6 +202,7 @@ public:
     Speed CurrentSpeed() const { return clock_.CurrentSpeed(); }
     void SetSpeed(Speed speed) { clock_.SetSpeed(speed); }
     void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
+    std::uint32_t HeartbeatTicks() const { return heartbeat_.ticks; }
     const std::optional<Phase22Runtime>& Phase22State() const;
     std::optional<Phase23Runtime> Phase23State() const;
     std::optional<GrowthInputs> GrowthState() const;

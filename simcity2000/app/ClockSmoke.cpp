@@ -9,6 +9,7 @@
 #include "resource.h"
 #include <climits>
 #include <cstdio>
+#include <cstring>
 
 namespace {
 // Paint through the view's normal cache into an offscreen 32-bit target.
@@ -114,6 +115,7 @@ END_MESSAGE_MAP()
 // private clock mutation or alternate scheduling path is used by the check.
 bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
 {
+    const auto master = palette.colors;
     auto fail = [this](const char* message) { ReportFailure(message); return false; };
     auto* frame = static_cast<CMainFrame*>(m_pMainWnd);
     POSITION position = city->GetFirstViewPosition();
@@ -188,7 +190,15 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     if (city->Session().Calendar().steps != 9611)
         return fail("Clock check: timer/idle routing did not advance exactly once.");
     frame->SendMessage(WM_COMMAND, ID_SPEED_PAUSE);
-    for (int i = 0; i < 8; ++i) beat();
+    for (int i = 0; i < 8; ++i) {
+        beat();
+        const auto& colors = city->MapPalette().colors;
+        const auto fast = 171 + city->Session().HeartbeatTicks();
+        const auto slow = i < 6 ? 224 : 225; // One timer already arrived before pause.
+        if (std::memcmp(&colors[171], &master[fast], sizeof(master[0])) ||
+            std::memcmp(&colors[224], &master[slow], sizeof(master[0])))
+            return fail("Palette timing drifted while paused.");
+    }
     if (city->Session().Calendar().steps != 9611 || OnIdle(1))
         return fail("Clock check: pause advanced or kept requesting idle work.");
     frame->SendMessage(WM_COMMAND, ID_SPEED_CHEETAH);
@@ -285,9 +295,28 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     PaintMap(*second);
     first->SendMessage(WM_KEYDOWN, VK_HOME);
     second->SendMessage(WM_KEYDOWN, VK_HOME);
+    const auto uncycled = PaintMap(*first);
+    const auto updatesBeforeCycle = first->MapUpdates();
+    std::string cycleError;
+    const auto beforeCycle = sc2k::tools::EncodeSessionGameplay(city->Session(), cycleError);
+    if (!beforeCycle) return fail(cycleError.c_str());
+    frame->SendMessage(WM_TIMER, 1);
+    if (sc2k::tools::EncodeSessionGameplay(city->Session(), cycleError) != beforeCycle)
+        return fail("Color cycling changed gameplay state.");
     const auto initial = PaintMap(*first);
+    if (uncycled.empty() || initial == uncycled || first->MapUpdates() != updatesBeforeCycle)
+        return fail("Palette beat did not recolor the cached map independently of city updates.");
     if (initial.empty() || PaintMap(*second) != initial)
         return fail("Shared views did not paint the same initial map.");
+    CPoint center(400, 300);
+    second->ClientToScreen(&center);
+    const auto wheelPoint = MAKELPARAM(center.x, center.y);
+    second->SendMessage(WM_MOUSEWHEEL, MAKEWPARAM(0, WHEEL_DELTA), wheelPoint);
+    const auto wheelZoom = PaintMap(*second);
+    if (wheelZoom.empty() || wheelZoom == initial || PaintMap(*first) != initial)
+        return fail("Mouse wheel zoom did not stay in the second view.");
+    second->SendMessage(WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA), wheelPoint);
+    if (PaintMap(*second) != initial) return fail("Wheel zoom did not restore the cycled frame.");
     {
         std::string error;
         const auto prior = sc2k::tools::EncodeSessionGameplay(city->Session(), error);
@@ -404,6 +433,9 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     beat();
     if (OnIdle(1)) return fail("Clock check: empty workspace kept requesting idle work.");
     auto* reloaded = DYNAMIC_DOWNCAST(CSimcityDoc, cityTemplate_->OpenDocumentFile(demoPath, FALSE));
+    if (std::memcmp(palette.colors.data(), master.data(), sizeof(master)) ||
+        (reloaded && std::memcmp(reloaded->MapPalette().colors.data(), master.data(), sizeof(master))))
+        return fail("Reopening inherited the prior document's palette.");
     if (!reloaded || !reloaded->Ready() || reloaded->City().xbld != loadedBuildings ||
         reloaded->Session().Calendar().steps != 9610 ||
         reloaded->Session().CurrentSpeed() != sc2k::sim::Speed::Cheetah)

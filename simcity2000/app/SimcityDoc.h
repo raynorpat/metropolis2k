@@ -1,6 +1,7 @@
 #pragma once
 
 #include <afxwin.h>
+#include "data/Palette.h"
 #include "sim/CityModel.h"
 #include "sim/SimulationSession.h"
 
@@ -21,6 +22,8 @@ public:
     static constexpr LPARAM RotationChanged = 2;
     static constexpr LPARAM UndergroundChanged = 3;
     static constexpr LPARAM StatisticsChanged = 4;
+    static constexpr LPARAM PaletteChanged = 5;
+    const sc2k::data::PaletteResult& MapPalette() const { return mapPalette_; }
     bool Underground() const { return underground_; }
     void ToggleUnderground();
     int Turns() const { return turns_; }
@@ -37,6 +40,7 @@ private:
     struct LiveSimulation;
     std::unique_ptr<LiveSimulation> simulation_;
     CString cityLabel_;
+    sc2k::data::PaletteResult mapPalette_;
     int turns_ = 0;
     bool underground_ = false;
 };

@@ -22,6 +22,7 @@ public:
 
     // Failure preserves the previous bitmap, including its pixels.
     bool Create(int width, int height, const data::PaletteResult& palette);
+    bool SetPalette(const data::PaletteResult& palette);
     void Clear(std::uint8_t index);
     bool BlitTo(HDC target, int x = 0, int y = 0) const;
     int Width() const { return width_; }

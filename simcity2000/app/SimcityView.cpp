@@ -46,6 +46,16 @@ void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 
 void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
 {
+    if (hint == CSimcityDoc::PaletteChanged) {
+        const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
+        if (dib_.Pixels() && !dib_.SetPalette(doc->MapPalette())) {
+            renderError_ = "Unable to update map colors.";
+            PostMessage(WM_APP + 1);
+            return;
+        }
+        Invalidate(FALSE);
+        return;
+    }
     if (hint == CSimcityDoc::StatisticsChanged &&
         navigation_.Viewport().dataLayer == sc2k::render::DataLayer::Off) return;
     if (hint == CSimcityDoc::MapChanged || hint == CSimcityDoc::StatisticsChanged) ++mapUpdates_;
@@ -67,7 +77,7 @@ void CSimcityView::OnDraw(CDC* dc)
     GetClientRect(&client);
     if (!doc || !doc->Ready() || client.IsRectEmpty() || !renderError_.IsEmpty()) return;
     if (dib_.Width() != client.Width() || dib_.Height() != client.Height()) {
-        if (!dib_.Create(client.Width(), client.Height(), theApp.palette))
+        if (!dib_.Create(client.Width(), client.Height(), doc->MapPalette()))
             renderError_ = "Unable to allocate the map's offscreen bitmap.";
         dirty_ = true;
     }
@@ -102,6 +112,7 @@ void CSimcityView::DrawLegend(CDC& dc)
     dc.FillSolidRect(legendRect_, ::GetSysColor(COLOR_BTNFACE));
     dc.Draw3dRect(legendRect_, ::GetSysColor(COLOR_BTNHIGHLIGHT), ::GetSysColor(COLOR_BTNSHADOW));
     dc.TextOut(16, 14, legend.name);
+    const auto& colors = static_cast<CSimcityDoc*>(GetDocument())->MapPalette().colors;
     for (int i = 0; i < legend.count; ++i) {
         const auto& band = legend.bands[i];
         const int top = 14 + row*(i+1);
@@ -115,7 +126,7 @@ void CSimcityView::DrawLegend(CDC& dc)
             for (int x = 0; x < 16; ++x) {
                 const int j = y*16+x;
                 if (!it->mask[j]) continue;
-                const auto& color = theApp.palette.colors[it->pixels[j]];
+                const auto& color = colors[it->pixels[j]];
                 dc.SetPixelV(16+x, top+(row-9)/2+y, RGB(color.r,color.g,color.b));
             }
         }

@@ -32,6 +32,10 @@ add_executable(simcity2000_data_map_tests test_data_map.cpp)
 target_link_libraries(simcity2000_data_map_tests PRIVATE sc2k_core)
 add_test(NAME DataMap COMMAND simcity2000_data_map_tests)
 
+add_executable(simcity2000_palette_cycle_tests test_palette_cycle.cpp)
+target_link_libraries(simcity2000_palette_cycle_tests PRIVATE sc2k_core)
+add_test(NAME PaletteCycle COMMAND simcity2000_palette_cycle_tests)
+
 add_executable(simcity2000_simulation_tests test_simulation.cpp)
 target_link_libraries(simcity2000_simulation_tests PRIVATE sc2k_core)
 add_test(NAME Simulation COMMAND simcity2000_simulation_tests)

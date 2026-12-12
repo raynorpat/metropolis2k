@@ -137,6 +137,7 @@ add_library(sc2k_core STATIC
     sim/Funding.cpp
     sim/Random.cpp
     render/Dib.cpp
+    render/PaletteCycle.cpp
     platform/TimerWait.cpp
     render/TileBlitter.cpp
     render/MapRenderer.cpp

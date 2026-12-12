@@ -69,6 +69,16 @@ bool Dib::Create(int width, int height, const data::PaletteResult& palette)
     return true;
 }
 
+bool Dib::SetPalette(const data::PaletteResult& palette)
+{
+    if (!dc_ || !palette) return false;
+    RGBQUAD entries[256];
+    const auto colors = palette.ToRgbQuad();
+    static_assert(sizeof(entries) == sizeof(colors));
+    std::memcpy(entries, colors.data(), sizeof(entries));
+    return SetDIBColorTable(dc_, 0, 256, entries) == 256;
+}
+
 void Dib::Clear(std::uint8_t index)
 {
     if (pixels_) std::memset(pixels_, index, stride_ * height_);

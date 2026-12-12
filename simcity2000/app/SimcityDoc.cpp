@@ -1,6 +1,7 @@
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
 #include "data/CityFile.h"
+#include "render/PaletteCycle.h"
 #include "resource.h"
 #include "sim/SpriteMetrics.h"
 #include "tools/HeadlessNumericProfile.h"
@@ -60,6 +61,7 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
     cityLabel_ = loaded.city.name.empty()
         ? CString(std::filesystem::path(path).stem().c_str()) : CString(loaded.city.name.c_str());
     simulation_ = std::move(next);
+    mapPalette_ = theApp.palette;
     turns_ = 0;
     underground_ = false;
     SetModifiedFlag(FALSE);
@@ -69,6 +71,7 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
 void CSimcityDoc::DeleteContents()
 {
     simulation_.reset();
+    mapPalette_ = {};
     cityLabel_.Empty();
     CDocument::DeleteContents();
 }
@@ -89,7 +92,10 @@ void CSimcityDoc::Rotate(bool clockwise)
 
 void CSimcityDoc::Heartbeat()
 {
-    if (Ready() && !simulation_->stopped) simulation_->session.Heartbeat();
+    if (!Ready() || simulation_->stopped) return;
+    simulation_->session.Heartbeat();
+    sc2k::render::CyclePalette(mapPalette_, Session().HeartbeatTicks() == 0);
+    UpdateAllViews(nullptr, PaletteChanged);
 }
 
 bool CSimcityDoc::AdvanceSimulation()
