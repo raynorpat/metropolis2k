@@ -141,6 +141,7 @@ add_library(sc2k_core STATIC
     render/TileBlitter.cpp
     render/MapRenderer.cpp
     ui/MapNavigation.cpp
+    ui/ToolLayout.cpp
 )
 target_link_libraries(sc2k_core PUBLIC gdi32 user32)
 if(MSVC)

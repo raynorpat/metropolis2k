@@ -1,10 +1,73 @@
 #include "SimcityApp.h"
 #include "MainFrame.h"
 #include "SimcityDoc.h"
+#include "ToolPalette.h"
+#include "SimcityView.h"
 #include "resource.h"
 #include <cstdio>
 
 namespace {
+bool CheckMapControls(CWnd& owner)
+{
+    for (auto tools : {sc2k::ui::ToolLayout::City(), sc2k::ui::ToolLayout::MapDialog()}) {
+        CMenu menu;
+        if (!menu.LoadMenu(tools.MenuItem(0).menu)) return false;
+        if (menu.GetMenuItemCount() != (tools.MenuItem(0).menu == 136 ? 18 : 10)) return false;
+        for (int i = 0; i < menu.GetMenuItemCount(); ++i) {
+            auto item = tools.MenuItem(i);
+            if (item.position != i || (item.sentinel ? menu.GetMenuItemID(i) != 65535
+                                                     : !menu.GetSubMenu(i))) return false;
+        }
+    }
+    CDialog dialog("IDD_MAPGRAPH1", &owner);
+    if (!dialog.Create("IDD_MAPGRAPH1", &owner)) return false;
+    const auto layout = CToolPalette::ReadMapControls(dialog);
+    bool ok = layout.has_value();
+    for (int i = 0; ok && i < 10; ++i) {
+        auto r = sc2k::ui::ToolLayout::MapDialog().Bounds(i);
+        CRect expected(r.left, r.top, r.right, r.bottom);
+        dialog.MapDialogRect(&expected);
+        const auto point = expected.CenterPoint();
+        ok = layout->Hit(point.x, point.y) == i;
+    }
+    if (ok) {
+        dialog.GetDlgItem(318)->EnableWindow(FALSE);
+        const auto disabled = CToolPalette::ReadMapControls(dialog);
+        const auto r = layout->Bounds(2);
+        ok = disabled && disabled->Hit(r.left, r.top) == -1;
+    }
+    dialog.DestroyWindow();
+    return ok;
+}
+
+bool CheckPalette(CToolPalette& palette, CView& view)
+{
+    const HWND focus = ::GetFocus();
+    if (!palette.Place(view, false, {0,0})) return false;
+    palette.ShowWindow(SW_SHOWNOACTIVATE);
+    if (palette.SendMessage(WM_MOUSEACTIVATE) != MA_NOACTIVATE) return false;
+    palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(61,12));
+    if (::GetCapture() == palette.m_hWnd) return false;
+    palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(4,12));
+    if (::GetCapture() != palette.m_hWnd || palette.Pressed() != 0) return false;
+    // Exercise a shown popup without putting it on a user's monitor.
+    const int x = ::GetSystemMetrics(SM_XVIRTUALSCREEN) - 300;
+    if (!palette.Place(view, true, {x,100}) || ::GetCapture() || palette.Pressed() != -1 ||
+        !(palette.GetStyle() & WS_VISIBLE) || ::GetFocus() != focus) return false;
+    palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(4,11));
+    if (::GetCapture() != palette.m_hWnd) return false;
+    palette.SendMessage(WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(15,32));
+    palette.SendMessage(WM_LBUTTONUP, 0, MAKELPARAM(15,32));
+    CRect bounds;
+    palette.GetWindowRect(&bounds);
+    if (bounds.TopLeft() != CPoint(x + 11,121) || ::GetCapture() || ::GetFocus() != focus) return false;
+    palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(5,10));
+    palette.SendMessage(WM_CANCELMODE);
+    if (::GetCapture()) return false;
+    palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(5,10));
+    return ::GetCapture() == palette.m_hWnd;
+}
+
 bool Enabled(CMainFrame& frame, UINT id, bool expected)
 {
     const auto bar = frame.GetMenu()->GetSafeHmenu();
@@ -73,7 +136,12 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
     if (!trySave(true)) return fail("Stopped save routing failed");
     if (city->Session().CurrentSpeed() != sc2k::sim::Speed::Swallow ||
         city->Session().Calendar().steps != 9623) return fail("Stopped document accepted speed or time change");
+    auto& palette = static_cast<CSimcityView*>(view)->Palette();
+    if (!CheckMapControls(frame)) return fail("Palette menus or map controls failed");
+    if (!CheckPalette(palette, *view)) return fail("Palette geometry or capture failed");
+    const HWND popup = palette.GetSafeHwnd();
     city->OnCloseDocument();
+    if (::IsWindow(popup) || ::GetCapture()) return fail("Palette survived owner close");
     if (frame.ActiveCity() || !check(false, false)) return fail("Empty workspace command state mismatch");
     std::puts("SC2K empty");
     if (!trySave(false) || !ControlKey(frame, 'M', false)) return fail("Empty workspace key setup failed");

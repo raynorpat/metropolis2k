@@ -9,6 +9,7 @@
 IMPLEMENT_DYNCREATE(CSimcityView, CView)
 
 BEGIN_MESSAGE_MAP(CSimcityView, CView)
+    ON_WM_DESTROY()
     ON_WM_SIZE()
     ON_WM_ERASEBKGND()
     ON_WM_KEYDOWN()
@@ -19,6 +20,12 @@ BEGIN_MESSAGE_MAP(CSimcityView, CView)
     ON_WM_CAPTURECHANGED()
     ON_MESSAGE(WM_APP + 1, &CSimcityView::OnRenderFailure)
 END_MESSAGE_MAP()
+
+void CSimcityView::OnDestroy()
+{
+    if (palette_.GetSafeHwnd()) palette_.DestroyWindow();
+    CView::OnDestroy();
+}
 
 void CSimcityView::OnInitialUpdate()
 {

@@ -3,6 +3,7 @@
 #include <afxwin.h>
 #include "render/Dib.h"
 #include "ui/MapNavigation.h"
+#include "ToolPalette.h"
 
 // Each view has its own viewport and cached offscreen frame.
 class CSimcityView : public CView
@@ -17,8 +18,10 @@ public:
     void OnInitialUpdate() override;
     void OnUpdate(CView* sender, LPARAM hint, CObject* object) override;
     unsigned MapUpdates() const { return mapUpdates_; }
+    CToolPalette& Palette() { return palette_; }
 
 protected:
+    afx_msg void OnDestroy();
     afx_msg void OnSize(UINT type, int width, int height);
     afx_msg BOOL OnEraseBkgnd(CDC* dc);
     afx_msg void OnKeyDown(UINT key, UINT repeat, UINT flags);
@@ -34,6 +37,7 @@ private:
     void Zoom(int direction, CPoint anchor);
     sc2k::render::Dib dib_;
     sc2k::ui::MapNavigation navigation_;
+    CToolPalette palette_;
     bool dirty_ = true;
     unsigned mapUpdates_ = 0;
     bool dragging_ = false;
