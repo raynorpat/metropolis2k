@@ -3004,3 +3004,15 @@ Release and asset-free checks. Production C++ is unchanged in this follow-up.
 Positive port/military intents, remaining mixed-family/cached-context evidence,
 Session integration, frame movement, live adapters and multi-year/live M1
 acceptance remain open.
+
+### Whole-pass port and military evidence
+
+Nine complete native passes now match the portable owner, including ordered
+port invalidations, aircraft and ship creation, retained ship quota, fallback
+placement and two positive F9 footprints. Military emits no UI intents in these
+captures. All mutable owners remain private through effect consumption and
+unchanged vehicle sentinels are checked. Focused Debug/Release checks pass;
+see [evidence](../../../reports/m1/growth-scan-special.md). This closes the
+positive port/military numeric-effects portion of the composition gate. Mixed
+callback/family and cached-context evidence, Session integration and subsequent
+frame/live/multi-year acceptance remain open.

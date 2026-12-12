@@ -1,0 +1,36 @@
+#include "sim/GrowthScan.h"
+#include "port_growth_fixture.h"
+#include "military_growth_fixture.h"
+#include "growth_scan_special_expected.h"
+#include <cstdio>
+#include <utility>
+#include <stdexcept>
+using namespace sc2k::sim;
+#define CHECK(c) do{if(!(c)){std::fprintf(stderr,"FAIL special scan:%d case%u: %s (%s)\n",__LINE__,caseId,#c,error.c_str());return 1;}}while(0)
+int RunSpecialScan(Fixture& f,EntityCreationRuntime& vehicles,unsigned seed,bool port,unsigned caseId,const SpecialZoneTables& rules,const CornerMarkers& corners){
+    std::string error;const int x=f.input.x,y=f.input.y;const auto old=f.city->xbld[x*128+y],bits=f.city->xbit[x*128+y];
+    for(int px=x;px<128;px+=4)for(int py=y;py<128;py+=4){f.city->xbld[px*128+py]=0;f.city->xzon[px*128+py]=0;}
+    for(int py:{y,y+4}){f.city->xbld[x*128+py]=old;f.city->xzon[x*128+py]=static_cast<std::uint8_t>(f.input.zone);f.city->xbit[x*128+py]=bits;if(port)f.city->xbit[(x-1)*128+py]|=0x40;}
+    vehicles.ferries=0x1357;vehicles.trains=0x2468;if(!port){vehicles.airplanes=0x1111;vehicles.helicopters=0x2222;vehicles.ships=0x3333;vehicles.native004D1864=0x4444;vehicles.helicopterTimer=0x55667788;vehicles.shipX=-1234;vehicles.shipY=2345;}const auto initialVehicles=vehicles;
+    const auto sameVehicles=[](const EntityCreationRuntime& a,const EntityCreationRuntime& b){return a.airplanes==b.airplanes&&a.helicopters==b.helicopters&&a.ships==b.ships&&a.native004D1864==b.native004D1864&&a.helicopterTimer==b.helicopterTimer&&a.shipX==b.shipX&&a.shipY==b.shipY&&a.ferries==b.ferries&&a.trains==b.trains;};
+    Random random({7,seed,9});const auto initial=f.city->xbld;const auto alt=f.city->altm;const auto terrain=f.city->xter;const auto text=f.city->xtxt;const auto things=f.city->xthg;
+    auto op=GrowthScanOperation::Begin(*f.city,*f.state,random,vehicles,f.runtime,{f.input.x,f.input.y},{0x2002000,false},f.tiles.corners,error);CHECK(op);
+    GrowthScanResources resources;resources.special={rules,corners,&f.tiles,&f.entities,&f.metrics};GrowthScanEnvironment environment;environment.tile=f.environment;
+    std::vector<std::array<unsigned,4>> visits;std::vector<std::array<unsigned,3>> hostEvents;unsigned invalidations=0,sounds=0;
+    while(op->Stage()!=GrowthScanStage::Complete){CHECK(op->Stage()==GrowthScanStage::Ready&&visits.size()<1024);const auto p=*op->Current();const auto& c=std::as_const(*op).City();const auto i=p[0]*128+p[1];visits.push_back({static_cast<unsigned>(p[0]),static_cast<unsigned>(p[1]),c.xbld[i],c.xzon[i]});
+        GrowthScanTileEffects effects;CHECK(op->Advance(environment,resources,effects,error));CHECK(f.city->xbld==initial&&random.State().crt==seed&&sameVehicles(vehicles,initialVehicles)&&f.city->xtxt==text&&f.city->xthg==things);
+        CHECK(!effects.military);if(effects.port){CHECK(port&&(effects.port->activeInvalidations||effects.port->shipSound));for(unsigned n=0;n<effects.port->activeInvalidations;++n)hostEvents.push_back({static_cast<unsigned>(p[0]),static_cast<unsigned>(p[1]),0});invalidations+=effects.port->activeInvalidations;if(effects.port->shipSound){hostEvents.push_back({static_cast<unsigned>(p[0]),static_cast<unsigned>(p[1]),1});++sounds;CHECK(std::as_const(*op).Vehicles().ships==initialVehicles.ships+1&&std::as_const(*op).City().xthg!=things&&std::as_const(*op).City().xtxt!=text);}}
+        if(caseId==3&&p[0]==x&&p[1]==y)CHECK(std::as_const(*op).Vehicles().helicopters==1&&std::as_const(*op).Vehicles().helicopterTimer==0&&std::as_const(*op).City().xthg!=things);if(caseId==4&&p[0]==x&&p[1]==y)CHECK(std::as_const(*op).Vehicles().airplanes==1&&std::as_const(*op).City().xthg!=things);
+        if(effects.port||effects.military){CHECK(op->Stage()==GrowthScanStage::TileEffects&&op->Current()==p&&op->Summary().tiles==visits.size()-1);for(unsigned owner=0;owner<5;++owner){bool sealed=false;try{if(owner==0)op->City();else if(owner==1)op->State();else if(owner==2)op->Streams();else if(owner==3)op->Runtime();else op->Vehicles();}catch(const std::logic_error&){sealed=true;}CHECK(sealed);}const auto before=std::as_const(*op).Streams().State().crt;CHECK(op->ResumeAfterTileEffects(error)&&std::as_const(*op).Streams().State().crt==before);}else CHECK(op->Stage()==GrowthScanStage::Ready||op->Stage()==GrowthScanStage::Complete);
+    }
+    CHECK(op->Summary().tiles==visits.size()&&op->Commit(*f.city,*f.state,random,vehicles,f.runtime,error));CHECK(random.State().game==7&&random.State().feedback==9&&f.city->altm==alt&&f.city->xter==terrain);if(!port)CHECK(f.city->xtxt==text&&sameVehicles(vehicles,initialVehicles));CHECK(vehicles.ferries==initialVehicles.ferries&&vehicles.trains==initialVehicles.trains);
+    unsigned h=Snapshot(f,random.State().crt,TileDirtyEffects{invalidations});const auto add=[&](unsigned value,unsigned bytes){for(unsigned j=0;j<bytes;++j)h=(h^((value>>(8*j))&255))*16777619u;};
+    if(port){for(auto value:*f.city->xthg)add(value,1);for(auto value:*f.city->xtxt)add(value,1);for(auto value:{vehicles.airplanes,vehicles.helicopters,vehicles.ships,vehicles.native004D1864})add(value,2);add(vehicles.helicopterTimer,4);add(static_cast<std::uint16_t>(vehicles.shipX),2);add(static_cast<std::uint16_t>(vehicles.shipY),2);add(sounds,4);}
+    else{for(auto value:{vehicles.airplanes,vehicles.helicopters,vehicles.ships,vehicles.native004D1864})add(value,2);add(vehicles.helicopterTimer,4);add(static_cast<std::uint16_t>(vehicles.shipX),2);add(static_cast<std::uint16_t>(vehicles.shipY),2);}add(vehicles.ferries,2);add(vehicles.trains,2);
+    add(static_cast<unsigned>(visits.size()),4);for(const auto& v:visits){add(v[0],2);add(v[1],2);add(v[2],1);add(v[3],1);}add(static_cast<unsigned>(hostEvents.size()),4);for(const auto& e:hostEvents){add(e[0],2);add(e[1],2);add(e[2],1);}
+    if(h!=growthScanSpecialExpected[caseId]){std::fprintf(stderr,"native special scan%u expected%08X actual%08X\n",caseId,growthScanSpecialExpected[caseId],h);return 1;}return 0;
+}
+int GrowthScanSpecialNative(){
+    const auto rules=OriginalSpecialZoneTables();const auto corners=OriginalCornerMarkers();if(!rules||!corners){std::puts("Original-table special scan profiles skipped; synthetic scan coverage runs separately");return 0;}
+    const unsigned ports[]={5,9,129,257,258,513},military[]={0,256,768};unsigned i=0;for(auto p:ports){PortFixture f(p);if(RunSpecialScan(f,f.vehicles,f.seed,true,i++,*rules,*corners))return 1;}for(auto p:military){MilitaryFixture f(p);EntityCreationRuntime vehicles;if(RunSpecialScan(f,vehicles,f.seed,false,i++,*rules,*corners))return 1;}return 0;
+}

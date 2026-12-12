@@ -10,9 +10,11 @@ using namespace sc2k::sim;
 #define CHECK(c) do{if(!(c)){std::fprintf(stderr,"FAIL growth scan:%d: %s (%s)\n",__LINE__,#c,error.c_str());return 1;}}while(0)
 int GrowthScanNative();
 int GrowthScanRemovalNative();
+int GrowthScanSpecialNative();
 int main(){
     if(GrowthScanNative())return 1;
     if(GrowthScanRemovalNative())return 1;
+    if(GrowthScanSpecialNative())return 1;
     std::string error;auto city=std::make_unique<CityModel>();auto state=std::make_unique<SimulationState>();Random random({7,30091,64});EntityCreationRuntime vehicles;DirtyRedrawRuntime runtime;runtime.dirty={11,22,33,44};
     const std::array<std::uint16_t,4> masks{0x10,0x20,0x40,0x80};
     CHECK(!GrowthScanOperation::Begin(*city,*state,random,vehicles,runtime,{128,0},{123,false},std::nullopt,error));

@@ -129,7 +129,7 @@ def context(pe,parent=False,ports=False):
 
 
 def execute(pe,profile,fill,supplied=None):
-    f=fixture(profile) if supplied is None else supplied;ports=bool(f.get('port_growth'));parent='military_mode' in f or ports
+    f=fixture(profile) if supplied is None else supplied;ports=bool(f.get('port_growth'));parent='military_mode' in f or ports;whole=bool(f.get('full_scan'))
     build,flags,zones,alt,terrain,under,text=f['planes'];cpu=setup(pe,build,flags,zones);union,thunks,ranges=context(pe,parent,ports);geometry_profile=f.get('geometry_profile',profile)
     for table,base,stride,plane in ((0x4b3a10,ALTM,256,alt),(0x4b2b58,TERRAIN,128,terrain),(0x4b3dd0,UNDER,128,under),(0x4b3200,TEXT,128,text)):
         cpu.mem_map(base,0x10000);cpu.mem_write(base,plane)
@@ -153,13 +153,22 @@ def execute(pe,profile,fill,supplied=None):
         for a,v in zip(VEHICLE_WORDS,f['vehicle_words']):put(cpu,a,v,2)
         put(cpu,0x4d1870,f['timer']);put(cpu,0x4cff5c,f['ship'][0],2);put(cpu,0x4cff60,f['ship'][1],2)
         for a,key in ((0x4d00a0,'upper'),(0x4d00b8,'lower'),(0x4d00d0,'half')):cpu.mem_write(a,bytes(f[key]))
+    if whole:
+        put(cpu,0x4d1860,0x1357,2);put(cpu,0x4d1868,0x2468,2)
+        if not ports:
+            for a,v in zip(VEHICLE_WORDS,(0x1111,0x2222,0x3333,0x4444)):put(cpu,a,v,2)
+            put(cpu,0x4d1870,0x55667788);put(cpu,0x4cff5c,-1234&65535,2);put(cpu,0x4cff60,2345,2)
     canaries={r:v^(fill*0x01010101) for r,v in ((UC_X86_REG_EBP,0x12345678),(UC_X86_REG_EBX,0xa1b2c3d4),(UC_X86_REG_ESI,0xf0e0d0c0),(UC_X86_REG_EDI,0x76543210))}
     for r,v in canaries.items():cpu.reg_write(r,v)
-    cpu.reg_write(UC_X86_REG_ESP,STACK);visited=set();calls=[];dirty_zones=[];invalidations=0;draws=0;attempts=[];pending=None;creations=[];sounds=[]
+    cpu.reg_write(UC_X86_REG_ESP,STACK);visited=set();calls=[];dirty_zones=[];invalidations=0;draws=0;attempts=[];pending=None;creations=[];sounds=[];visits=[];host_events=[];footers=0
     def instruction(m,a,n,data):
-        nonlocal invalidations,draws,pending
+        nonlocal invalidations,draws,pending,footers
         if a==STOP:m.emu_stop();return
-        if parent and a==0x42ac67:m.emu_stop();return
+        if parent and not whole and a==0x42ac67:m.emu_stop();return
+        if whole and a==0x429dee:
+            x,y=m.reg_read(UC_X86_REG_EBX)&65535,m.reg_read(UC_X86_REG_ESI)&65535
+            visits.append((x,y,m.reg_read(UC_X86_REG_EDI)&65535,m.reg_read(UC_X86_REG_EAX)&255))
+        if whole and a==0x42ac98:footers+=1
         if pending is not None and a==pending:
             accepted=m.reg_read(UC_X86_REG_EAX)
             if accepted not in (0,1):raise RuntimeError('military child return')
@@ -175,9 +184,11 @@ def execute(pe,profile,fill,supplied=None):
                 slot=next(i for i in range(1,40) if f['things'][i*12]==0);record=bytes(m.mem_read(THINGS+slot*12,12))
                 if record[0]!=3 or (record[3],record[4])!=(sx,sy) or record[10]!=text[sx*128+sy] or any(record[i]!=f['things'][slot*12+i] for i in (8,9,11)):raise RuntimeError('port ship sound record order')
                 sounds.append(0x205);adjust=4;result=1
+                if whole:host_events.append((*visits[-1][:2],1))
             elif a==0x40af21:
                 if m.reg_read(UC_X86_REG_ECX)!=VIEW or u32(m,sp+4) or u32(m,sp+8):raise RuntimeError('special-zone invalidate binding')
                 invalidations+=1;adjust=8
+                if whole:host_events.append((*visits[-1][:2],0))
             else:
                 dst,left,right=(u32(m,sp+i)for i in(4,8,12))
                 if dst!=0x4b3948 or left!=dst or not STACK-0x2000<=right<=STACK-16:raise RuntimeError('special-zone UnionRect ownership')
@@ -191,9 +202,9 @@ def execute(pe,profile,fill,supplied=None):
             sp=m.reg_read(UC_X86_REG_ESP);creations.append((a,tuple(u32(m,sp+i*4)&65535 for i in range(1,4 if a==0x4448e9 else 3))))
         if parent and a==0x42c393:
             sp=m.reg_read(UC_X86_REG_ESP);pending=u32(m,sp);attempts.append(dict(building=u32(m,sp+12)&65535))
-            if ports:
+            if ports or whole:
                 args=tuple(u32(m,sp+i*4)&65535 for i in range(1,5))
-                if args[0]!=f['x'] or args[1]!=f['y'] or args[3]!=f['zone']:raise RuntimeError('port placement argument binding')
+                if (args[:2]!=visits[-1][:2] if whole else args[0]!=f['x'] or args[1]!=f['y'])or args[3]!=(f['zone']if ports else 7):raise RuntimeError('special placement argument binding')
                 attempts[-1]['arguments']=args
         if a in (0x42d336,0x4342f7,0x435488,0x435840,0x42e439,0x42b083,0x43f82f,0x443c05):
             sp=m.reg_read(UC_X86_REG_ESP);argc={0x4342f7:4,0x435488:3,0x435840:3,0x43f82f:3,0x443c05:1}.get(a,2)
@@ -203,9 +214,13 @@ def execute(pe,profile,fill,supplied=None):
         spans=((STACK-0x2000,STACK),(STACK+4,STACK+6),(STACK+8,STACK+10),(BUILD,BUILD+16384),(FLAGS,FLAGS+16384),(ZONES,ZONES+16384),(UNDER,UNDER+16384),(COUNTS,COUNTS+512),(SECTORS,SECTORS+32),(0x4b301c,0x4b301e),(0x4b3948,0x4b3958),(0x4b3a00,0x4b3a02),(0x4b3c24,0x4b3c26),(0x4b2de4,0x4b2de6),(0x4b3420,0x4b3422))+(((TLS+20,TLS+24),(0x4b08f8,0x4b08fa)) if parent else ())
         if ports:spans+=((THINGS,THINGS+480),(TEXT,TEXT+16384),(0x4d1870,0x4d1874),(0x4cff5c,0x4cff5e),(0x4cff60,0x4cff62))+tuple((a,a+2) for a in VEHICLE_WORDS)
         if not any(lo<=a and a+n<=hi for lo,hi in spans):raise RuntimeError(f'special-zone write escaped {a:08X}/{n}')
-    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written);cpu.emu_start(0x429d26 if parent else 0x42c393,STOP,count=100000)
+    cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written);cpu.emu_start(0x429d26 if parent else 0x42c393,STOP,count=2000000 if whole else 100000)
     result=cpu.reg_read(UC_X86_REG_EAX)
-    if parent:
+    if whole:
+        expected=[(x,y)for x in range(f['x'],128,4)for y in range(f['y'],128,4)]
+        if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+4 or pending is not None or any(cpu.reg_read(r)!=v for r,v in canaries.items()):raise RuntimeError('whole special-zone cdecl return')
+        if [(x,y)for x,y,_,_ in visits]!=expected or footers!=1 or u32(cpu,0x4b394c)!=0xfffffc18:raise RuntimeError('whole special-zone traversal/footer')
+    elif parent:
         if cpu.reg_read(UC_X86_REG_EIP)!=0x42ac67 or cpu.reg_read(UC_X86_REG_ESP)!=STACK-0x34 or cpu.reg_read(UC_X86_REG_EBP)!=STACK-4 or pending is not None:raise RuntimeError('military parent frame/boundary incomplete')
         if any(u32(cpu,STACK-offset)!=canaries[r] for r,offset in ((UC_X86_REG_EBP,4),(UC_X86_REG_EBX,0x2c),(UC_X86_REG_ESI,0x30),(UC_X86_REG_EDI,0x34))):raise RuntimeError('military saved parent frame clobber')
     else:
@@ -220,6 +235,12 @@ def execute(pe,profile,fill,supplied=None):
     if ports:
         packet+=bytes(cpu.mem_read(THINGS,480))+bytes(cpu.mem_read(TEXT,16384))+b''.join(bytes(cpu.mem_read(a,2)) for a in VEHICLE_WORDS)+bytes(cpu.mem_read(0x4d1870,4))+bytes(cpu.mem_read(0x4cff5c,2))+bytes(cpu.mem_read(0x4cff60,2))+struct.pack('<I',len(sounds))
         row.update(hash=fnv(packet),creations=creations,sounds=sounds)
+    if whole:
+        if bytes(cpu.mem_read(0x4d1860,2))+bytes(cpu.mem_read(0x4d1868,2))!=struct.pack('<2H',0x1357,0x2468):raise RuntimeError('unrelated vehicle counters changed')
+        if not ports:packet+=b''.join(bytes(cpu.mem_read(a,2))for a in VEHICLE_WORDS)+bytes(cpu.mem_read(0x4d1870,4))+bytes(cpu.mem_read(0x4cff5c,2))+bytes(cpu.mem_read(0x4cff60,2))
+        packet+=bytes(cpu.mem_read(0x4d1860,2))+bytes(cpu.mem_read(0x4d1868,2))
+        packet+=struct.pack('<I',len(visits))+b''.join(struct.pack('<HHBB',*v)for v in visits)+struct.pack('<I',len(host_events))+b''.join(struct.pack('<HHB',*v)for v in host_events)
+        row.update(hash=fnv(packet),visits=visits,host_events=host_events)
     return row,packet,visited
 
 
