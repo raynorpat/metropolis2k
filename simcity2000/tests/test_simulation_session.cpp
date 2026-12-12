@@ -8,6 +8,7 @@
 #include "growth_scheduled_context_expected.h"
 #include "growth_scheduled_f7_expected.h"
 #include "growth_scheduled_transport_expected.h"
+#include "growth_scheduled_special_expected.h"
 
 #include <climits>
 #include <cstdio>
@@ -907,6 +908,39 @@ int GrowthScheduledCallback(unsigned mode=0)
     return 0;
 }
 
+int GrowthScheduledSpecial()
+{
+    if(!OriginalGraphMinima())return 0;
+    for(unsigned military=0;military<2;++military){
+        auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);Word(*city,915,military?5:0);Word(*city,1002,military?18:0);
+        city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0x80);city->xbld[1]=0xc6;city->xund.emplace();city->xtxt.emplace();(*city->xmic)[0]=0xfb;(*city->xmic)[1]=0xa5;
+        if(military){for(int x=3;x<6;++x)for(int y:{7,8,9,11,12,13})city->xzon[x*128+y]=7;}
+        else{for(int y=1;y<6;++y)city->xbld[128+y]=0xdd;for(int y:{8,12})city->xzon[4*128+y]=8;}
+        std::array<unsigned,256> counts{};for(unsigned i=0;i<city->xbld.size();++i)if((city->xzon[i]&15)!=7)++counts[city->xbld[i]];for(unsigned id=0;id<256;++id)Word(*city,124+id,counts[id]);
+        SimulationInputs inputs({7,3,0},StatisticsScratch::Storage{});inputs.growth.emplace();inputs.growth->redraw.dirty={11,22,33,44};inputs.growth->redraw.diagonalBounds={1000,1000,0,0};inputs.growth->vehicles.ferries=0x1357;inputs.growth->vehicles.trains=0x2468;
+        inputs.phase23.emplace();inputs.phase23->runtime={0,inputs.growth->redraw.dirty};inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});
+        SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));
+        const auto initialCalendar=session.Calendar();CHECK(initialCalendar.steps==2);const auto calendarUnchanged=[&](){const auto now=session.Calendar();return now.steps==initialCalendar.steps&&now.year==initialCalendar.year&&now.month==initialCalendar.month&&now.phase==initialCalendar.phase&&now.season==initialCalendar.season;};
+        const auto snapshot=[&](){unsigned h=2166136261u;const auto add=[&](unsigned v,unsigned n){for(unsigned i=0;i<n;++i)h=(h^((v>>(i*8))&255))*16777619u;};const auto& c=session.City();
+            for(const auto* plane:{&c.xbld,&c.xbit,&c.xzon,&*c.xund})for(auto v:*plane)add(v,1);for(auto v:session.State().buildingTileCounts)add(static_cast<std::uint16_t>(v),2);
+            for(auto v:*c.xthg)add(v,1);for(auto v:*c.xtxt)add(v,1);for(auto v:*c.xmic)add(v,1);for(const auto* plane:{&*c.xval,&*c.xcrm,&*c.xplt})for(auto v:*plane)add(v,1);
+            const auto r=session.RandomStreams();add(r.game,4);add(r.feedback,2);add(r.crt,4);const auto g=*session.GrowthState();for(auto v:{g.redraw.dirty.left,g.redraw.dirty.top,g.redraw.dirty.right,g.redraw.dirty.bottom})add(v,4);
+            for(auto v:session.State().census.sectorCounts)add(v,2);add(session.State().support.native004B301C,2);for(auto v:{g.vehicles.airplanes,g.vehicles.helicopters,g.vehicles.ships,g.vehicles.native004D1864})add(v,2);
+            add(g.vehicles.helicopterTimer,4);add(static_cast<std::uint16_t>(g.vehicles.shipX),2);add(static_cast<std::uint16_t>(g.vehicles.shipY),2);add(g.vehicles.ferries,2);add(g.vehicles.trains,2);for(auto v:g.redraw.diagonalBounds)add(v,2);return h;};
+        CHECK(snapshot()==growthScheduledSpecialExpected[military][0]);
+        SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->tile.view.clip={-100000,-100000,100000,100000};env.growth->tile.view.automaticInvalidate=1;
+        session.Heartbeat();auto result=session.TryAdvance(env);unsigned callbacks=0;
+        while(result.status==AdvanceStatus::NeedsCallback){CHECK(!military&&callbacks<2&&result.growthCallback);const auto call=*result.growthCallback;CHECK(call.kind==GrowthCallbackKind::TileEffects&&call.location&&(*call.location==std::array<std::int16_t,2>{4,static_cast<std::int16_t>(8+callbacks*4)})&&call.tile.port&&!call.tile.military&&call.tile.port->activeInvalidations==1&&!call.tile.port->shipSound);
+            CHECK(session.ClaimGrowthCallback(call.id,error)&&snapshot()==growthScheduledSpecialExpected[military][0]&&calendarUnchanged());
+            const auto& candidate=std::as_const(session).GrowthCallbackCity(call.id);CHECK(candidate.xbld[4*128+8]==0xe1&&candidate.xbld[4*128+12]==(callbacks?0xea:0));
+            CHECK(session.ResolveGrowthCallback(call.id,error)&&snapshot()==growthScheduledSpecialExpected[military][0]&&calendarUnchanged());++callbacks;result=session.TryAdvance(env);}
+        if(!result.completed)std::fprintf(stderr,"scheduled special: %s\n",result.error.c_str());CHECK(result.completed&&result.phase==3&&result.growthEffects.tiles==1024&&result.growthEffects.maintenanceInvocations==0&&callbacks==(military?0u:2u));CHECK(snapshot()==growthScheduledSpecialExpected[military][1]);const auto finalCalendar=session.Calendar();CHECK(finalCalendar.steps==initialCalendar.steps+1&&finalCalendar.phase==3&&finalCalendar.year==initialCalendar.year&&finalCalendar.month==initialCalendar.month&&finalCalendar.season==initialCalendar.season&&!session.PendingGrowthCallback()&&!session.PendingGrowthOperationId());
+        if(military){CHECK(session.State().census.sectorCounts[15]==18&&session.State().census.sectorCounts[0]==0&&session.State().buildingTileCounts[0xf9]==0);for(int x=3;x<6;++x)for(int y:{7,8,9,11,12,13})CHECK(session.City().xbld[x*128+y]==0xf9&&(*session.City().xund)[x*128+y]==0x22);}
+        else CHECK(session.State().buildingTileCounts[0xdd]==5&&session.State().buildingTileCounts[0xe1]==1&&session.State().buildingTileCounts[0xea]==1);
+    }
+    return 0;
+}
+
 int GrowthScheduledVehicles()
 {
     const auto rules=OriginalEntityTransportTables();if(!OriginalGraphMinima())return 0;CHECK(rules);
@@ -952,6 +986,6 @@ int GrowthScheduledVehicles()
 
 int main()
 {
-    if(GrowthScheduledCallback(4) || GrowthScheduledCallback(3) || GrowthScheduledCallback(2) || GrowthScheduledCallback(true) || GrowthScheduledCallback() || GrowthScheduledVehicles() || GrowthScratchAcrossCallback() || GrowthTileEffects() || GrowthNestedRepair() || GrowthFrontendWithoutMetrics() || GrowthRemovalCallbacks() || GrowthScratchTransaction() || GrowthSessionContinuation() || GrowthRuntimeOwnership() || LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
+    if(GrowthScheduledSpecial() || GrowthScheduledCallback(4) || GrowthScheduledCallback(3) || GrowthScheduledCallback(2) || GrowthScheduledCallback(true) || GrowthScheduledCallback() || GrowthScheduledVehicles() || GrowthScratchAcrossCallback() || GrowthTileEffects() || GrowthNestedRepair() || GrowthFrontendWithoutMetrics() || GrowthRemovalCallbacks() || GrowthScratchTransaction() || GrowthSessionContinuation() || GrowthRuntimeOwnership() || LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

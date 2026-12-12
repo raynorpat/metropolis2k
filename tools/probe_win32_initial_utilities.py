@@ -51,7 +51,7 @@ def fixture(variant):
     return [building,flags,altitude,zones,terrain,text],scratch,counts,bonds
 
 
-def capture(pe,variant,supplied=None):
+def capture(pe,variant,supplied=None,crt_seed=1):
     planes,seed,counts,bonds=fixture(variant) if supplied is None else supplied
     cpu=Uc(UC_ARCH_X86,UC_MODE_32)
     cpu.mem_map(0x400000,0x200000);cpu.mem_write(0x400000,pe.get_memory_mapped_image())
@@ -66,7 +66,7 @@ def capture(pe,variant,supplied=None):
     put(cpu,0x4b50e8,len(bonds))
     for n,value in enumerate(bonds):put(cpu,0x4b2af0+n*2,value,2)
     for address,size in SCALARS:put(cpu,address,0xdeadbeef,size)
-    put(cpu,TLS+20,1);put(cpu,STACK,STOP);cpu.reg_write(UC_X86_REG_ESP,STACK)
+    put(cpu,TLS+20,crt_seed);put(cpu,STACK,STOP);cpu.reg_write(UC_X86_REG_ESP,STACK)
     bindings={0x402784:0x458117,0x401d11:0x454f2e,0x4020bd:0x458250,
               0x40178a:0x45539d,0x401942:0x44890d,0x401483:0x40f2a6,
               0x4023ec:0x40f32c,0x402f13:0x40f2cc}

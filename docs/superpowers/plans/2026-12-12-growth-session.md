@@ -169,3 +169,16 @@ and continuation identities retired. Targeted Debug/Release/asset-free checks
 pass. See [evidence](../../../reports/m1/growth-scheduled-transport.md).
 Other Task4 mixed scheduled children and Task5 complete-month/cross-phase proof
 remain open, as do movement, physical callbacks and multiyear/live acceptance.
+
+
+Scheduled port/military increment: two canonical phase3 native/Session
+entry/exit projected owner comparisons pass with actual utility initialization,
+original providers and explicit shared metrics. Port E1 then EA proves updated
+building-count selection and ordered TileEffects consumption before publication.
+Two military F9 footprints write18 building/underground cells and transfer18
+sector counts without normal-count leakage. Four literal native fills, unchanged
+four-profile utility defaults, targeted Debug/Release/asset-free Session checks,
+full Session calendar/continuation checks and fresh review pass. See
+[evidence](../../../reports/m1/growth-scheduled-special.md). Task4 remains open
+for scheduled nested/Frontend trajectories; Task5 complete-month/cross-phase,
+movement, physical callbacks and multiyear/live acceptance remain open.
