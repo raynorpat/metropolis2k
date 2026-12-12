@@ -306,6 +306,13 @@ bool DemoCity()
         }
         // Panning must be a translation of the same city, including clipping.
         std::vector<unsigned char> pixels(d.Pixels(), d.Pixels() + d.Stride() * d.Height());
+        for (int mode = 1; mode <= static_cast<int>(render::DataLayer::GrowthTrend); ++mode) {
+            auto data = v;
+            data.dataLayer = static_cast<render::DataLayer>(mode);
+            const auto result = MapRenderer::Render(city.city, d, large, smallmed, data, special);
+            CHECK(result && result.spritesDrawn > 1000);
+            CHECK(!std::equal(pixels.begin(), pixels.end(), d.Pixels()));
+        }
         for (int turn = 0; turn < 4; ++turn) {
             auto underground = v;
             underground.turns = turn;

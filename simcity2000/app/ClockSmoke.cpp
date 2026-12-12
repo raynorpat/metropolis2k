@@ -288,6 +288,25 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     const auto initial = PaintMap(*first);
     if (initial.empty() || PaintMap(*second) != initial)
         return fail("Shared views did not paint the same initial map.");
+    {
+        std::string error;
+        const auto prior = sc2k::tools::EncodeSessionGameplay(city->Session(), error);
+        if (!prior) return fail(error.c_str());
+        first->SendMessage(WM_KEYDOWN, 'D');
+        const auto traffic = PaintMap(*first);
+        if (traffic.empty() || traffic == initial || PaintMap(*second) != initial)
+            return fail("Data map selection did not stay view-local.");
+        second->SendMessage(WM_KEYDOWN, 'D');
+        if (PaintMap(*second) != traffic) return fail("Traffic views disagree.");
+        second->SendMessage(WM_KEYDOWN, 'D');
+        if (PaintMap(*second) == traffic || PaintMap(*first) != traffic)
+            return fail("Independent data map choices interfered.");
+        first->SendMessage(WM_KEYDOWN, VK_ESCAPE);
+        for (int i = 2; i < 12; ++i) second->SendMessage(WM_KEYDOWN, 'D');
+        if (PaintMap(*first) != initial || PaintMap(*second) != initial ||
+            sc2k::tools::EncodeSessionGameplay(city->Session(), error) != prior)
+            return fail("Data maps did not restore the surface or preserve gameplay.");
+    }
     for (UINT speed : {ID_SPEED_PAUSE, ID_SPEED_SWALLOW}) {
         frame->SendMessage(WM_COMMAND, speed);
         std::string error;
@@ -330,24 +349,31 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     first->SendMessage(WM_KEYDOWN, VK_SUBTRACT);
     first->SendMessage(WM_KEYDOWN, VK_HOME);
     if (PaintMap(*first) != initial) return fail("Reset failed to restore the original viewport.");
-    bool changed = false, quiet = false;
+    bool changed = false, quiet = false, statisticsOnly = false;
     first->SendMessage(WM_KEYDOWN, 'U');
     const auto below = PaintMap(*first);
     if (below.empty() || below == initial) return fail("Missing underground map before advancing.");
+    first->SendMessage(WM_KEYDOWN, 'D');
+    const auto trafficBefore = PaintMap(*first);
+    if (trafficBefore.empty() || trafficBefore == below || PaintMap(*second) != below)
+        return fail("Data maps did not take precedence over underground mode.");
     while (city->Session().Calendar().steps < 9910) {
         const auto prior = std::make_unique<sc2k::sim::CityModel>(city->City());
         const auto a = first->MapUpdates(), b = second->MapUpdates();
         const auto step = city->Session().Calendar().steps;
         if (!OnIdle(1) || city->Session().Calendar().steps != step + 1)
             return fail("Live year stopped before completing its next tick.");
-        const auto updates = first->MapUpdates() - a;
-        if (updates > 1 || second->MapUpdates() - b != updates)
-            return fail("Shared map publication counts disagree.");
+        const auto updates = second->MapUpdates() - b;
         const auto& current = city->City();
         const bool mapChanged = prior->xbld != current.xbld || prior->xzon != current.xzon ||
             prior->altm != current.altm || prior->xter != current.xter || prior->xbit != current.xbit ||
             prior->xund != current.xund;
-        if (bool(updates) != mapChanged) return fail("Map invalidation disagrees with committed layers.");
+        const bool statsChanged = prior->xtrf != current.xtrf || prior->xplt != current.xplt ||
+            prior->xval != current.xval || prior->xcrm != current.xcrm || prior->xplc != current.xplc ||
+            prior->xfir != current.xfir || prior->xpop != current.xpop || prior->xrog != current.xrog;
+        if (updates != mapChanged || first->MapUpdates() - a != (mapChanged || statsChanged))
+            return fail("Map invalidation disagrees with committed layers.");
+        if (statsChanged && !mapChanged) statisticsOnly = true;
         if (prior->xbld != current.xbld) {
             if (!updates) return fail("Committed building change left a stale view.");
             changed = true;
@@ -355,6 +381,9 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         if (!updates && city->Session().Calendar().phase == 0) quiet = true;
     }
     if (!changed || !quiet) return fail("Live year lacked changed or unchanged map steps.");
+    if (!statisticsOnly) return fail("Live year lacked a statistics-only update.");
+    if (PaintMap(*first) == trafficBefore) return fail("Live traffic did not refresh.");
+    first->SendMessage(WM_KEYDOWN, VK_ESCAPE);
     const auto evolvedBelow = PaintMap(*first);
     if (evolvedBelow.empty() || PaintMap(*second) != evolvedBelow)
         return fail("Underground views diverged during simulation.");

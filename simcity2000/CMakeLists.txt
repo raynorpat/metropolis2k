@@ -140,6 +140,7 @@ add_library(sc2k_core STATIC
     platform/TimerWait.cpp
     render/TileBlitter.cpp
     render/MapRenderer.cpp
+    render/DataMap.cpp
     ui/MapNavigation.cpp
     ui/ToolLayout.cpp
 )

@@ -15,6 +15,11 @@ public:
     void Pan(int dx, int dy);
     void Zoom(int direction, int anchorX, int anchorY);
     void SetTurns(const sim::CityModel& city, int turns);
+    void SetDataLayer(render::DataLayer layer)
+    {
+        viewport_.dataLayer = layer;
+        pivotChecked_ = false;
+    }
     void SetUnderground(bool enabled)
     {
         viewport_.underground = enabled;

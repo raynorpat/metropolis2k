@@ -106,7 +106,7 @@ int TurnUnderground(int id, int turns)
 ScreenPoint ProjectDisplay(int x, int y, std::uint16_t altm, int terrain, const Viewport& viewport)
 {
     const int scale = Scale(viewport.zoom);
-    const int elevation = viewport.underground || terrain < 16 ? altm & 31 : (altm >> 5) & 31;
+    const int elevation = viewport.BelowGround() || terrain < 16 ? altm & 31 : (altm >> 5) & 31;
     return {viewport.originX + (std::int64_t(x) - y) * 4 * scale,
             viewport.originY + (std::int64_t(x) + y) * 2 * scale - elevation * 3 * scale};
 }
@@ -147,6 +147,16 @@ public:
             return Fail("invalid terrain " + std::to_string(terrain) +
                         " at tile " + std::to_string(x) + "," + std::to_string(y));
         const auto p = ProjectDisplay(x, y, city_.altm[i], terrain, viewport_);
+        if (viewport_.dataLayer != DataLayer::Off) {
+            // 0042F86C aligns the overlay to the original terrain sprite's top.
+            const int ground = TerrainId(terrain);
+            if (ground != 256) return Bottom(base_ + ground, p.x, p.y);
+            const auto* flat = Find(base_ + ground);
+            if (!flat) return false;
+            const auto id = DataSprite(city_, viewport_.dataLayer, int(i/128), int(i%128));
+            if (!id) return Fail("missing data map layer");
+            return Draw(base_ + *id, p.x, p.y - flat->height);
+        }
         if (viewport_.underground && (p.y + 4*scale_ < 0 || p.y > target_.Height() + 8LL*scale_))
             return true;
 
@@ -335,7 +345,7 @@ std::optional<MapTile> MapRenderer::Pick(const sim::CityModel& city, const Viewp
         if (x < 0 || y < 0) continue;
         const MapTile tile{static_cast<int>(x), static_cast<int>(y)};
         const auto altm = city.altm[Index(tile.x, tile.y, viewport.turns)];
-        const int height = viewport.underground ? altm & 31 : std::max(altm & 31, (altm >> 5) & 31);
+        const int height = viewport.BelowGround() ? altm & 31 : std::max(altm & 31, (altm >> 5) & 31);
         if ((advanceX ? x : y) * step - height * 3 * scale < (advanceX ? u : v))
             best = tile;
     }
@@ -358,7 +368,7 @@ MapRenderResult MapRenderer::Render(const sim::CityModel& city, Dib& target,
     target.Clear(viewport.underground ? 7 : viewport.background);
     // Reuse the numeric traversal only within its signed-word origin range.
     // Wide pans use the full diagonal pass so coordinates never wrap.
-    if (viewport.underground && viewport.originX >= INT16_MIN && viewport.originX <= INT16_MAX &&
+    if (viewport.BelowGround() && viewport.originX >= INT16_MIN && viewport.originX <= INT16_MAX &&
         viewport.originY >= INT16_MIN && viewport.originY <= INT16_MAX) {
         const sim::MarkerSpriteEnvironment view{static_cast<unsigned>(viewport.zoom),
             static_cast<std::int16_t>(viewport.originX), static_cast<std::int16_t>(viewport.originY)};

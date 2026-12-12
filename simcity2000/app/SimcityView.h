@@ -36,6 +36,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 private:
     void Changed();
+    void DrawLegend(CDC& dc);
+    CRect legendRect_{0,0,0,0};
     void Zoom(int direction, CPoint anchor);
     sc2k::render::Dib dib_;
     sc2k::ui::MapNavigation navigation_;

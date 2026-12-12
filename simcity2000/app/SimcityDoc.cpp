@@ -106,6 +106,7 @@ bool CSimcityDoc::AdvanceSimulation()
         if (result->completed) {
             if (result->calendarChanged) UpdateDateTitle();
             if (result->mapChanged) UpdateAllViews(nullptr, MapChanged);
+            else if (result->statisticsChanged) UpdateAllViews(nullptr, StatisticsChanged);
             if (!live.host.ConsumeCommitted(*result, error)) break;
             if (result->status != AdvanceStatus::Stopped) return true;
             live.stopped = true;

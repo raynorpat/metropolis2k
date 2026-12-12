@@ -217,11 +217,12 @@ AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,Adv
     result.mapChanged = before.altm != after.altm || before.xter != after.xter ||
         before.xbld != after.xbld || before.xzon != after.xzon || before.xbit != after.xbit ||
         before.xund != after.xund;
+    result.statisticsChanged = before.xtrf != after.xtrf || before.xplt != after.xplt ||
+        before.xval != after.xval || before.xcrm != after.xcrm || before.xplc != after.xplc ||
+        before.xfir != after.xfir || before.xpop != after.xpop || before.xrog != after.xrog;
     result.cityChanged=candidate->city.xbld!=committed_->city.xbld||candidate->city.xbit!=committed_->city.xbit||candidate->city.xzon!=committed_->city.xzon||candidate->city.xtxt!=committed_->city.xtxt||
         candidate->city.xmic!=committed_->city.xmic||candidate->city.xthg!=committed_->city.xthg||candidate->city.altm!=committed_->city.altm||candidate->city.xter!=committed_->city.xter||candidate->city.xund!=committed_->city.xund||
-        candidate->city.xtrf!=committed_->city.xtrf||candidate->city.xplt!=committed_->city.xplt||candidate->city.xval!=committed_->city.xval||
-        candidate->city.xcrm!=committed_->city.xcrm||candidate->city.xplc!=committed_->city.xplc||candidate->city.xfir!=committed_->city.xfir||
-        candidate->city.xpop!=committed_->city.xpop||candidate->city.xrog!=committed_->city.xrog||
+        result.statisticsChanged||
         candidate->city.misc!=committed_->city.misc||candidate->city.cnam!=committed_->city.cnam||candidate->city.xlab!=committed_->city.xlab||
         candidate->city.xgrp!=committed_->city.xgrp||candidate->city.name!=committed_->city.name||candidate->city.chunkCount!=committed_->city.chunkCount;
     result.calendarChanged=clock_.Month()!=calendar_.month||clock_.Year()!=calendar_.year;

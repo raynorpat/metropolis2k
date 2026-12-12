@@ -2,6 +2,7 @@
 
 #include "data/SpriteBank.h"
 #include "render/Dib.h"
+#include "render/DataMap.h"
 #include "sim/CityModel.h"
 #include <cstdint>
 #include <optional>
@@ -21,6 +22,8 @@ struct Viewport
     std::uint8_t background = 0;
     int turns = 0; // Counterclockwise quarter turns relative to the loaded planes.
     bool underground = false;
+    DataLayer dataLayer = DataLayer::Off;
+    bool BelowGround() const { return underground && dataLayer == DataLayer::Off; }
 };
 
 struct ScreenPoint { std::int64_t x = 0, y = 0; };

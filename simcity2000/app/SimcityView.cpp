@@ -1,6 +1,7 @@
 #include "SimcityView.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
+#include <algorithm>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -45,7 +46,9 @@ void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 
 void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
 {
-    if (hint == CSimcityDoc::MapChanged) ++mapUpdates_;
+    if (hint == CSimcityDoc::StatisticsChanged &&
+        navigation_.Viewport().dataLayer == sc2k::render::DataLayer::Off) return;
+    if (hint == CSimcityDoc::MapChanged || hint == CSimcityDoc::StatisticsChanged) ++mapUpdates_;
     if (hint == CSimcityDoc::UndergroundChanged) {
         navigation_.SetUnderground(static_cast<CSimcityDoc*>(GetDocument())->Underground());
         lastPick_.reset();
@@ -77,6 +80,47 @@ void CSimcityView::OnDraw(CDC* dc)
     if (renderError_.IsEmpty() && !dib_.BlitTo(dc->GetSafeHdc()))
         renderError_ = "Unable to copy the rendered map to the window.";
     if (!renderError_.IsEmpty()) PostMessage(WM_APP + 1);
+    else DrawLegend(*dc);
+}
+
+void CSimcityView::DrawLegend(CDC& dc)
+{
+    legendRect_.SetRectEmpty();
+    const auto legend = sc2k::render::Legend(navigation_.Viewport().dataLayer);
+    if (!legend.count) return;
+    const int saved = dc.SaveDC();
+    if (!saved) return;
+    dc.SelectStockObject(DEFAULT_GUI_FONT);
+    dc.SetBkMode(TRANSPARENT);
+    dc.SetTextColor(::GetSysColor(COLOR_BTNTEXT));
+    const auto title = dc.GetTextExtent(legend.name);
+    const int row = (std::max)(15, int(title.cy) + 3);
+    int width = title.cx;
+    for (int i = 0; i < legend.count; ++i)
+        width = (std::max)(width, 22 + int(dc.GetTextExtent(legend.bands[i].label).cx));
+    legendRect_.SetRect(8, 8, 24 + width, 22 + row*(legend.count + 1));
+    dc.FillSolidRect(legendRect_, ::GetSysColor(COLOR_BTNFACE));
+    dc.Draw3dRect(legendRect_, ::GetSysColor(COLOR_BTNHIGHLIGHT), ::GetSysColor(COLOR_BTNSHADOW));
+    dc.TextOut(16, 14, legend.name);
+    for (int i = 0; i < legend.count; ++i) {
+        const auto& band = legend.bands[i];
+        const int top = 14 + row*(i+1);
+        dc.TextOut(38, top, band.label);
+        // Show the medium tile itself, including the growth arrows.
+        const auto& sprites = theApp.smallmed.sprites;
+        const auto it = std::find_if(sprites.rbegin(), sprites.rend(),
+            [&](const auto& s) { return s.id == 500 + band.sprite; });
+        if (it == sprites.rend() || it->width != 16 || it->height != 9) continue;
+        for (int y = 0; y < 9; ++y) {
+            for (int x = 0; x < 16; ++x) {
+                const int j = y*16+x;
+                if (!it->mask[j]) continue;
+                const auto& color = theApp.palette.colors[it->pixels[j]];
+                dc.SetPixelV(16+x, top+(row-9)/2+y, RGB(color.r,color.g,color.b));
+            }
+        }
+    }
+    dc.RestoreDC(saved);
 }
 
 LRESULT CSimcityView::OnRenderFailure(WPARAM, LPARAM)
@@ -104,6 +148,22 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
 {
     const int step = (::GetKeyState(VK_SHIFT) & 0x8000) ? 128 : 32;
     switch (key) {
+    case 'D':
+    case VK_ESCAPE: {
+        using sc2k::render::DataLayer;
+        const auto current = navigation_.Viewport().dataLayer;
+        if (key == VK_ESCAPE && current == DataLayer::Off) {
+            CView::OnKeyDown(key, repeat, flags);
+            return;
+        }
+        if (flags & KF_REPEAT) return;
+        const int count = static_cast<int>(DataLayer::GrowthTrend) + 1;
+        const auto next = static_cast<DataLayer>((static_cast<int>(current) + 1) % count);
+        navigation_.SetDataLayer(key == VK_ESCAPE ? DataLayer::Off : next);
+        lastPick_.reset();
+        legendRect_.SetRectEmpty();
+        break;
+    }
     case 'U':
         if (!(flags & KF_REPEAT) && !(::GetKeyState(VK_CONTROL) & 0x8000))
             static_cast<CSimcityDoc*>(GetDocument())->ToggleUnderground();
@@ -138,7 +198,7 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
 {
     lastPick_.reset();
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
-    if (doc && doc->Ready() && !dragging_ && renderError_.IsEmpty())
+    if (doc && doc->Ready() && !dragging_ && renderError_.IsEmpty() && !legendRect_.PtInRect(point))
         lastPick_ = navigation_.Pick(doc->City(), point.x, point.y);
     CView::OnLButtonDown(flags, point);
 }

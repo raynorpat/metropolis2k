@@ -20,6 +20,7 @@ public:
     static constexpr LPARAM MapChanged = 1;
     static constexpr LPARAM RotationChanged = 2;
     static constexpr LPARAM UndergroundChanged = 3;
+    static constexpr LPARAM StatisticsChanged = 4;
     bool Underground() const { return underground_; }
     void ToggleUnderground();
     int Turns() const { return turns_; }
