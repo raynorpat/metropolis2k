@@ -3077,3 +3077,14 @@ suites and focused asset-free checks pass. See
 [evidence](../../../reports/m1/growth-session-continuation.md). Exclusive callback
 driver dispatch/cleanup, scheduled native trajectories, complete-month tests,
 frame movement, live adapters and multi-year/live M1 acceptance remain open.
+
+### Shared growth callback dispatch and cleanup completed
+
+The existing exclusive driver now dispatches typed phase0 and growth requests,
+with one cancellation and cleanup path. Nested child/parent/second-root binding
+keys, ordered intent consumption, repeated resource repair, numeric-failure
+cleanup, stale replacement and teardown reentrancy are verified. All 109 CTests
+pass in Debug and Release; focused asset-free checks pass 2/2. See
+[evidence](../../../reports/m1/growth-callback-driver.md). Scheduled native
+trajectories, train/ferry witnesses, complete-month tests, actual live callbacks,
+frame movement and multi-year/live M1 acceptance remain open.

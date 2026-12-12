@@ -242,7 +242,7 @@ public:
 private:
     friend class Phase0CallbackDriver;
     void NotifyCallbackDriver();
-    bool CancelPhase0Operation(std::uint64_t operationId,const std::string& reason);
+    bool CancelCallbackOperation(std::uint64_t operationId,const std::string& reason);
     AdvanceResult TryAdvanceWithEnvironment(const SimulationEnvironment* environment);
     struct Snapshot;
     struct PendingStep;

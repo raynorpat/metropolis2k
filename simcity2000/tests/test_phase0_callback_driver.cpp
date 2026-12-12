@@ -22,8 +22,10 @@ struct Host:Phase0CallbackHost
     bool Handle(SimulationSession& s,const PendingPhase0Call& c,std::string& e)override{++calls;if(!action){e="No handler";return false;}return action(s,c,e);}
     void ReleaseOperation(std::uint64_t id)noexcept override{released.push_back(id);newspaper=false;if(releaseAction)releaseAction();}
 };
+int GrowthCallbackDriverTests();
 int main()
 {
+    if(GrowthCallbackDriverTests())return 1;
     std::string error;SimulationSession session;Host host;
     auto driver=std::make_unique<Phase0CallbackDriver>(session,host);
     CHECK(driver->Advance()->status==AdvanceStatus::NotLoaded&&driver->DispatchPending(error)==Phase0DispatchStatus::Idle);

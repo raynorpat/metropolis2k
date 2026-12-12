@@ -63,3 +63,7 @@ cleanup. Scheduled original-table native trajectories, train/ferry coverage,
 complete-month/cross-phase witnesses, live adapters, frame movement and multi-year
 acceptance remain open. Existing direct-start/synthetic-table native packets are
 not presented as through-Session golden references.
+
+Follow-up: the [shared callback driver](growth-callback-driver.md) now dispatches
+growth with the same exclusive lifecycle and verified cleanup. Scheduled native
+comparisons, complete-month acceptance and physical live hosting remain open.

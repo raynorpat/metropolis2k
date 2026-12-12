@@ -245,9 +245,9 @@ std::optional<std::uint64_t> SimulationSession::PendingPhase0OperationId()const
     return pending_&&pending_->phase0&&pending_->operationId?std::optional<std::uint64_t>(pending_->operationId):std::nullopt;
 }
 void SimulationSession::NotifyCallbackDriver(){if(callbackDriver_)callbackDriver_->Synchronize();}
-bool SimulationSession::CancelPhase0Operation(std::uint64_t id,const std::string& reason)
+bool SimulationSession::CancelCallbackOperation(std::uint64_t id,const std::string& reason)
 {
-    if(PendingPhase0OperationId()!=id)return false;
+    if(PendingPhase0OperationId()!=id&&PendingGrowthOperationId()!=id)return false;
     auto result=pending_->result;const auto checkpoint=pending_->checkpoint;result.error=reason;
     Reject(std::move(result),checkpoint);return true;
 }

@@ -32,7 +32,7 @@ does not waive remaining mixed-family evidence or live/multi-year acceptance.
    Pumping is permitted only at actual Center/Present/Wait/Frontend boundaries;
    computed Entry/Tail/Nested/TileEffects candidates are read-only.
 
-3. [ ] Connect the existing exclusive callback driver to growth host requests.
+3. [x] Connect the existing exclusive callback driver to growth host requests.
    Preserve its reentrancy, lifetime, failure and cleanup semantics; do not add a
    second independently reentrant dispatcher for the same Session. Bitmap key is
    (operationId,maintenanceInvocation,removalCallId). Preserve captured nested and
@@ -98,3 +98,13 @@ regressions are documented in [evidence](../../../reports/m1/growth-session-cont
 Task 3 exclusive driver dispatch/cleanup remains open. Task 4 scheduled native
 comparisons and Task 5 full-month/cross-phase acceptance remain open; these direct
 headless tests do not complete live or multi-year M1 acceptance.
+
+Task 3 completed: the existing exclusive driver handles both callback families,
+with explicit legacy-host decline and shared ID/claim/cancel/cleanup guards.
+Headless nested/second-root keys, ordered removal payloads, repeated parent repair,
+numeric-failure cleanup, handler exceptions, reset/reload, environment/cleanup
+replacement and teardown reentrancy are verified. Full 109-test Debug/Release
+suites pass in 265.41s/54.35s; focused asset-free checks pass 2/2.
+See [evidence](../../../reports/m1/growth-callback-driver.md). Task 4 scheduled
+native/provider/vehicle witnesses and Task 5 complete-month acceptance remain open,
+as do physical Win32 growth callbacks, frame movement and multi-year/live M1.
