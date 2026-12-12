@@ -14,8 +14,8 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 ## Files and dependencies
 
 - tools/RunnerOptions.h/.cpp: owned command/limit validation only.
-- tools/SimulationReport.h/.cpp: explicit semantic encoding, SHA-256, canonical
-  JSON and protected atomic output/comparison; split codec/IO files if needed.
+- tools/SimulationReport.h/.cpp and ReportFiles.h/.cpp: explicit semantic encoding,
+  SHA-256, canonical JSON, protected input leases and atomic output/comparison.
 - tools/HeadlessSimulationHost.h/.cpp: explicit effect consumption and logical
   resources using Phase0CallbackHost; no direct pass implementation.
 - tools/SimulationRunner.h/.cpp: exact committed-count loop and decision script.
@@ -41,12 +41,12 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   vectors. Inventory every semantic owner against current public headers.
 - [x] Read official Windows hashing API documentation before using it; implement
   hashing without simulation RNG and with explicit IO errors.
-- [ ] Read official atomic-file API documentation before implementing publication.
+- [x] Read official atomic-file API documentation before implementing publication.
 - [x] Add report-schema validation, payload verification and comparison tests
   before implementing them.
-- [ ] Add input alias protection and failed-output preservation tests before
+- [x] Add input alias protection and failed-output preservation tests before
   implementing protected publication.
-- [ ] Verify focused Debug/Release/asset-free tests and review the inventory;
+- [x] Verify focused Debug/Release/asset-free tests and review the inventory;
   commit a complete report/compare slice. No raw C++ memory hashing.
 
 ### Task3: Explicit headless host and reached scratch policy (S2)
@@ -58,7 +58,9 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   callback during numeric work and no guessed root default.
 - [ ] Write headless-host tests before each supported request family: ownership,
   ordered intents, unknown-route decline, exception/cleanup and repair rejection.
-- [ ] Load actual metrics with existing SpriteBank/BuildSpriteMetrics. Record all
+- [ ] Load actual metrics with existing SpriteBank/BuildSpriteMetrics. Add a
+  buffer entry point to the existing loader so metrics and hashes consume the
+  same leased bytes; preserve its current path-loader behavior. Record all
   profile inputs; verify against existing driver/reference tests. Review/commit.
 
 ### Task4: Exact-count runner and decision scripts (S3)
@@ -68,6 +70,9 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 - [ ] Add strict decision codec tests and a paused/resumed milestone trajectory;
   require exact-step consumption and reject stale/missing/unused entries.
 - [ ] Implement using Session plus exclusive driver, no duplicate phase code.
+  Add a buffer entry point to the existing CityFile loader so city decoding,
+  script parsing and hashing use the exact ProtectedReportInputs buffers; do not
+  reopen original paths after leasing (junctions can be retargeted).
   Emit committed and attempted information separately. Review/commit.
 
 ### Task5: CLI and failure-safe report workflow (S1/S4/S5)
@@ -165,3 +170,31 @@ sequentially; separate-directory asset-free testing has its own CTest files.
 No current numerical pass was changed. Full-suite, CLI, relocation/alternate
 runtime assets and demo trajectories remain the later plan gates. Protected
 atomic publication is the next open Task2 increment. M1 is not complete.
+
+## Task2 publication completion evidence
+
+The complete report/compare slice is implemented in ReportFiles; see the
+[publication contract and sources](../../../reports/m1/headless-report-publication.md).
+Input leases protect the full caller-supplied set and expose stable handle reads
+for future loader/hash consumers. Output refuses SC2 suffixes (including dotfiles),
+aliases, streams and final reparse points. A checked private temporary+flush is
+published by one handle rename; there is no copy/delete fallback or SC2 writer.
+
+The initial test failed at missing ReportFiles.h. Fresh adversarial review found
+SC2 output, temporary/final-name collision and re-opened-path defects, plus weak
+failure candidates. Regression tests failed before fixes. A real junction is
+retargeted after acquiring inputs, while reads retain original source bytes.
+Directory notification proves the collision-case final leaf appears via rename,
+not initial creation. Read-only/sharing failures preserve different old report
+bytes. Final review found no material issues after the dotfile suffix fix.
+
+Final focused7/7 Debug (80.78s),7/7 Release (2.00s),7/7 separate asset-free Debug
+(25.51s) pass. Every dependent CTest followed a successful build. An initial
+Release build exited1 with only the MSBuild banner; diagnostic retry succeeded
+with0 warnings/errors before Release testing. File symlink creation is skipped
+for unavailable token privilege; mandatory real junction/reparse tests execute.
+This limitation is recorded, not represented as a file-symlink test pass.
+
+Task2 is complete. CLI process/relocation/alternate-asset and demo integration
+gates remain in Tasks5/6, with actual headless host and scratch policy next in
+Task3. No milestone-wide completion or live-render acceptance is claimed.

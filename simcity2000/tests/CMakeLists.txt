@@ -497,3 +497,10 @@ if(Python3_Interpreter_FOUND)
         "${CMAKE_CURRENT_SOURCE_DIR}/check_simulation_report_json.py"
         "$<TARGET_FILE:simcity2000_simulation_report_tests>")
 endif()
+
+add_executable(simcity2000_report_files_tests test_report_files.cpp)
+target_link_libraries(simcity2000_report_files_tests PRIVATE sc2k_runner)
+target_compile_definitions(simcity2000_report_files_tests PRIVATE REPORT_FILES_TEST_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME ReportFiles COMMAND simcity2000_report_files_tests)
+
+add_test(NAME ReportFilesStaging COMMAND simcity2000_report_files_tests --staging)

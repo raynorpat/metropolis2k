@@ -1,8 +1,9 @@
 # Canonical headless report format
 
 This documents the report/compare portion of M1-12 Task2. Protected file output
-and the actual CLI/host are separate remaining work. The in-memory report API
-never saves a city or touches any output file.
+is implemented by [ReportFiles](headless-report-publication.md); the actual
+CLI/host remain later work. The in-memory codec never saves a city or touches
+any output file.
 
 ## Record and JSON
 
@@ -95,5 +96,5 @@ inequality, valid pending decision/terminal/saturation examples and field/hash
 summary tampering. A separate Python standard-library test parses actual emitted
 UTF-8 JSON, independently decodes the synthetic envelope and uses struct/hashlib
 to verify the record, gameplay, configuration and known XPOP1024/sum91 hash.
-Fixtures contain synthetic data only. No file-publication, real demo trajectory,
-process relocation or live-render acceptance is claimed by these tests.
+Fixtures contain synthetic data only. Separate ReportFiles tests cover publication; no real demo trajectory, process
+relocation or live-render acceptance is claimed by these codec tests.
