@@ -395,6 +395,18 @@ std::string CityFileError::Format() const
     return text.str();
 }
 
+CityFileResult CityFile::LoadBytes(const std::vector<std::uint8_t>& bytes)
+{
+    try {
+        return Parse(bytes);
+    } catch (const std::exception& error) {
+        return Failure({}, 0,
+                       std::string("unexpected error while loading: ") + error.what());
+    } catch (...) {
+        return Failure({}, 0, "unexpected non-standard error while loading");
+    }
+}
+
 CityFileResult CityFile::Load(const std::filesystem::path& path)
 {
     try {

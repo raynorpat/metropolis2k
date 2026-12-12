@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <filesystem>
 #include <string>
+#include <vector>
+#include <cstdint>
 
 namespace sc2k::data {
 
@@ -36,6 +38,9 @@ class CityFile
 {
 public:
     static CityFileResult Load(const std::filesystem::path& path);
+    // Decode a captured input lease without reopening a path. Shares the path
+    // parser and error contract; result owns every byte and retains no pointers.
+    static CityFileResult LoadBytes(const std::vector<std::uint8_t>& bytes);
 };
 
 } // namespace sc2k::data

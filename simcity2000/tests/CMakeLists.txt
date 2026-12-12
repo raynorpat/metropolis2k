@@ -524,3 +524,7 @@ add_test(NAME HeadlessRemoval COMMAND simcity2000_headless_removal_tests)
 add_executable(simcity2000_headless_profile_tests test_headless_profile.cpp)
 target_link_libraries(simcity2000_headless_profile_tests PRIVATE sc2k_runner)
 add_test(NAME HeadlessProfile COMMAND simcity2000_headless_profile_tests)
+
+add_executable(simcity2000_decision_script_tests test_decision_script.cpp)
+target_link_libraries(simcity2000_decision_script_tests PRIVATE sc2k_runner)
+add_test(NAME DecisionScript COMMAND simcity2000_decision_script_tests)

@@ -82,6 +82,12 @@ The decision file is a strict UTF-8 text format headed `sc2k-decisions-v1`, then
 milestone decision at that elapsed step. Duplicates, stale entries, missing
 answers and unused entries are reported rather than silently ignored. Answers
 retain unsigned32 bits. The raw file hash and consumed entries are recorded.
+The text grammar accepts LF or CRLF per line (including mixed endings) and an
+optional final newline. Header alone is a valid empty script. Empty files, BOM,
+blank records, comments, bare CR and non-ASCII protocol text are rejected. Both
+fields require decimal digits only; leading zeros are accepted and ordering is
+numeric. Steps are0..INT_MAX and answers0..UINT32_MAX. Step0 can be parsed but
+cannot match a newly advanced tick, so run-time consumption must report it stale.
 No default yes/no answer is supplied. Future decision types require a versioned
 extension rather than reinterpreting old records.
 

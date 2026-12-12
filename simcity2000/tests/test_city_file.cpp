@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -282,6 +283,27 @@ bool TestLateLayerFailureIsTransactional()
     for (const auto& layer : kRetainedLayers)
         CHECK(layer.data(result.city) == nullptr);
     CHECK(result.city.name.empty());
+    return true;
+}
+
+// Keep large result temporaries outside the comparison frame's Win32 stack.
+std::unique_ptr<CityFileResult> OwnedPath(const fs::path& path){return std::make_unique<CityFileResult>(CityFile::Load(path));}
+std::unique_ptr<CityFileResult> OwnedBytes(const Bytes& bytes){return std::make_unique<CityFileResult>(CityFile::LoadBytes(bytes));}
+bool TestOwnedBufferEntry()
+{
+    Bytes chunks;AppendChunk(chunks,"MISC",ZeroRunRle(sc2k::sim::kMiscSize));AppendStandardChunks(chunks);
+    for(const auto& layer:kRetainedLayers){const auto payload=LayerPattern(layer.size,17);AppendChunk(chunks,layer.id,layer.raw?payload:LiteralRle(payload));}
+    Bytes bytes=WrapForm(chunks);TempFile file(bytes);CHECK(file.valid());
+    const auto path=OwnedPath(file.path());const auto buffer=OwnedBytes(bytes);
+    CHECK(path->ok&&buffer->ok&&path->city.name==buffer->city.name&&path->city.chunkCount==buffer->city.chunkCount);
+    CHECK(path->city.misc==buffer->city.misc&&path->city.altm==buffer->city.altm&&path->city.xter==buffer->city.xter&&path->city.xbld==buffer->city.xbld&&path->city.xzon==buffer->city.xzon&&path->city.xbit==buffer->city.xbit);
+    for(const auto& layer:kRetainedLayers){CHECK(layer.data(path->city)&&layer.data(buffer->city));CHECK(std::equal(layer.data(path->city),layer.data(path->city)+layer.size,layer.data(buffer->city)));}
+    bytes.clear();bytes.shrink_to_fit();CHECK((*buffer->city.xund)[0]==17&&(*buffer->city.xund)[1]==54);
+    std::vector<Bytes> bad{{},Bytes{'F','O','R','M'},MakeMinimalCity()};bad.back()[4]=0xff;
+    Bytes late;AppendChunk(late,"MISC",ZeroRunRle(sc2k::sim::kMiscSize));AppendStandardChunks(late);AppendChunk(late,"XUND",ZeroRunRle(sc2k::sim::kTileCount));AppendChunk(late,"XTHG",ZeroRunRle(sc2k::sim::kXthgSize-1));bad.push_back(WrapForm(late));
+    for(const auto& input:bad){TempFile invalid(input);CHECK(invalid.valid());const auto a=OwnedPath(invalid.path());const auto b=OwnedBytes(input);
+        CHECK(!a->ok&&!b->ok&&a->error.chunkId==b->error.chunkId&&a->error.offset==b->error.offset&&a->error.message==b->error.message);
+        CHECK(!b->city.xund&&b->city.chunkCount==0&&b->city.name.empty());}
     return true;
 }
 
@@ -739,6 +761,7 @@ int RunCityFileTests()
         bool (*run)();
     };
     const TestCase tests[] = {
+        {"owned buffer entry", TestOwnedBufferEntry},
         {"retained layers and presence", TestRetainedLayersAndPresence},
         {"late layer failure is transactional", TestLateLayerFailureIsTransactional},
         {"minimal container without CNAM", TestMinimalContainerWithoutCnam},

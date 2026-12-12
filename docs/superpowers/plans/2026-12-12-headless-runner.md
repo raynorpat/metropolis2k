@@ -24,6 +24,8 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   logical binding stack and bounded diagnostic trace.
 - tools/HeadlessSimulationHost.h/.cpp: explicit effect consumption and logical
   resources using Phase0CallbackHost; no direct pass implementation.
+- tools/DecisionScript.h/.cpp: strict owned decision-file syntax decoder;
+  consumption and milestone matching belong to the runner.
 - tools/SimulationRunner.h/.cpp: exact committed-count loop and decision script.
 - tools/Simulate.cpp: thin process arguments, errors and exit codes.
 - sim/SimulationSession.h/.cpp: only explicit owned constant scratch input policy.
@@ -71,6 +73,9 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   verify its handlers/configuration against existing driver/reference tests.
 
 ### Task4: Exact-count runner and decision scripts (S3)
+
+- [x] Decode captured city bytes through the existing parser and add the owned
+  strict decision syntax codec; verify path/buffer parity, errors and ownership.
 
 - [ ] Write failing run cases for0/1/25 steps, no callback double count, failed
   tick rollback, original stop counting, clock limit and absent assets.
@@ -359,3 +364,39 @@ Task3 is complete as a reusable owned policy/host component. Task4 must copy its
 configuration into reports and pass these exact owners into the run; Task5/6
 still require process, publication, demo and comparison acceptance. M1 remains
 open, including actual live/frame publication and multi-year validation.
+
+## Task4 captured input and decision-codec foundation (runner still open)
+
+CityFile::LoadBytes shares the existing private parser and its structured error
+contract, retaining no input pointers. The legacy path method is unchanged.
+Tests compare all decoded base/retained planes against path loading, destroy the
+source byte storage before reading retained values, and compare chunk/offset/
+message diagnostics on short/header and late layer failures. Failed decoding
+publishes a default city with no partially retained layers. This API lets the
+runner decode and hash the same original-handle lease bytes without reopening.
+
+DecisionScript is a data-only owned syntax decoder. It requires the version1
+header, decimal step0..INT_MAX/answer0..UINT32_MAX, one TAB and strictly increasing
+numeric steps. LF and CRLF may be mixed; final newline is optional and header
+alone is a valid empty script. BOM, empty file, blank records, comments, bare CR,
+extra fields, signs, whitespace, overflow, duplicates (including leading-zero
+aliases), reversed steps, NUL and invalid/non-ASCII protocol bytes fail. Outputs
+are retained numeric records, independent of later source buffer mutations.
+The design now records these exact grammar choices. Malformed-case diagnostics
+identify the failing fixture index rather than placing every case on one line.
+
+Both new APIs first failed their builds when absent. Fresh read-only adversarial
+review found no functional codec/ownership defect and prompted clearer test
+case formatting/diagnostics. Final focused CTests passed after successful builds:
+Debug2/2 (0.47s), Release2/2 (0.57s), separate asset-free Debug2/2 (1.08s).
+The asset-free link initially reported LNK1235 in its core archive; Microsoft
+DUMPBIN inspection exited0, an unchanged-archive relink succeeded, and the core
+archive size/timestamp remained25930730 bytes/2026-12-12 10:58:36. No source or
+baseline change was made to conceal that transient, nonreproducible link failure.
+No full-suite result is claimed here.
+
+Still open: exact committed-count orchestration, actual milestone matching and
+stale/missing/unused decision handling, report provenance/consumed entries,
+lease-to-run integration, and all Task5/6 process/demo acceptance. Parsing step0
+does not answer a decision at step0; run-time consumption must reject it as stale.
+This increment does not complete Task4 or M1.
