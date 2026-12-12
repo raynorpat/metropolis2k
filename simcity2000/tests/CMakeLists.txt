@@ -487,3 +487,13 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_gameplay_encoding_tests PRIVATE REPORT_TABLE_MANIFEST="${_sc2k_tables_out}/manifest.json")
 endif()
 add_test(NAME GameplayEncoding COMMAND simcity2000_gameplay_encoding_tests)
+
+add_executable(simcity2000_simulation_report_tests test_simulation_report.cpp)
+target_link_libraries(simcity2000_simulation_report_tests PRIVATE sc2k_runner)
+add_test(NAME SimulationReport COMMAND simcity2000_simulation_report_tests)
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME SimulationReportJson COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/check_simulation_report_json.py"
+        "$<TARGET_FILE:simcity2000_simulation_report_tests>")
+endif()

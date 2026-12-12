@@ -22,6 +22,15 @@ int main()
     std::string wireError;
     // Independently assembled with Python struct/hashlib from the inventory.
     CHECK(baseline.size()==145612);
+    auto decoded=tools::DecodeGameplayState(baseline,wireError);CHECK(decoded && wireError.empty());
+    CHECK(tools::EncodeGameplayState(decoded->View())==baseline);
+    for(auto count:{std::size_t{0},std::size_t{19},baseline.size()-1}) {
+        tools::CanonicalBytes cut(baseline.begin(),baseline.begin()+count);CHECK(!tools::DecodeGameplayState(cut,wireError) && !wireError.empty());
+    }
+    auto corrupt=baseline;corrupt.push_back(0);CHECK(!tools::DecodeGameplayState(corrupt,wireError));
+    corrupt=baseline;corrupt[4]='X';CHECK(!tools::DecodeGameplayState(corrupt,wireError));
+    corrupt=baseline;corrupt[50]=1;CHECK(!tools::DecodeGameplayState(corrupt,wireError));
+    corrupt=baseline;corrupt[98374]=2;CHECK(!tools::DecodeGameplayState(corrupt,wireError));
     CHECK(tools::Sha256(baseline,wireError)=="18efdb009e1e3e65ff8186479f989e43529c2b3139bfd42f43ce6c67f6432062");
     auto tagged=view;tagged.calendar={0x01020304,0x11121314,0x21222324,0x31323334,0x41424344};
     tagged.random={0x51525354,0x61626364,0x7172};
@@ -85,6 +94,8 @@ int main()
     engaged->city.xplc.emplace();engaged->city.xfir.emplace();engaged->city.xpop.emplace();engaged->city.xrog.emplace();
     engaged->state.utilities.emplace();engaged->state.census.period.emplace();engaged->state.graphMaxima.emplace();
     const auto engagedBytes=tools::EncodeGameplayState(engaged->View());
+    decoded=tools::DecodeGameplayState(engagedBytes,wireError);CHECK(decoded);
+    CHECK(tools::EncodeGameplayState(decoded->View())==engagedBytes);
     for(const auto& edit:contents){auto changed=std::make_unique<Fixture>(*engaged);edit(*changed);CHECK(tools::EncodeGameplayState(changed->View())!=engagedBytes);}
     view.random.feedback=0;CHECK(tools::EncodeGameplayState(view)!=baseline);view.random={};
     view.calendar.phase=1;CHECK(tools::EncodeGameplayState(view)!=baseline);view.calendar={};
@@ -115,6 +126,8 @@ int main()
     inputs.growth->vehicles.trains=7;inputs.phase22->scenario.countdown=10;inputs.phase24->x=19;
     sim::SimulationSession loaded;CHECK(loaded.Load(engaged->city,inputs,error));
     const auto captured=tools::EncodeSessionGameplay(loaded,error);CHECK(captured && error.empty());
+    decoded=tools::DecodeGameplayState(*captured,error);CHECK(decoded && error.empty());
+    CHECK(tools::EncodeGameplayState(decoded->View())==captured);
     tools::GameplayStateView expectedView{loaded.City(),loaded.State(),loaded.Scratch(),loaded.NeighbourNames(),loaded.Calendar(),loaded.RandomStreams(),
         loaded.Phase0State(),loaded.GrowthState(),loaded.Phase22State(),loaded.Phase23State(),loaded.Phase24State()};
     CHECK(*captured==tools::EncodeGameplayState(expectedView));

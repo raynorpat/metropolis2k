@@ -42,8 +42,10 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 - [x] Read official Windows hashing API documentation before using it; implement
   hashing without simulation RNG and with explicit IO errors.
 - [ ] Read official atomic-file API documentation before implementing publication.
-- [ ] Add report-schema validation, payload verification, comparison, input alias
-  protection and failed-output preservation tests before implementing each.
+- [x] Add report-schema validation, payload verification and comparison tests
+  before implementing them.
+- [ ] Add input alias protection and failed-output preservation tests before
+  implementing protected publication.
 - [ ] Verify focused Debug/Release/asset-free tests and review the inventory;
   commit a complete report/compare slice. No raw C++ memory hashing.
 
@@ -137,3 +139,29 @@ Still required before Task2 completion: canonical JSON/envelope validation,
 summary/payload consistency, compare, atomic protected output, and process
 relocation/alternate-runtime-assets integration. Full milestone tests and live
 acceptance remain open. This is a verified subincrement, not Task2 sign-off.
+
+## Task2 report/compare evidence (publication still open)
+
+CanonicalDecoder now shares the gameplay field layout with the encoder; the
+frozen v1 byte vector remains unchanged. Strict decoding rejects wrong array
+lengths, presence tags, versions, truncated and trailing bytes. The canonical
+record-backed JSON codec derives every readable summary from decoded owners and
+requires whole-document consistency. Full details and equality classification
+are in the [format](../../../reports/m1/headless-report-format.md).
+
+The report API first failed at its absent header. Review regressions exposed
+missing table identity and impossible attempts/outcomes, then a phase22 choice
+carrying callback IDs; each failed before the corresponding validation fix.
+Host failures at committed boundaries are explicitly separate from attempted
+Session ticks. Valid decision/terminal/saturated-clock witnesses pass. Metadata
+and trace changes preserve equality; configuration/artifact/outcome edits do not.
+Python independently parses emitted JSON, decodes the synthetic record and
+checks hashlib/struct SHA-256, XPOP1024/sum91 and UTF-8/control escaping. Fresh
+review has no remaining material findings.
+
+Final focused5/5 Debug (20.99s),5/5 Release (3.11s) and5/5 separate asset-free
+Debug (23.19s) pass after successful builds. Main-build configurations tested
+sequentially; separate-directory asset-free testing has its own CTest files.
+No current numerical pass was changed. Full-suite, CLI, relocation/alternate
+runtime assets and demo trajectories remain the later plan gates. Protected
+atomic publication is the next open Task2 increment. M1 is not complete.

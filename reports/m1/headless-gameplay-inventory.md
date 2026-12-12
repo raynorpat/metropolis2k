@@ -4,8 +4,8 @@ The `sc2k-gameplay-v1` projection is implemented in
 [GameplayEncoding.cpp](../../simcity2000/tools/GameplayEncoding.cpp). It encodes
 committed numerical owners, not a restartable save of an in-flight operation.
 The report envelope will separately record attempted work, stop/failure, pending
-callbacks/decisions, provenance, policy and diagnostics. This inventory does not
-claim that report JSON, comparison or safe output IO is implemented yet.
+callbacks/decisions, provenance, policy and diagnostics. The subsequent [report format](headless-report-format.md) supplies canonical
+JSON validation and comparison. Safe output publication remains open.
 
 ## Wire rules
 
@@ -92,5 +92,6 @@ runtimes. Pausing/heartbeating that Session preserves the committed payload. A
 fixed independently assembled default fixture digest pins the structure; a
 distinct-valued prefix pins calendar/RNG order. The mostly-zero fixture is not
 proof of every same-width field ordering. The table digest is checked against the actual
-configure-time manifest; asset-free testing requires absence. Full report round trips, relocated executable and alternate runtime sprite
-acceptance remain to be covered by the runner/report integration tasks.
+configure-time manifest; asset-free testing requires absence. Report round trips and an independent JSON/hash verifier now pass; relocated
+executable, alternate runtime sprite and protected-publication acceptance remain
+to be covered by the runner/report integration tasks.

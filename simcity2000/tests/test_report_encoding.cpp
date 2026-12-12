@@ -37,6 +37,18 @@ int main()
     const CanonicalBytes expected = {0xab,0x34,0x12,0xef,0xcd,0xab,0x89,0xfe,0xff,0,0,0,0x80,
         0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0x01,0,1,3,0,0,0,0x41,0,0x42};
     CHECK(writer.Bytes()==expected);
+    CanonicalDecoder reader(expected);
+    std::uint8_t a;std::uint16_t b;std::uint32_t c;std::int16_t d;std::int32_t e;std::uint64_t f;bool g,h;std::string text;
+    reader.Value(a);reader.Value(b);reader.Value(c);reader.Value(d);reader.Value(e);reader.Value(f);reader.Value(g);reader.Value(h);reader.Value(text);
+    CHECK(reader.Finished() && a==0xab && b==0x1234 && c==0x89abcdef && d==-2 && e==(-2147483647-1));
+    CHECK(f==0x0123456789abcdef && !g && h && text==std::string("A\0B",3));
+    for(auto invalid:{CanonicalBytes{},CanonicalBytes{2}}) {
+        bool rejected=false;try{CanonicalDecoder input(invalid);bool value;input.Value(value);}catch(const CanonicalDecodeError&){rejected=true;}CHECK(rejected);
+    }
+    for(auto invalid:{CanonicalBytes{0xff,0xff,0xff,0xff},CanonicalBytes{3,0,0,0,'a'}}) {
+        bool rejected=false;try{CanonicalDecoder input(invalid);std::string value;input.Value(value);}catch(const CanonicalDecodeError&){rejected=true;}CHECK(rejected);
+    }
+    {bool rejected=false;try{const CanonicalBytes bytes{1,0,0,0,0,0};CanonicalDecoder input(bytes);std::array<std::uint16_t,2> value;input.Value(value);}catch(const CanonicalDecodeError&){rejected=true;}CHECK(rejected);}
     CanonicalEncoder absent, zero;
     absent.Value(std::optional<std::uint16_t>{});zero.Value(std::optional<std::uint16_t>{0});
     CHECK(absent.Bytes()==CanonicalBytes{0});
