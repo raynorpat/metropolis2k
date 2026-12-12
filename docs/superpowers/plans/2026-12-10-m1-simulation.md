@@ -2938,3 +2938,17 @@ replay. Internal CRT/feedback accounting excludes external callback draws.
 All107 Debug/Release tests and four affected asset-free suites pass. No table or scheduled
 phase was added. Growth maintenance/general consumers, complete staggered scan,
 frame movement, live adapters and multi-year/live M1 acceptance remain open.
+
+### Remaining maintenance admission research
+
+`reports/m1/growth-maintenance-admission.md` closes the first recovery gate for
+zone0 highway and decoded A..F underground maintenance. Original feedback/CRT
+and underground writes match2196 cases, four fills twice, with guarded first
+Center/general-removal boundaries. Actual child/Center returns are not faked.
+Comparison-straddling and nonzero-admitted feedback cases detect wrong modulus,
+raw-CRT, whole-state gating and byte-addition alternatives; all weather bytes
+reach both thresholds. Post-child notice39/cached-view order is static PE
+evidence pending continuous composition. No C++ pass or scheduled phase was
+added. Owned growth-maintenance/general-removal continuation and the complete
+staggered scan are next; movement, live adapters and multi-year/live acceptance
+remain open.
