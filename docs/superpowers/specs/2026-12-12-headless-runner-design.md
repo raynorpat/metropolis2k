@@ -1,0 +1,164 @@
+# Headless simulation runner design
+
+This details M1-12 within the user-approved M1 architecture and continued
+complete-M1 authorization. It does not add a second simulation implementation.
+The completed growth Session plan supplies the numerical scheduler and exclusive
+callback driver. The command line drives that same Session in Swallow mode.
+
+## Design choice
+
+| Approach | Effect |
+| --- | --- |
+| MFC-free runner component plus thin CLI (selected) | Shares Session/driver semantics; reusable by replay tests; explicit host inputs and deterministic reports. |
+| Process-only command implementation | Smaller initial API, but makes callback/report tests depend on process setup and duplicates future replay orchestration. |
+| Automate the MFC executable for batch runs | Exercises real UI, but couples exact-step runs to message timing and windows; retain it for live acceptance. |
+
+No new approval checkpoint is introduced for these implementation details of the
+already approved runner. Changes to milestone scope still require explicit review.
+
+## S1: Command and owned inputs
+
+Run mode accepts `--city`, `--ticks`, `--seed-game`, `--seed-crt`,
+`--seed-feedback`, `--report`, optional `--assets`, `--decision-script`,
+`--growth-root-cost` and `--trace-limit`. City, tick count, all three seeds and
+report path are required. Ticks is0..INT_MAX; game/CRT seeds are raw unsigned32;
+feedback is raw unsigned16; zero seeds are valid original inputs. Root cost is
+an optional explicitly supplied byte0..255. Trace limit is0..1,000,000 with
+recorded default1,024. Assets default to the city's directory. Numeric tokens accept decimal digits
+only, without signs, whitespace, hex notation or overflow. Paths may contain
+spaces and Unicode. Duplicate and unknown options are rejected. Paths are owned and must be nonempty, without embedded NUL. A path operand
+starting with `--` is rejected; use `./--help` or `.\--help` for a literal
+option-looking filename. A bare city filename defaults the asset directory to `.`.
+
+`--compare left.json right.json` is an exclusive mode. `--help` is also exclusive.
+The compare mode accepts only this runner's versioned canonical report format;
+it verifies embedded semantic payload hashes before comparing. Output path,
+wall time and operational pacing are not gameplay identity. Contract version,
+committed semantic state, completed count and outcome remain visible.
+
+## S2: One declared host policy
+
+The initial profile `canonical-headless-v1` is documented and serialized into the
+configuration digest. It has no registered phase23 windows, logical removal
+receiver1 at zoom0, explicit failed raster-resource initialization, no message-
+pump mutations during Present/Wait, and a logical bitmap-binding stack. It uses
+actual sprite dimensions from SPECIAL/LARGE/SMALLMED via BuildSpriteMetrics,
+original table providers, explicit zero statistics scratch and initial frame/
+annual/event runtime values. Playback state1 suppresses the phase21 speed-dependent music draw only.
+Phase0 budget music still consumes feedback and emits NeedsBudgetMusic; the
+host must consume that callback, with a budget-open regression. Equal-step
+speed tests use this same explicitly recorded policy.
+These are reproducible headless environment inputs, not a claim about desktop
+startup defaults or painted/timer parity. Every value must appear in the report.
+
+The host explicitly handles each supported phase0/growth request. It consumes
+ordered effects, keys bitmap ownership by operation/invocation/leaf, retires
+children before their parents and releases once on cancellation. It does not
+silently acknowledge an unknown callback or invent a repair resource. Budget
+and newspaper requests follow a recorded unchanged-budget/no-pump policy;
+actual milestone choices require a matching script entry. New unsupported
+callback routes fail with a precise pending/attempt record.
+
+The current strict coordinate scratch sequence remains available. A separately
+configured constant root-cost policy is copied at growth-attempt entry, used
+only at actually reached searches, and conflicts with a nonempty coordinate
+sequence. No implicit byte is added. If the byte is absent and reached, the
+existing rollback/error contract remains. No arbitrary callback is invoked from
+inside numerical growth to fetch it. Configuration and source kind are recorded.
+
+## S3: Exact-step orchestration and choices
+
+The runner loads through CityFile and Session.Load, initializes the declared
+host inputs, and drives the exclusive callback driver and TryAdvance. Successful
+completed ticks alone increment its count. Pending callbacks/decisions belong
+to the same tick and cannot increment the count or heartbeat it twice. Swallow
+pacing supplies due work; the loop stops at the requested count, including zero.
+Clock saturation, unsupported inputs, failed ticks, original terminal outcomes,
+missing/mismatched decisions and host errors are distinct outcomes with attempted
+phase/step and last committed calendar. None is mislabeled requested completion.
+
+The decision file is a strict UTF-8 text format headed `sc2k-decisions-v1`, then
+`step<TAB>answer` decimal records in increasing order. Each describes the actual
+milestone decision at that elapsed step. Duplicates, stale entries, missing
+answers and unused entries are reported rather than silently ignored. Answers
+retain unsigned32 bits. The raw file hash and consumed entries are recorded.
+No default yes/no answer is supplied. Future decision types require a versioned
+extension rather than reinterpreting old records.
+
+## S4: Canonical reports and comparison
+
+The versioned JSON report includes input file and asset SHA-256 hashes, table
+artifact identity, configuration/hash, contract/build identity, seeds and final
+RNG streams, requested/completed ticks, start/end calendar, outcome/stop reason,
+attempted tick/pending choice, scalar and layer summaries, bounded diagnostic
+trace and a canonical semantic-state SHA-256 digest. Trace truncation and total
+observations are explicit; truncation cannot alter numerical work.
+
+Semantic bytes are encoded field by field with fixed widths, byte order,
+lengths and optional-presence tags. Never hash raw C++ object memory, padding,
+pointers or addresses. The inventory covers all CityModel data, typed
+SimulationState (including histories, labels and optional owners), scratch,
+neighbor names, RNG, calendar and persistent phase0/growth/22/23/24 runtimes.
+Pacing speed/tick counters and host-only resources are operational metadata,
+kept outside the gameplay digest so equal-step comparison is meaningful under
+the same declared callback policy. The inventory and schema are reviewed against
+headers; new semantic fields require a schema update. The report embeds its
+canonical semantic payload so compare can recompute and validate the digest.
+Human summaries are derived from those same committed owners.
+
+## S5: Files and outcomes
+
+Validate all arguments and load inputs before publishing output. Reject report
+paths aliasing any input city/asset/script, including existing hard links and
+symlinks. Write a unique temporary file then replace the destination atomically;
+failed writes must not destroy a preexisting report. Report writing failure is a
+nonzero exit even after a numerically successful run. Do not save or overwrite
+SC2 files. Compare never modifies either report.
+
+Exit0 means requested-count completion, or equal valid reports/help. Distinct
+nonzero exits identify usage/input failure, incomplete decision/input, original
+terminal stop, numerical/host failure, report IO failure, and unequal comparison.
+Exact values are documented with the CLI and tested. Original terminal outcomes
+are always reported as terminal, even when the requested count happens to meet
+that step; stress acceptance must declare its expectation independently.
+
+## S6: Acceptance and limits
+
+Unit/integration tests cover strict inputs, exact counts, zero ticks, malformed
+city, asset absence, output failure/aliasing, blocked and consumed decisions,
+callbacks, terminal/error counting, canonical determinism and comparison. The
+CLI completes an asset-backed demo month and year with explicit root/host inputs,
+then repeats and compares. Failed or early-blocked runs are never accepted as
+those full trajectories. Multiyear runs, invariants and live equivalence remain
+M1-42/43 acceptance work, not waived by a green runner test.
+
+The current monthly Session coverage does not complete entity movement, actual
+Win32 callback hosts or document/view publication. Reports identify the engine
+contract and host policy; this runner must not claim those missing capabilities
+or ordinary-desktop parity. Existing original-pass references remain the oracle
+for each numerical pass. No baseline is regenerated to excuse divergence.
+
+## Review refinements
+
+Gameplay equality, provenance and diagnostics have separate versioned encodings.
+Loader-only chunkCount, remembered raw MISC speed, display-only viewport fields
+and host-only bitmap bookkeeping are diagnostics, not gameplay. Numerical
+viewport centre and any redraw inputs read by later numeric work are gameplay.
+The inventory must classify each field and test UI-only invariance and meaningful
+state sensitivity. Comparison validates outcome, completed count, contract and
+configuration identity as well as payload; human summaries must agree with the
+validated payload, including calendar and RNG.
+
+Compile table identity from the configure-time generated table manifest into
+the binary, independently of runtime sprite file hashes. Test relocated binaries,
+alternate runtime assets and asset-free builds. Do not infer table identity from
+a runtime path. Freeze and enumerate annual locale/query word, scenario/terminal
+gates, notice settings, growth/redraw/bitmap values when implementing the host;
+zero-valued policy inputs are declared choices, never inferred native defaults.
+Hash the full declared numeric host profile as configuration.
+
+Asset-backed acceptance must demonstrably execute with assets and verify an
+independently expected non-calendar gameplay field or layer change at25/300, or
+an independently driven Session witness. Repeated identical reports and exact
+counts alone cannot prove simulation. Executable tests include quoted Windows
+paths containing spaces and Unicode.

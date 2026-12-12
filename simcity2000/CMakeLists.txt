@@ -182,5 +182,9 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(sc2k_core PRIVATE SC2K_HAS_ORIGINAL_TABLES=1)
 endif()
 
+add_library(sc2k_runner STATIC tools/RunnerOptions.cpp)
+target_link_libraries(sc2k_runner PUBLIC sc2k_core)
+set_property(TARGET sc2k_runner PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 add_subdirectory(app)
 add_subdirectory(tests)

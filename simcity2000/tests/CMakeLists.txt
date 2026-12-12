@@ -471,3 +471,7 @@ add_test(NAME GrowthMaintenance COMMAND simcity2000_growth_maintenance_tests)
 add_executable(simcity2000_growth_scan_tests test_growth_scan.cpp test_growth_scan_native.cpp test_growth_scan_removal.cpp test_growth_scan_special.cpp)
 target_link_libraries(simcity2000_growth_scan_tests PRIVATE sc2k_core)
 add_test(NAME GrowthScan COMMAND simcity2000_growth_scan_tests)
+
+add_executable(simcity2000_runner_options_tests test_runner_options.cpp)
+target_link_libraries(simcity2000_runner_options_tests PRIVATE sc2k_runner)
+add_test(NAME RunnerOptions COMMAND simcity2000_runner_options_tests)
