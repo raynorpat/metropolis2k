@@ -93,3 +93,14 @@ publication assertions, then reported no remaining material findings.
 This is owned composition evidence, not a new native combined callback capture.
 Native mixed-family/cached-context evidence and positive F7 conversion remain
 open, followed by Session integration and frame/live/multi-year acceptance.
+
+### Native callback-context composition
+
+The combined Center-to-aircraft/RCI path now has a complete728-visit native
+reference and matching asset-free owner replay. Exact RCI boundaries distinguish
+cached mask80 from updated rotation1, while aircraft receives live orientation2.
+The actual no-op general child and suppressed notice39 run continuously. Four
+literal fills, existing-probe compatibility and focused Debug/Release/asset-free
+checks pass. See [evidence](../../../reports/m1/growth-scan-context.md). Positive
+cached F7 conversion, remaining mixed trajectories, Session integration and
+subsequent frame/live/multi-year acceptance remain open.

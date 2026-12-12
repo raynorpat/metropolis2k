@@ -3,6 +3,7 @@
 #include "port_growth_fixture.h"
 #include "military_growth_fixture.h"
 #include "growth_scan_special_expected.h"
+#include "growth_scan_context_expected.h"
 #include <cstdio>
 #include <utility>
 #include <stdexcept>
@@ -39,29 +40,40 @@ int GrowthScanSpecialNative(){
 // Asset-free composition: Center changes live rotation and installs later tiles.
 // RCI retains the pass mask; aircraft must observe the changed rotation.
 int GrowthScanChangedContext(){
-    const unsigned caseId=9;std::string error;PortFixture f(258);
+    const unsigned caseId=9;std::string error;PortFixture f(258);const auto alt=f.city->altm;const auto terrainPlane=f.city->xter;
     for(int x=17;x<128;x+=4)for(int y=25;y<128;y+=4){f.city->xbld[x*128+y]=0;f.city->xzon[x*128+y]=0;}
     f.state->controls.rotation=0;f.state->buildingTileCounts[0xf7]=0;f.state->census.population=1;
     f.city->xbld[17*128+25]=0x51;f.city->xbit[17*128+25]=0;
-    Random random({7,0,0});EntityCreationRuntime vehicles;DirtyRedrawRuntime dirty;dirty.dirty={11,22,33,44};
-    auto op=GrowthScanOperation::Begin(*f.city,*f.state,random,vehicles,dirty,{17,25},{123,false},std::array<std::uint16_t,4>{0x80,0x20,0x40,0x10},error);CHECK(op);
+    Random random({7,0,0});EntityCreationRuntime vehicles=f.vehicles;vehicles.ferries=0x1357;vehicles.trains=0x2468;DirtyRedrawRuntime dirty=f.runtime;dirty.dirty={11,22,33,44};
+    auto op=GrowthScanOperation::Begin(*f.city,*f.state,random,vehicles,dirty,{17,25},{0x2002000,false},std::array<std::uint16_t,4>{0x80,0x20,0x40,0x10},error);CHECK(op);
+    const auto first=*op->Current();const auto& initialCity=std::as_const(*op).City();const auto firstIndex=first[0]*128+first[1];
+    std::vector<std::array<unsigned,4>> visits{{static_cast<unsigned>(first[0]),static_cast<unsigned>(first[1]),initialCity.xbld[firstIndex],initialCity.xzon[firstIndex]}};unsigned centers=0,roots=0,returns=0,acquires=0;std::vector<std::array<unsigned,3>> hostEvents;unsigned invalidations=0,sounds=0;std::vector<std::array<unsigned,3>> rciTotals;
     GrowthScanTileEffects effects;CHECK(op->Advance({}, {},effects,error)&&op->Maintenance()&&op->Maintenance()->Stage()==GrowthMaintenanceStage::NeedsCenter);
+    CHECK((op->Maintenance()->PendingCenter()==std::optional<std::array<std::int16_t,2>>({17,25})));++centers;
     op->City().xbld[17*128+25]=0;op->State().controls.rotation=1;op->State().buildingTileCounts[0xf7]=100;op->State().census.population=0;op->Streams()=Random({7,159,9});
     op->City().xbld[17*128+29]=0xdd;op->City().xzon[17*128+29]=8;op->City().xbit[17*128+29]=0x40;
     for(int y:{33,37}){op->City().xbld[17*128+y]=0x70;op->City().xzon[17*128+y]=static_cast<std::uint8_t>(y==33?0x82:0x22);for(auto p:std::array<std::array<int,2>,5>{{{17,y},{16,y},{18,y},{17,y-1},{17,y+1}}})op->City().xbit[p[0]*128+p[1]]=0;}
     CHECK(op->Context().cornerMask==0x80&&op->Context().f7Gate&&op->ResumeAfterCenter(error));
     BuildingCatalog catalog(std::nullopt,std::nullopt,std::nullopt);RemovalEnvironment environment;
-    CHECK(op->StartRemoval({123,false},0,environment,catalog,f.entities,error));RemovalStepEffects step;NeighbourNameRecords names{};EntitySpriteTables sprites;TerrainReconstructionTables terrain;
-    CHECK(op->AdvanceRemoval(environment,{f.tiles,f.entities,names,sprites,f.metrics,terrain},step,error)&&op->FinishRemoval(error));
+    const auto request=*op->Maintenance()->PendingRemoval();CHECK(request.x==17&&request.y==25&&request.animated&&request.receiver.receiverToken==0x2002000&&!request.receiver.mainReceiver);
+    CHECK(op->StartRemoval(request.receiver,0,environment,catalog,f.entities,error));++roots;CHECK(op->Maintenance()->Removal()->Route()==RemovalRoute::Noop&&op->Maintenance()->Removal()->EntryEffects().acquireBitmapBuffer);acquires+=op->Maintenance()->Removal()->EntryEffects().acquireBitmapBuffer;RemovalStepEffects step;NeighbourNameRecords names{};EntitySpriteTables sprites;TerrainReconstructionTables terrain;
+    CHECK(op->AdvanceRemoval(environment,{f.tiles,f.entities,names,sprites,f.metrics,terrain},step,error)&&op->FinishRemoval(error));++returns;
     GrowthScanResources resources;resources.special.entities=&f.entities;resources.rci.zones=ZoneBuildingTables{};resources.rci.zones->growthClasses.fill(4);resources.rci.zones->states.fill(2);resources.rci.zones->scanWeights.fill(44);
     GrowthScanEnvironment input{{},{},{std::nullopt,1,0}};input.tile=f.environment;unsigned planes=0;
-    while(op->Stage()!=GrowthScanStage::Complete){const auto current=op->Current();CHECK(op->Advance(input,resources,effects,error));if(current&&(*current)[0]==17&&((*current)[1]==33||(*current)[1]==37))CHECK(std::as_const(*op).State().census.scanTotals[7]==44);if(op->Stage()==GrowthScanStage::TileEffects)CHECK(op->ResumeAfterTileEffects(error));}
+    while(op->Stage()!=GrowthScanStage::Complete){const auto current=op->Current();if(op->Stage()==GrowthScanStage::Ready){const auto p=*current;const auto& c=std::as_const(*op).City();visits.push_back({static_cast<unsigned>(p[0]),static_cast<unsigned>(p[1]),c.xbld[p[0]*128+p[1]],c.xzon[p[0]*128+p[1]]});}CHECK(op->Advance(input,resources,effects,error));CHECK(!effects.military);if(effects.port){invalidations+=effects.port->activeInvalidations;for(unsigned n=0;n<effects.port->activeInvalidations;++n)hostEvents.push_back({static_cast<unsigned>((*current)[0]),static_cast<unsigned>((*current)[1]),0});if(effects.port->shipSound){++sounds;hostEvents.push_back({static_cast<unsigned>((*current)[0]),static_cast<unsigned>((*current)[1]),1});}}if(current&&(*current)[0]==17&&((*current)[1]==33||(*current)[1]==37)){const auto total=std::as_const(*op).State().census.scanTotals[7];CHECK(total==44);rciTotals.push_back({17,static_cast<unsigned>((*current)[1]),total});}if(op->Stage()==GrowthScanStage::TileEffects)CHECK(op->ResumeAfterTileEffects(error));}
     const auto& city=std::as_const(*op).City();for(unsigned slot=1;slot<40;++slot){const auto* r=city.xthg->data()+slot*12;if((*f.city->xthg)[slot*12]==0&&r[0]==1){++planes;CHECK(r[5]==0?r[1]==2:r[2]==35);}}
+    CHECK(random.State().game==7&&std::as_const(*op).Streams().State().game==7&&city.altm==alt&&city.xter==terrainPlane);
     CHECK(planes==1&&std::as_const(*op).Vehicles().airplanes==1&&std::as_const(*op).State().census.scanTotals[7]==44);
     CHECK(op->Context().cornerMask==0x80&&op->Context().f7Gate&&f.state->controls.rotation==0&&vehicles.airplanes==0&&dirty.dirty.top==22);
+    CHECK(op->Summary().maintenanceInvocations==1&&op->Summary().maintenanceNotices==1&&op->Summary().tiles==visits.size());
     const auto expectedThings=city.xthg;const auto expectedRandom=std::as_const(*op).Streams().State();
     CHECK(f.state->census.scanTotals[7]==0&&random.State().crt==0&&random.State().feedback==0&&f.city->xbld[17*128+25]==0x51&&f.city->xthg!=expectedThings);
     CHECK(op->Commit(*f.city,*f.state,random,vehicles,dirty,error)&&f.state->controls.rotation==1&&vehicles.airplanes==1&&dirty.dirty.top==-1000);
-    CHECK(f.state->census.scanTotals[7]==44&&f.city->xbld[17*128+25]==0&&f.city->xthg==expectedThings&&random.State().crt==expectedRandom.crt&&random.State().game==expectedRandom.game&&random.State().feedback==expectedRandom.feedback);
-    CHECK(!op->Commit(*f.city,*f.state,random,vehicles,dirty,error));return 0;
+    CHECK(random.State().game==7&&f.city->altm==alt&&f.city->xter==terrainPlane&&f.state->census.scanTotals[7]==44&&f.city->xbld[17*128+25]==0&&f.city->xthg==expectedThings&&random.State().crt==expectedRandom.crt&&random.State().game==expectedRandom.game&&random.State().feedback==expectedRandom.feedback);
+    CHECK(!op->Commit(*f.city,*f.state,random,vehicles,dirty,error));f.runtime=dirty;
+    unsigned h=Snapshot(f,random.State().crt,TileDirtyEffects{invalidations});const auto add=[&](unsigned value,unsigned bytes){for(unsigned j=0;j<bytes;++j)h=(h^((value>>(8*j))&255))*16777619u;};
+    for(auto v:*f.city->xthg)add(v,1);for(auto v:*f.city->xtxt)add(v,1);for(auto v:{vehicles.airplanes,vehicles.helicopters,vehicles.ships,vehicles.native004D1864})add(v,2);add(vehicles.helicopterTimer,4);add(static_cast<std::uint16_t>(vehicles.shipX),2);add(static_cast<std::uint16_t>(vehicles.shipY),2);add(sounds,4);add(vehicles.ferries,2);add(vehicles.trains,2);
+    add(static_cast<unsigned>(visits.size()),4);for(const auto& v:visits){add(v[0],2);add(v[1],2);add(v[2],1);add(v[3],1);}add(static_cast<unsigned>(hostEvents.size()),4);for(const auto& v:hostEvents){add(v[0],2);add(v[1],2);add(v[2],1);}
+    for(auto v:f.state->census.scanTotals)add(v,4);add(random.State().feedback,4);add(f.state->controls.rotation,2);add(f.state->census.population,4);add(centers,4);add(roots,4);add(returns,4);add(op->Summary().maintenanceNotices,4);add(acquires,4);add(1,4);add(op->Context().cornerMask,4);add(op->Context().f7Gate,4);add(static_cast<unsigned>(op->Context().receiver.receiverToken),4);add(static_cast<unsigned>(rciTotals.size()),4);for(const auto& v:rciTotals)for(auto n:v)add(n,4);
+    if(h!=growthScanContextExpected){std::fprintf(stderr,"native context expected%08X actual%08X\n",growthScanContextExpected,h);return 1;}return 0;
 }

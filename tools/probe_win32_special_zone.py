@@ -115,11 +115,11 @@ VEHICLE_WORDS=(0x4d1850,0x4d1854,0x4d1858,0x4d1864)
 
 
 @cache
-def context(pe,parent=False,ports=False):
+def context(pe,parent=False,ports=False,extra_ranges=(),extra_entries=()):
     imports={i.name.decode():i.address for e in pe.DIRECTORY_ENTRY_IMPORT for i in e.imports if i.name}
     decoder=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32);thunks=set()
-    ranges=RANGES+(((0x429d26,0x42aca4),(0x479d15,0x479d37)) if parent else ())+(PORT_RANGES if ports else ())
-    entries={a for a,b in ranges}|{0x477937,0x40af21,0x47f4ab}|({0x41ea6f} if ports else set())
+    ranges=RANGES+(((0x429d26,0x42aca4),(0x479d15,0x479d37)) if parent else ())+(PORT_RANGES if ports else ())+extra_ranges
+    entries=set(extra_entries)|{a for a,b in ranges}|{0x477937,0x40af21,0x47f4ab}|({0x41ea6f} if ports else set())
     for lo,hi in ranges:
         for ins in decoder.disasm(pe.get_data(lo-0x400000,hi-lo),lo):
             if ins.mnemonic=='call' and ins.op_str.startswith('0x'):
@@ -128,9 +128,9 @@ def context(pe,parent=False,ports=False):
     return imports['UnionRect'],frozenset(thunks),ranges
 
 
-def execute(pe,profile,fill,supplied=None):
+def execute(pe,profile,fill,supplied=None,continuation=None):
     f=fixture(profile) if supplied is None else supplied;ports=bool(f.get('port_growth'));parent='military_mode' in f or ports;whole=bool(f.get('full_scan'))
-    build,flags,zones,alt,terrain,under,text=f['planes'];cpu=setup(pe,build,flags,zones);union,thunks,ranges=context(pe,parent,ports);geometry_profile=f.get('geometry_profile',profile)
+    build,flags,zones,alt,terrain,under,text=f['planes'];cpu=setup(pe,build,flags,zones);union,thunks,ranges=context(pe,parent,ports,continuation.ranges if continuation else (),continuation.entries if continuation else ());geometry_profile=f.get('geometry_profile',profile)
     for table,base,stride,plane in ((0x4b3a10,ALTM,256,alt),(0x4b2b58,TERRAIN,128,terrain),(0x4b3dd0,UNDER,128,under),(0x4b3200,TEXT,128,text)):
         cpu.mem_map(base,0x10000);cpu.mem_write(base,plane)
         for row in range(128):put(cpu,table+row*4,base+row*stride)
@@ -158,12 +158,14 @@ def execute(pe,profile,fill,supplied=None):
         if not ports:
             for a,v in zip(VEHICLE_WORDS,(0x1111,0x2222,0x3333,0x4444)):put(cpu,a,v,2)
             put(cpu,0x4d1870,0x55667788);put(cpu,0x4cff5c,-1234&65535,2);put(cpu,0x4cff60,2345,2)
+    if continuation:continuation.prepare(cpu,f)
     canaries={r:v^(fill*0x01010101) for r,v in ((UC_X86_REG_EBP,0x12345678),(UC_X86_REG_EBX,0xa1b2c3d4),(UC_X86_REG_ESI,0xf0e0d0c0),(UC_X86_REG_EDI,0x76543210))}
     for r,v in canaries.items():cpu.reg_write(r,v)
     cpu.reg_write(UC_X86_REG_ESP,STACK);visited=set();calls=[];dirty_zones=[];invalidations=0;draws=0;attempts=[];pending=None;creations=[];sounds=[];visits=[];host_events=[];footers=0
     def instruction(m,a,n,data):
         nonlocal invalidations,draws,pending,footers
         if a==STOP:m.emu_stop();return
+        if continuation and continuation.instruction(m,a,visits):return
         if parent and not whole and a==0x42ac67:m.emu_stop();return
         if whole and a==0x429dee:
             x,y=m.reg_read(UC_X86_REG_EBX)&65535,m.reg_read(UC_X86_REG_ESI)&65535
@@ -173,7 +175,7 @@ def execute(pe,profile,fill,supplied=None):
             accepted=m.reg_read(UC_X86_REG_EAX)
             if accepted not in (0,1):raise RuntimeError('military child return')
             attempts[-1]['accepted']=bool(accepted);pending=None
-        if a in (0x477937,0x40af21,UNION) or (parent and a==0x47f4ab) or (ports and a==0x41ea6f):
+        if a in (0x40af21,UNION) or (a==0x477937 and not(continuation and any(lo<=a<hi for lo,hi in continuation.ranges))) or (parent and a==0x47f4ab) or (ports and a==0x41ea6f):
             sp=m.reg_read(UC_X86_REG_ESP);ret=u32(m,sp);adjust=0;result=0
             if a==0x477937:result=VIEW
             elif a==0x47f4ab:result=TLS
@@ -211,6 +213,7 @@ def execute(pe,profile,fill,supplied=None):
             args=tuple(u32(m,sp+i*4)&65535 for i in range(1,argc+1));calls.append((a,args))
             if a==0x42e439:dirty_zones.append(m.mem_read(ZONES+args[0]*128+args[1],1)[0]&15)
     def written(m,access,a,n,v,data):
+        if continuation and continuation.writable(a,n):return
         spans=((STACK-0x2000,STACK),(STACK+4,STACK+6),(STACK+8,STACK+10),(BUILD,BUILD+16384),(FLAGS,FLAGS+16384),(ZONES,ZONES+16384),(UNDER,UNDER+16384),(COUNTS,COUNTS+512),(SECTORS,SECTORS+32),(0x4b301c,0x4b301e),(0x4b3948,0x4b3958),(0x4b3a00,0x4b3a02),(0x4b3c24,0x4b3c26),(0x4b2de4,0x4b2de6),(0x4b3420,0x4b3422))+(((TLS+20,TLS+24),(0x4b08f8,0x4b08fa)) if parent else ())
         if ports:spans+=((THINGS,THINGS+480),(TEXT,TEXT+16384),(0x4d1870,0x4d1874),(0x4cff5c,0x4cff5e),(0x4cff60,0x4cff62))+tuple((a,a+2) for a in VEHICLE_WORDS)
         if not any(lo<=a and a+n<=hi for lo,hi in spans):raise RuntimeError(f'special-zone write escaped {a:08X}/{n}')
@@ -241,6 +244,8 @@ def execute(pe,profile,fill,supplied=None):
         packet+=bytes(cpu.mem_read(0x4d1860,2))+bytes(cpu.mem_read(0x4d1868,2))
         packet+=struct.pack('<I',len(visits))+b''.join(struct.pack('<HHBB',*v)for v in visits)+struct.pack('<I',len(host_events))+b''.join(struct.pack('<HHB',*v)for v in host_events)
         row.update(hash=fnv(packet),visits=visits,host_events=host_events)
+    if continuation:
+        extension,diagnostics=continuation.finish(cpu,visits);packet+=extension;row.update(diagnostics,hash=fnv(packet))
     return row,packet,visited
 
 
