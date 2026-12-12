@@ -2665,3 +2665,19 @@ occupied kinds, exhausted owners and joint INT16_MIN overflow are explicit.
 All93 Debug/Release CTests pass. Actual creation callbacks, their runtime owner,
 the other remaining growth branches, full scan/live migration and M1 acceptance
 remain open; the39-table provider and scheduled phases are unchanged.
+
+### Aircraft and ship creation callbacks
+
+`reports/m1/airport-seaport-creation.md` records complete4448E9 airplane,444C3E
+helicopter and444D8A ship creation using actual allocator/heading/CRT/dirty helpers.
+Explicit runtime words preserve source counter/suppression behavior; missing
+reached owners reject atomically. Inbound planes preserve occupied edge-marker
+overwrite semantics, while ship selection retains the last exact0x10 water tile.
+The normal sound0x205 request is captured after record/coordinates and before
+counter/marker; no gameplay reentry requires suspension. All816 native profiles
+repeat over four fills, with full native packets and independent C++ packet hashes
+and stream/effect checks. API controls and the full corpus also pass asset-free.
+All94 Debug/Release CTests pass with no new original table or scheduled phase.
+Parent zone8/9 composition, train/ferry and other remaining growth branches,
+frame runtime/movement, full staggered scan, live Session/MFC migration and
+multi-year M1 acceptance remain open.
