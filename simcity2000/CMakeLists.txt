@@ -110,6 +110,7 @@ add_library(sc2k_core STATIC
     sim/MilitaryGrowth.cpp
     sim/PortGrowth.cpp
     sim/EntityCreation.cpp
+    sim/EntityTransport.cpp
     sim/BuildingRemoval.cpp
     sim/RemovalRedraw.cpp
     sim/PlantRemoval.cpp

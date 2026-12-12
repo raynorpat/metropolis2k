@@ -193,6 +193,10 @@ def generate(exe: Path, out_dir: Path):
     corners = struct.unpack('<16H', corner_table)
     zone_headers, zone_metadata = [], {}
     for symbol, key, va, count, code, kind, digest, extra in [
+        ('kEntityCreationNeighbours','entity_creation_neighbours',0x4d0108,24,'h','signed16-le',
+         'e9e5be38ffd74ba584ca4944edb6e3807c45b48f74b1b963c71ebd45c8c5b234',{}),
+        ('kEntityRouteRules','entity_route_rules',0x4d01a0,24,'B','unsigned8',
+         'f0142f1edc3ef461422230fc942734aada3b3d88047bb5c750bf7d325370c729',{}),
         ('kSpecialPierDirections','special_pier_directions',0x4cf448,8,'h','signed16-le',
          '5234fbdc44443e2b1dcc0bac157a22c24e4fe5133671a73ea7ff972792fab400',{}),
         ('kBuildingMetadataKinds','building_metadata_kinds',0x4cfbf0,58,'B','unsigned8',

@@ -5,6 +5,19 @@
 #endif
 
 namespace sc2k::sim {
+std::optional<EntityTransportTables> OriginalEntityTransportTables()
+{
+#ifdef SC2K_HAS_ORIGINAL_TABLES
+    EntityTransportTables tables;unsigned at=0;
+    for(auto* field:{&tables.ferryDx,&tables.ferryDy,&tables.trainDx,&tables.trainDy,&tables.trainStepDx,&tables.trainStepDy})for(auto& v:*field)v=generated::kEntityCreationNeighbours[at++];
+    const auto& bytes=generated::kEntityRouteRules;
+    const auto word=[&](unsigned i){const unsigned v=bytes[i]|(unsigned(bytes[i+1])<<8);return static_cast<std::int16_t>(v<32768?int(v):int(v)-65536);};
+    for(unsigned i=0;i<4;++i){tables.routeOrderA[i]=bytes[i];tables.routeOrderB[i]=bytes[4+i];tables.routeDx[i]=word(8+i*2);tables.routeDy[i]=word(16+i*2);}
+    return tables;
+#else
+    return std::nullopt;
+#endif
+}
 std::optional<SpecialZoneTables> OriginalSpecialZoneTables()
 {
 #ifdef SC2K_HAS_ORIGINAL_TABLES

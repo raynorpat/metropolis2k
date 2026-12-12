@@ -58,6 +58,12 @@ struct SpecialZoneTables
     std::array<std::int16_t,4> pierDx,pierDy; //004CF448/450.
     std::array<std::uint8_t,58> metadataKinds; //004CFBF0; building IDsC6..FF only.
 };
+struct EntityTransportTables
+{
+    std::array<std::int16_t,4> ferryDx,ferryDy,trainDx,trainDy,trainStepDx,trainStepDy; //004D0108..137.
+    std::array<std::uint8_t,4> routeOrderA,routeOrderB; //004D01A0/A4.
+    std::array<std::int16_t,4> routeDx,routeDy; //004D01A8/B0.
+};
 struct StatisticsTables
 {
     std::array<std::uint8_t,144> buildingPollution; // IDs70..FF
@@ -95,6 +101,7 @@ std::optional<SettlementFactors> OriginalSettlementFactors();
 std::optional<GrowthTransportTables> OriginalGrowthTransportTables();
 std::optional<GrowthBuildingTables> OriginalGrowthBuildingTables();
 std::optional<SpecialZoneTables> OriginalSpecialZoneTables();
+std::optional<EntityTransportTables> OriginalEntityTransportTables();
 std::optional<NoticePriorities> OriginalNoticePriorities();
 std::optional<NoticeDecayRates> OriginalNoticeDecayRates();
 std::optional<MilestoneThresholds> OriginalMilestoneThresholds();

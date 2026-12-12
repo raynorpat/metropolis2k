@@ -11,6 +11,7 @@ struct EntityCreationRuntime
     std::uint16_t airplanes=0,helicopters=0,ships=0,native004D1864=0;
     std::uint32_t helicopterTimer=0;
     std::int16_t shipX=0,shipY=0; //004CFF5C/60.
+    std::uint16_t ferries=0,trains=0; //004D1860/68, signed comparison words.
 };
 struct EntityCreationEffects
 {

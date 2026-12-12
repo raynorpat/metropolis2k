@@ -2700,3 +2700,22 @@ regeneration is unchanged. No scheduled phase or original table was added.
 Train/ferry, remaining zone0/underground maintenance, complete staggered scan,
 frame runtime/movement, live Session/MFC migration and multi-year M1 acceptance
 remain open.
+
+### Train/ferry creation and route helpers
+
+`reports/m1/train-ferry-creation.md` records complete4476CA/447AE8 eligibility and
+direction search plus4454AB/4453D9 ferry and445634/4455C4 train creation. Native
+Game/Feedback draw order, signed counters, neighbor ordering and unchecked train
+slot0 writes are preserved. Ferry exhaustion skips later owners, its neighbor
+count gate runs only once, and train neighbors stop at first native-created1.
+Validation failure restores earlier tentative draws and public output sentinels;
+only owned entity/marker maps and counters are committed.
+Two pinned caller-supplied blocks bring the original provider to41 tables. No
+extracted lookup values are embedded in tracked source/tests; synthetic inputs
+distinguish every table array, word-coordinate wrapping and byte targets.
+All1908 native profiles repeat over four fills with no numeric adapters and
+match C++ packet hashes, results and stream states. Asset-free coverage runs1012
+table-free/synthetic profiles and the15 API/identity controls. All96 Debug/Release
+CTests and78 table/name checks pass. Parent train/ferry growth admission, other
+zone0/underground maintenance, complete staggered scan, frame runtime/movement,
+live Session/MFC migration and multi-year M1 acceptance remain open.
