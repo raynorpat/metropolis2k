@@ -29,7 +29,73 @@ int TerrainId(unsigned terrain)
     return -1;
 }
 
-std::size_t Index(int x, int y) { return static_cast<std::size_t>(x) * 128 + y; }
+MapTile Turn(int x, int y, unsigned turns)
+{
+    switch (turns & 3) {
+    case 1: return {y, 127-x};
+    case 2: return {127-x, 127-y};
+    case 3: return {127-y, x};
+    default: return {x,y};
+    }
+}
+
+std::size_t Index(int x, int y, int turns)
+{
+    const auto tile = Turn(x, y, 0u - unsigned(turns));
+    return static_cast<std::size_t>(tile.x) * 128 + tile.y;
+}
+
+int PreviousDirection(int id, int first)
+{
+    return first + ((id - first + 3) & 3);
+}
+
+// 004D10A0. Keep reserved codes invalid instead of indexing past the table.
+int TurnTerrain(int terrain, int turns)
+{
+    if (terrain < 64) {
+        const int slope = terrain & 15;
+        if (slope >= 1 && slope <= 12)
+            return terrain - ((slope - 1) & 3) + ((slope - 1 - turns + 4) & 3);
+        if (turns && (terrain == 14 || terrain == 30)) return 0;
+    }
+    if (terrain == 64 || terrain == 65) return terrain ^ (turns & 1);
+    if (terrain >= 66 && terrain <= 69)
+        return 66 + ((terrain - 66 + 4 - turns) & 3);
+    return terrain;
+}
+
+// 004D0FA0 followed by the bridge and ramp corrections at 00457523.
+void TurnBuilding(int& id, bool& mirror)
+{
+    if (id == 14 || id == 15) id = 29 - id;
+    else if (id == 29 || id == 30) id = 59 - id;
+    else if (id == 44 || id == 45) id = 89 - id;
+    else if (id >= 67 && id <= 80) id += id % 2 ? 1 : -1;
+    else if ((id >= 81 && id <= 92) || id == 106 || id == 107) {
+        if (mirror && id <= 85) id = 166 - id;
+        mirror = !mirror;
+    } else if (id >= 93 && id <= 96) {
+        constexpr int ramp[] = {94,93,96,95,96,95,94,93};
+        id = ramp[id - 93 + (mirror ? 4 : 0)];
+        mirror = !mirror;
+    } else {
+        for (int first : {16,20,24,31,35,39,46,50,54,59,63,97,101,108}) {
+            if (id >= first && id < first + 4) {
+                id = PreviousDirection(id, first);
+                break;
+            }
+        }
+    }
+}
+
+ScreenPoint ProjectDisplay(int x, int y, std::uint16_t altm, int terrain, const Viewport& viewport)
+{
+    const int scale = Scale(viewport.zoom);
+    const int elevation = terrain < 16 ? altm & 31 : (altm >> 5) & 31;
+    return {viewport.originX + (std::int64_t(x) - y) * 4 * scale,
+            viewport.originY + (std::int64_t(x) + y) * 2 * scale - elevation * 3 * scale};
+}
 
 // One call owns the lookup and frame state; the renderer retains no bank or
 // city pointers after returning. Index order gives duplicate IDs last-wins.
@@ -39,6 +105,8 @@ public:
     Frame(const sim::CityModel& city, Dib& target, const Viewport& viewport,
           MapRenderResult& result)
         : city_(city), target_(target), viewport_(viewport), result_(result),
+          // MISC big-endian word 2 already describes the loaded plane orientation.
+          turns_(viewport.turns & 3), orientation_((city.misc[11] + turns_) & 3),
           scale_(Scale(viewport.zoom)), base_(viewport.zoom == Zoom::Large ? 1000 :
                                            viewport.zoom == Zoom::Medium ? 500 : 0),
           sprites_(65536, nullptr) {}
@@ -59,12 +127,12 @@ public:
     bool Tile(int x, int y)
     {
         ++result_.tilesVisited;
-        const auto i = Index(x, y);
-        const auto terrain = city_.xter[i];
+        const auto i = Index(x, y, turns_);
+        const auto terrain = TurnTerrain(city_.xter[i], turns_);
         if (TerrainId(terrain) < 0)
             return Fail("invalid terrain " + std::to_string(terrain) +
                         " at tile " + std::to_string(x) + "," + std::to_string(y));
-        const auto p = MapRenderer::Project(x, y, city_.altm[i], terrain, viewport_);
+        const auto p = ProjectDisplay(x, y, city_.altm[i], terrain, viewport_);
 
         // Exposed front map edges are stacked ground and water side faces.
         if (x == 127 || y == 127) {
@@ -82,7 +150,10 @@ public:
             }
         }
 
-        const int building = city_.xbld[i];
+        int building = city_.xbld[i];
+        bool mirror = (city_.xbit[i] & 2) != 0;
+        if (building >= 14 && building < 112)
+            for (int j = 0; j < turns_; ++j) TurnBuilding(building, mirror);
         const int zone = city_.xzon[i] & 15;
         if (building == 0 || building < 29) {
             // Bare zoned land and rubble/trees use the zone diamond on flats.
@@ -93,12 +164,12 @@ public:
             return Bottom(base_ + building, p.x,
                           p.y - (terrain == 13 ? 3 * scale_ : 0));
         }
-        const bool mirror = (city_.xbit[i] & 2) != 0;
+        constexpr int anchors[] = {0x80,0x10,0x20,0x40}; // 004C3F00
+        const bool anchor = (city_.xzon[i] & anchors[orientation_]) != 0;
         if (building < 112) {
-            // 97..107 are 2x2 transport structures. Only the visible corner
-            // (0x80 for the default orientation) emits their sprite.
+            // 97..107 are 2x2 transport structures. Underlays use display axes.
             if (building >= 97 && building <= 107) {
-                if (!(city_.xzon[i] & 0x80)) return true;
+                if (!anchor) return true;
                 if (x == 127 || y == 0)
                     return Fail("transport footprint crosses the map boundary");
                 if (scale_ != 1 && (!Terrain(x, y, p.x, p.y) ||
@@ -111,7 +182,8 @@ public:
             return Bottom(base_ + building, p.x,
                           p.y - (terrain == 13 ? 3 * scale_ : 0), mirror);
         }
-        if (!(city_.xzon[i] & 0x80)) return true;
+        if (!anchor) return true;
+        if (orientation_ & 1) mirror = !mirror;
         const auto* sprite = Find(base_ + building);
         if (!sprite) return false;
         // Large footprints are anchored at their leftmost tile; align the
@@ -148,7 +220,7 @@ private:
     }
     bool Terrain(int x, int y, std::int64_t screenX, std::int64_t baseline)
     {
-        const auto code = city_.xter[Index(x, y)];
+        const auto code = TurnTerrain(city_.xter[Index(x, y, turns_)], turns_);
         const int id = TerrainId(code);
         if (id < 0) return Fail("invalid terrain " + std::to_string(code));
         return Bottom(base_ + id, screenX, baseline);
@@ -158,7 +230,7 @@ private:
     Dib& target_;
     const Viewport& viewport_;
     MapRenderResult& result_;
-    int scale_, base_;
+    int turns_, orientation_, scale_, base_;
     std::vector<const data::Sprite*> sprites_;
 };
 } // namespace
@@ -166,10 +238,8 @@ private:
 ScreenPoint MapRenderer::Project(int x, int y, std::uint16_t altm,
                                  std::uint8_t terrain, const Viewport& viewport)
 {
-    const int scale = Scale(viewport.zoom);
-    const int elevation = terrain < 16 ? altm & 31 : (altm >> 5) & 31;
-    return {viewport.originX + (std::int64_t(x) - y) * 4 * scale,
-            viewport.originY + (std::int64_t(x) + y) * 2 * scale - elevation * 3 * scale};
+    const auto tile = Turn(x, y, viewport.turns);
+    return ProjectDisplay(tile.x, tile.y, altm, TurnTerrain(terrain, viewport.turns & 3), viewport);
 }
 
 std::optional<MapTile> MapRenderer::Pick(const sim::CityModel& city, const Viewport& viewport,
@@ -199,13 +269,13 @@ std::optional<MapTile> MapRenderer::Pick(const sim::CityModel& city, const Viewp
         if (x >= 128 || y >= 128) break;
         if (x < 0 || y < 0) continue;
         const MapTile tile{static_cast<int>(x), static_cast<int>(y)};
-        const auto altm = city.altm[Index(tile.x, tile.y)];
+        const auto altm = city.altm[Index(tile.x, tile.y, viewport.turns)];
         const int height = std::max(altm & 31, (altm >> 5) & 31);
         if ((advanceX ? x : y) * step - height * 3 * scale < (advanceX ? u : v))
             best = tile;
     }
     if (best.x < 0 || best.y < 0) return std::nullopt;
-    return best;
+    return Turn(best.x, best.y, 0u - unsigned(viewport.turns));
 }
 
 MapRenderResult MapRenderer::Render(const sim::CityModel& city, Dib& target,

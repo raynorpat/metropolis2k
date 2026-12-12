@@ -60,6 +60,7 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
     cityLabel_ = loaded.city.name.empty()
         ? CString(std::filesystem::path(path).stem().c_str()) : CString(loaded.city.name.c_str());
     simulation_ = std::move(next);
+    turns_ = 0;
     SetModifiedFlag(FALSE);
     return TRUE;
 }
@@ -69,6 +70,13 @@ void CSimcityDoc::DeleteContents()
     simulation_.reset();
     cityLabel_.Empty();
     CDocument::DeleteContents();
+}
+
+void CSimcityDoc::Rotate(bool clockwise)
+{
+    if (!Ready()) return;
+    turns_ = (turns_ + (clockwise ? 3 : 1)) & 3;
+    UpdateAllViews(nullptr, RotationChanged);
 }
 
 void CSimcityDoc::Heartbeat()

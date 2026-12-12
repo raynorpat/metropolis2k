@@ -35,6 +35,8 @@ void CSimcityView::OnInitialUpdate()
     CRect client;
     GetClientRect(&client);
     navigation_.Resize(client.Width(), client.Height());
+    const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
+    if (doc->Ready()) navigation_.SetTurns(doc->City(), doc->Turns());
     Changed();
 }
 
@@ -43,6 +45,10 @@ void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
 {
     if (hint == CSimcityDoc::MapChanged) ++mapUpdates_;
+    if (hint == CSimcityDoc::RotationChanged) {
+        const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
+        navigation_.SetTurns(doc->City(), doc->Turns());
+    }
     Changed();
 }
 
@@ -93,6 +99,9 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
 {
     const int step = (::GetKeyState(VK_SHIFT) & 0x8000) ? 128 : 32;
     switch (key) {
+    case VK_OEM_4: case VK_OEM_6:
+        static_cast<CSimcityDoc*>(GetDocument())->Rotate(key == VK_OEM_6);
+        return;
     case VK_LEFT: navigation_.Pan(step, 0); break;
     case VK_RIGHT: navigation_.Pan(-step, 0); break;
     case VK_UP: navigation_.Pan(0, step); break;

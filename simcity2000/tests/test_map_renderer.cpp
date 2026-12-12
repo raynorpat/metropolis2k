@@ -306,6 +306,14 @@ bool DemoCity()
         }
         // Panning must be a translation of the same city, including clipping.
         std::vector<unsigned char> pixels(d.Pixels(), d.Pixels() + d.Stride() * d.Height());
+        for (int turns = 1; turns <= 4; ++turns) {
+            auto rotated = v;
+            rotated.turns = turns % 4;
+            const auto result = MapRenderer::Render(city.city, d, large, smallmed, rotated, special);
+            if (!result) std::fprintf(stderr, "turn %d: %s\n", turns, result.error.c_str());
+            CHECK(result && result.tilesVisited == sim::kTileCount);
+            CHECK(std::equal(pixels.begin(), pixels.end(), d.Pixels()) == (turns == 4));
+        }
         Viewport moved = v;
         moved.originX += 17;
         moved.originY += 11;

@@ -18,6 +18,9 @@ public:
     bool Ready() const { return simulation_ != nullptr; }
     const sc2k::sim::SimulationSession& Session() const;
     static constexpr LPARAM MapChanged = 1;
+    static constexpr LPARAM RotationChanged = 2;
+    int Turns() const { return turns_; }
+    void Rotate(bool clockwise);
     void Heartbeat();
     bool AdvanceSimulation();
     void UpdateDateTitle();
@@ -30,4 +33,5 @@ private:
     struct LiveSimulation;
     std::unique_ptr<LiveSimulation> simulation_;
     CString cityLabel_;
+    int turns_ = 0;
 };

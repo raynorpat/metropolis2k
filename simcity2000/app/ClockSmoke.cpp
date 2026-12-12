@@ -296,6 +296,23 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     const auto zoomed = PaintMap(*first);
     if (zoomed.empty() || zoomed == panned || PaintMap(*second) != initial)
         return fail("Zoom failed to remain view-local.");
+    {
+        std::string error;
+        const auto before = sc2k::tools::EncodeSessionGameplay(city->Session(), error);
+        if (!before) return fail(error.c_str());
+        for (int turn = 1; turn <= 4; ++turn) {
+            first->SendMessage(WM_KEYDOWN, VK_OEM_4);
+            const auto a = PaintMap(*first), b = PaintMap(*second);
+            if (a.empty() || b.empty() || a == b || (a == zoomed) != (turn == 4) ||
+                (b == initial) != (turn == 4)) return fail("Rotation or four-turn restoration failed.");
+        }
+        second->SendMessage(WM_KEYDOWN, VK_OEM_6);
+        if (PaintMap(*first) == zoomed) return fail("Clockwise rotation did not reach both views.");
+        first->SendMessage(WM_KEYDOWN, VK_OEM_4);
+        if (PaintMap(*first) != zoomed || PaintMap(*second) != initial ||
+            sc2k::tools::EncodeSessionGameplay(city->Session(), error) != before)
+            return fail("Inverse rotation changed view or simulation state.");
+    }
     first->SendMessage(WM_KEYDOWN, VK_SUBTRACT);
     first->SendMessage(WM_KEYDOWN, VK_HOME);
     if (PaintMap(*first) != initial) return fail("Reset failed to restore the original viewport.");
