@@ -516,3 +516,7 @@ add_test(NAME HeadlessSpriteAssets COMMAND simcity2000_headless_sprite_assets_te
 add_executable(simcity2000_headless_host_tests test_headless_host.cpp)
 target_link_libraries(simcity2000_headless_host_tests PRIVATE sc2k_runner)
 add_test(NAME HeadlessHost COMMAND simcity2000_headless_host_tests)
+
+add_executable(simcity2000_headless_removal_tests test_headless_removal.cpp)
+target_link_libraries(simcity2000_headless_removal_tests PRIVATE sc2k_runner)
+add_test(NAME HeadlessRemoval COMMAND simcity2000_headless_removal_tests)

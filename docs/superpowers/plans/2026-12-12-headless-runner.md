@@ -18,6 +18,8 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   SHA-256, canonical JSON, protected input leases and atomic output/comparison.
 - tools/HeadlessSpriteAssets.h/.cpp: leased raw-bank hashes and owned metrics
   via the existing decoder/importer; no path reopens.
+- tools/HeadlessRemovalConsumer.h/.cpp: ordered typed removal/tile intents,
+  logical binding stack and bounded diagnostic trace.
 - tools/HeadlessSimulationHost.h/.cpp: explicit effect consumption and logical
   resources using Phase0CallbackHost; no direct pass implementation.
 - tools/SimulationRunner.h/.cpp: exact committed-count loop and decision script.
@@ -265,3 +267,52 @@ Annual warning/message/center, every ordered removal/growth consumer, complete
 numeric-profile recording and runner integration remain open. Unsupported routes
 return failure; no missing resource repair is fabricated. This is not Task3 or
 M1 completion.
+
+## Task3 annual, removal and growth host increment (profile still open)
+
+HeadlessSimulationHost now handles annual extra-newspaper, center and message
+requests; phase0 plant and growth removal entry/present/wait/frontend/nested/tail
+requests; growth center and tile effects. Missing XUND Repair is explicitly
+refused. HeadlessRemovalConsumer consumes ordinary, bridge (including indexed
+spans), tunnel and port effects in order, plus interleaved redraw sprites,
+shadows and labels. It never repeats numeric helpers, mutates gameplay owners,
+draws RNG, sleeps or pumps messages. Known logical frontend requests retain the
+recorded old/new mask order. Unsupported enums and missing indexed payloads
+fail explicitly. This is the declared headless protocol, not desktop parity.
+
+Bitmap bindings use the complete operation/invocation/leaf identity (invocation0
+for phase0). Normal tails retire children first. Cancellation and host failure
+pop the same stack child-first without allocation; separate nonallocating
+retirement count/last-key diagnostics preserve noexcept cleanup. Resource owners
+are noncopyable. Diagnostic intent trace is bounded independently of its total;
+normal retirement is traced, cancellation retirement uses the counters rather
+than allocating strings during noexcept cleanup.
+
+Failing-first evidence: annual warning trajectory failed at the unsupported
+annual route; expired plant failed at PlantEntry; removal test first lacked the
+consumer API, then failed on tunnel support; redraw interleaving failed before
+its consumer; tile consumer tests failed at the absent typed API. Tests now
+assert real annual warning completion, low-funds finance, completed expired
+plant removal, growth bridge removal without a fabricated center edit, scheduled
+port tile mutations with exact invalidations, and direct military/ship audio
+intent order. The existing mixed bridge/plant fixture is installed at a writable
+callback only in the test, then loses XUND at its fourth child wait. Actual
+canonical Repair must fail with the child already retired and the parent cleaned
+up, preserving the committed city/tick. A second run cancels with two live
+bindings. Tests assert complete three-part retirement identities, stale callback
+rejection, foreign-operation cleanup isolation, exact typed route/overlay traces,
+unknown/index rejection and a zero-length trace bound.
+
+Fresh adversarial review found and prompted fixes for overlay consumption and
+child-first cancellation, plus genuine Repair, route-order, growth tile and full
+identity witnesses. Final focused CTests after successful builds: Debug3/3
+(16.93s), Release3/3 (6.42s), separate asset-free Debug2/2 (1.55s). The asset-free
+suite runs all synthetic consumer tests and explicitly skips table-backed host
+trajectories. Existing driver tests retain generic exception/reload/destruction
+coverage; no duplicate throw-only production seam was added.
+
+Still open in Task3: construct and record the complete canonical-headless-v1
+numeric input profile (including runtime/environment fields and explicit root
+policy), then integrate with the exact-count runner. Task4/5/6 and the milestone's
+live/frame/multi-year acceptance remain open. No full-suite or demo CLI acceptance
+is claimed by this increment.

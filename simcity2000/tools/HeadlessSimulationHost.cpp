@@ -2,7 +2,7 @@
 #include <utility>
 namespace sc2k::tools {
 using namespace sim;
-HeadlessSimulationHost::HeadlessSimulationHost(SimulationEnvironment environment):environment_(std::move(environment)){}
+HeadlessSimulationHost::HeadlessSimulationHost(SimulationEnvironment environment,std::size_t traceLimit):environment_(std::move(environment)),removal_(traceLimit){}
 SimulationEnvironment HeadlessSimulationHost::Environment(const SimulationSession&){return environment_;}
 bool HeadlessSimulationHost::Handle(SimulationSession& session,const PendingPhase0Call& request,std::string& error)
 {
@@ -48,15 +48,79 @@ bool HeadlessSimulationHost::Handle(SimulationSession& session,const PendingPhas
             error.clear();return true;
         default:break;
         }
+    }else if(call.kind==Phase0CallbackKind::Annual){
+        switch(call.annual){
+        case AnnualMicroStage::NeedsNewspaper:
+            if(!call.notice){error="Headless annual newspaper has no notice";return false;}
+            // Extra edition is one synchronous logical operation, independent of
+            // the subscribed newspaper's outer construct/show/destroy lifetime.
+            error.clear();return true;
+        case AnnualMicroStage::NeedsCenter:
+            if(!call.location){error="Headless annual center has no location";return false;}
+            // No physical viewport or message pump; never edit the building or
+            // simulation centre to simulate a completed removal.
+            error.clear();return true;
+        case AnnualMicroStage::NeedsMessage:
+            if(!call.message){error="Headless annual message has no identifier";return false;}
+            error.clear();return true;
+        default:break;
+        }
+    }
+    const RemovalBindingKey key{call.operationId,0,call.removalCallId};
+    switch(call.kind){
+    case Phase0CallbackKind::PlantEntry:
+        if(!call.entry){error="Headless plant entry payload missing";return false;}
+        return removal_.Begin(key,*call.entry,error);
+    case Phase0CallbackKind::PlantTail:
+        if(!call.removal){error="Headless plant tail payload missing";return false;}
+        return removal_.Finish(key,*call.removal,error);
+    case Phase0CallbackKind::PlantNested:
+        if(!call.nestedReceiverToken||!call.location){error="Headless nested plant target missing";return false;}
+        [[fallthrough]];
+    case Phase0CallbackKind::PlantPresent:
+    case Phase0CallbackKind::PlantWait:
+    case Phase0CallbackKind::PlantFrontend:
+        if(!call.removal){error="Headless plant effects missing";return false;}
+        return removal_.Consume(key,*call.removal,error);
+    default:break;
     }
     error="Headless phase0 callback route is not implemented";return false;
 }
-bool HeadlessSimulationHost::HandleGrowth(SimulationSession&,const PendingGrowthCall&,std::string& error)
+bool HeadlessSimulationHost::HandleGrowth(SimulationSession& session,const PendingGrowthCall& request,std::string& error)
 {
-    error="Headless growth callback route is not implemented; resource repair is not fabricated";return false;
+    const auto pending=session.PendingGrowthCallback();
+    if(!request.claimed||!pending||!pending->claimed||pending->id!=request.id||pending->operationId!=request.operationId){
+        error="Headless growth callback is not the current claimed identity";return false;
+    }
+    const auto& call=*pending;const RemovalBindingKey key{call.operationId,call.invocation,call.removalCallId};
+    switch(call.kind){
+    case GrowthCallbackKind::Center:
+        if(!call.location){error="Headless growth center has no location";return false;}
+        removal_.RecordIntent("growth.center");error.clear();return true;
+    case GrowthCallbackKind::TileEffects:
+        return removal_.Tile(call.tile,error);
+    case GrowthCallbackKind::Entry:
+        if(!call.entry){error="Headless growth entry payload missing";return false;}
+        return removal_.Begin(key,*call.entry,error);
+    case GrowthCallbackKind::Tail:
+        if(!call.removal){error="Headless growth tail payload missing";return false;}
+        return removal_.Finish(key,*call.removal,error);
+    case GrowthCallbackKind::Nested:
+        if(!call.nestedReceiverToken||!call.location){error="Headless nested growth target missing";return false;}
+        [[fallthrough]];
+    case GrowthCallbackKind::Present:
+    case GrowthCallbackKind::Wait:
+    case GrowthCallbackKind::Frontend:
+        if(!call.removal){error="Headless growth effects missing";return false;}
+        return removal_.Consume(key,*call.removal,error);
+    case GrowthCallbackKind::Repair:
+        error="Headless host cannot fabricate missing underground resources";return false;
+    }
+    error="Headless growth callback route is not implemented";return false;
 }
 void HeadlessSimulationHost::ReleaseOperation(std::uint64_t operation) noexcept
 {
     if(newspaper_&&newspaper_->operation==operation)newspaper_.reset();
+    removal_.ReleaseOperation(operation);
 }
 }
