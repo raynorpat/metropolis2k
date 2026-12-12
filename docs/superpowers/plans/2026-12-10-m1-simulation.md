@@ -2787,3 +2787,23 @@ endpoint terrain continuations, prepare/cleanup/sound/wait/common redraw still
 need composition before complete bridge-chain removal. Tunnel/port/ordinary
 removal branches, full growth scan, frame movement, live migration and multi-year
 M1 acceptance remain open.
+
+### Selected bridge-chain lifecycle
+
+`reports/m1/bridge-chain-removal.md` records selected size1/size2 chain routes
+through0044A2B1 return. Entry/origin/direction caching, both walks, asymmetric
+endpoint repairs, real terrain continuations, span composition, one parent
+animation wait and current-context common redraw are implemented. Ordinary
+catalog size2 admission includes safe raw origins such as y128 without changing
+other callers' bounded origin contract. Mutable owners are sealed during Ready;
+failed terrain returns expose an explicit post-child retry state.
+All188 whole-state/count/RNG/graphics-intent packets match original runs over
+four fills, including actual leading/trailing C9/FE removals, zero-span and
+post-child spans, both mixed-ID walks and the south edge. The full corpus and
+public lifecycle/owner controls pass asset-free. No table or scheduled phase
+was added. All101 Debug/Release CTests pass; independent code/reference review
+is complete. Child execution, bitmap ownership and real timer dispatch remain
+explicit caller preconditions; live MFC adapter wiring is still required.
+Tunnel, port-cluster and ordinary fallback removals, remaining growth maintenance,
+full staggered scan, frame movement, live migration and multi-year M1 acceptance
+remain open.

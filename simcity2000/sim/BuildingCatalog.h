@@ -63,8 +63,12 @@ public:
     // Read-only native origin query, not footprint ownership validation. Invalid
     // coordinates/rotation, unavailable tables or unsafe native reads return none.
     std::optional<FootprintOrigin> QueryOrigin(const CityModel& city, int x, int y, int rotation) const;
+    // Same native calculation/read bounds, retaining a safely derived outside
+    // result. Removal's size2 caller subtracts1 from Y before its bounded query.
+    std::optional<FootprintOrigin> QueryRemovalOrigin(const CityModel& city,int x,int y,int rotation) const;
 
 private:
+    std::optional<FootprintOrigin> ResolveOrigin(const CityModel& city,int x,int y,int rotation,bool allowOutside) const;
     std::optional<BuildingSizes> sizes_;
     std::optional<CornerMarkers> corners_;
     std::optional<ZoneBuildingTables> zoneBuildings_;

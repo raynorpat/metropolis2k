@@ -102,6 +102,10 @@ std::optional<ZoneBuildingDefinition> BuildingCatalog::ZoneBuilding(int tileId) 
 }
 
 std::optional<FootprintOrigin> BuildingCatalog::QueryOrigin(const CityModel& city, int x, int y, int rotation) const
+{return ResolveOrigin(city,x,y,rotation,false);}
+std::optional<FootprintOrigin> BuildingCatalog::QueryRemovalOrigin(const CityModel& city,int x,int y,int rotation) const
+{return ResolveOrigin(city,x,y,rotation,true);}
+std::optional<FootprintOrigin> BuildingCatalog::ResolveOrigin(const CityModel& city,int x,int y,int rotation,bool allowOutside) const
 {
     const auto index = TileIndex(x, y);
     if (!index || rotation < 0 || rotation > 3) return std::nullopt;
@@ -141,7 +145,7 @@ std::optional<FootprintOrigin> BuildingCatalog::QueryOrigin(const CityModel& cit
     if (*marker == (*corners_)[row]) y += *size - 1;
     else if (*marker == (*corners_)[row + 1]) { x += 1 - *size; y += *size - 1; }
     else if (*marker == (*corners_)[row + 2]) x += 1 - *size;
-    if (!TileIndex(x, y)) return std::nullopt;
+    if (!allowOutside&&!TileIndex(x, y)) return std::nullopt;
     return FootprintOrigin{x, y, *size};
 }
 
