@@ -111,6 +111,10 @@ else()
 endif()
 add_test(NAME GrowthVehicles COMMAND simcity2000_growth_vehicle_tests)
 
+add_executable(simcity2000_growth_metadata_tests test_growth_metadata.cpp)
+target_link_libraries(simcity2000_growth_metadata_tests PRIVATE sc2k_core)
+add_test(NAME GrowthMetadata COMMAND simcity2000_growth_metadata_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)

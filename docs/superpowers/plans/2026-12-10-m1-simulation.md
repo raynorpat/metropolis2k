@@ -2739,3 +2739,17 @@ Release CTests pass. No table or scheduled phase was added. FB..FE metadata,
 highway/tunnel removal, other underground work, complete staggered scan, frame
 runtime/movement, live Session/MFC migration and multi-year M1 acceptance remain
 open.
+
+### Special-building metadata maintenance
+
+`reports/m1/growth-metadata.md` records the complete selected zone0 FB..FE
+branch through next-tile0042AC67. One Feedback(128) draw is retained regardless
+of its result. Eligible anchors update only XMIC byte1 from coarse land value,
+crime and pollution, with sequential power/water halves before clamping0..12.
+Lazy owner failures preserve city and all random streams. All2896 native
+profiles repeat across four fills; all profiles and37 public controls pass
+without original assets. Independent design/code/reference reviews pass.
+All98 Debug/Release CTests pass. No table or scheduled phase was added.
+Highway/tunnel/general removal, remaining underground maintenance, the complete
+staggered growth scan, frame runtime/movement, live Session/MFC migration and
+multi-year M1 acceptance remain open.
