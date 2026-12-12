@@ -36,11 +36,12 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 
 ### Task2: Canonical semantic bytes and reports (S4/S5)
 
-- [ ] Write failing report cases for fixed-width/signed/optional/string encoding,
+- [x] Write failing report cases for fixed-width/signed/optional/string encoding,
   representative independent field changes, deterministic bytes and known SHA-256
   vectors. Inventory every semantic owner against current public headers.
-- [ ] Read official Windows hashing/atomic-file API documentation before using
-  it; implement hashing without simulation RNG and with explicit IO errors.
+- [x] Read official Windows hashing API documentation before using it; implement
+  hashing without simulation RNG and with explicit IO errors.
+- [ ] Read official atomic-file API documentation before implementing publication.
 - [ ] Add report-schema validation, payload verification, comparison, input alias
   protection and failed-output preservation tests before implementing each.
 - [ ] Verify focused Debug/Release/asset-free tests and review the inventory;
@@ -112,3 +113,27 @@ Debug1/1 (0.35s), Release1/1 (0.24s), separate asset-free Debug1/1 (1.04s).
 All three builds exited0 before their tests. Fresh review found no material
 issues after fixing option-looking path operands and the default directory.
 No simulation execution or report implementation is claimed by this slice.
+
+## Task2 encoding foundation evidence (report workflow still open)
+
+CanonicalEncoding, ReportHash and GameplayEncoding now implement the reviewed
+committed-state projection, standard SHA-256 and compile-time manifest identity.
+The complete [field inventory](../../../reports/m1/headless-gameplay-inventory.md)
+classifies raw snapshots, numerical viewport/redraw owners and diagnostics.
+The two new suites first failed at absent APIs. A further pointer-rejection
+regression failed its compile-time assertions before the overload fix. Review
+then cleared optional-content witnesses, known wire vectors, loaded synthetic
+Session capture/pacing invariance and exclusively isolated test files.
+
+Focused final Debug3/3 (5.20s), Release3/3 (1.15s), separate asset-free Debug3/3
+(6.69s) passed after each successful build. The asset-backed test validates the
+compiled table identity against the exact generated manifest; the asset-free
+test requires its absence. A Python struct/hashlib assembly independently pins
+the default v1 fixture (145612 bytes, SHA-256
+18efdb009e1e3e65ff8186479f989e43529c2b3139bfd42f43ce6c67f6432062).
+No original asset bytes are committed.
+
+Still required before Task2 completion: canonical JSON/envelope validation,
+summary/payload consistency, compare, atomic protected output, and process
+relocation/alternate-runtime-assets integration. Full milestone tests and live
+acceptance remain open. This is a verified subincrement, not Task2 sign-off.
