@@ -146,6 +146,7 @@ add_library(sc2k_core STATIC
     ui/StatusSnapshot.cpp
     ui/QueryTile.cpp
     ui/ToolLayout.cpp
+    ui/PaletteRouting.cpp
 )
 target_link_libraries(sc2k_core PUBLIC gdi32 user32)
 if(MSVC)

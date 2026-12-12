@@ -23,6 +23,7 @@ public:
     static constexpr LPARAM UndergroundChanged = 3;
     static constexpr LPARAM StatisticsChanged = 4;
     static constexpr LPARAM PaletteChanged = 5;
+    static constexpr LPARAM ToolsChanged = 6;
     const sc2k::data::PaletteResult& MapPalette() const { return mapPalette_; }
     bool Underground() const { return underground_; }
     void ToggleUnderground();

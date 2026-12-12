@@ -14,6 +14,7 @@ BEGIN_MESSAGE_MAP(CSimcityView, CView)
     ON_WM_DESTROY()
     ON_WM_SIZE()
     ON_WM_ERASEBKGND()
+    ON_WM_SETCURSOR()
     ON_WM_KEYDOWN()
     ON_WM_MOUSEWHEEL()
     ON_WM_LBUTTONDOWN()
@@ -42,6 +43,13 @@ void CSimcityView::OnInitialUpdate()
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
     navigation_.SetUnderground(doc->Underground());
     if (doc->Ready()) navigation_.SetTurns(doc->City(), doc->Turns());
+    ModifyStyle(0,WS_CLIPCHILDREN);
+    if (!palette_.Place(*this,false,{0,0})) {
+        theApp.ReportFailure("Unable to create the city tool palette.");
+        return;
+    }
+    palette_.Fit(client.Width(),client.Height());
+    palette_.ShowWindow(SW_SHOWNOACTIVATE);
     Changed();
 }
 
@@ -49,6 +57,10 @@ void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 
 void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
 {
+    if (hint == CSimcityDoc::ToolsChanged) {
+        palette_.Refresh();
+        return;
+    }
     if (hint == CSimcityDoc::PaletteChanged) {
         const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
         if (dib_.Pixels() && !dib_.SetPalette(doc->MapPalette())) {
@@ -64,6 +76,7 @@ void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
     if (hint == CSimcityDoc::MapChanged || hint == CSimcityDoc::StatisticsChanged) ++mapUpdates_;
     if (hint == CSimcityDoc::UndergroundChanged) {
         navigation_.SetUnderground(static_cast<CSimcityDoc*>(GetDocument())->Underground());
+        palette_.Refresh();
         lastPick_.reset();
     }
     if (hint == CSimcityDoc::RotationChanged) {
@@ -147,6 +160,7 @@ void CSimcityView::OnSize(UINT type, int width, int height)
 {
     CView::OnSize(type, width, height);
     navigation_.Resize(width, height);
+    palette_.Fit(width,height);
     Changed();
 }
 
@@ -155,7 +169,51 @@ BOOL CSimcityView::OnEraseBkgnd(CDC*) { return TRUE; }
 void CSimcityView::Zoom(int direction, CPoint anchor)
 {
     navigation_.Zoom(direction, anchor.x, anchor.y);
+    palette_.Refresh();
     Changed();
+}
+
+void CSimcityView::RefreshToolCursor()
+{
+    CPoint point;
+    if (::GetCursorPos(&point) && ::WindowFromPoint(point) == m_hWnd && !::GetCapture())
+        SendMessage(WM_SETCURSOR,reinterpret_cast<WPARAM>(m_hWnd),MAKELPARAM(HTCLIENT,WM_MOUSEMOVE));
+}
+
+BOOL CSimcityView::OnSetCursor(CWnd* window, UINT hit, UINT message)
+{
+    if (hit == HTCLIENT && window == this && !dragging_) {
+        const int id = palette_.Cursor();
+        if (id) {
+            if (auto cursor = theApp.LoadCursor(id)) {
+                ::SetCursor(cursor);
+                return TRUE;
+            }
+        }
+    }
+    return CView::OnSetCursor(window,hit,message);
+}
+
+void CSimcityView::ApplyTool(int slot, std::optional<bool> underground)
+{
+    auto* doc = static_cast<CSimcityDoc*>(GetDocument());
+    if (!doc || !doc->Ready()) return;
+    lastPick_.reset();
+    RefreshToolCursor();
+    if (slot == 17 || slot == 18) doc->Rotate(slot == 18);
+    else if (slot == 19 || slot == 20) {
+        CRect client;
+        GetClientRect(&client);
+        Zoom(slot == 19 ? -1 : 1,client.CenterPoint());
+    } else if (slot == 22) OnKeyDown('D',1,0);
+    else if (slot == 32 || (slot < 15 && underground)) {
+        if (navigation_.Viewport().dataLayer != sc2k::render::DataLayer::Off) {
+            navigation_.SetDataLayer(sc2k::render::DataLayer::Off);
+            legendRect_.SetRectEmpty();
+            Changed();
+        }
+        if (slot == 32 || doc->Underground() != *underground) doc->ToggleUnderground();
+    }
 }
 
 void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
@@ -169,9 +227,10 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
     case VK_ESCAPE: {
         using sc2k::render::DataLayer;
         const auto current = navigation_.Viewport().dataLayer;
-        if (key == VK_ESCAPE && current == DataLayer::Off) {
-            CView::OnKeyDown(key, repeat, flags);
-            return;
+        if (key == VK_ESCAPE) {
+            palette_.Escape();
+            RefreshToolCursor();
+            if (current == DataLayer::Off) return;
         }
         if (flags & KF_REPEAT) return;
         const int count = static_cast<int>(DataLayer::GrowthTrend) + 1;
@@ -206,6 +265,11 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
 
 BOOL CSimcityView::OnMouseWheel(UINT, short delta, CPoint point)
 {
+    if (palette_.GetSafeHwnd()) {
+        CRect bounds;
+        palette_.GetWindowRect(&bounds);
+        if (bounds.PtInRect(point) && palette_.Scroll(delta)) return TRUE;
+    }
     ScreenToClient(&point);
     if (delta) Zoom(delta > 0 ? 1 : -1, point);
     return TRUE;
@@ -223,6 +287,15 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
 {
     SelectTile(point);
     CView::OnLButtonDown(flags, point);
+    if (!lastPick_) return;
+    if (palette_.Selected() == 16) OnQueryTile();
+    else if (palette_.Selected() == 21) {
+        CRect client;
+        GetClientRect(&client);
+        if (point == client.CenterPoint()) return;
+        navigation_.Pan(client.Width()/2-point.x,client.Height()/2-point.y);
+        Changed();
+    }
 }
 
 void CSimcityView::OnContextMenu(CWnd*, CPoint screen)

@@ -118,11 +118,14 @@ bool CSimcityDoc::AdvanceSimulation()
     struct Guard { bool& flag; ~Guard() { flag = false; } } guard{live.advancing};
     std::string error;
     for (;;) {
+        const auto previousMasks = Session().State().availability.masks;
         const auto result = live.driver.Advance();
         if (!result) return false;
         if (result->completed) {
             if (result->calendarChanged) UpdateDateTitle();
             RefreshCityStatus();
+            if (previousMasks != Session().State().availability.masks)
+                UpdateAllViews(nullptr, ToolsChanged);
             if (result->mapChanged) UpdateAllViews(nullptr, MapChanged);
             else if (result->statisticsChanged) UpdateAllViews(nullptr, StatisticsChanged);
             if (!live.host.ConsumeCommitted(*result, error)) break;

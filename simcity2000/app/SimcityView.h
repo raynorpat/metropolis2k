@@ -20,11 +20,15 @@ public:
     unsigned MapUpdates() const { return mapUpdates_; }
     std::optional<sc2k::render::MapTile> LastPick() const { return lastPick_; }
     CToolPalette& Palette() { return palette_; }
+    sc2k::render::Zoom MapZoom() const { return navigation_.Viewport().zoom; }
+    void ApplyTool(int slot, std::optional<bool> underground);
+    void RefreshToolCursor();
 
 protected:
     afx_msg void OnDestroy();
     afx_msg void OnSize(UINT type, int width, int height);
     afx_msg BOOL OnEraseBkgnd(CDC* dc);
+    afx_msg BOOL OnSetCursor(CWnd*, UINT, UINT);
     afx_msg void OnKeyDown(UINT key, UINT repeat, UINT flags);
     afx_msg BOOL OnMouseWheel(UINT flags, short delta, CPoint point);
     afx_msg void OnLButtonDown(UINT flags, CPoint point);

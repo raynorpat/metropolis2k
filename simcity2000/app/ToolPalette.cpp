@@ -1,4 +1,7 @@
 #include "ToolPalette.h"
+#include "SimcityView.h"
+#include "SimcityDoc.h"
+#include <algorithm>
 
 using sc2k::ui::ToolLayout;
 
@@ -6,20 +9,131 @@ BEGIN_MESSAGE_MAP(CToolPalette, CWnd)
     ON_WM_MOUSEACTIVATE()
     ON_WM_LBUTTONDOWN()
     ON_WM_LBUTTONUP()
+    ON_WM_RBUTTONUP()
+    ON_WM_TIMER()
+    ON_WM_PAINT()
+    ON_WM_MOUSEWHEEL()
     ON_WM_CANCELMODE()
     ON_WM_CAPTURECHANGED()
     ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
-bool CToolPalette::Place(CView& view, bool floating, CPoint position)
+bool CToolPalette::Place(CSimcityView& view, bool floating, CPoint position)
 {
+    if (!icons_.GetSafeHandle() && !icons_.LoadBitmap(2)) return false;
+    if (!choices_.GetSafeHmenu() && !choices_.LoadMenu(136)) return false;
     const bool visible = m_hWnd && (GetStyle() & WS_VISIBLE);
     if (m_hWnd && !DestroyWindow()) return false;
+    view_ = &view;
+    positioned_ = false;
     const auto name = AfxRegisterWndClass(0, ::LoadCursor(nullptr, IDC_ARROW));
     const CRect rect(position, CSize(ToolLayout::CityWidth, ToolLayout::CityHeight));
     if (!CreateEx(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, name, "",
                   floating ? WS_POPUP : WS_CHILD, rect, &view, 0)) return false;
+    if (!tips_.Create(this,TTS_ALWAYSTIP)) return false;
+    tips_.SetMaxTipWidth(250);
+    Refresh();
     if (visible) ShowWindow(SW_SHOWNOACTIVATE);
+    return true;
+}
+
+void CToolPalette::Refresh()
+{
+    if (!m_hWnd) return;
+    const auto* doc = static_cast<CSimcityDoc*>(view_->GetDocument());
+    if (!doc || !doc->Ready()) return;
+    const auto& availability = doc->Session().State().availability;
+    const int previous = Selected();
+    if (availability.initialized) tools_.SetMasks(availability.masks);
+    if (previous != Selected()) view_->RefreshToolCursor();
+    const auto zoom = view_->MapZoom();
+    tools_.ZoomLimits(zoom != sc2k::render::Zoom::Small, zoom != sc2k::render::Zoom::Large);
+    underground_ = doc->Underground();
+    UpdateTips();
+    Invalidate(FALSE);
+}
+
+void CToolPalette::UpdateTips()
+{
+    constexpr UINT names[] = {8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,28,29,
+                               30,31,33,32,34,35,36,37,38,235,39,40,41,42,43,44,45};
+    if (!tips_.GetSafeHwnd()) return;
+    for (int i=0; i<tools_.Layout().Count(); ++i) {
+        CString label;
+        label.LoadString(names[i]);
+        if (!tools_.Layout().Enabled(i)) label += " (unavailable)";
+        else if (tools_.Count(i)) {
+            CString choice;
+            choices_.GetSubMenu(i)->GetMenuString(tools_.Command(i), choice, MF_BYCOMMAND);
+            label += " - " + choice + "\nHold or right-click for choices.";
+        }
+        const auto r = tools_.Layout().Bounds(i);
+        const CRect rect(r.left,r.top,r.right,r.bottom);
+        tips_.DelTool(this,i+1);
+        tips_.AddTool(this,label,rect,i+1);
+    }
+}
+
+void CToolPalette::OnPaint()
+{
+    CPaintDC dc(this);
+    CDC src;
+    src.CreateCompatibleDC(&dc);
+    auto* old = src.SelectObject(&icons_);
+    const COLORREF face = RGB(192,192,192), light = RGB(255,255,255), shadow = RGB(70,70,70);
+    CRect client;
+    GetClientRect(&client);
+    dc.FillSolidRect(client,face);
+    dc.Draw3dRect(client,light,shadow);
+    for (int y : {3,6,9}) dc.Draw3dRect(5,y,85,2,shadow,light);
+    for (int i=0; i<tools_.Layout().Count(); ++i) {
+        const auto r = tools_.Layout().Bounds(i);
+        const auto icon = tools_.Icon(i);
+        const int w = icon.right-icon.left, h = icon.bottom;
+        const bool down = i == Pressed() || i == Selected() || (i == 32 && underground_);
+        const int x = (r.left+r.right-w)/2 + down, y = (r.top+r.bottom-h)/2 + down;
+        dc.BitBlt(x,y,w,h,&src,icon.left,0,SRCCOPY);
+        if (!tools_.Layout().Enabled(i)) {
+            for (int row=0; row<h; ++row)
+                for (int col=row%2; col<w; col+=2) dc.SetPixelV(x+col,y+row,face);
+        }
+        const CRect rect(r.left,r.top,r.right,r.bottom);
+        dc.Draw3dRect(rect,down ? shadow : light,down ? light : shadow);
+        if (tools_.Count(i) && tools_.Layout().Enabled(i))
+            for (int n=1; n<=4; ++n) dc.FillSolidRect(r.right-2-n,r.bottom-6+n,n,1,shadow);
+    }
+    src.SelectObject(old);
+}
+
+void CToolPalette::Fit(int width, int height)
+{
+    if (!m_hWnd || !(GetStyle() & WS_CHILD) || width <= 0 || height <= 0) return;
+    CRect r;
+    GetWindowRect(&r);
+    view_->ScreenToClient(&r);
+    const int right = (std::max)(0,width-r.Width());
+    const int bottom = height-r.Height();
+    const int x = positioned_ ? std::clamp<int>(r.left,0,right) : (std::max)(0,right-8);
+    const int y = std::clamp<int>(positioned_ ? r.top : 8,(std::min)(0,bottom),(std::max)(0,bottom));
+    SetWindowPos(nullptr,x,y,0,0,SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+BOOL CToolPalette::OnMouseWheel(UINT, short delta, CPoint)
+{
+    return Scroll(delta);
+}
+
+bool CToolPalette::Scroll(short delta)
+{
+    if (!delta) return false;
+    CRect client, r;
+    view_->GetClientRect(&client);
+    if (!(GetStyle() & WS_CHILD) || client.Height() >= ToolLayout::CityHeight) return false;
+    GetWindowRect(&r);
+    view_->ScreenToClient(&r);
+    positioned_ = true;
+    SetWindowPos(nullptr,r.left,r.top+(delta > 0 ? 60 : -60),0,0,SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    Fit(client.Width(),client.Height());
     return true;
 }
 
@@ -43,31 +157,109 @@ std::optional<ToolLayout> CToolPalette::ReadMapControls(CDialog& dialog)
 void CToolPalette::OnLButtonDown(UINT, CPoint point)
 {
     Cancel();
-    dragging_ = layout_.InGrip(point.x, point.y);
-    if (!dragging_) {
-        pressed_ = layout_.Hit(point.x, point.y);
-        if (pressed_ < 0) return;
-    }
+    dragging_ = tools_.Layout().InGrip(point.x, point.y);
+    if (!dragging_ && !tools_.Press(point.x,point.y)) return;
     anchor_ = point;
     SetCapture();
     if (::GetCapture() != m_hWnd) Cancel();
+    else if (tools_.Count(Pressed())) SetTimer(1,500,nullptr);
+    Invalidate(FALSE);
 }
 
 void CToolPalette::OnLButtonUp(UINT, CPoint point)
 {
-    const bool move = dragging_ && ::GetCapture() == m_hWnd;
+    if (::GetCapture() != m_hWnd) return;
+    const bool move = dragging_;
+    const int slot = tools_.Release(point.x,point.y);
     Cancel();
-    if (!move) return;
+    if (!move) {
+        if (slot >= 0) Choose(slot);
+        return;
+    }
+    positioned_ = true;
     ClientToScreen(&point);
     if (GetStyle() & WS_CHILD) GetParent()->ScreenToClient(&point);
     SetWindowPos(nullptr, point.x - anchor_.x, point.y - anchor_.y, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    CRect client;
+    view_->GetClientRect(&client);
+    Fit(client.Width(),client.Height());
+}
+
+BOOL CToolPalette::PreTranslateMessage(MSG* message)
+{
+    if (tips_.GetSafeHwnd() && message->message == WM_MOUSEMOVE) tips_.RelayEvent(message);
+    return CWnd::PreTranslateMessage(message);
+}
+
+bool CToolPalette::Choose(int slot, int command)
+{
+    if (!m_hWnd || !tools_.Select(slot,command)) return false;
+    view_->ApplyTool(slot,tools_.Underground());
+    UpdateTips();
+    Invalidate(FALSE);
+    return true;
+}
+
+bool CToolPalette::BuildFlyout(int slot, CMenu& menu) const
+{
+    if (!tools_.Count(slot) || !tools_.Layout().Enabled(slot) || !menu.CreatePopupMenu()) return false;
+    auto* source = choices_.GetSubMenu(slot);
+    if (!source || source->GetMenuItemCount() != tools_.Count(slot)) return false;
+    for (int i=0; i<tools_.Count(slot); ++i) {
+        if (!tools_.Available(slot,i)) continue;
+        const auto id = source->GetMenuItemID(i);
+        CString label;
+        if (id != UINT(tools_.CommandAt(slot,i)) || !source->GetMenuString(i,label,MF_BYPOSITION))
+            return false;
+        const UINT flags = id == UINT(tools_.Command(slot)) ? MF_CHECKED : MF_UNCHECKED;
+        if (!menu.AppendMenu(flags,id,label)) return false;
+    }
+    return menu.GetMenuItemCount() > 0;
+}
+
+void CToolPalette::Flyout(int slot)
+{
+    Cancel();
+    CMenu menu;
+    if (!BuildFlyout(slot,menu)) return;
+    const auto r = tools_.Layout().Bounds(slot);
+    CPoint pos(r.right,r.top);
+    ClientToScreen(&pos);
+    const HWND owner = m_hWnd;
+    const int command = ::TrackPopupMenu(menu.GetSafeHmenu(),TPM_RETURNCMD | TPM_NONOTIFY |
+        TPM_RIGHTBUTTON,pos.x,pos.y,0,owner,nullptr);
+    if (command && ::IsWindow(owner)) Choose(slot,command);
+}
+
+void CToolPalette::OnTimer(UINT_PTR timer)
+{
+    if (timer != 1) { CWnd::OnTimer(timer); return; }
+    if (::GetCapture() != m_hWnd || Pressed() < 0) return;
+    CPoint point;
+    ::GetCursorPos(&point);
+    ScreenToClient(&point);
+    if (tools_.Layout().Hit(point.x,point.y) == Pressed()) Flyout(Pressed());
+    else Cancel();
+}
+
+void CToolPalette::OnRButtonUp(UINT, CPoint point)
+{
+    Flyout(tools_.Layout().Hit(point.x,point.y));
+}
+
+void CToolPalette::Escape()
+{
+    if (m_hWnd) Cancel();
+    tools_.Escape();
 }
 
 void CToolPalette::Cancel()
 {
     dragging_ = false;
-    pressed_ = -1;
+    tools_.Cancel();
+    KillTimer(1);
+    Invalidate(FALSE);
     if (::GetCapture() == m_hWnd) ::ReleaseCapture();
 }
 
@@ -80,12 +272,15 @@ void CToolPalette::OnCancelMode()
 void CToolPalette::OnCaptureChanged(CWnd* next)
 {
     dragging_ = false;
-    pressed_ = -1;
+    tools_.Cancel();
+    KillTimer(1);
+    Invalidate(FALSE);
     CWnd::OnCaptureChanged(next);
 }
 
 void CToolPalette::OnDestroy()
 {
     Cancel();
+    if (tips_.GetSafeHwnd()) tips_.DestroyWindow();
     CWnd::OnDestroy();
 }

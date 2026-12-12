@@ -365,6 +365,11 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     position = city->GetFirstViewPosition();
     auto* first = static_cast<CSimcityView*>(city->GetNextView(position));
     auto* second = static_cast<CSimcityView*>(city->GetNextView(position));
+    // Hidden MDI children can skip WM_INITIALUPDATE.
+    for (auto* view : {first,second}) {
+        if (!view->Palette().GetSafeHwnd()) view->OnInitialUpdate();
+        if (!view->Palette().GetSafeHwnd()) return fail("Cannot create city palette.");
+    }
     PaintMap(*first);
     PaintMap(*second);
     first->SendMessage(WM_KEYDOWN, VK_HOME);
@@ -383,6 +388,10 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     if (cycled.empty() || PaintMap(*second) != cycled)
         return fail("Shared views did not paint the same cycled map.");
     {
+        if (!first->Palette().Choose(4,32840) || !city->Underground() ||
+            !first->Palette().Choose(6,32853) || city->Underground() ||
+            second->Palette().Selected() != 21) return fail("Palette utility routing failed.");
+        first->SendMessage(WM_KEYDOWN,VK_ESCAPE);
         first->SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(400,300));
         const auto picked = first->LastPick();
         if (!picked || !city->City().xcrm) return fail("Missing query target.");
@@ -393,14 +402,18 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         check.tile.Format("%d, %d", x, y);
         check.power = city->City().xbit[x*128+y] & 0x40 ? "Yes" : "No";
         check.crime.Format("(%d)", int((*city->City().xcrm)[x/2*64+y/2]));
-        for (UINT button : {IDOK, IDCANCEL}) {
+        for (UINT route : {0u,1u,2u}) {
+            const UINT button = route == 1 ? IDCANCEL : IDOK;
+            if (route == 2 && !first->Palette().Choose(16)) return fail("Cannot select Query.");
             check.observed = false;
             if (!check.PostMessage(WM_TIMER,button)) return fail("Cannot schedule query check.");
-            if (button == IDOK) first->SendMessage(WM_COMMAND,ID_QUERY_TILE);
-            else first->SendMessage(WM_KEYDOWN,'Q');
+            if (route == 0) first->SendMessage(WM_COMMAND,ID_QUERY_TILE);
+            else if (route == 1) first->SendMessage(WM_KEYDOWN,'Q');
+            else first->SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(400,300));
             if (!check.observed || sc2k::tools::EncodeSessionGameplay(city->Session(), cycleError) != beforeCycle)
                 return fail("Query dialog missed the selected cell or changed gameplay.");
         }
+        first->SendMessage(WM_KEYDOWN,VK_ESCAPE);
     }
     // The nested modal pump may have delivered another palette heartbeat.
     const auto initial = PaintMap(*first);

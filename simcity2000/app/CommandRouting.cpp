@@ -40,11 +40,41 @@ bool CheckMapControls(CWnd& owner)
     return ok;
 }
 
-bool CheckPalette(CToolPalette& palette, CView& view)
+bool CheckPalette(CToolPalette& palette, CSimcityView& view)
 {
     const HWND focus = ::GetFocus();
     if (!palette.Place(view, false, {0,0})) return false;
     palette.ShowWindow(SW_SHOWNOACTIVATE);
+    CMenu choices, checked;
+    if (!palette.BuildFlyout(1,choices) || choices.GetMenuItemCount() != 2 ||
+        choices.GetMenuItemID(1) != 32837 || !palette.Choose(1,32837) ||
+        !palette.BuildFlyout(1,checked) || !(checked.GetMenuState(32837,MF_BYCOMMAND) & MF_CHECKED))
+        return false;
+    CPoint wheel(4,12);
+    palette.ClientToScreen(&wheel);
+    view.SendMessage(WM_MOUSEWHEEL,MAKEWPARAM(0,WHEEL_DELTA),MAKELPARAM(wheel.x,wheel.y));
+    if (view.MapZoom() != sc2k::render::Zoom::Large || !palette.Choose(19) ||
+        view.MapZoom() != sc2k::render::Zoom::Medium || palette.Selected() != 1) return false;
+    const auto click = [&](int x, int y) {
+        palette.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(x,y));
+        palette.SendMessage(WM_LBUTTONUP,0,MAKELPARAM(x,y));
+    };
+    click(50,170);
+    if (palette.Selected() != 16 || ::GetCapture()) return false;
+    view.SendMessage(WM_SETCURSOR, reinterpret_cast<WPARAM>(view.m_hWnd), MAKELPARAM(HTCLIENT,WM_MOUSEMOVE));
+    const int width = ::GetSystemMetrics(SM_CXSCREEN);
+    const int cursor = (width < 800 ? 3000 : width < 1024 ? 2000 : 1000) + 23;
+    if (!::GetCursor() || ::GetCursor() != AfxGetApp()->LoadCursor(cursor)) return false;
+    palette.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(4,12));
+    view.SetCapture();
+    palette.SendMessage(WM_LBUTTONUP,0,MAKELPARAM(4,12));
+    if (palette.Pressed() != -1 || palette.Selected() != 16 || ::GetCapture() != view.m_hWnd) return false;
+    ::ReleaseCapture();
+    click(4,12);
+    if (palette.Selected() != 0) return false;
+    palette.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(33,12));
+    view.SendMessage(WM_KEYDOWN,VK_ESCAPE);
+    if (::GetCapture() || palette.Pressed() != -1 || palette.Selected() != -1) return false;
     if (palette.SendMessage(WM_MOUSEACTIVATE) != MA_NOACTIVATE) return false;
     palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(61,12));
     if (::GetCapture() == palette.m_hWnd) return false;
@@ -154,7 +184,7 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
         city->Session().Calendar().steps != 9623) return fail("Stopped document accepted speed or time change");
     auto& palette = static_cast<CSimcityView*>(view)->Palette();
     if (!CheckMapControls(frame)) return fail("Palette menus or map controls failed");
-    if (!CheckPalette(palette, *view)) return fail("Palette geometry or capture failed");
+    if (!CheckPalette(palette, *first)) return fail("Palette selection, cursor or capture failed");
     const HWND popup = palette.GetSafeHwnd();
     city->OnCloseDocument();
     if (::IsWindow(popup) || ::GetCapture()) return fail("Palette survived owner close");

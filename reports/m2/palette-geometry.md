@@ -50,8 +50,7 @@ Docked placement uses view client coordinates and floating placement uses
 screen coordinates. Recreating the window cancels outstanding input and
 preserves visibility without activating it. Explicit child placement is
 a project adaptation. The native evidence establishes floating behavior.
-M2-11 will show the palette in normal play and connect selection, flyouts
-and cursors. This stage exercises the window through the launch harness.
+See [M2-11](tool-palette.md) for selection, flyouts and cursors in normal play.
 
 Run `ctest --test-dir build -C Release -R "^(ToolHitTest|CommandRouting|LaunchSmoke.*)$" --output-on-failure`
 and repeat with Debug. ToolHitTest checks corners, gaps, separator and

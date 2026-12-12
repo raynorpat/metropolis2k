@@ -44,6 +44,10 @@ add_executable(simcity2000_query_tests test_query_tile.cpp)
 target_link_libraries(simcity2000_query_tests PRIVATE sc2k_core)
 add_test(NAME QueryTile COMMAND simcity2000_query_tests)
 
+add_executable(simcity2000_palette_routing_tests test_palette_routing.cpp)
+target_link_libraries(simcity2000_palette_routing_tests PRIVATE sc2k_core)
+add_test(NAME PaletteRouting COMMAND simcity2000_palette_routing_tests)
+
 add_executable(simcity2000_simulation_tests test_simulation.cpp)
 target_link_libraries(simcity2000_simulation_tests PRIVATE sc2k_core)
 add_test(NAME Simulation COMMAND simcity2000_simulation_tests)
