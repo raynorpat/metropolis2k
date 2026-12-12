@@ -8,7 +8,7 @@
 using namespace sc2k::sim;
 #define CHECK(c) do{if(!(c)){std::fprintf(stderr,"FAIL port:%d: %s (%s)\n",__LINE__,#c,error.c_str());return 1;}}while(0)
 int main(){
-    static_assert(std::size(port_clusterRemovalExpected)==98,"Complete native port corpus required");
+    static_assert(std::size(port_clusterRemovalExpected)==102,"Complete native port corpus required");
     for(unsigned profile=0;profile<std::size(port_clusterRemovalExpected);++profile){
         PortClusterFixture f(profile);std::string error;const auto original=f.city->xbld;auto catalog=f.Catalog();
         auto op=PortClusterRemovalOperation::Begin(*f.city,*f.state,f.random,f.runtime,f.Input(),f.Environment(),catalog,f.entities,error);CHECK(op);
@@ -23,6 +23,9 @@ int main(){
     {PortClusterFixture f(3);std::string error;f.state->controls.rotation=65535;auto catalog=f.Catalog();auto environment=f.Environment();environment.tile.rotation=65535;
         auto op=PortClusterRemovalOperation::Begin(*f.city,*f.state,f.random,f.runtime,f.Input(),environment,catalog,f.entities,error);CHECK(op);
         PortClusterRemovalStepEffects step;CHECK(op->Advance(environment,f.Resources(),step,error));CHECK(op->Stage()==PortClusterRemovalStage::Presenting);
+    }
+    {PortClusterFixture f(0);std::string error;BuildingSizes sizes;sizes.fill(0);BuildingCatalog catalog(sizes,std::nullopt,std::nullopt);auto input=f.Input();input.animated=false;f.state->controls.rotation=65535;
+        auto op=PortClusterRemovalOperation::Begin(*f.city,*f.state,f.random,f.runtime,input,f.Environment(),catalog,f.entities,error);CHECK(op);
     }
     BuildingSizes sizes;sizes.fill(1);CornerMarkers corners{};corners.fill(0xf0);
     BuildingCatalog catalog(sizes,corners,std::nullopt);

@@ -10,6 +10,7 @@ struct PortClusterCase
 {
     unsigned family,v,shape,receiver,active,seed,rotation,slot,size;int x,y;bool animated,post,main=false;
     explicit PortClusterCase(unsigned profile){
+        if(profile>=98){*this=PortClusterCase(profile<100?9:57);size=0;seed=profile*0x9e3779b9u+0x1234567u;animated=profile%2==0;rotation=profile%2?65535:0;main=false;return;}
         const auto effective=profile<96?profile:9+(profile-96)*48;family=effective/48;const auto q=effective%48;v=shape=q/6;x=shape==4?127:17;y=shape==4?30:17;
         receiver=q%3;active=(q%3+1+v)%3;animated=q/3%2!=0;seed=profile*0x9e3779b9u+0x1234567u;rotation=profile/12%4;post=v>=4;slot=v>=4?7:0;main=profile>=96;
         size=shape==5?2:shape==6?3:shape==7?4:1;
@@ -48,6 +49,7 @@ struct PortClusterFixture
             city->xbld[i]=static_cast<std::uint8_t>(0xdd+2*f.family+j%2);city->xzon[i]=static_cast<std::uint8_t>((x==f.x&&y==f.y?0xf0:0xe0)|(j%2?7:2));city->xbit[i]=static_cast<std::uint8_t>(j*37+p*17);
             (*city->xund)[i]=static_cast<std::uint8_t>((j*11+p)%36);city->xter[i]=static_cast<std::uint8_t>((j*17+p)%72);(*city->xtxt)[i]=j%3==0?51:1;++j;
         }
+        if(p>=98)city->xbld[f.x*128+f.y]=static_cast<std::uint8_t>(0xdd+p-98);
         if(f.slot==7){const std::uint8_t r[]={static_cast<std::uint8_t>(1+p%16),7,11,static_cast<std::uint8_t>(f.x),static_cast<std::uint8_t>(f.y),3,31,41,51,61,71,81};for(unsigned i=0;i<12;++i)(*city->xthg)[7*12+i]=r[i];}
         city->xbld[2*128+3]=0xcb;city->xzon[2*128+3]=0xa7;city->xbit[2*128+3]=0xd3;(*city->xund)[2*128+3]=31;(*city->xtxt)[2*128+3]=51;
         for(unsigned i=0;i<1500;++i)metrics[i]={static_cast<std::uint16_t>(i*997+p*31),static_cast<std::uint16_t>(i*991+p*17)};
@@ -59,7 +61,7 @@ struct PortClusterFixture
         for(unsigned i=0;i<17;++i){entities.upper[i]=static_cast<std::uint8_t>(i*13+17);entities.lower[i]=static_cast<std::uint8_t>(i*19+23);entities.halfWidth[i]=static_cast<std::uint8_t>(i*29+31);}
     }
     PortClusterRemovalResources Resources()const{return {tiles,entities,names,sprites,metrics};}
-    BuildingCatalog Catalog()const{BuildingSizes sizes;sizes.fill(static_cast<std::int16_t>(f.size));CornerMarkers corners;corners.fill(0xf0);return BuildingCatalog(sizes,corners,std::nullopt);}
+    BuildingCatalog Catalog()const{BuildingSizes sizes;sizes.fill(static_cast<std::int16_t>(f.size));CornerMarkers corners;corners.fill(0xf0);return BuildingCatalog(sizes,f.size?std::optional<CornerMarkers>(corners):std::nullopt,std::nullopt);}
     PortClusterRemovalInput Input()const{return {static_cast<std::int16_t>(f.x),static_cast<std::int16_t>(f.y),static_cast<std::uint16_t>(f.receiver),f.animated,f.main};}
     PortClusterRemovalEnvironment Environment()const{
         PortClusterRemovalEnvironment e;e.tile.view.clip=e.redraw.viewClip=e.redraw.client={-100000,-100000,100000,100000};e.tile.labelsEnabled=f.v%2;e.tile.rotation=static_cast<std::uint16_t>(f.rotation);

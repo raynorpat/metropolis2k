@@ -455,3 +455,7 @@ add_test(NAME OrdinaryRemovalPrefix COMMAND simcity2000_ordinary_removal_prefix_
 add_executable(simcity2000_ordinary_removal_tests test_ordinary_removal.cpp)
 target_link_libraries(simcity2000_ordinary_removal_tests PRIVATE sc2k_core)
 add_test(NAME OrdinaryRemoval COMMAND simcity2000_ordinary_removal_tests)
+
+add_executable(simcity2000_removal_operation_tests test_removal_operation.cpp)
+target_link_libraries(simcity2000_removal_operation_tests PRIVATE sc2k_core)
+add_test(NAME RemovalOperation COMMAND simcity2000_removal_operation_tests)

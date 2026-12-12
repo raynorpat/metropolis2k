@@ -1,5 +1,9 @@
 # Port-cluster removal lifecycle
 
+Follow-up: unified dispatch closes native size0 admission; four full native
+profiles extend this report's historical98-case corpus to102. See
+[dispatch evidence](removal-dispatch.md) for the updated packet SHA and checks.
+
 PortClusterRemovalOperation implements the DD/DE airport and DF/E0 seaport
 routes of0044A2B1 through return. It composes actual origin/classifier, entry
 entity dirty, bounded traversal, tile/count writes, CRT, sprite dirty geometry,

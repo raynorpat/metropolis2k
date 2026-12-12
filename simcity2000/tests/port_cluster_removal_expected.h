@@ -99,4 +99,8 @@ inline constexpr unsigned port_clusterRemovalExpected[]={
 0x389ad8c6u,
 0x1dfde38eu,
 0x2d3f0ba3u,
+0x68ba1e19u,
+0xde598b52u,
+0x3f2ffb39u,
+0x48c69632u,
 };

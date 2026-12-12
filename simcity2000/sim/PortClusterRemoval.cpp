@@ -30,7 +30,7 @@ std::unique_ptr<PortClusterRemovalOperation> PortClusterRemovalOperation::Begin(
     const auto size=catalog.FootprintSize(city.xbld[*index]);
     const auto origin=size&&*size==1?std::optional<FootprintOrigin>{{input.x,input.y,1}}:
         catalog.QueryRemovalOrigin(city,input.x,input.y,state.controls.rotation);
-    if(!origin||origin->size<1||origin->size>4){error="Port footprint origin is unavailable";return {};}
+    if(!origin||origin->size<0||origin->size>4){error="Port footprint origin is unavailable";return {};}
     auto operation=std::unique_ptr<PortClusterRemovalOperation>(new PortClusterRemovalOperation);auto& n=*operation->impl_;
     n.city=city;n.state=state;n.random=random;n.runtime=runtime;n.input=input;n.x=input.x;n.y=input.y;
     n.size=static_cast<std::uint8_t>(origin->size);n.airport=city.xbld[*index]<=0xde;

@@ -21,10 +21,14 @@ from probe_win32_growth_access import fnv
 from probe_win32_entity_dirty import USER
 from probe_win32_bridge_chain import context,ALTM,TERRAIN,BUILD,ZONES,UNDER,TEXT,FLAGS,THINGS,METRICS,COUNTS,SECTORS,STACK,STOP,RECEIVER,ACTIVE,TLS,UNION,INTERSECT,PRESENT
 
-CASES=98
+CASES=102
 EMPTY=STOP+64
 
 def fixture(case):
+    if case>=98:
+        f=fixture(9 if case<100 else 57)
+        f.update(size=0,seed=(case*0x9e3779b9+0x1234567)&0xffffffff,animated=case%2==0,rotation=65535 if case%2 else 0,main=False)
+        return f
     family,q=divmod(case if case<96 else 9+(case-96)*48,48);variant=q//6;shape=variant
     x,y=(127,30)if shape==4 else(17,17)
     return dict(family=family,variant=variant,shape=shape,x=x,y=y,
@@ -54,6 +58,7 @@ def execute(pe,case,fill,cache):
         index=x*128+y
         for addr,value in((BUILD,base+j%2),(ZONES,(0xf0 if(x,y)==(f['x'],f['y'])else 0xe0)|(7 if j%2 else 2)),(FLAGS,(j*37+case*17)&255),(UNDER,(j*11+case)%36),(TERRAIN,(j*17+case)%72),(TEXT,51 if j%3==0 else 1)):
             put(cpu,addr+index,value,1)
+    if case>=98:put(cpu,BUILD+f['x']*128+f['y'],0xdd+case-98,1)
     if f['slot']==7:cpu.mem_write(THINGS+7*12,bytes((1+case%16,7,11,f['x'],f['y'],3,31,41,51,61,71,81)))
     cpu.mem_write(0x4d0548,struct.pack('<h',f['size'])*144)
     cpu.mem_write(0x4c3f08,struct.pack('<H',0xf0)*16)

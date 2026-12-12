@@ -2911,3 +2911,16 @@ filtered-timer execution remain host preconditions pending live migration.
 Unified removal selection and growth/annual caller migration are next. Full
 growth scan, frame movement, live integration and multi-year/live M1 acceptance
 remain open.
+
+### Unified removal dispatch
+
+`reports/m1/removal-dispatch.md` records the complete selection facade over
+Noop/Bridge/Tunnel/Port/Ordinary. Native precedence and one entry prefix match
+6,400 original selections/four fills. Typed effects preserve callback and child
+return boundaries; private State owns current mode/water/rotation. Actual unified
+children retain representative bridge packets and failed-tail retry semantics.
+Port size0 now matches four additional full native profiles. Ready failures seal
+private owners; no-op roots0..5 skip unused metadata/resources and commit once.
+All106 Debug/Release tests and both affected asset-free suites pass. No table or
+scheduled phase was added. Growth/annual caller migration is next; full growth
+scan, frame movement, live integration and multi-year/live acceptance remain open.

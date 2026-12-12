@@ -120,6 +120,7 @@ add_library(sc2k_core STATIC
     sim/PortClusterRemoval.cpp
     sim/OrdinaryRemovalPrefix.cpp
     sim/OrdinaryRemoval.cpp
+    sim/RemovalOperation.cpp
     sim/BuildingRemoval.cpp
     sim/RemovalRedraw.cpp
     sim/PlantRemoval.cpp

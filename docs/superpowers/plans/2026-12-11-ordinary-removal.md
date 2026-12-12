@@ -39,7 +39,7 @@ necessary dependency of full building maintenance and staggered growth scans.
   if a future helper violates it; do not add unreachable child-return API.
   Finish common original-click/cached-size redraw. Native end-to-end evidence, successful
   numeric draw controls, independent review and full regressions before commit.
-- [ ] Compose entry routing/no-op/bridge/tunnel/port/ordinary selection without
+- [x] Compose entry routing/no-op/bridge/tunnel/port/ordinary selection without
   rerunning acquisition/entity prefix. Preserve selected operation boundaries,
   noop acquisition and actual bridge child-return/retry behavior.
 - [ ] Migrate required growth/annual consumers to unified real removal
