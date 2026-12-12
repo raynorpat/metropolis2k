@@ -119,6 +119,10 @@ add_executable(simcity2000_bridge_segment_tests test_bridge_segment.cpp)
 target_link_libraries(simcity2000_bridge_segment_tests PRIVATE sc2k_core)
 add_test(NAME BridgeSegmentQuery COMMAND simcity2000_bridge_segment_tests)
 
+add_executable(simcity2000_bridge_removal_span_tests test_bridge_removal_span.cpp)
+target_link_libraries(simcity2000_bridge_removal_span_tests PRIVATE sc2k_core)
+add_test(NAME BridgeRemovalSpan COMMAND simcity2000_bridge_removal_span_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)

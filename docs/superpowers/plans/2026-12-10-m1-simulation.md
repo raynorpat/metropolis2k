@@ -2768,3 +2768,22 @@ mutation/animation/terrain continuations, tunnel removal, port clusters and
 remaining ordinary wrapper branches still precede complete growth maintenance
 and staggered scan. Frame runtime/movement, live Session/MFC migration and
 multi-year M1 acceptance remain open.
+
+### Bridge removal span composition
+
+`reports/m1/bridge-removal-span.md` records complete0044A706..exclusive0044AAA4
+with actual tile/entity dirty helpers, building/count writes, CRT and sprite
+dirty geometry. Size2 classifier13/14 dirties four corners;15/16 dirties only
+the root while removing all four. One sprite choice is reused for all four
+draws; the root write lies between the first and remaining sprites. Cached
+receiver scales, current origins, root water-height sample and live active
+dirty width retain their distinct native roles. Whole-state/count/event packets
+match770 native profiles across four fills, including all sprite selectors,
+flips, asymmetric elevation and live entity kinds1..16. Error rollback retains
+prior effects and unrelated owner identities. All profiles pass asset-free.
+All100 Debug/Release CTests pass; independent code/reference reviews complete.
+No table or scheduled phase was added. Parent backward/forward traversal,
+endpoint terrain continuations, prepare/cleanup/sound/wait/common redraw still
+need composition before complete bridge-chain removal. Tunnel/port/ordinary
+removal branches, full growth scan, frame movement, live migration and multi-year
+M1 acceptance remain open.
