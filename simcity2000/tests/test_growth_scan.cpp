@@ -11,7 +11,9 @@ using namespace sc2k::sim;
 int GrowthScanNative();
 int GrowthScanRemovalNative();
 int GrowthScanSpecialNative();
+int GrowthScanChangedContext();
 int main(){
+    if(GrowthScanChangedContext())return 1;
     if(GrowthScanNative())return 1;
     if(GrowthScanRemovalNative())return 1;
     if(GrowthScanSpecialNative())return 1;

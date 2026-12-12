@@ -1,4 +1,5 @@
 #include "sim/GrowthScan.h"
+#include "sim/BuildingCatalog.h"
 #include "port_growth_fixture.h"
 #include "military_growth_fixture.h"
 #include "growth_scan_special_expected.h"
@@ -33,4 +34,34 @@ int RunSpecialScan(Fixture& f,EntityCreationRuntime& vehicles,unsigned seed,bool
 int GrowthScanSpecialNative(){
     const auto rules=OriginalSpecialZoneTables();const auto corners=OriginalCornerMarkers();if(!rules||!corners){std::puts("Original-table special scan profiles skipped; synthetic scan coverage runs separately");return 0;}
     const unsigned ports[]={5,9,129,257,258,513},military[]={0,256,768};unsigned i=0;for(auto p:ports){PortFixture f(p);if(RunSpecialScan(f,f.vehicles,f.seed,true,i++,*rules,*corners))return 1;}for(auto p:military){MilitaryFixture f(p);EntityCreationRuntime vehicles;if(RunSpecialScan(f,vehicles,f.seed,false,i++,*rules,*corners))return 1;}return 0;
+}
+
+// Asset-free composition: Center changes live rotation and installs later tiles.
+// RCI retains the pass mask; aircraft must observe the changed rotation.
+int GrowthScanChangedContext(){
+    const unsigned caseId=9;std::string error;PortFixture f(258);
+    for(int x=17;x<128;x+=4)for(int y=25;y<128;y+=4){f.city->xbld[x*128+y]=0;f.city->xzon[x*128+y]=0;}
+    f.state->controls.rotation=0;f.state->buildingTileCounts[0xf7]=0;f.state->census.population=1;
+    f.city->xbld[17*128+25]=0x51;f.city->xbit[17*128+25]=0;
+    Random random({7,0,0});EntityCreationRuntime vehicles;DirtyRedrawRuntime dirty;dirty.dirty={11,22,33,44};
+    auto op=GrowthScanOperation::Begin(*f.city,*f.state,random,vehicles,dirty,{17,25},{123,false},std::array<std::uint16_t,4>{0x80,0x20,0x40,0x10},error);CHECK(op);
+    GrowthScanTileEffects effects;CHECK(op->Advance({}, {},effects,error)&&op->Maintenance()&&op->Maintenance()->Stage()==GrowthMaintenanceStage::NeedsCenter);
+    op->City().xbld[17*128+25]=0;op->State().controls.rotation=1;op->State().buildingTileCounts[0xf7]=100;op->State().census.population=0;op->Streams()=Random({7,159,9});
+    op->City().xbld[17*128+29]=0xdd;op->City().xzon[17*128+29]=8;op->City().xbit[17*128+29]=0x40;
+    for(int y:{33,37}){op->City().xbld[17*128+y]=0x70;op->City().xzon[17*128+y]=static_cast<std::uint8_t>(y==33?0x82:0x22);for(auto p:std::array<std::array<int,2>,5>{{{17,y},{16,y},{18,y},{17,y-1},{17,y+1}}})op->City().xbit[p[0]*128+p[1]]=0;}
+    CHECK(op->Context().cornerMask==0x80&&op->Context().f7Gate&&op->ResumeAfterCenter(error));
+    BuildingCatalog catalog(std::nullopt,std::nullopt,std::nullopt);RemovalEnvironment environment;
+    CHECK(op->StartRemoval({123,false},0,environment,catalog,f.entities,error));RemovalStepEffects step;NeighbourNameRecords names{};EntitySpriteTables sprites;TerrainReconstructionTables terrain;
+    CHECK(op->AdvanceRemoval(environment,{f.tiles,f.entities,names,sprites,f.metrics,terrain},step,error)&&op->FinishRemoval(error));
+    GrowthScanResources resources;resources.special.entities=&f.entities;resources.rci.zones=ZoneBuildingTables{};resources.rci.zones->growthClasses.fill(4);resources.rci.zones->states.fill(2);resources.rci.zones->scanWeights.fill(44);
+    GrowthScanEnvironment input{{},{},{std::nullopt,1,0}};input.tile=f.environment;unsigned planes=0;
+    while(op->Stage()!=GrowthScanStage::Complete){const auto current=op->Current();CHECK(op->Advance(input,resources,effects,error));if(current&&(*current)[0]==17&&((*current)[1]==33||(*current)[1]==37))CHECK(std::as_const(*op).State().census.scanTotals[7]==44);if(op->Stage()==GrowthScanStage::TileEffects)CHECK(op->ResumeAfterTileEffects(error));}
+    const auto& city=std::as_const(*op).City();for(unsigned slot=1;slot<40;++slot){const auto* r=city.xthg->data()+slot*12;if((*f.city->xthg)[slot*12]==0&&r[0]==1){++planes;CHECK(r[5]==0?r[1]==2:r[2]==35);}}
+    CHECK(planes==1&&std::as_const(*op).Vehicles().airplanes==1&&std::as_const(*op).State().census.scanTotals[7]==44);
+    CHECK(op->Context().cornerMask==0x80&&op->Context().f7Gate&&f.state->controls.rotation==0&&vehicles.airplanes==0&&dirty.dirty.top==22);
+    const auto expectedThings=city.xthg;const auto expectedRandom=std::as_const(*op).Streams().State();
+    CHECK(f.state->census.scanTotals[7]==0&&random.State().crt==0&&random.State().feedback==0&&f.city->xbld[17*128+25]==0x51&&f.city->xthg!=expectedThings);
+    CHECK(op->Commit(*f.city,*f.state,random,vehicles,dirty,error)&&f.state->controls.rotation==1&&vehicles.airplanes==1&&dirty.dirty.top==-1000);
+    CHECK(f.state->census.scanTotals[7]==44&&f.city->xbld[17*128+25]==0&&f.city->xthg==expectedThings&&random.State().crt==expectedRandom.crt&&random.State().game==expectedRandom.game&&random.State().feedback==expectedRandom.feedback);
+    CHECK(!op->Commit(*f.city,*f.state,random,vehicles,dirty,error));return 0;
 }

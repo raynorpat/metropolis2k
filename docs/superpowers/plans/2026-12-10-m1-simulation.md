@@ -3016,3 +3016,20 @@ see [evidence](../../../reports/m1/growth-scan-special.md). This closes the
 positive port/military numeric-effects portion of the composition gate. Mixed
 callback/family and cached-context evidence, Session integration and subsequent
 frame/live/multi-year acceptance remain open.
+
+### Callback-installed RCI and aircraft composition
+
+An asset-free owned-pass case now reaches Center, changes rotation0 to1, changes
+F7 population/count inputs and installs later airport and RCI tiles. The created
+plane records orientation2 from live rotation. Exact boundaries at the two RCI
+tiles prove admission under the cached80 mask and rejection under live20; a final
+aggregate alone would not distinguish those paths. The cached F7 flag is checked,
+but this case does not exercise positive F7 conversion. Candidate city/entity,
+RNG and census data remain private and are compared after the single commit.
+GrowthScan passes Debug, Release and the separate asset-free Debug build. Fresh
+review found and resolved an aggregate-total false positive and missing
+publication assertions, then reported no remaining material findings.
+
+This is owned composition evidence, not a new native combined callback capture.
+Native mixed-family/cached-context evidence and positive F7 conversion remain
+open, followed by Session integration and frame/live/multi-year acceptance.
