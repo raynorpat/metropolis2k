@@ -18,6 +18,7 @@ struct SimulationSession::Snapshot
         : city(input),scratch(inputs.scratch),random(inputs.random),phase22(inputs.phase22),phase24(inputs.phase24)
     {
         if(inputs.phase0){phase0=inputs.phase0->annual;redraw=inputs.phase0->redraw;}
+        if(inputs.growth){growth=inputs.growth->vehicles;redraw=inputs.growth->redraw;}
         if(inputs.phase23){
             phase23.emplace();phase23->metrics=inputs.phase23->metrics;
             redraw.dirty=inputs.phase23->runtime.dirty;redraw.shadowMode=inputs.phase23->runtime.shadowMode;
@@ -32,6 +33,7 @@ struct SimulationSession::Snapshot
     std::optional<Phase23Storage> phase23;
     std::optional<EventSelectionRuntime> phase24;
     std::optional<AnnualMicroRuntime> phase0;
+    std::optional<EntityCreationRuntime> growth;
     DirtyRedrawRuntime redraw; // Sole committed native dirty/shadow owner.
 };
 
@@ -51,6 +53,16 @@ struct SimulationSession::PendingStep
 };
 
 namespace {
+bool SameRectangle(const MarkerRectangle& a,const MarkerRectangle& b)
+{
+    return a.left==b.left&&a.top==b.top&&a.right==b.right&&a.bottom==b.bottom;
+}
+bool SameRedraw(const DirtyRedrawRuntime& a,const DirtyRedrawRuntime& b)
+{
+    return SameRectangle(a.dirty,b.dirty)&&SameRectangle(a.traversalClip,b.traversalClip)&&
+        SameRectangle(a.rasterClip,b.rasterClip)&&a.shadowMode==b.shadowMode&&a.redrawWord==b.redrawWord&&
+        a.diagonalBounds==b.diagonalBounds&&a.bufferBound==b.bufferBound;
+}
 CalendarSnapshot CalendarOf(const SimulationClock& clock)
 {
     return {clock.ElapsedSteps(),clock.Year(),clock.Month(),clock.Phase(),clock.Season()};
@@ -87,6 +99,15 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
 {
     const auto validatedClock=SimulationClock::PrepareLoad(city,error);
     if (!validatedClock || !RequiredLayers(city,error)) return false;
+    if(inputs.growth&&inputs.phase0&&!SameRedraw(inputs.growth->redraw,inputs.phase0->redraw)){
+        error="Growth and phase0 seeds disagree on the shared redraw owner";return false;
+    }
+    if(inputs.growth&&inputs.phase23){
+        const auto& a=inputs.growth->redraw;const auto& b=inputs.phase23->runtime;
+        if(a.shadowMode!=b.shadowMode||!SameRectangle(a.dirty,b.dirty)){
+            error="Growth and phase23 seeds disagree on shared dirty/shadow owners";return false;
+        }
+    }
     if(inputs.phase0&&inputs.phase23){
         const auto& a=inputs.phase0->redraw;const auto& b=inputs.phase23->runtime;
         if(a.shadowMode!=b.shadowMode||a.dirty.left!=b.dirty.left||a.dirty.top!=b.dirty.top||
@@ -159,6 +180,11 @@ std::optional<Phase23Runtime> SimulationSession::Phase23State() const
 {
     if(!Ready())throw std::logic_error("Simulation session is not loaded");
     return committed_->phase23?std::optional<Phase23Runtime>(Phase23Runtime{committed_->redraw.shadowMode,committed_->redraw.dirty}):std::nullopt;
+}
+std::optional<GrowthInputs> SimulationSession::GrowthState() const
+{
+    if(!Ready())throw std::logic_error("Simulation session is not loaded");
+    return committed_->growth?std::optional<GrowthInputs>(GrowthInputs{*committed_->growth,committed_->redraw}):std::nullopt;
 }
 std::optional<Phase0Inputs> SimulationSession::Phase0State() const
 {

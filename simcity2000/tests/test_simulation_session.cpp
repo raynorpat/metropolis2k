@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <stdexcept>
 
 #define CHECK(condition) do { if (!(condition)) { \
     std::fprintf(stderr,"FAIL session:%d: %s\n",__LINE__,#condition);return 1;} } while(0)
@@ -642,8 +643,43 @@ int Phase0RemovalProtocol()
     CHECK(result.status==AdvanceStatus::Failed&&session.Calendar().steps==299&&session.City().xbld[17*128+29]==0xc9);
     return 0;
 }
+
+int GrowthRuntimeOwnership()
+{
+    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,18);
+    SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.growth.emplace();
+    inputs.growth->vehicles={0x1111,0x2222,0x3333,0x4444,0xabcdef01,-123,456,0x5555,0x6666};
+    auto& d=inputs.growth->redraw;d.dirty={9,10,11,12};d.traversalClip={21,22,23,24};d.rasterClip={31,32,33,34};d.shadowMode=0xa5a5a5a5;d.redrawWord=0xbeef;d.diagonalBounds={41,42,43,44};d.bufferBound=true;
+    const auto values=[](const GrowthInputs& g){const auto& v=g.vehicles;const auto& r=g.redraw;return std::array<std::int64_t,28>{v.airplanes,v.helicopters,v.ships,v.native004D1864,v.helicopterTimer,v.shipX,v.shipY,v.ferries,v.trains,r.dirty.left,r.dirty.top,r.dirty.right,r.dirty.bottom,r.traversalClip.left,r.traversalClip.top,r.traversalClip.right,r.traversalClip.bottom,r.rasterClip.left,r.rasterClip.top,r.rasterClip.right,r.rasterClip.bottom,r.shadowMode,r.redrawWord,r.diagonalBounds[0],r.diagonalBounds[1],r.diagonalBounds[2],r.diagonalBounds[3],r.bufferBound};};
+    const auto expected=values(*inputs.growth);const auto redrawSeed=d;const auto seed=inputs;std::string error;SimulationSession session;
+    bool unloaded=false;try{session.GrowthState();}catch(const std::logic_error&){unloaded=true;}CHECK(unloaded);
+    if(!OriginalGraphMinima()){CHECK(!session.Load(*city,inputs,error)&&!session.Ready()&&error.find("original table assets")!=std::string::npos);return 0;}
+    for(unsigned mix=0;mix<4;++mix){
+        inputs=seed;if(mix&1){inputs.phase0.emplace();inputs.phase0->redraw=redrawSeed;}if(mix&2){inputs.phase23.emplace();inputs.phase23->runtime={redrawSeed.shadowMode,redrawSeed.dirty};}
+        CHECK(session.Load(*city,inputs,error)&&session.GrowthState()&&values(*session.GrowthState())==expected);
+        const auto* committed=&session.City();const auto rejects=[&](const SimulationInputs& bad){return !session.Load(*city,bad,error)&& &session.City()==committed&&values(*session.GrowthState())==expected&&session.Calendar().steps==18;};
+        if(mix&1){
+            for(unsigned field=0;field<19;++field){auto bad=inputs;auto& r=bad.phase0->redraw;
+                if(field<12){auto* rect=field<4?&r.dirty:field<8?&r.traversalClip:&r.rasterClip;auto* value=field%4==0?&rect->left:field%4==1?&rect->top:field%4==2?&rect->right:&rect->bottom;++*value;}
+                else if(field==12)++r.shadowMode;else if(field==13)++r.redrawWord;else if(field<18)++r.diagonalBounds[field-14];else r.bufferBound=false;CHECK(rejects(bad));
+            }
+        }
+        if(mix&2){for(unsigned field=0;field<5;++field){auto bad=inputs;auto& r=bad.phase23->runtime;if(field==4)++r.shadowMode;else{auto* value=field==0?&r.dirty.left:field==1?&r.dirty.top:field==2?&r.dirty.right:&r.dirty.bottom;++*value;}CHECK(rejects(bad));}}
+        auto returned=*session.GrowthState();returned.vehicles.ships=0;returned.redraw.diagonalBounds.fill(0);inputs.growth->vehicles={};inputs.growth->redraw={};CHECK(values(*session.GrowthState())==expected);
+        session.Heartbeat();const auto result=session.TryAdvance();CHECK(result.completed&&result.phase==19&&values(*session.GrowthState())==expected);
+        session.Reset();unloaded=false;try{session.GrowthState();}catch(const std::logic_error&){unloaded=true;}CHECK(unloaded);
+    }
+    // Phase23 and growth share the canonical redraw even without a phase0 seed.
+    inputs=seed;inputs.phase23.emplace();inputs.phase23->runtime={redrawSeed.shadowMode,redrawSeed.dirty};inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});
+    Word(*city,4,22);city->xtxt.emplace();(*city->xtxt)[129]=0xfb;(*city->xtxt)[258]=0xc9;(*city->xthg)[0]=1;
+    CHECK(session.Load(*city,inputs,error)&&!session.Phase0State());
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),0,0},OriginalNoticeDecayRates()}};env.phase23.emplace();env.phase23->activeView.view={1,0,0};env.phase23->views={{true,true,false,0,0,{-1,-1000,1,1000}},{true,true,false,0,2,{-1,-1000,1,1000}}};
+    session.Heartbeat();CHECK(session.TryAdvance(env).completed);auto observed=values(*session.GrowthState());auto changed=expected;changed[9]=4;changed[10]=0;changed[11]=12;CHECK(observed==changed&&session.Phase23State()->dirty.left==4&&session.Phase23State()->dirty.top==0);
+    inputs.growth.reset();inputs.phase23.reset();CHECK(session.Load(*city,inputs,error)&&!session.GrowthState());return 0;
+}
+
 int main()
 {
-    if(LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
+    if(GrowthRuntimeOwnership() || LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

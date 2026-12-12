@@ -3056,3 +3056,13 @@ checks pass; the prior profile hash is preserved. See
 [evidence](../../../reports/m1/growth-scan-f7.md). This supersedes the earlier
 pending-F7 notes. Other mixed trajectories, Session integration, frame movement,
 live adapters and multi-year/live M1 acceptance remain open.
+
+### Growth Session runtime ownership
+
+The first [Session integration task](2026-12-12-growth-session.md) is complete.
+Explicit copied frame vehicle runtime shares one canonical redraw object with
+phases0/23, and conflicting seeds fail atomically. Pairwise ownership, isolation,
+phase23 publication without phase0 and asset-free error provenance are covered.
+Full109-test Debug and Release suites pass. Growth scheduling and callback
+continuations remain gated pending the subsequent integration tasks; full M1
+acceptance is unchanged. See [evidence](../../../reports/m1/growth-session-runtime.md).

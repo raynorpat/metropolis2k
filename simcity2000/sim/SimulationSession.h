@@ -12,6 +12,7 @@
 #include "sim/Phase24.h"
 #include "sim/AnnualMicro.h"
 #include "sim/Phase0.h"
+#include "sim/EntityCreation.h"
 
 #include <memory>
 #include <string>
@@ -32,6 +33,11 @@ struct Phase0Inputs
     AnnualMicroRuntime annual;
     DirtyRedrawRuntime redraw;
 };
+struct GrowthInputs
+{
+    EntityCreationRuntime vehicles; // Explicit frame owner; never inferred from saved XTHG.
+    DirtyRedrawRuntime redraw; // Same native owner as phases0/23, validated at load.
+};
 struct SimulationInputs
 {
     SimulationInputs(RandomState streams,const StatisticsScratch::Storage& seed) : random(streams),scratch(seed) {}
@@ -40,6 +46,7 @@ struct SimulationInputs
     std::optional<Phase22Runtime> phase22; // Explicit runtime initialization; no implicit scenario/app policy.
     std::optional<Phase23Inputs> phase23;
     std::optional<EventSelectionRuntime> phase24; // Explicit native event coordinates.
+    std::optional<GrowthInputs> growth;
     std::optional<Phase0Inputs> phase0; // Explicit runtime initialization; callback consumer required.
 };
 struct CalendarSnapshot
@@ -152,6 +159,7 @@ public:
     void Heartbeat() { if (Ready()) clock_.Heartbeat(); }
     const std::optional<Phase22Runtime>& Phase22State() const;
     std::optional<Phase23Runtime> Phase23State() const;
+    std::optional<GrowthInputs> GrowthState() const;
     std::optional<Phase0Inputs> Phase0State() const; // Redraw shares phase23 dirty/shadow storage.
     std::optional<EventSelectionRuntime> Phase24State() const;
     std::optional<PendingDecision> PendingChoice() const;
