@@ -512,3 +512,7 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_headless_sprite_assets_tests PRIVATE SC2K_DEMO_DIR="${_sc2k_tables_demo}")
 endif()
 add_test(NAME HeadlessSpriteAssets COMMAND simcity2000_headless_sprite_assets_tests)
+
+add_executable(simcity2000_headless_host_tests test_headless_host.cpp)
+target_link_libraries(simcity2000_headless_host_tests PRIVATE sc2k_runner)
+add_test(NAME HeadlessHost COMMAND simcity2000_headless_host_tests)

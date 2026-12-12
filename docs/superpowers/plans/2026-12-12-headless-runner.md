@@ -236,3 +236,32 @@ Focused6/6 Debug (2.25s),6/6 Release (2.17s) and6/6 separate asset-free Debug
 Actual original-bank identities are independent Python hashlib values; no raw
 assets are tracked. Task3 remains open for callback handlers and the complete
 headless numeric profile. No CLI or live simulation completion is claimed.
+
+## Task3 logical phase0 host increment (host still incomplete)
+
+HeadlessSimulationHost now consumes outer title/budget and newspaper lifecycle
+callbacks, plus the four finance callbacks, through the existing exclusive
+Phase0CallbackDriver. Its environment is an explicit owned input, not yet the
+complete named numeric profile. One host belongs to exactly one driver/Session;
+it must outlive the driver and cannot be shared across Sessions (identities are
+Session-local). Cancellation retires only that operation's newspaper. Handlers
+use the current claimed Session payload and reject stale/foreign identities.
+No numeric state or RNG changes are made by these logical UI handlers. Core
+resume owns automatic-budget changes and budget feedback music selection.
+
+The test first failed at the absent host header. Final tests cover budget-open
+with playback1, all three candidate streams unchanged by music handling, claimed
+stale identity and wrong-operation rejection, canonical rather than forged-stage
+handling, construct/show/destroy, cancellation after actual construction followed
+by host reuse, and January low-funds finance callback order. Automatic budget
+remains enabled after host handling and changes only when core resumes. Fresh
+adversarial review prompted the stronger identity/RNG/finance/cancellation
+assertions and explicit single-driver ownership contract.
+
+Final focused CTests: Debug2/2 (16.06s), Release2/2 (6.77s), separate asset-free
+Debug1/1 (0.48s), following successful builds. The asset-free test exercises
+identity/repair rejection and explicitly skips the original-table trajectory.
+Annual warning/message/center, every ordered removal/growth consumer, complete
+numeric-profile recording and runner integration remain open. Unsupported routes
+return failure; no missing resource repair is fabricated. This is not Task3 or
+M1 completion.

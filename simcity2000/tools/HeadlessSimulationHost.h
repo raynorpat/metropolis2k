@@ -1,0 +1,21 @@
+#pragma once
+#include "sim/Phase0CallbackDriver.h"
+namespace sc2k::tools {
+// Logical UI policy: no window, raster, message pumping or callback RNG draws.
+// Own exactly one host per exclusive driver; operation IDs are Session-local.
+// The host must outlive that driver and must never be shared between Sessions.
+// Environment inputs are explicit owned values; this is not a desktop default.
+// Removal/growth routes remain unsupported until their ordered consumers land.
+class HeadlessSimulationHost final : public sim::Phase0CallbackHost {
+public:
+    explicit HeadlessSimulationHost(sim::SimulationEnvironment environment);
+    sim::SimulationEnvironment Environment(const sim::SimulationSession&) override;
+    bool Handle(sim::SimulationSession&,const sim::PendingPhase0Call&,std::string&) override;
+    bool HandleGrowth(sim::SimulationSession&,const sim::PendingGrowthCall&,std::string&) override;
+    void ReleaseOperation(std::uint64_t) noexcept override;
+private:
+    const sim::SimulationEnvironment environment_;
+    struct Newspaper {std::uint64_t operation;bool shown=false;};
+    std::optional<Newspaper> newspaper_;
+};
+}
