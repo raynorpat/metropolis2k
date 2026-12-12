@@ -2753,3 +2753,18 @@ All98 Debug/Release CTests pass. No table or scheduled phase was added.
 Highway/tunnel/general removal, remaining underground maintenance, the complete
 staggered growth scan, frame runtime/movement, live Session/MFC migration and
 multi-year M1 acceptance remain open.
+
+### Bridge segment query for general removal
+
+`reports/m1/bridge-segment-query.md` records complete numeric004546C0 for owned
+native reads, required by the size2 bridge-chain route of0044A2B1. Signed AX,
+corner priority and road/water/fallback distinctions match3520 native cases
+across four fills. Reached unsafe neighbors return unavailable, preserving
+early edge successes and preventing row aliases. Fourteen public controls and
+all3520 results pass without original assets. Independent design/code/reference
+reviews pass; all173 native instructions are observed. All99 Debug/Release
+CTests pass. No table, random draw or scheduled phase was added. Bridge-chain
+mutation/animation/terrain continuations, tunnel removal, port clusters and
+remaining ordinary wrapper branches still precede complete growth maintenance
+and staggered scan. Frame runtime/movement, live Session/MFC migration and
+multi-year M1 acceptance remain open.

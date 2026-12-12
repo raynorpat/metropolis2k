@@ -115,6 +115,10 @@ add_executable(simcity2000_growth_metadata_tests test_growth_metadata.cpp)
 target_link_libraries(simcity2000_growth_metadata_tests PRIVATE sc2k_core)
 add_test(NAME GrowthMetadata COMMAND simcity2000_growth_metadata_tests)
 
+add_executable(simcity2000_bridge_segment_tests test_bridge_segment.cpp)
+target_link_libraries(simcity2000_bridge_segment_tests PRIVATE sc2k_core)
+add_test(NAME BridgeSegmentQuery COMMAND simcity2000_bridge_segment_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)
