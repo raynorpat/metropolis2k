@@ -30,7 +30,7 @@ void Bootstrap(CityModel& c,unsigned steps)
 }
 struct ReferenceHost:Phase0CallbackHost
 {
-    unsigned profile,index=0,waits=0,releases=0;bool normalized=false,newspaper=false,leaked=false;
+    unsigned profile,index=0,waits=0,releases=0;std::optional<unsigned> presentedFrame;bool normalized=false,newspaper=false,leaked=false;
     explicit ReferenceHost(unsigned p):profile(p){}
     unsigned Target()const{return profile==0?25:profile==4?75:300;}
     SimulationEnvironment Environment(const SimulationSession&)override
@@ -75,12 +75,19 @@ struct ReferenceHost:Phase0CallbackHost
             default:break;}}
         else if(c.kind==Phase0CallbackKind::Finance&&c.finance==MonthlyFinanceStage::NeedsTitle)stage=1;
         else if(c.kind==Phase0CallbackKind::PlantEntry){stage=40;if(!c.entry){error="missing actual entry";return false;}}
-        else if(c.kind==Phase0CallbackKind::PlantTail){stage=42;if(!c.removal||!c.removal->footprint||!c.removal->redraw){error="missing actual tail";return false;}}
+        else if(c.kind==Phase0CallbackKind::PlantTail){stage=42;const auto* ordinary=c.removal?std::get_if<OrdinaryRemovalStepEffects>(&*c.removal):nullptr;if(!ordinary||!ordinary->footprint||!ordinary->redraw){error="missing actual tail";return false;}}
+        else if(c.kind==Phase0CallbackKind::PlantPresent){
+            const auto* ordinary=c.removal?std::get_if<OrdinaryRemovalStepEffects>(&*c.removal):nullptr;
+            if(presentedFrame||!ordinary||!ordinary->frame||ordinary->frame->events.empty()||ordinary->frame->events.back().kind!=RemovalExplosionEventKind::Present){error="missing actual Present";return false;}
+            Hash h;for(const auto& r:ordinary->frame->requests){h.Add(r.sprite,2);h.Add(r.x,2);h.Add(r.y,2);h.Add(r.flip,2);}presentedFrame=h.value;
+            // The original capture's Present adapter returns without numeric edits;
+            // its next recorded boundary is the actual wait, checked below.
+            return true;
+        }
         else if(c.kind==Phase0CallbackKind::PlantWait){
-            stage=41;if(!c.removal||!c.removal->frame){error="missing actual frame";return false;}
-            Hash h;for(const auto& r:c.removal->frame->requests){h.Add(r.sprite,2);h.Add(r.x,2);h.Add(r.y,2);h.Add(r.flip,2);}frame=h.value;
-            const auto& events=c.removal->frame->events;
-            if(events.empty()||events.back().kind!=RemovalExplosionEventKind::Wait){error="missing actual wait intent";return false;}value=events.back().value;
+            stage=41;const auto* ordinary=c.removal?std::get_if<OrdinaryRemovalStepEffects>(&*c.removal):nullptr;
+            if(!presentedFrame||!ordinary||ordinary->frame||ordinary->events.empty()||ordinary->events.back().kind!=OrdinaryRemovalEventKind::Wait){error="missing actual wait intent";return false;}
+            frame=*presentedFrame;presentedFrame.reset();value=ordinary->events.back().value;
         }
         if(stage==22)value=c.music.value_or(0);
         if(stage==31)value=static_cast<unsigned>(c.newspaperSelection.value_or(0));
@@ -114,7 +121,7 @@ int main()
         }
         if(!result||!result->completed){std::fprintf(stderr,"incomplete profile%u: %s\n",profile,result?result->error.c_str():"cancelled");return 1;}
         const auto final=Snapshot(session.City(),session.State(),session.RandomStreams(),static_cast<std::int16_t>(session.Calendar().month),static_cast<std::int32_t>(session.Calendar().steps));
-        if(!host.Record(99,final,0,error)||host.index!=phase0DriverCounts[profile]||host.newspaper||host.leaked||host.releases!=1){std::fprintf(stderr,"final reference: %s\n",error.c_str());return 1;}
+        if(!host.Record(99,final,0,error)||host.index!=phase0DriverCounts[profile]||host.newspaper||host.leaked||host.presentedFrame||host.releases!=1){std::fprintf(stderr,"final reference: %s\n",error.c_str());return 1;}
     }
     std::puts("headless Session driver matches all98 original callback snapshots/sprite packets");return 0;
 }

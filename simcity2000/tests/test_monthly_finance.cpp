@@ -1,3 +1,5 @@
+#include "annual_plant_test_driver.h"
+#include <stdexcept>
 #include "sim/MonthlyFinance.h"
 #include "sim/CityModel.h"
 #include "sim/SimulationState.h"
@@ -46,18 +48,18 @@ int NativeFinance(unsigned profile)
             BuildingSizes sizes;sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);
             BuildingCatalog catalog(sizes,corners,std::nullopt);TileDirtyTables tiles;EntityDirtyTables entities;
             NeighbourNameRecords names{};EntitySpriteTables sprites;std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});
-            PlantRemovalResources resources{tiles,entities,names,sprites,metrics};PlantRemovalEnvironment env;
+            TerrainReconstructionTables terrain;RemovalResources resources{tiles,entities,names,sprites,metrics,terrain};RemovalEnvironment env;
             env.tile.view.clip={-10000,-10000,10000,10000};
             if(profile==4)CHECK(!work->StartPlantRemoval(123,0,env,catalog,entities,error));
-            CHECK(work->StartPlantRemoval(receiver,0,env,catalog,entities,error));PlantRemovalStepEffects step;
+            CHECK(work->StartPlantRemoval(receiver,0,env,catalog,entities,error));bool denied=false;try{work->Month();}catch(const std::logic_error&){denied=true;}CHECK(denied);OrdinaryRemovalStepEffects step;
             for(unsigned frame=0;frame<4;++frame){
-                CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&step.frame);++waits;
+                CHECK(AdvanceCapturedPlant(*work,env,resources,step,error)&&step.frame);++waits;
                 if(profile==4&&waits==1)work->Month()=11;
                 if(profile==6&&waits==1){work->State().treasury=-10;work->State().settings.automaticBudget=0x80000000u;}
                 if(profile==7&&waits==1){work->State().treasury=1000;work->State().settings.automaticBudget=0;}
                 CHECK(work->ResumePlantAfterWait(error));
             }
-            CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&work->FinishPlantRemoval(error));
+            CHECK(AdvanceCapturedPlant(*work,env,resources,step,error)&&work->FinishPlantRemoval(error));
             CHECK(work->AdvanceAnnual(std::nullopt,notices,error));
         }
         CHECK(work->FinishAnnual(error)&&work->Advance(std::nullopt,notices,error));

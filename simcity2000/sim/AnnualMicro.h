@@ -1,6 +1,6 @@
 #pragma once
 #include "sim/Notices.h"
-#include "sim/PlantRemoval.h"
+#include "sim/RemovalOperation.h"
 #include <array>
 #include <memory>
 #include <vector>
@@ -38,7 +38,15 @@ struct AnnualMicroView{std::uint32_t receiverToken=0;bool mainReceiver=false;};
 // resuming/finishing removal. Full UI/audio timing parity is outside this core.
 // Callbacks must edit current candidate owners, not roots (Commit replaces roots).
 // Mutable owners route to the child while Removing; retained references expire
-// at Advance/StartPlantRemoval/Finish/Commit. PendingPlant expires at Finish,
+// at every stepping/start/finish/resume call. PendingPlant is the active call
+// only, expires on transitions and is const (cannot publish independently).
+// Each call ID is monotonic within this annual owner, across regional roots.
+// Pair it with the enclosing operation identity for host bitmap bindings.
+// Retire child bindings on every pop, including a failed return tail.
+// Present/Wait/Frontend require actual host work before resume; consume entry
+// and completed tail graphics without pumping. Parent receiver and entry bitmap
+// survive children; never restore stale global dirty/raster values on return.
+// PendingPlant expires at Finish,
 // Commit or destruction. Complete candidates are available read-only.
 class AnnualMicroOperation
 {
@@ -62,10 +70,21 @@ public:
     bool Advance(const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,std::string& error);
     bool ResumeAfterCallback(std::string& error);
     bool StartPlantRemoval(std::uint32_t receiverToken,std::uint16_t receiverZoom,
-        const PlantRemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error);
-    const PlantRemovalOperation* PendingPlant() const;
-    bool AdvancePlantRemoval(const PlantRemovalEnvironment& environment,const PlantRemovalResources& resources,
-        PlantRemovalStepEffects& effects,std::string& error);
+        const RemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error);
+    const RemovalOperation* PendingPlant() const;
+    bool AdvancePlantRemoval(const RemovalEnvironment& environment,const RemovalResources& resources,
+        RemovalStepEffects& effects,std::string& error);
+    std::uint64_t RemovalCallId()const;
+    std::size_t RemovalDepth()const;
+    std::optional<AnnualMicroView> RemovalView()const;
+    std::optional<AnnualMicroView> RemovalReturnView()const;
+    bool StartNestedRemoval(AnnualMicroView receiver,std::uint16_t receiverZoom,const RemovalEnvironment&,
+        const BuildingCatalog&,const EntityDirtyTables&,std::string& error);
+    // Completed child commits/pops once. False after that leaves the active
+    // parent ChildReturnPending; repair owners and call this again, even at depth1.
+    bool FinishNestedRemoval(AnnualMicroView receiver,const RemovalEnvironment&,const TerrainReconstructionTables&,std::string& error);
+    bool ResumePlantAfterPresent(std::string& error);
+    bool ResumePlantAfterFrontend(std::string& error);
     bool ResumePlantAfterWait(std::string& error);
     bool FinishPlantRemoval(std::string& error);
     bool Commit(CityModel& city,SimulationState& state,Random& random,AnnualMicroRuntime& runtime,

@@ -2924,3 +2924,17 @@ private owners; no-op roots0..5 skip unused metadata/resources and commit once.
 All106 Debug/Release tests and both affected asset-free suites pass. No table or
 scheduled phase was added. Growth/annual caller migration is next; full growth
 scan, frame movement, live integration and multi-year/live acceptance remain open.
+
+### Annual and Session general-removal callers
+
+`reports/m1/annual-general-removal.md` records private recursive removal frames
+in annual XMIC and general route/callback forwarding through finance and Session
+phase0. Per-call IDs/receivers survive nested returns and continue across regional
+roots. Actual Present/Wait/Frontend boundaries, child entry/tail consumption,
+current global owners and final-only publication are preserved. Native three-level
+and sibling call captures plus the unchanged annual/finance/phase0 expectations
+verify composition. Failed returns repair the active parent's tail without child
+replay. Internal CRT/feedback accounting excludes external callback draws.
+All107 Debug/Release tests and four affected asset-free suites pass. No table or scheduled
+phase was added. Growth maintenance/general consumers, complete staggered scan,
+frame movement, live adapters and multi-year/live M1 acceptance remain open.

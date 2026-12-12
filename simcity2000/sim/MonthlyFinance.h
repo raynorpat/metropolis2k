@@ -48,9 +48,13 @@ public:
     bool AdvanceAnnual(const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,std::string& error);
     bool ResumeAnnualAfterCallback(std::string& error);
     bool StartPlantRemoval(std::uint32_t receiverToken,std::uint16_t receiverZoom,
-        const PlantRemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error);
-    bool AdvancePlantRemoval(const PlantRemovalEnvironment& environment,const PlantRemovalResources& resources,
-        PlantRemovalStepEffects& effects,std::string& error);
+        const RemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error);
+    bool AdvancePlantRemoval(const RemovalEnvironment& environment,const RemovalResources& resources,
+        RemovalStepEffects& effects,std::string& error);
+    bool ResumePlantAfterPresent(std::string& error);
+    bool ResumePlantAfterFrontend(std::string& error);
+    bool StartNestedRemoval(AnnualMicroView,std::uint16_t,const RemovalEnvironment&,const BuildingCatalog&,const EntityDirtyTables&,std::string& error);
+    bool FinishNestedRemoval(AnnualMicroView v,const RemovalEnvironment&,const TerrainReconstructionTables&,std::string& error);
     bool ResumePlantAfterWait(std::string& error);
     bool FinishPlantRemoval(std::string& error);
     bool FinishAnnual(std::string& error);
@@ -79,9 +83,13 @@ public:
     bool StartAnnual(AnnualMicroView v,std::string& e){return work_->StartAnnual(v,e);}
     bool AdvanceAnnual(const std::optional<PlantRenewalCosts>& c,const NoticeInsertionInputs& n,std::string& e){return work_->AdvanceAnnual(c,n,e);}
     bool ResumeAnnualAfterCallback(std::string& e){return work_->ResumeAnnualAfterCallback(e);}
-    bool StartPlantRemoval(std::uint32_t t,std::uint16_t z,const PlantRemovalEnvironment& env,
+    bool StartPlantRemoval(std::uint32_t t,std::uint16_t z,const RemovalEnvironment& env,
         const BuildingCatalog& c,const EntityDirtyTables& tables,std::string& e){return work_->StartPlantRemoval(t,z,env,c,tables,e);}
-    bool AdvancePlantRemoval(const PlantRemovalEnvironment& env,const PlantRemovalResources& r,PlantRemovalStepEffects& f,std::string& e){return work_->AdvancePlantRemoval(env,r,f,e);}
+    bool AdvancePlantRemoval(const RemovalEnvironment& env,const RemovalResources& r,RemovalStepEffects& f,std::string& e){return work_->AdvancePlantRemoval(env,r,f,e);}
+    bool ResumePlantAfterPresent(std::string& e){return work_->ResumePlantAfterPresent(e);}
+    bool ResumePlantAfterFrontend(std::string& e){return work_->ResumePlantAfterFrontend(e);}
+    bool StartNestedRemoval(AnnualMicroView v,std::uint16_t z,const RemovalEnvironment& env,const BuildingCatalog& c,const EntityDirtyTables& t,std::string& e){return work_->StartNestedRemoval(v,z,env,c,t,e);}
+    bool FinishNestedRemoval(AnnualMicroView v,const RemovalEnvironment& env,const TerrainReconstructionTables& t,std::string& e){return work_->FinishNestedRemoval(v,env,t,e);}
     bool ResumePlantAfterWait(std::string& e){return work_->ResumePlantAfterWait(e);}
     bool FinishPlantRemoval(std::string& e){return work_->FinishPlantRemoval(e);}
     bool FinishAnnual(std::string& e){return work_->FinishAnnual(e);}

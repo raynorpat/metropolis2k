@@ -74,3 +74,11 @@ seal private owners; wrong-stage calls preserve resumability. Host callback
 exceptions require discarding the operation. Both resource-failure observation
 and successful numeric redraw effect order have explicit tests. Full dispatch
 and caller migration remain separate from this completed ordinary route.
+
+Caller migration progress: annual XMIC, finance and Session phase0 now use
+private recursive general-removal frames, typed Present/Wait/Frontend effects
+and captured receiver snapshots. Native grandchild/sibling packets and all107
+Debug/Release tests pass; see2026-12-12-removal-call-stack.md and
+reports/m1/annual-general-removal.md. The remaining growth/general consumers
+are still part of full maintenance/scan composition, so the parent migration
+task remains open.

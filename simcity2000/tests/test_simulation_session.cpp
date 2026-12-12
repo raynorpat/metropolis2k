@@ -592,7 +592,7 @@ int Phase0RemovalProtocol()
     session.Heartbeat();result=advance();CHECK(result.completed&&result.phase==24&&result.step==299);
     session.Heartbeat();result=advance();
     while(result.status==AdvanceStatus::NeedsCallback){
-        CHECK(++loops<20);const auto call=*result.callback;CHECK(session.ClaimCallback(call.id,error));
+        CHECK(++loops<30);const auto call=*result.callback;CHECK(session.ClaimCallback(call.id,error));
         CHECK(advance().callback->id==call.id&&advance().callback->claimed);
         if(call.kind==Phase0CallbackKind::Finance&&call.finance==MonthlyFinanceStage::NeedsTitle){
             CHECK(!call.receiver);env.phase0->annualView=AnnualMicroView{123,false};
@@ -601,16 +601,21 @@ int Phase0RemovalProtocol()
         if(call.kind==Phase0CallbackKind::PlantEntry){++entry;CHECK(call.entry&&call.receiver->receiverToken==123);
             const auto& readOnly=std::as_const(session);CHECK(readOnly.CallbackCity(call.id).xbld[17*128+29]==0xc9);
             (void)readOnly.CallbackRedraw(call.id);bool denied=false;try{session.CallbackState(call.id);}catch(const std::logic_error&){denied=true;}CHECK(denied);
+        }else if(call.kind==Phase0CallbackKind::PlantPresent){
+            const auto* ordinary=call.removal?std::get_if<OrdinaryRemovalStepEffects>(&*call.removal):nullptr;
+            CHECK(ordinary&&ordinary->frame&&call.receiver->receiverToken==123);
+            CHECK(ordinary->frame->requests.size()==16&&ordinary->frame->events.back().kind==RemovalExplosionEventKind::Present);
+            unsigned invalidations=0;for(const auto& event:ordinary->frame->events)if(event.kind==RemovalExplosionEventKind::InvalidateActive)++invalidations;
+            CHECK(invalidations==(waits==0?0u:16u));
         }else if(call.kind==Phase0CallbackKind::PlantWait){
-            ++waits;CHECK(call.removal&&call.removal->frame&&call.receiver->receiverToken==123);
-            CHECK(call.removal->frame->requests.size()==16&&call.removal->frame->events.back().kind==RemovalExplosionEventKind::Wait&&call.removal->frame->events.back().value==100);
-            unsigned invalidations=0;for(const auto& event:call.removal->frame->events)if(event.kind==RemovalExplosionEventKind::InvalidateActive)++invalidations;
-            CHECK(invalidations==(waits==1?0u:16u));
+            ++waits;const auto* ordinary=call.removal?std::get_if<OrdinaryRemovalStepEffects>(&*call.removal):nullptr;
+            CHECK(ordinary&&!ordinary->frame&&call.receiver->receiverToken==123);
+            CHECK(ordinary->events.back().kind==OrdinaryRemovalEventKind::Wait&&ordinary->events.back().value==100);
             if(waits==1){session.CallbackMonth(call.id)=7;session.CallbackState(call.id).settings.newspaperSubscription=1;session.CallbackState(call.id).census.scanTotals.fill(91);
                 env.phase0->annualView=AnnualMicroView{999,false};env.phase0->removal->environment.tile.view.zoom=1;
                 env.phase0->removal->environment.redraw.activeView.view.zoom=1;env.phase0->removal->environment.tile.view.automaticInvalidate=1;}
             CHECK(session.City().xbld[17*128+29]==0xc9&&session.Calendar().steps==299);
-        }else if(call.kind==Phase0CallbackKind::PlantTail){++tail;CHECK(call.removal&&call.removal->footprint&&call.removal->redraw);
+        }else if(call.kind==Phase0CallbackKind::PlantTail){++tail;const auto* ordinary=call.removal?std::get_if<OrdinaryRemovalStepEffects>(&*call.removal):nullptr;CHECK(ordinary&&ordinary->footprint&&ordinary->redraw);
             CHECK(std::as_const(session).CallbackCity(call.id).xbld[17*128+29]!=0xc9);
             CHECK((*std::as_const(session).CallbackCity(call.id).xmic)[8]==0xc9);(void)std::as_const(session).CallbackRedraw(call.id);
         }else if(call.kind==Phase0CallbackKind::Outer&&call.outer==Phase0Stage::NeedsNewspaperConstruct){CHECK(!call.receiver&&session.CallbackMonth(call.id)==7&&session.CallbackState(call.id).census.scanTotals[0]==91);}

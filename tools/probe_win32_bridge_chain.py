@@ -24,6 +24,11 @@ CASES=188
 DX=(-1,0,1,1,1,0,-1,-1);DY=(-1,-1,-1,0,1,1,1,0)
 
 def fixture(case):
+    # Additional consumer compositions are captured separately, leaving the
+    # established188-profile leaf corpus and its witnesses unchanged.
+    if case in(188,189):
+        f=fixture(168);f.update(seed=(case*0x9e3779b9+0x1234567)&0xffffffff,nested_consumer=case)
+        return f
     if case>=180:
         if case<184:
             f=fixture(108);f.update(length=1,bx=17,by=28,x=17,y=29,child=0,animated=True,ordinary=True)
@@ -87,6 +92,11 @@ def execute(pe,case,fill,cache):
     if f.get('ordinary'):
         put(cpu,BUILD+f['x']*128+f['y'],0x70,1);put(cpu,ZONES+f['x']*128+f['y'],0x20 if f.get('corner')else 0x80,1)
     # A nonzero unrelated tile exposes collateral plane clearing.
+    if f.get('nested_consumer')==188:
+        for x,y,tile,zone,flags in((16,28,0x70,0,2),(16,27,0x61,0xf0,4),(14,27,0xc9,0xf0,2)):
+            put(cpu,BUILD+x*128+y,tile,1);put(cpu,ZONES+x*128+y,zone,1);put(cpu,FLAGS+x*128+y,flags,1)
+    if f.get('nested_consumer')==189:
+        put(cpu,BUILD+24*128+28,0xc9,1);put(cpu,ZONES+24*128+28,0xf2,1);put(cpu,FLAGS+24*128+28,2,1)
     for base,value in((BUILD,0xcc),(FLAGS,0xd3),(ZONES,0xe2)):put(cpu,base+2*128+3,value,1)
     for i in range(1500):cpu.mem_write(METRICS+i*8+4,struct.pack('<2H',8,8))
     count_bytes,sector_bytes=counters();cpu.mem_write(COUNTS,count_bytes);cpu.mem_write(SECTORS,sector_bytes)
@@ -99,6 +109,8 @@ def execute(pe,case,fill,cache):
     for a,v in zip((0x4b3a00,0x4b3c24,0x4b2de4,0x4b3420),(1000,1000,0,0)):put(cpu,a,v,2)
     cpu.mem_write(0x4cf4b0,bytes(144));cpu.mem_write(0x4cf540,bytes(144));cpu.mem_write(0x4c3f00,struct.pack('<4H',0x10,0x20,0x40,0x80))
     cpu.mem_write(0x4d0548,struct.pack('<h',4)*144);cpu.mem_write(0x4c3f08,struct.pack('<H',0xf0)*16)
+    if f.get('nested_consumer')==188:put(cpu,0x4d0548,2,2)
+    if f.get('nested_consumer')==189:put(cpu,0x4d0548+(0xc9-0x70)*2,1,2)
     if f.get('ordinary'):put(cpu,0x4d0548,2,2)
     if f.get('corner'):cpu.mem_write(0x4c3f08,struct.pack('<4H',0x10,0x20,0x40,0x80)*4)
     cpu.mem_write(0x4cf8f8,struct.pack('<8h',*DX));cpu.mem_write(0x4cf910,struct.pack('<8h',*DY));cpu.mem_write(0x4cf950,bytes(1<<i for i in range(8)));cpu.mem_write(0x4cf7e8,bytes([f['shape']])*256)
@@ -108,7 +120,7 @@ def execute(pe,case,fill,cache):
     saved=(UC_X86_REG_EBP,UC_X86_REG_EBX,UC_X86_REG_ESI,UC_X86_REG_EDI);canaries=[(0x13572468+i*0x12121212)^(fill*0x1010101)for i in range(4)]
     for r,v in zip(saved,canaries):cpu.reg_write(r,v)
     cpu.reg_write(UC_X86_REG_ECX,RECEIVER);cpu.reg_write(UC_X86_REG_ESP,STACK)
-    events=[];requests=[];roots=[];seen=set();waits=draws=0;bindings={};receivers={}
+    events=[];requests=[];roots=[];entry_sp=[];seen=set();waits=draws=0;bindings={};receivers={}
     def rect(a):return struct.unpack('<4i',cpu.mem_read(a,16))
     def event(kind,x=0,y=0,value=0,rectangle=None):events.append((kind,x,y,value,rectangle))
     adapters={0x466050:0,0x477937:0,0x40af21:8,0x471b67:0,0x47f4ab:0,0x429c65:0,0x429d06:0,0x41ea6f:4,0x44c72d:0,0x4328ed:0,UNION:12,INTERSECT:12,PRESENT:4}
@@ -120,6 +132,7 @@ def execute(pe,case,fill,cache):
             seen.add(a);return
         if a==0x44a2b1:
             x,y=(struct.unpack('<h',m.mem_read(sp+i,2))[0]for i in(4,8));view=m.reg_read(UC_X86_REG_ECX)
+            entry_sp.append(sp)
             roots.append((x,y,int(bool(u32(m,sp+12))),m.mem_read(BUILD+x*128+y,1)[0],struct.unpack('<h',m.mem_read(view+0x140,2))[0]))
             receivers[sp-4]=view;bindings[sp-4]=0x12340000+len(roots)*0x100
         if a==0x479d15:draws+=1
@@ -177,7 +190,7 @@ def execute(pe,case,fill,cache):
     packet+=b''.join(bytes(cpu.mem_read(a,2))for a in(0x4b3a00,0x4b3c24,0x4b2de4,0x4b3420))+struct.pack('<4I',u32(cpu,TLS+20),waits,draws,len(roots))+b''.join(struct.pack('<2h3H',*r)for r in roots)
     packet+=struct.pack('<I',len(requests))+b''.join(struct.pack('<4H',*r)for r in requests)+struct.pack('<I',len(events))
     for k,x,y,v,r in events:packet+=struct.pack('<BhhIB4i',k,x,y,v,r is not None,*(r or(0,0,0,0)))
-    return dict(case=case,hash=fnv(packet),waits=waits,draws=draws,roots=roots,requests=requests,events=events),packet,seen
+    return dict(case=case,hash=fnv(packet),waits=waits,draws=draws,roots=roots,entry_sp=entry_sp,requests=requests,events=events),packet,seen
 
 def validate(rows):
     if len(rows)!=CASES:raise RuntimeError('incomplete chain corpus')

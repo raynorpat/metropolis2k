@@ -231,7 +231,7 @@ Phase0Operation& SimulationSession::RequireCallback(std::uint64_t id,bool writab
     if(!pending_||!pending_->phase0||!pending_->callback||pending_->callback->id!=id||
        pending_->callbackResolved||!pending_->callback->claimed)throw std::logic_error("Callback candidate requires a claimed unresolved identity");
     const auto kind=pending_->callback->kind;
-    if(writable&&(kind==Phase0CallbackKind::PlantEntry||kind==Phase0CallbackKind::PlantTail))
+    if(writable&&(kind==Phase0CallbackKind::PlantEntry||kind==Phase0CallbackKind::PlantTail||kind==Phase0CallbackKind::PlantNested))
         throw std::logic_error("Computed graphics effects allow read-only candidate access");
     return *pending_->phase0;
 }
@@ -270,9 +270,23 @@ AdvanceResult SimulationSession::ContinuePhase0(const SimulationEnvironment* env
         const auto suspend=[&](PendingPhase0Call request){
             if(nextCallbackId_==std::numeric_limits<std::uint64_t>::max())throw std::runtime_error("Callback identity exhausted");
             request.id=nextCallbackId_++;if(!attempt.operationId)attempt.operationId=request.id;
-            request.operationId=attempt.operationId;request.step=result.step;request.receiver=attempt.capturedView;attempt.callback=std::move(request);attempt.callbackResolved=false;
+            request.operationId=attempt.operationId;request.step=result.step;
+            if(!request.receiver)request.receiver=attempt.capturedView;
+            if(request.kind==Phase0CallbackKind::PlantEntry||request.kind==Phase0CallbackKind::PlantWait||request.kind==Phase0CallbackKind::PlantTail||request.kind==Phase0CallbackKind::PlantPresent||request.kind==Phase0CallbackKind::PlantFrontend||request.kind==Phase0CallbackKind::PlantNested){
+                const auto* annual=work.PendingFinance()->Annual();request.receiver=annual->RemovalView();request.removalCallId=annual->RemovalCallId();request.removalDepth=annual->RemovalDepth();
+            }
+            attempt.callback=std::move(request);attempt.callbackResolved=false;
             NotifyCallbackDriver();
             auto output=result;output.status=AdvanceStatus::NeedsCallback;output.callback=attempt.callback;return output;
+        };
+        const auto* live=environment&&environment->phase0?&*environment->phase0:nullptr;
+        const auto receiverSnapshot=[&](std::uint32_t token)->const Phase0RemovalInput*{
+            if(!live){error="Removal requires current receiver snapshots";return nullptr;}
+            const Phase0RemovalInput* found=nullptr;
+            if(live->removal&&live->removal->receiverToken==token)found=&*live->removal;
+            for(const auto& e:live->removalReceivers)if(e.receiverToken==token){if(found){error="Removal receiver snapshot is ambiguous";return nullptr;}found=&e;}
+            if(!found)error="Removal snapshot does not describe the captured receiver";
+            return found;
         };
         if(attempt.callback){
             if(!attempt.callbackResolved){result.status=AdvanceStatus::NeedsCallback;result.callback=attempt.callback;return result;}
@@ -280,14 +294,22 @@ AdvanceResult SimulationSession::ContinuePhase0(const SimulationEnvironment* env
             if(kind==Phase0CallbackKind::Outer)resumed=work.ResumeAfterCallback(error);
             else if(kind==Phase0CallbackKind::Finance)resumed=work.Finance().ResumeAfterCallback(error);
             else if(kind==Phase0CallbackKind::Annual)resumed=work.Finance().ResumeAnnualAfterCallback(error);
-            else if(kind==Phase0CallbackKind::PlantEntry)resumed=true;
+            else if(kind==Phase0CallbackKind::PlantEntry||kind==Phase0CallbackKind::PlantNested)resumed=true;
+            else if(kind==Phase0CallbackKind::PlantPresent)resumed=work.Finance().ResumePlantAfterPresent(error);
+            else if(kind==Phase0CallbackKind::PlantFrontend)resumed=work.Finance().ResumePlantAfterFrontend(error);
             else if(kind==Phase0CallbackKind::PlantWait)resumed=work.Finance().ResumePlantAfterWait(error);
-            else if(kind==Phase0CallbackKind::PlantTail)resumed=work.Finance().FinishPlantRemoval(error);
+            else if(kind==Phase0CallbackKind::PlantTail){
+                auto finance=work.Finance();
+                if(finance.Annual()->RemovalDepth()>1){
+                    const auto view=finance.Annual()->RemovalReturnView();const auto* snapshot=receiverSnapshot(view->receiverToken);if(!snapshot)return fail(error);
+                    const auto terrain=OriginalTerrainReconstructionTables();if(!terrain)return fail("Nested removal terrain rules unavailable");
+                    resumed=finance.FinishNestedRemoval(*view,snapshot->environment,*terrain,error);
+                }else resumed=finance.FinishPlantRemoval(error);
+            }
             if(!resumed)return fail(error);
             attempt.callback.reset();attempt.callbackResolved=false;
         }
         for(;;){
-            const auto* live=environment&&environment->phase0?&*environment->phase0:nullptr;
             const auto stage=work.Stage();
             if(stage==Phase0Stage::Ready){if(!work.Advance(live?live->minimized:std::nullopt,error))return fail(error);continue;}
             if(stage==Phase0Stage::NeedsFinance){if(!work.StartFinance(error))return fail(error);continue;}
@@ -325,20 +347,41 @@ AdvanceResult SimulationSession::ContinuePhase0(const SimulationEnvironment* env
             }
             if(annual->Stage()==AnnualMicroStage::Complete){if(!finance.FinishAnnual(error))return fail(error);attempt.capturedView.reset();continue;}
             if(annual->Stage()==AnnualMicroStage::NeedsPlantRemoval){
-                if(!live||!live->removal)return fail("Phase0 removal requires its captured receiver environment");
+                if(!attempt.capturedView)return fail("Removal has no captured annual receiver");
+                const auto* snapshot=receiverSnapshot(attempt.capturedView->receiverToken);if(!snapshot)return fail(error);
                 const auto entities=OriginalEntityDirtyTables();if(!entities)return fail("Removal entity tables unavailable");
                 BuildingCatalog catalog;
-                if(!finance.StartPlantRemoval(live->removal->receiverToken,live->removal->receiverZoom,live->removal->environment,catalog,*entities,error))return fail(error);
+                if(!finance.StartPlantRemoval(snapshot->receiverToken,snapshot->receiverZoom,snapshot->environment,catalog,*entities,error))return fail(error);
                 PendingPhase0Call call;call.kind=Phase0CallbackKind::PlantEntry;call.entry=finance.Annual()->PendingPlant()->EntryEffects();return suspend(std::move(call));
             }
             if(annual->Stage()==AnnualMicroStage::Removing){
-                if(!live||!live->removal||!attempt.candidate->phase23)return fail("Phase0 removal requires live environment and owned sprite metrics");
-                if(!attempt.capturedView||live->removal->receiverToken!=attempt.capturedView->receiverToken)return fail("Removal snapshot does not describe the captured receiver");
-                const auto tiles=OriginalTileDirtyTables();const auto entities=OriginalEntityDirtyTables();const auto sprites=OriginalEntitySpriteTables();
-                if(!tiles||!entities||!sprites)return fail("Phase0 removal tables unavailable");
-                PlantRemovalResources resources{*tiles,*entities,neighbourNames_,*sprites,attempt.candidate->phase23->metrics};PlantRemovalStepEffects effects;
-                if(!finance.AdvancePlantRemoval(live->removal->environment,resources,effects,error))return fail(error);
-                PendingPhase0Call call;call.kind=finance.Annual()->PendingPlant()->Stage()==PlantRemovalStage::Waiting?Phase0CallbackKind::PlantWait:Phase0CallbackKind::PlantTail;
+                const auto* child=annual->PendingPlant();
+                if(child->Stage()==RemovalStage::NestedRemoval){
+                    const auto& request=child->PendingRemoval();const auto* snapshot=receiverSnapshot(request.ViewToken());if(!snapshot)return fail(error);
+                    const auto entities=OriginalEntityDirtyTables();if(!entities)return fail("Nested removal entity rules unavailable");
+                    BuildingCatalog catalog;
+                    if(!finance.StartNestedRemoval({snapshot->receiverToken,snapshot->mainReceiver},snapshot->receiverZoom,snapshot->environment,catalog,*entities,error))return fail(error);
+                    PendingPhase0Call call;call.kind=Phase0CallbackKind::PlantEntry;call.entry=finance.Annual()->PendingPlant()->EntryEffects();return suspend(std::move(call));
+                }
+                const auto* snapshot=receiverSnapshot(annual->RemovalView()->receiverToken);if(!snapshot)return fail(error);
+                const bool noop=child->Route()==RemovalRoute::Noop;
+                if(!noop&&!attempt.candidate->phase23)return fail("Phase0 removal requires owned sprite metrics");
+                const auto tiles=noop?std::optional<TileDirtyTables>{}:OriginalTileDirtyTables();const auto entities=noop?std::optional<EntityDirtyTables>{}:OriginalEntityDirtyTables();const auto sprites=noop?std::optional<EntitySpriteTables>{}:OriginalEntitySpriteTables();
+                const auto terrain=child->Route()==RemovalRoute::Bridge||child->Route()==RemovalRoute::Ordinary?OriginalTerrainReconstructionTables():std::optional<TerrainReconstructionTables>{};
+                if(!noop&&(!tiles||!entities||!sprites))return fail("Phase0 removal tables unavailable");
+                if((child->Route()==RemovalRoute::Bridge||child->Route()==RemovalRoute::Ordinary)&&!terrain)return fail("Phase0 removal terrain rules unavailable");
+                const TileDirtyTables emptyTiles;const EntityDirtyTables emptyEntities;const EntitySpriteTables emptySprites;const TerrainReconstructionTables emptyTerrain;const std::vector<MarkerSpriteMetrics> emptyMetrics;
+                RemovalResources resources{tiles?*tiles:emptyTiles,entities?*entities:emptyEntities,neighbourNames_,sprites?*sprites:emptySprites,noop?emptyMetrics:attempt.candidate->phase23->metrics,terrain?*terrain:emptyTerrain};RemovalStepEffects effects;
+                if(!finance.AdvancePlantRemoval(snapshot->environment,resources,effects,error))return fail(error);
+                PendingPhase0Call call;
+                switch(finance.Annual()->PendingPlant()->Stage()){
+                case RemovalStage::Presenting:call.kind=Phase0CallbackKind::PlantPresent;break;
+                case RemovalStage::Waiting:call.kind=Phase0CallbackKind::PlantWait;break;
+                case RemovalStage::Frontend:call.kind=Phase0CallbackKind::PlantFrontend;break;
+                case RemovalStage::NestedRemoval:{call.kind=Phase0CallbackKind::PlantNested;const auto& r=finance.Annual()->PendingPlant()->PendingRemoval();call.nestedReceiverToken=r.ViewToken();call.location=std::array<std::int16_t,2>{r.X(),r.Y()};break;}
+                case RemovalStage::Complete:call.kind=Phase0CallbackKind::PlantTail;break;
+                default:return fail("Removal advanced to an unsupported host boundary");
+                }
                 call.removal=std::move(effects);return suspend(std::move(call));
             }
             PendingPhase0Call call;call.kind=Phase0CallbackKind::Annual;call.annual=annual->Stage();call.notice=annual->PendingNotice();call.message=annual->PendingMessage();call.location=annual->PendingLocation();return suspend(std::move(call));

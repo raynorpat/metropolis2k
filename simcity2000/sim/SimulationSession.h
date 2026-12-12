@@ -51,13 +51,18 @@ struct Phase0RemovalInput
 {
     std::uint32_t receiverToken=0;
     std::uint16_t receiverZoom=0;
-    PlantRemovalEnvironment environment;
+    RemovalEnvironment environment;
+    bool mainReceiver=false; // Required when resolving a captured nested receiver.
 };
 struct Phase0Environment
 {
     std::optional<bool> minimized;
     std::optional<AnnualMicroView> annualView;
     std::optional<Phase0RemovalInput> removal;
+    // Additional current registered receiver snapshots. Requested tokens must
+    // resolve uniquely;
+    // the active helper view can differ from every captured receiver.
+    std::vector<Phase0RemovalInput> removalReceivers;
 };
 struct SimulationEnvironment
 {
@@ -66,7 +71,7 @@ struct SimulationEnvironment
     std::optional<Phase23Environment> phase23; // Live registered views and app gates, per attempt.
     std::optional<Phase0Environment> phase0;
 };
-enum class Phase0CallbackKind {Outer,Finance,Annual,PlantEntry,PlantWait,PlantTail};
+enum class Phase0CallbackKind {Outer,Finance,Annual,PlantEntry,PlantWait,PlantTail,PlantPresent,PlantFrontend,PlantNested};
 struct PendingPhase0Call
 {
     std::uint64_t id=0;
@@ -83,8 +88,16 @@ struct PendingPhase0Call
     std::optional<AnnualMicroNotice> notice;
     std::optional<std::uint16_t> message;
     std::optional<std::array<std::int16_t,2>> location;
-    std::optional<PlantRemovalEntryEffects> entry;
-    std::optional<PlantRemovalStepEffects> removal;
+    // Scope bitmap bindings by (operationId,removalCallId), not depth. Tail
+    // retires that binding before a child pop, including failed return tails.
+    // Entry/Tail/Nested consume ordered graphics without dispatching messages.
+    // Present/Wait/Frontend permit the actual corresponding callbacks only.
+    // Nested carries parent effects and the separately captured target token.
+    std::uint64_t removalCallId=0;
+    std::size_t removalDepth=0;
+    std::optional<std::uint32_t> nestedReceiverToken;
+    std::optional<RemovalEntryEffects> entry;
+    std::optional<RemovalStepEffects> removal;
 };
 enum class DecisionKind { SpecialAreaOffer };
 struct PendingDecision

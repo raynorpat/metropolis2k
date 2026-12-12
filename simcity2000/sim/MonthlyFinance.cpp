@@ -15,7 +15,10 @@ struct MonthlyFinanceOperation::Impl
     enum class Cursor{Start,AfterAnnual,Ledger};Cursor cursor=Cursor::Start;
     std::unique_ptr<AnnualMicroOperation> annual;
     void Readable()const{if(stage==MonthlyFinanceStage::Failed||stage==MonthlyFinanceStage::Committed)throw std::logic_error("Monthly finance owners unavailable");}
-    void Writable()const{Readable();if(stage==MonthlyFinanceStage::Complete)throw std::logic_error("Monthly finance owners sealed");}
+    void Writable()const{
+        Readable();if(stage==MonthlyFinanceStage::Complete)throw std::logic_error("Monthly finance owners sealed");
+        if(annual&&annual->PendingPlant()){const auto s=annual->PendingPlant()->Stage();if(s==RemovalStage::Ready||s==RemovalStage::Complete||s==RemovalStage::Failed||s==RemovalStage::Committed)throw std::logic_error("Monthly removal mutable owners require a callback boundary");}
+    }
     bool HasAnnual(std::string& error)const{
         if(stage!=MonthlyFinanceStage::Annual||!annual){error="Monthly finance has no active annual child";return false;}
         return true;
@@ -106,16 +109,37 @@ bool MonthlyFinanceOperation::ResumeAnnualAfterCallback(std::string& error)
     return impl_->annual->ResumeAfterCallback(error);
 }
 bool MonthlyFinanceOperation::StartPlantRemoval(std::uint32_t receiverToken,std::uint16_t receiverZoom,
-    const PlantRemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error)
+    const RemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error)
 {
     if(!impl_->HasAnnual(error))return false;
     return impl_->annual->StartPlantRemoval(receiverToken,receiverZoom,environment,catalog,entities,error);
 }
-bool MonthlyFinanceOperation::AdvancePlantRemoval(const PlantRemovalEnvironment& environment,const PlantRemovalResources& resources,
-    PlantRemovalStepEffects& effects,std::string& error)
+bool MonthlyFinanceOperation::AdvancePlantRemoval(const RemovalEnvironment& environment,const RemovalResources& resources,
+    RemovalStepEffects& effects,std::string& error)
 {
     if(!impl_->HasAnnual(error))return false;
-    return impl_->AnnualResult(impl_->annual->AdvancePlantRemoval(environment,resources,effects,error));
+    try{return impl_->AnnualResult(impl_->annual->AdvancePlantRemoval(environment,resources,effects,error));}
+    catch(...){impl_->AnnualResult(false);throw;}
+}
+bool MonthlyFinanceOperation::ResumePlantAfterPresent(std::string& error)
+{
+    if(!impl_->HasAnnual(error))return false;
+    return impl_->annual->ResumePlantAfterPresent(error);
+}
+bool MonthlyFinanceOperation::ResumePlantAfterFrontend(std::string& error)
+{
+    if(!impl_->HasAnnual(error))return false;
+    return impl_->annual->ResumePlantAfterFrontend(error);
+}
+bool MonthlyFinanceOperation::StartNestedRemoval(AnnualMicroView v,std::uint16_t z,const RemovalEnvironment& env,const BuildingCatalog& c,const EntityDirtyTables& t,std::string& error)
+{
+    if(!impl_->HasAnnual(error))return false;
+    return impl_->annual->StartNestedRemoval(v,z,env,c,t,error);
+}
+bool MonthlyFinanceOperation::FinishNestedRemoval(AnnualMicroView v,const RemovalEnvironment& env,const TerrainReconstructionTables& t,std::string& error)
+{
+    if(!impl_->HasAnnual(error))return false;
+    return impl_->AnnualResult(impl_->annual->FinishNestedRemoval(v,env,t,error));
 }
 bool MonthlyFinanceOperation::ResumePlantAfterWait(std::string& error)
 {

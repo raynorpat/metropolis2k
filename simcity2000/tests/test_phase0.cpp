@@ -1,3 +1,4 @@
+#include "annual_plant_test_driver.h"
 #include "sim/Phase0.h"
 #include "sim/CityModel.h"
 #include "sim/SimulationState.h"
@@ -59,14 +60,14 @@ int NativePhase0(unsigned profile)
                 BuildingSizes sizes;sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);
                 BuildingCatalog catalog(sizes,corners,std::nullopt);TileDirtyTables tiles;EntityDirtyTables entities;
                 NeighbourNameRecords names{};EntitySpriteTables sprites;std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});
-                PlantRemovalResources resources{tiles,entities,names,sprites,metrics};PlantRemovalEnvironment env;
-                env.tile.view.clip={-10000,-10000,10000,10000};CHECK(finance.StartPlantRemoval(123,0,env,catalog,entities,error));PlantRemovalStepEffects step;
+                TerrainReconstructionTables terrain;RemovalResources resources{tiles,entities,names,sprites,metrics,terrain};RemovalEnvironment env;
+                env.tile.view.clip={-10000,-10000,10000,10000};CHECK(finance.StartPlantRemoval(123,0,env,catalog,entities,error));OrdinaryRemovalStepEffects step;
                 for(unsigned frame=0;frame<4;++frame){
-                    CHECK(finance.AdvancePlantRemoval(env,resources,step,error)&&step.frame);++waits;
+                    CHECK(AdvanceCapturedPlant(finance,env,resources,step,error)&&step.frame);++waits;
                     if(profile==8&&waits==1){work->Month()=7;work->State().settings.newspaperSubscription=1;work->State().census.scanTotals.fill(91);}
                     CHECK(finance.ResumePlantAfterWait(error));
                 }
-                CHECK(finance.AdvancePlantRemoval(env,resources,step,error)&&finance.FinishPlantRemoval(error));
+                CHECK(AdvanceCapturedPlant(finance,env,resources,step,error)&&finance.FinishPlantRemoval(error));
                 CHECK(finance.AdvanceAnnual(std::nullopt,notices,error)&&finance.FinishAnnual(error)&&finance.Advance(std::nullopt,notices,error));
             }
             CHECK(work->FinishFinance(error));

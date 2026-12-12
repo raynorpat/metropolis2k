@@ -1,3 +1,4 @@
+#include "annual_plant_test_driver.h"
 #include "sim/AnnualMicro.h"
 #include "sim/BuildingCatalog.h"
 #include "sim/CityModel.h"
@@ -38,11 +39,11 @@ int NativeComposition(unsigned profile)
     CHECK(OwnerHash(work->City(),work->State(),work->Streams())==AnnualRemovalEntry[profile]);
     BuildingSizes sizes;sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);BuildingCatalog catalog(sizes,corners,std::nullopt);
     TileDirtyTables tiles;EntityDirtyTables entities;NeighbourNameRecords names{};EntitySpriteTables sprites;
-    std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});PlantRemovalResources resources{tiles,entities,names,sprites,metrics};
-    PlantRemovalEnvironment env;env.tile.view.clip={-10000,-10000,10000,10000};
-    CHECK(work->StartPlantRemoval(123,0,env,catalog,entities,error));PlantRemovalStepEffects step;
+    std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});TerrainReconstructionTables terrain;RemovalResources resources{tiles,entities,names,sprites,metrics,terrain};
+    RemovalEnvironment env;env.tile.view.clip={-10000,-10000,10000,10000};
+    CHECK(work->StartPlantRemoval(123,0,env,catalog,entities,error));OrdinaryRemovalStepEffects step;
     for(unsigned frame=0;frame<4;++frame){
-        CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&step.frame);
+        CHECK(AdvanceCapturedPlant(*work,env,resources,step,error)&&step.frame);
         if(profile&&frame==0){
             work->State().census.population=100000;work->State().utilities->native004B1200=0x9876;
             work->State().treasury=777;work->State().policeStrengthModifier=1000;
@@ -50,7 +51,7 @@ int NativeComposition(unsigned profile)
         }
         CHECK(work->ResumePlantAfterWait(error));
     }
-    CHECK(work->AdvancePlantRemoval(env,resources,step,error));
+    CHECK(AdvanceCapturedPlant(*work,env,resources,step,error));
     CHECK(OwnerHash(std::as_const(*work).City(),std::as_const(*work).State(),std::as_const(*work).Streams())==AnnualRemovalReturn[profile]);
     CHECK(work->FinishPlantRemoval(error));
     CHECK(work->Advance(std::nullopt,notices,error));AnnualMicroEffects effects;
@@ -100,7 +101,7 @@ int CallbackDecisions()
     CHECK(work->ResumeAfterCallback(error)&&work->Stage()==AnnualMicroStage::NeedsPlantRemoval);
     CHECK((*work->PendingLocation())[0]==23&&(*work->PendingLocation())[1]==31);
     BuildingSizes sizes;sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);
-    BuildingCatalog catalog(sizes,corners,std::nullopt);EntityDirtyTables entities;PlantRemovalEnvironment env;
+    BuildingCatalog catalog(sizes,corners,std::nullopt);EntityDirtyTables entities;RemovalEnvironment env;
     // Center changed the selected tile to an unsupported route: reject rather
     // than clearing the slot or treating the callback as a successful removal.
     work->City().xbld[23*128+31]=0xd1;
@@ -148,15 +149,15 @@ int NativeRegional(unsigned profile)
     BuildingSizes sizes;sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);corners[0]=0x10;
     BuildingCatalog catalog(sizes,corners,std::nullopt);TileDirtyTables tiles;EntityDirtyTables entities;
     NeighbourNameRecords names{};EntitySpriteTables sprites;std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});
-    PlantRemovalResources resources{tiles,entities,names,sprites,metrics};PlantRemovalEnvironment env;
+    TerrainReconstructionTables terrain;RemovalResources resources{tiles,entities,names,sprites,metrics,terrain};RemovalEnvironment env;
     env.tile.view.clip={-10000,-10000,10000,10000};unsigned children=0,waits=0;
     while(work->Stage()==AnnualMicroStage::NeedsPlantRemoval){
         const std::array<std::array<std::int16_t,2>,3> selected{{{17,26},{49,56},{70,16}}};
         CHECK(children<selected.size()&&work->PendingLocation()==selected[children]);
         if(children==0)CHECK(OwnerHash(work->City(),work->State(),work->Streams())==AnnualRemovalEntry[profile]);
-        CHECK(work->StartPlantRemoval(123,0,env,catalog,entities,error));PlantRemovalStepEffects step;
+        CHECK(work->StartPlantRemoval(123,0,env,catalog,entities,error));CHECK(work->RemovalCallId()==children+1);OrdinaryRemovalStepEffects step;
         for(unsigned frame=0;frame<4;++frame){
-            CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&step.frame);++waits;
+            CHECK(AdvanceCapturedPlant(*work,env,resources,step,error)&&step.frame);++waits;
             if(profile==4&&waits==1){
                 work->State().treasury=999;work->City().xmic.emplace();(*work->City().xmic)[149*8]=0xab;
                 for(const auto& point:{std::array<int,2>{1,99},std::array<int,2>{70,19}}){
@@ -167,7 +168,7 @@ int NativeRegional(unsigned profile)
             }
             CHECK(work->ResumePlantAfterWait(error));
         }
-        CHECK(work->AdvancePlantRemoval(env,resources,step,error));++children;
+        CHECK(AdvanceCapturedPlant(*work,env,resources,step,error));++children;
         if(children==(profile==4?3u:2u))CHECK(OwnerHash(std::as_const(*work).City(),std::as_const(*work).State(),std::as_const(*work).Streams())==AnnualRemovalReturn[profile]);
         CHECK(work->FinishPlantRemoval(error)&&work->Advance(std::nullopt,notices,error));
     }
@@ -231,14 +232,14 @@ int main()
     CHECK(!work->Advance(std::nullopt,notices,error)&&!work->FinishPlantRemoval(error));
     BuildingSizes sizes;sizes.fill(4);CornerMarkers corners;corners.fill(0xf0);BuildingCatalog catalog(sizes,corners,std::nullopt);
     TileDirtyTables tiles;EntityDirtyTables entities;NeighbourNameRecords names{};EntitySpriteTables sprites;
-    std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});PlantRemovalResources resources{tiles,entities,names,sprites,metrics};
-    PlantRemovalEnvironment env;env.tile.view.clip={-10000,-10000,10000,10000};
+    std::vector<MarkerSpriteMetrics> metrics(1500,{8,8});TerrainReconstructionTables terrain;RemovalResources resources{tiles,entities,names,sprites,metrics,terrain};
+    RemovalEnvironment env;env.tile.view.clip={-10000,-10000,10000,10000};
     CHECK(!work->StartPlantRemoval(124,0,env,catalog,entities,error));
     CHECK(work->StartPlantRemoval(123,0,env,catalog,entities,error));
-    PlantRemovalStepEffects step;
+    OrdinaryRemovalStepEffects step;
     for(unsigned frame=0;frame<4;++frame){
-        CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&step.frame);
-        CHECK(work->PendingPlant()->Stage()==PlantRemovalStage::Waiting);
+        CHECK(AdvanceCapturedPlant(*work,env,resources,step,error)&&step.frame);
+        CHECK(work->PendingPlant()->Stage()==RemovalStage::Waiting);
         if(frame==0){
             // All callback writes target the actual child's current owners.
             // Replacing XMIC also checks annual's post-return reacquisition.
@@ -250,8 +251,8 @@ int main()
         }
         CHECK(!work->FinishPlantRemoval(error)&&work->ResumePlantAfterWait(error));
     }
-    CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&step.footprint&&step.redraw);
-    CHECK(work->PendingPlant()->Stage()==PlantRemovalStage::Complete);
+    CHECK(AdvanceCapturedPlant(*work,env,resources,step,error)&&step.footprint&&step.redraw);
+    CHECK(work->PendingPlant()->Stage()==RemovalStage::Complete);
     // Tag52 is reserved by footprint cleanup: annual's explicit post-call byte
     // clear is still required, rather than assuming the child removed XMIC.
     CHECK((*std::as_const(*work).City().xmic)[8]==0xc9);
@@ -273,10 +274,9 @@ int main()
     work=AnnualMicroOperation::Begin(*city,*state,random,runtime,redraw,{123,false},error);CHECK(work);
     CHECK(work->Advance(std::nullopt,notices,error)&&work->StartPlantRemoval(123,0,env,catalog,entities,error));
     for(unsigned frame=0;frame<4;++frame){
-        CHECK(work->AdvancePlantRemoval(env,resources,step,error)&&work->ResumePlantAfterWait(error));
+        CHECK(AdvanceCapturedPlant(*work,env,resources,step,error));if(frame==3)work->City().xmic.reset();CHECK(work->ResumePlantAfterWait(error));
     }
-    work->City().xmic.reset();
-    CHECK(work->AdvancePlantRemoval(env,resources,step,error));
+    CHECK(AdvanceCapturedPlant(*work,env,resources,step,error));
     CHECK(!work->FinishPlantRemoval(error)&&work->Stage()==AnnualMicroStage::Failed);
     CHECK(!work->Commit(*city,*state,random,runtime,redraw,effects,error));
     CHECK((*city->xmic)[8]==0xc9&&city->xbld[17*128+29]==0xc9&&random.State().crt==before);
