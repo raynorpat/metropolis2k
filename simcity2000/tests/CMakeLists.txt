@@ -504,3 +504,11 @@ target_compile_definitions(simcity2000_report_files_tests PRIVATE REPORT_FILES_T
 add_test(NAME ReportFiles COMMAND simcity2000_report_files_tests)
 
 add_test(NAME ReportFilesStaging COMMAND simcity2000_report_files_tests --staging)
+
+add_executable(simcity2000_headless_sprite_assets_tests test_headless_sprite_assets.cpp)
+target_link_libraries(simcity2000_headless_sprite_assets_tests PRIVATE sc2k_runner)
+target_compile_definitions(simcity2000_headless_sprite_assets_tests PRIVATE SPRITE_ASSET_TEST_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+if(SC2K_DEMO_DIR)
+    target_compile_definitions(simcity2000_headless_sprite_assets_tests PRIVATE SC2K_DEMO_DIR="${_sc2k_tables_demo}")
+endif()
+add_test(NAME HeadlessSpriteAssets COMMAND simcity2000_headless_sprite_assets_tests)

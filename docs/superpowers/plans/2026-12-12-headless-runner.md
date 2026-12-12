@@ -16,6 +16,8 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 - tools/RunnerOptions.h/.cpp: owned command/limit validation only.
 - tools/SimulationReport.h/.cpp and ReportFiles.h/.cpp: explicit semantic encoding,
   SHA-256, canonical JSON, protected input leases and atomic output/comparison.
+- tools/HeadlessSpriteAssets.h/.cpp: leased raw-bank hashes and owned metrics
+  via the existing decoder/importer; no path reopens.
 - tools/HeadlessSimulationHost.h/.cpp: explicit effect consumption and logical
   resources using Phase0CallbackHost; no direct pass implementation.
 - tools/SimulationRunner.h/.cpp: exact committed-count loop and decision script.
@@ -58,10 +60,11 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
   callback during numeric work and no guessed root default.
 - [ ] Write headless-host tests before each supported request family: ownership,
   ordered intents, unknown-route decline, exception/cleanup and repair rejection.
-- [ ] Load actual metrics with existing SpriteBank/BuildSpriteMetrics. Add a
+- [x] Load actual metrics with existing SpriteBank/BuildSpriteMetrics. Add a
   buffer entry point to the existing loader so metrics and hashes consume the
-  same leased bytes; preserve its current path-loader behavior. Record all
-  profile inputs; verify against existing driver/reference tests. Review/commit.
+  same leased bytes; preserve its current path-loader behavior. Review/commit.
+- [ ] Record all numeric profile inputs while integrating the headless host;
+  verify its handlers/configuration against existing driver/reference tests.
 
 ### Task4: Exact-count runner and decision scripts (S3)
 
@@ -217,3 +220,19 @@ original positive native packet SHA-256 remains unchanged.
 Task3 is still open: implement the explicit headless host, ordered intent/resource
 ownership tests and real leased sprite-buffer metrics. No new default root byte,
 headless execution, live publication or milestone completion is claimed here.
+
+## Task3 leased sprite increment
+
+The leased input dependency is complete: SpriteBank::LoadBytes shares the existing
+parser without changing path Load, and HeadlessSpriteAssets hashes/decodes the
+same leased buffers before original-order metric import. It retains only owned
+metrics/hashes. Role permutation, both overlap precedence boundaries, malformed
+inputs and the original native metric packet are tested. The SPECIAL/LARGE swap
+negative control failed at the intended assertion, then the production order
+was restored. Fresh review is clear. See [evidence](../../../reports/m1/headless-sprite-assets.md).
+
+Focused6/6 Debug (2.25s),6/6 Release (2.17s) and6/6 separate asset-free Debug
+(9.54s) pass after successful builds, including legacy sprite/render consumers.
+Actual original-bank identities are independent Python hashlib values; no raw
+assets are tracked. Task3 remains open for callback handlers and the complete
+headless numeric profile. No CLI or live simulation completion is claimed.

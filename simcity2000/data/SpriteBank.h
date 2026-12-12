@@ -65,6 +65,9 @@ class SpriteBank
 {
 public:
     static SpriteBankResult Load(const std::filesystem::path& path);
+    // Decode the same format from an owned caller snapshot, without file IO.
+    // The result retains no input references. Failures return an empty bank.
+    static SpriteBankResult LoadBytes(const std::vector<std::uint8_t>& bytes);
 };
 
 } // namespace sc2k::data
