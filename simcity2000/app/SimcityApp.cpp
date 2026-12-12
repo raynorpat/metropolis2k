@@ -15,6 +15,10 @@ CSimcityApp theApp;
 
 BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
     ON_COMMAND(ID_CITY_LOAD, &CSimcityApp::OnLoadCity)
+    ON_COMMAND(ID_CITY_SAVE, &CSimcityApp::OnDemoSave)
+    ON_COMMAND(ID_CITY_SAVE_AS, &CSimcityApp::OnDemoSave)
+    ON_UPDATE_COMMAND_UI(ID_CITY_SAVE, &CSimcityApp::OnUpdateDemoSave)
+    ON_UPDATE_COMMAND_UI(ID_CITY_SAVE_AS, &CSimcityApp::OnUpdateDemoSave)
 END_MESSAGE_MAP()
 
 int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
@@ -22,6 +26,11 @@ int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
     // Includes messages raised by MFC itself, e.g. failed document/frame
     // creation. Self-checks must never leave CTest waiting for a modal UI.
     if (smokeTest_) {
+        CString notice;
+        if (routingTest_ && notice.LoadString(IDS_DEMO_SAVE) && notice == prompt) {
+            std::puts("SC2K demo notice 83");
+            return IDOK;
+        }
         exitCode_ = 1;
         std::fprintf(stderr, "%s\n", prompt);
         std::fflush(stderr);
@@ -88,7 +97,8 @@ BOOL CSimcityApp::InitInstance()
 {
     CString arguments(m_lpCmdLine);
     arguments.Trim();
-    smokeTest_ = arguments.CompareNoCase("--smoke-test") == 0;
+    routingTest_ = arguments.CompareNoCase("--command-routing") == 0;
+    smokeTest_ = routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
     if (!CWinApp::InitInstance()) return FALSE;
     std::vector<wchar_t> path(32768);
     const DWORD length = ::GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
@@ -141,7 +151,10 @@ BOOL CSimcityApp::InitInstance()
         return FALSE;
     }
     if (smokeTest_) {
-        CheckStartup(document);
+        if (routingTest_) {
+            if (!CheckCommandRouting(static_cast<CSimcityDoc*>(document))) exitCode_ = 2;
+        }
+        else CheckStartup(document);
         frame->DestroyWindow();
         return FALSE; // ExitInstance returns the self-check's status.
     }
@@ -185,6 +198,19 @@ bool CSimcityApp::CheckStartup(CDocument* document)
         rendered.tilesVisited, rendered.spritesDrawn, static_cast<long long>(count));
     std::fflush(stdout);
     return true;
+}
+
+void CSimcityApp::OnUpdateDemoSave(CCmdUI* command)
+{
+    auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
+    command->Enable(frame && frame->ActiveCity());
+}
+
+void CSimcityApp::OnDemoSave()
+{
+    // Original 00427150 and 004271E7 only present the demo restriction.
+    auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
+    if (frame && frame->ActiveCity()) AfxMessageBox(IDS_DEMO_SAVE);
 }
 
 void CSimcityApp::OnLoadCity()

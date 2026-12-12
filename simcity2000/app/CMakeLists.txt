@@ -14,6 +14,7 @@ add_executable(simcity2000 WIN32
     SimcityDoc.cpp
     SimcityView.cpp
     ClockSmoke.cpp
+    CommandRouting.cpp
 )
 target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"

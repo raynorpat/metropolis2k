@@ -25,7 +25,7 @@ Accelerator table 2 has 22 bindings to 21 distinct IDs. Ctrl+Alt+T and
 Ctrl+Alt+U both target 32908. Ctrl+T (32790) and F1 (57669) have no menu
 match. Preserve both for routing research.
 
-| Main group | IDs | Current explicit app handlers |
+| Main group | IDs | Explicit app handlers at `c3e7767` |
 | --- | --- | --- |
 | File | 32801–32806, 32917, 57665 | SimcityApp handles 32801 through the file dialog. Verify framework exit separately. Keep save paths 32805/32806 unavailable. |
 | Speed | 32768–32771, 32934 | SimcityDoc handles all five. MainFrame disables them without a document. |
@@ -35,8 +35,9 @@ match. Preserve both for routing research.
 | Newspaper | 32791–32792 | None. Check dynamic additions at runtime. |
 | Help | 57664, 57666–57667, 32893 | Check inherited routes and external dependencies. |
 
-Seven main commands have explicit project handlers. The other 32 require
-classification. Resource presence alone cannot establish availability. A
+Seven main commands had explicit project handlers at baseline.
+[M2-02 routing](command-routing.md) adds two notice-only handlers and
+classifies the native routes. Resource presence alone cannot establish availability. A
 disabled MFC command may simply lack a handler. Record the original enable
 predicate and receiver before implementing or excluding a command.
 

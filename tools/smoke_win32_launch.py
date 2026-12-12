@@ -50,7 +50,7 @@ def run(exe: Path, case: str) -> None:
                             if case == "clock-limit":
                                 misc[16:20] = (0x7fffffff).to_bytes(4, "big")
                                 speed = 5
-                            elif case == "tick-failure":
+                            elif case in ("tick-failure", "routing"):
                                 misc[16:20] = (9623).to_bytes(4, "big")
                                 misc[28:32] = bytes(4)
                                 misc[112:116] = bytes(4)  # No pending event.
@@ -72,19 +72,28 @@ def run(exe: Path, case: str) -> None:
                 else:
                     raise RuntimeError("fixture city has no MISC chunk")
                 city.write_bytes(payload)
+        if case == "routing":
+            before = city.read_bytes()
         startup = subprocess.STARTUPINFO()
         startup.dwFlags = subprocess.STARTF_USESHOWWINDOW
         startup.wShowWindow = 0
         try:
             result = subprocess.run(
-                [str(target), "--smoke-test"], cwd=root,
+                [str(target), "--command-routing" if case == "routing" else "--smoke-test"], cwd=root,
                 capture_output=True, text=True, errors="replace",
                 timeout=60 if case == "success" else 10, startupinfo=startup,
             )
         except subprocess.TimeoutExpired as error:
             raise RuntimeError("startup exceeded its time limit") from error
         output = result.stdout + result.stderr
-        if case == "tick-failure":
+        if case == "routing":
+            notices = ["SC2K demo notice 83"] * 3
+            expected = notices + ["SC2K stopped"] + notices + ["SC2K empty", "SC2K command routing OK"]
+            if (result.returncode != 1 or result.stderr.splitlines() != ["Event selection reached a zero native divisor"]
+                    or result.stdout.splitlines() != expected
+                    or city.read_bytes() != before or list(root.rglob("*.SC2")) != [city]):
+                raise RuntimeError(f"Unexpected command routing: {output}")
+        elif case == "tick-failure":
             if (result.returncode != 1 or output.count("Event selection reached a zero native divisor") != 1
                     or "SC2K failed tick remained stopped" not in output):
                 raise RuntimeError(f"Wrong failed tick handling: {output}")
@@ -118,6 +127,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--exe", type=Path, required=True)
     parser.add_argument("--case", choices=("success", "missing-city", "corrupt-city",
-                                          "clock-invalid", "clock-limit", "tick-failure"), default="success")
+                                          "clock-invalid", "clock-limit", "tick-failure", "routing"), default="success")
     args = parser.parse_args()
     run(args.exe.resolve(strict=True), args.case)
