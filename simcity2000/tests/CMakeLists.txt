@@ -540,3 +540,13 @@ if(SC2K_DEMO_DIR)
     target_compile_definitions(simcity2000_runner_files_tests PRIVATE SC2K_DEMO_DIR="${_sc2k_tables_demo}")
 endif()
 add_test(NAME SimulationRunnerFiles COMMAND simcity2000_runner_files_tests)
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME RunnerBuildIdentity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/check_runner_build_identity.py"
+        "${CMAKE_COMMAND}" "${CMAKE_CURRENT_SOURCE_DIR}/../tools/generate_runner_build_identity.cmake")
+    add_test(NAME SimulateCli COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/check_simulate_cli.py" "$<TARGET_FILE:simcity2000_simulate>"
+        "$<TARGET_FILE:simcity2000_simulation_report_tests>"
+        "${_runner_identity_dir}/RunnerBuildIdentity.manifest" "$<BOOL:${SC2K_DEMO_DIR}>")
+endif()

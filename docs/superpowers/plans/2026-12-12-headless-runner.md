@@ -91,11 +91,11 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 
 ### Task5: CLI and failure-safe report workflow (S1/S4/S5)
 
-- [ ] Add executable-level cases for invalid args/seeds/city, report failure,
+- [x] Add executable-level cases for invalid args/seeds/city, report failure,
   input aliases, exact requested count, compare equal/unequal/corrupt reports.
-- [ ] Wire the thin CLI, documented exit codes and original proposed command.
+- [x] Wire the thin CLI, documented exit codes and original proposed command.
   Root byte and host policy remain visible inputs, not hidden defaults.
-- [ ] Verify focused process tests, full Debug/Release suites sequentially and
+- [x] Verify focused process tests, full Debug/Release suites sequentially and
   separate asset-free checks. Review and commit.
 
 ### Task6: Asset-backed runner acceptance and reconciliation (S6)
@@ -477,3 +477,49 @@ build identity, documented exit codes, process-level protection/relocation tests
 and full suites. Task6 must run/repeat/compare complete demo25/300 trajectories
 with non-calendar gameplay witnesses. M1 live/frame and multi-year acceptance
 remain open; no milestone-complete claim follows from this component's tests.
+
+## Task5 console and compiled identity evidence
+
+The MFC-free `build/bin/<config>/simcity2000_simulate.exe` now delegates wide
+arguments, comparison, shared simulation and protected publication. Its returned
+input lease remains alive until publication finishes. Help documents exit0..9;
+publication failure overrides a terminal/failed numeric result. Preparation
+failure never publishes. The spec records each code and the embedded build-input
+identity contract. The CLI test first failed because the executable was absent.
+
+The CMake-only generator hashes finished numeric libraries and frontend objects,
+the small identity accessor and build rules, compiler/SDK/architecture/config and
+selected compile/link flag fingerprints. Its independent Python oracle checks
+exact manifest bytes, all input/metadata mutations, relocation, unchanged output
+timestamps and failure preservation. A failing Windows newline check exposed
+CRLF output versus LF digest input; file(CONFIGURE NEWLINE_STYLE UNIX) fixes the
+binding. Fresh review found a custom-configuration linker gap; the implementation
+now enumerates actual CMAKE_CONFIGURATION_TYPES. A Python-disabled, asset-free
+Profile configure/build/help succeeded. Changing only its linker flag from
+/LARGEADDRESSAWARE:NO to /LARGEADDRESSAWARE regenerated the identity while core,
+runner and frontend object hashes stayed unchanged. The generated digest matched
+an independent SHA-256 of the active configured flags.
+
+Process cases cover help/exclusivity, invalid/overflow seeds, missing/malformed
+city, old-output preservation, valid/corrupt/unreadable/equal/unequal comparison,
+raw seed boundaries,0/1/25 commits, trace-independent equality, Unicode/spaced and
+bare paths, actual source hashes, every input role's output alias, hardlinks,
+optional symlink aliases, invalid destinations, executable/input relocation,
+runtime sprite changes without changing compiled identity, real milestone choice
+and matching script, native failure, exact-count terminal and clock saturation.
+Unavailable symlink creation emits an explicit ASCII-safe skip; it does not
+request privileges. All source bytes remain unchanged after alias rejection.
+
+Fresh review's seed/malformed-city gaps were added and the follow-up found both
+resolved. Successful final builds preceded tests. Full Debug ran124 passing
+tests plus one CLI diagnostic failure: its optional symlink-skip error contained
+a Unicode filename that cp1252 stdout could not encode. The diagnostic now prints
+only its numeric Windows error; the complete CLI rerun passed1/1 (7.02s). No
+production code changed after that full run. Full Release passed125/125 (69.53s)
+and the separate asset-free Debug suite passed120/120 (269.74s). Debug and Release
+CTest invocations were sequential. The intermittent LNK1235 archive errors
+required unchanged serial relinks; final build exits were0. No reference or
+simulation baseline was changed to hide those errors.
+
+Task5 is complete. Task6 still owns repeatable asset-backed25/300 acceptance and
+M1-12 reconciliation; preliminary successful runs alone do not complete M1.

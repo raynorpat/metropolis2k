@@ -190,5 +190,39 @@ if(SC2K_DEMO_DIR)
 endif()
 set_property(TARGET sc2k_runner PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
+add_library(sc2k_simulate_frontend OBJECT tools/Simulate.cpp)
+target_link_libraries(sc2k_simulate_frontend PRIVATE sc2k_runner)
+set_property(TARGET sc2k_simulate_frontend PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set(_runner_identity_dir "${CMAKE_CURRENT_BINARY_DIR}/generated_runner/$<CONFIG>")
+set(_runner_compile_flags "")
+set(_runner_link_flags "")
+foreach(_runner_config IN LISTS CMAKE_CONFIGURATION_TYPES)
+    string(TOUPPER "${_runner_config}" _runner_config_upper)
+    string(SHA256 _runner_compile_sha "${CMAKE_CXX_FLAGS}|${CMAKE_CXX_FLAGS_${_runner_config_upper}}")
+    string(SHA256 _runner_link_sha "${CMAKE_EXE_LINKER_FLAGS}|${CMAKE_EXE_LINKER_FLAGS_${_runner_config_upper}}")
+    string(APPEND _runner_compile_flags "$<$<CONFIG:${_runner_config}>:${_runner_compile_sha}>")
+    string(APPEND _runner_link_flags "$<$<CONFIG:${_runner_config}>:${_runner_link_sha}>")
+endforeach()
+add_custom_command(OUTPUT "${_runner_identity_dir}/RunnerBuildIdentity.generated.h" "${_runner_identity_dir}/RunnerBuildIdentity.manifest"
+    COMMAND "${CMAKE_COMMAND}"
+        "-DCORE=$<TARGET_FILE:sc2k_core>" "-DRUNNER=$<TARGET_FILE:sc2k_runner>"
+        "-DFRONTEND=$<TARGET_OBJECTS:sc2k_simulate_frontend>"
+        "-DIDENTITY_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tools/RunnerBuildIdentity.cpp"
+        "-DIDENTITY_API=${CMAKE_CURRENT_SOURCE_DIR}/tools/RunnerBuildIdentity.h"
+        "-DBUILD_RULES=${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt"
+        "-DOUTPUT_DIR=${_runner_identity_dir}"
+        "-DCOMPILER=${CMAKE_CXX_COMPILER_ID}-${CMAKE_CXX_COMPILER_VERSION}"
+        "-DCONFIG=$<CONFIG>" "-DSDK=${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" "-DARCH=${CMAKE_GENERATOR_PLATFORM}"
+        "-DCOMPILE_FLAGS_SHA=${_runner_compile_flags}" "-DLINK_FLAGS_SHA=${_runner_link_flags}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_runner_build_identity.cmake"
+    DEPENDS sc2k_core sc2k_runner sc2k_simulate_frontend $<TARGET_OBJECTS:sc2k_simulate_frontend>
+        tools/RunnerBuildIdentity.cpp tools/RunnerBuildIdentity.h CMakeLists.txt tools/generate_runner_build_identity.cmake
+    VERBATIM)
+add_executable(simcity2000_simulate tools/RunnerBuildIdentity.cpp $<TARGET_OBJECTS:sc2k_simulate_frontend>
+    "${_runner_identity_dir}/RunnerBuildIdentity.generated.h")
+target_link_libraries(simcity2000_simulate PRIVATE sc2k_runner)
+target_include_directories(simcity2000_simulate PRIVATE "${_runner_identity_dir}")
+set_property(TARGET simcity2000_simulate PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 add_subdirectory(app)
 add_subdirectory(tests)

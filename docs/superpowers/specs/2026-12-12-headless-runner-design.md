@@ -270,3 +270,38 @@ unchanged. Source/output paths are UTF-8 operational metadata. The CLI still
 must supply its authoritative compiled build identity and distinguish preparation,
 incomplete run and publication exit results. A real demo zero-tick load proves
 this input boundary only; it cannot satisfy month/year/stress acceptance.
+
+## Console entry point and compiled build identity
+
+`simcity2000_simulate` is an MFC-free console executable. Its wide argument
+entry point delegates parsing, comparison, simulation and protected publication
+to the shared components. It retains PreparedSimulationRun through publication.
+The explicit root byte is optional; omitting it preserves reached missing-input
+behavior. No city is saved. Help and comparison work without original assets.
+
+Exit codes are0 for requested completion/equal reports/help,1 for usage,2 when
+a valid report cannot be prepared,3 for missing numeric input or decision,4 for
+an original terminal tick,5 for a published simulation/host failure,6 for report
+publication failure,7 for different valid reports,8 for invalid/unreadable compare
+inputs, and9 for clock saturation. Publication failure takes precedence over
+the run's numeric outcome. Preparation failure leaves an old output untouched.
+
+Build identity is an embedded `sc2k-build-v1:` SHA-256 of a canonical LF manifest.
+The build-time CMake generator hashes the finished core and runner libraries,
+compiled CLI frontend objects, identity accessor source/header, project build
+rules and generator. Compiler/configuration/SDK/architecture and configured
+compile/link flag fingerprints are also recorded. Metadata values are UTF-8 hex;
+file roles have a fixed order and contain content hashes, never runtime paths.
+The accessor compiles after generation, avoiding a self-hashing dependency cycle.
+This identifies compiled build inputs, not the final PE checksum or a promise
+of reproducible binaries: archive/object timestamps and debug records may differ
+between builds. Moving or renaming the same executable preserves its identity.
+Python is used only for optional tests and original-table extraction, not this
+build identity generator or asset-free CLI construction.
+
+The generator validates every input before writing, forces Unix newlines and
+preserves output timestamps when content is unchanged. Dependencies include
+libraries and actual object files so rebuilding inputs regenerates the identity.
+The implementation follows CMake3.25's documented
+[custom-command dependencies](https://cmake.org/cmake/help/v3.25/command/add_custom_command.html)
+and [file configuration/newline handling](https://cmake.org/cmake/help/v3.25/command/file.html).
