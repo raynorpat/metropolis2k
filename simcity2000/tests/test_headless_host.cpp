@@ -151,12 +151,33 @@ int GrowthTileHostTests(CityModel& city)
     CHECK(result&&result->completed&&callbacks==2&&session.City().xbld[4*128+8]==0xe1&&session.City().xbld[4*128+12]==0xea);
     CHECK((host.RemovalEffects().Trace()==std::vector<std::string>{"invalidate.active","invalidate.active"}));return 0;
 }
+int CommittedHostEffects(sc2k::tools::HeadlessSimulationHost& host)
+{
+    std::string error;AdvanceResult result;CHECK(!host.ConsumeCommitted(result,error));result.completed=true;
+    result.unlockEffects.presentation={2,true};
+    auto& milestone=result.phase22Effects.milestone;milestone.count=2;
+    milestone.events[0].kind=MilestoneEffectKind::Cursor;milestone.events[0].first=24;
+    milestone.events[1].kind=MilestoneEffectKind::Message;milestone.events[1].first=0x211;
+    auto& tail=result.phase22Effects.terminal;tail.count=1;tail.invocations[0].effects.count=3;
+    tail.invocations[0].effects.events[0]={TerminalEffectKind::Sound,504};
+    tail.invocations[0].effects.events[1]={TerminalEffectKind::Text,42,123};
+    tail.invocations[0].effects.events[2]={TerminalEffectKind::Dialog,43,124};
+    result.phase23Effects.events={{Phase23EventKind::RefreshPanel,0x80}};
+    result.phase24Effects.events={{Phase24EventKind::RefreshToolbar},{Phase24EventKind::RefreshPanel,0xf6},{Phase24EventKind::SetAdvice},{Phase24EventKind::RefreshStatus}};
+    result.phase24Effects.advice.code=3;result.phase24Effects.advice.statusResource=77;result.phase24Effects.status={99,2,3,4};
+    CHECK(host.ConsumeCommitted(result,error));
+    CHECK((host.RemovalEffects().Trace()==std::vector<std::string>{"unlock.mark5","unlock.menu","unlock.menu","milestone.cursor:24","milestone.message:529:0","terminal.sound:504","terminal.text:42:123","terminal.dialog:43:124","phase23.panel:128","phase24.toolbar","phase24.panel:246","phase24.advice:3:77","phase24.status:99:2:3:4"}));
+    result={};result.completed=true;result.phase23Effects.events={{Phase23EventKind::DrawView,0}};CHECK(!host.ConsumeCommitted(result,error));
+    result.phase23Effects.events={{static_cast<Phase23EventKind>(255),0}};CHECK(!host.ConsumeCommitted(result,error));
+    return 0;
+}
 int main()
 {
     std::string error;
     SimulationEnvironment env{1,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),1,0},OriginalNoticeDecayRates()}};
     env.phase0.emplace();env.phase0->minimized=false;env.phase0->annualView=AnnualMicroView{1,false};
     sc2k::tools::HeadlessSimulationHost host(env);SimulationSession session;
+    CHECK(CommittedHostEffects(host)==0);
     PendingPhase0Call forged;forged.claimed=true;forged.kind=Phase0CallbackKind::Outer;forged.outer=Phase0Stage::NeedsTitle;
     CHECK(!host.Handle(session,forged,error));
     PendingGrowthCall growth;growth.claimed=true;growth.kind=GrowthCallbackKind::Repair;

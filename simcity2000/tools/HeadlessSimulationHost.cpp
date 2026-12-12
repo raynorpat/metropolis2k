@@ -118,6 +118,58 @@ bool HeadlessSimulationHost::HandleGrowth(SimulationSession& session,const Pendi
     }
     error="Headless growth callback route is not implemented";return false;
 }
+bool HeadlessSimulationHost::ConsumeCommitted(const AdvanceResult& result,std::string& error)
+{
+    if(!result.completed){error="Headless committed intents require a completed tick";return false;}
+    const auto emit=[&](std::string text){removal_.RecordIntent(std::move(text));};
+    const auto& unlock=result.unlockEffects.presentation;
+    if(unlock.markToolbarItem5)emit("unlock.mark5");
+    for(unsigned i=0;i<unlock.menuRefreshCount;++i)emit("unlock.menu");
+    // Phase0/growth callback intents were already consumed before publication.
+    const auto& milestone=result.phase22Effects.milestone;
+    if(milestone.count>milestone.events.size()){error="Headless milestone event count out of range";return false;}
+    for(unsigned i=0;i<milestone.count;++i){const auto& event=milestone.events[i];switch(event.kind){
+    case MilestoneEffectKind::Cursor:emit("milestone.cursor:"+std::to_string(event.first));break;
+    case MilestoneEffectKind::NewspaperMenu:emit("milestone.newspaper-menu");break;
+    case MilestoneEffectKind::Selection21:emit("milestone.selection21");break;
+    case MilestoneEffectKind::Mark5:emit("milestone.mark5:"+std::to_string(event.mask5));break;
+    case MilestoneEffectKind::Menu:emit("milestone.menu:"+std::to_string(event.mask5));break;
+    case MilestoneEffectKind::Message:emit("milestone.message:"+std::to_string(event.first)+":"+std::to_string(event.second));break;
+    case MilestoneEffectKind::Center:emit("milestone.center:"+std::to_string(event.first)+":"+std::to_string(event.second));break;
+    default:error="Unknown headless milestone event";return false;
+    }}
+    const auto& ending=result.phase22Effects.terminal;
+    if(ending.count>ending.invocations.size()){error="Headless ending count out of range";return false;}
+    for(unsigned i=0;i<ending.count;++i){const auto& effects=ending.invocations[i].effects;
+        if(effects.count>effects.events.size()){error="Headless terminal event count out of range";return false;}
+        for(unsigned j=0;j<effects.count;++j){const auto& event=effects.events[j];switch(event.kind){
+        case TerminalEffectKind::Sound:emit("terminal.sound:"+std::to_string(event.resource));break;
+        case TerminalEffectKind::Text:emit("terminal.text:"+std::to_string(event.resource)+":"+std::to_string(event.messageResource));break;
+        case TerminalEffectKind::Dialog:emit("terminal.dialog:"+std::to_string(event.resource)+":"+std::to_string(event.messageResource));break;
+        default:error="Unknown headless terminal event";return false;
+        }}
+    }
+    for(const auto& event:result.phase23Effects.events)switch(event.kind){
+    case Phase23EventKind::RefreshPanel:emit("phase23.panel:"+std::to_string(event.value));break;
+    case Phase23EventKind::InitializationRequested:
+    case Phase23EventKind::DrawView:
+    case Phase23EventKind::PresentView:
+        error="Canonical headless profile has no registered phase23 view";return false;
+    default:error="Unknown headless phase23 event";return false;
+    }
+    const auto& phase24=result.phase24Effects;
+    for(const auto& event:phase24.events)switch(event.kind){
+    case Phase24EventKind::RefreshToolbar:emit("phase24.toolbar");break;
+    case Phase24EventKind::RefreshPanel:emit("phase24.panel:"+std::to_string(event.value));break;
+    case Phase24EventKind::SetAdvice:
+        emit("phase24.advice:"+std::to_string(phase24.advice.code)+":"+(phase24.advice.statusResource?std::to_string(*phase24.advice.statusResource):"clear"));break;
+    case Phase24EventKind::RefreshStatus:
+        emit("phase24.status:"+std::to_string(phase24.status.treasury)+":"+std::to_string(phase24.status.activeEvent)+":"+
+            std::to_string(phase24.status.eventType)+":"+std::to_string(phase24.status.weather));break;
+    default:error="Unknown headless phase24 event";return false;
+    }
+    error.clear();return true;
+}
 void HeadlessSimulationHost::ReleaseOperation(std::uint64_t operation) noexcept
 {
     if(newspaper_&&newspaper_->operation==operation)newspaper_.reset();

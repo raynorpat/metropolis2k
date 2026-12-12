@@ -14,6 +14,8 @@ public:
     sim::SimulationEnvironment Environment(const sim::SimulationSession&) override;
     bool Handle(sim::SimulationSession&,const sim::PendingPhase0Call&,std::string&) override;
     bool HandleGrowth(sim::SimulationSession&,const sim::PendingGrowthCall&,std::string&) override;
+    // Consume once after the caller counts a completed tick; no numeric replay.
+    bool ConsumeCommitted(const sim::AdvanceResult&,std::string&);
     void ReleaseOperation(std::uint64_t) noexcept override;
 private:
     const sim::SimulationEnvironment environment_;

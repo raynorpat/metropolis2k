@@ -920,7 +920,8 @@ int GrowthScheduledCallback(unsigned mode=0)
         CHECK(session.ResolveGrowthCallback(call.id,error));CHECK(snapshot()==expected[0]&&calendarUnchanged());result=session.TryAdvance(env);
     }
     CHECK((order==std::vector<GrowthCallbackKind>{GrowthCallbackKind::Center,GrowthCallbackKind::Entry,GrowthCallbackKind::Tail}));
-    if(mode==4){CHECK(result.status==AdvanceStatus::Failed&&result.error=="Growth tile (4,12): Reached growth transport requires its root scratch byte"&&snapshot()==expected[0]&&calendarUnchanged()&&!session.PendingGrowthCallback()&&!session.PendingGrowthOperationId());return 0;}
+    if(mode==4){CHECK(result.missingInput==SimulationInput::GrowthTransportRootCost);CHECK(result.status==AdvanceStatus::Failed&&result.error=="Growth tile (4,12): Reached growth transport requires its root scratch byte"&&snapshot()==expected[0]&&calendarUnchanged()&&!session.PendingGrowthCallback()&&!session.PendingGrowthOperationId());return 0;}
+    CHECK(!result.missingInput);
     if(!result.completed)std::fprintf(stderr,"scheduled callback: %s\n",result.error.c_str());
     CHECK(result.completed&&result.phase==3&&result.growthEffects.tiles==1024&&result.growthEffects.maintenanceInvocations==1&&result.growthEffects.maintenanceNotices==1);
     CHECK(snapshot()==expected[1]&&(*session.City().xmic)[1]==(context?0xa5:3));

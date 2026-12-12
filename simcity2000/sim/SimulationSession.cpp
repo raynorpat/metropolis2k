@@ -397,8 +397,12 @@ AdvanceResult SimulationSession::ContinueGrowth(const SimulationEnvironment* env
         GrowthScanEnvironment input{live->tile,{},environment->notices.insertion};
         input.transportRootCost=[&](std::int16_t x,std::int16_t y)->std::optional<std::uint8_t>{
             if(attempt.transportRootCost.has_value())return attempt.transportRootCost;
-            if(attempt.scratchCursor>=attempt.scratchInputs.size())return std::nullopt;
-            const auto& value=attempt.scratchInputs[attempt.scratchCursor];if(value.x!=x||value.y!=y)return std::nullopt;++attempt.scratchCursor;return value.cost;
+            if(attempt.scratchCursor>=attempt.scratchInputs.size()){
+                result.missingInput=SimulationInput::GrowthTransportRootCost;return std::nullopt;
+            }
+            const auto& value=attempt.scratchInputs[attempt.scratchCursor];
+            if(value.x!=x||value.y!=y){result.missingInput=SimulationInput::GrowthTransportRootCost;return std::nullopt;}
+            ++attempt.scratchCursor;return value.cost;
         };
         for(;;){
             if(work.Stage()==GrowthScanStage::Complete){

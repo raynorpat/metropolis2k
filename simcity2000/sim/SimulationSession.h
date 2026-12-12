@@ -151,6 +151,8 @@ struct PendingDecision
     std::uint32_t step=0;
     DecisionKind kind=DecisionKind::SpecialAreaOffer;
 };
+// Transient reached-input diagnosis, never part of committed gameplay state.
+enum class SimulationInput { GrowthTransportRootCost };
 enum class AdvanceStatus { Advanced, NotLoaded, NotDue, Paused, ClockLimit, Failed, NeedsDecision, Stopped,NeedsCallback,Busy };
 struct AdvanceResult
 {
@@ -169,6 +171,7 @@ struct AdvanceResult
     Phase24Effects phase24Effects;
     std::optional<std::int16_t> stopCode;
     UnlockEffects unlockEffects; // Only from this successful committed step.
+    std::optional<SimulationInput> missingInput; // Set by the exact unavailable input provider.
     std::string call, error;
 };
 

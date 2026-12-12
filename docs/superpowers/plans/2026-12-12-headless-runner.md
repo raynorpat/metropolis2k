@@ -27,6 +27,8 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 - tools/DecisionScript.h/.cpp: strict owned decision-file syntax decoder;
   consumption and milestone matching belong to the runner.
 - tools/SimulationRunner.h/.cpp: exact committed-count loop and decision script.
+- tools/SimulationRunnerFiles.h/.cpp: original-handle buffer binding and a
+  prepared report that retains its complete input lease through publication.
 - tools/Simulate.cpp: thin process arguments, errors and exit codes.
 - sim/SimulationSession.h/.cpp: only explicit owned constant scratch input policy.
 - tests/test_simulation_runner.cpp and focused report/host files as needed:
@@ -77,11 +79,11 @@ Task list target: this file. Approved scope: milestone-wide M1-12. See the
 - [x] Decode captured city bytes through the existing parser and add the owned
   strict decision syntax codec; verify path/buffer parity, errors and ownership.
 
-- [ ] Write failing run cases for0/1/25 steps, no callback double count, failed
+- [x] Write failing run cases for0/1/25 steps, no callback double count, failed
   tick rollback, original stop counting, clock limit and absent assets.
-- [ ] Add strict decision codec tests and a paused/resumed milestone trajectory;
+- [x] Add strict decision codec tests and a paused/resumed milestone trajectory;
   require exact-step consumption and reject stale/missing/unused entries.
-- [ ] Implement using Session plus exclusive driver, no duplicate phase code.
+- [x] Implement using Session plus exclusive driver, no duplicate phase code.
   Add a buffer entry point to the existing CityFile loader so city decoding,
   script parsing and hashing use the exact ProtectedReportInputs buffers; do not
   reopen original paths after leasing (junctions can be retargeted).
@@ -400,3 +402,78 @@ stale/missing/unused decision handling, report provenance/consumed entries,
 lease-to-run integration, and all Task5/6 process/demo acceptance. Parsing step0
 does not answer a decision at step0; run-time consumption must reject it as stale.
 This increment does not complete Task4 or M1.
+
+## Task4 exact-count engine and leased file workflow evidence
+
+RunSimulation now drives the actual Session and exclusive production callback
+host, sets Swallow and issues only the initial due heartbeat for positive runs.
+Only completed results count; suspended callbacks and matching decisions resume
+the same tick. It returns canonical reports containing last committed gameplay,
+precise separate attempts and complete profile plus planned/consumed/remaining
+choice ledger. The compiled manifest is authoritative; conflicting provenance,
+invalid counts/trace limits, malformed public decision aggregates and inconsistent
+script/artifact presence reject before simulation. Source file hashes and CLI
+build identity remain caller prerequisites pending the file/CLI integration.
+
+Tests first failed at the absent runner API. Valid0/1/25 runs match independent
+direct Session/driver captures. A synthetic difficulty0 fixture correctly failed
+at native phase24's zero divisor after24 commits; that case is retained as a
+fault/rollback witness, while valid month fixtures use difficulty1. The matching
+choice continuation then failed before implementation. Current tests cover real
+missing/future/matching choices, accepted-answer numeric rollback, stale/missed/
+unused boundary records, empty and invalid scripts, completed terminal ticks
+that exactly meet the requested count, clock saturation with leftover script,
+and reached absent-root rollback after a prior completed tick. Explicit root0
+completes the same trajectory; a typed missing-input marker is set only at the
+actual unavailable provider. Existing native scheduled-growth reference tests
+assert that marker while retaining their original numeric hashes and RNG output.
+
+A new host committed-intent consumer was tested before implementation. It
+consumes ordered unlock, milestone, ending, panel, advice and status packets,
+rejects unknown events/unregistered views and never repeats numeric helpers.
+Fresh design and code reviews prompted retaining callback IDs before rejection,
+raw seeds before Load, decision IDs through a failed accepted continuation, and
+terminal/clock priority over remaining script. The failed-choice identity
+regression failed before its fix. Trace tests cover zero and1/2/8/32 limits,
+exact chronological prefixes and unchanged totals/gameplay, with explicit panel
+ordering between commits. The prefix iterator has a baseline-size guard. Native
+pacing is excluded from gameplay; separate metadata checks record0/1 initial
+heartbeats and the direct reference skips the heartbeat for zero ticks.
+
+RunSimulationFromFiles now captures the city, SPECIAL/LARGE/SMALLMED and optional
+script in one complete ProtectedReportInputs lease. City decoding/hash, sprite
+decoding/hash and script parsing/hash consume the same original-handle buffers;
+no source path is reopened. The function constructs the actual immutable profile,
+delegates to RunSimulation and returns the report together with its still-live
+lease. Preparation is read-only. The caller must retain that object through
+protected atomic publication. Unicode/spaced source and output paths are recorded
+as UTF-8 metadata; scheduled frame/live publication limitations remain visible.
+
+The file tests first failed at the missing workflow API. A minimal renderer-only
+city then correctly failed the simulation's existing required-layer checks; its
+rejection is retained and the valid synthetic fixture supplies explicit retained
+chunks. Tests verify every raw source hash binding, header-only script presence,
+read-only preparation, lease reads, alias rejection for the script, successful
+canonical publication, and preservation of a previous report on missing layers,
+malformed script and missing bank. A real DEMOCITY0 load verifies actual native
+bank hashes; it is not monthly/yearly acceptance. Independent review found no
+production binding/lifetime defect, then prompted a positive one-tick file run,
+SMALLMED slot7 dimension assertion, and compile-time expected manifest-availability
+checks. The asset-free path requires the manifest-specific error, not any failure.
+
+Native Session/reference, callback, report/independent-JSON, headless host, exact
+runner and file workflow gates all passed after successful final builds:
+Debug7/7 (99.84s), Release7/7 (18.41s), separate asset-free Debug7/7 (16.92s).
+The asset-free suites exercise unavailable-input/protocol paths and explicitly
+skip only compiled-table trajectories. Fresh follow-up reviews found no remaining
+material implementation defect. Earlier interrupted builds/global compiler cleanup
+and transient archive-link errors were investigated; unchanged relinks/builds
+ultimately completed without simulation or reference changes. Those build issues
+are no longer a pending Task4 gate. Ignored work/m1 logs are diagnostics only.
+No full-suite result is claimed by these focused checks.
+
+Task4 is complete. Task5 still owns the actual executable, authoritative compiled
+build identity, documented exit codes, process-level protection/relocation tests
+and full suites. Task6 must run/repeat/compare complete demo25/300 trajectories
+with non-calendar gameplay witnesses. M1 live/frame and multi-year acceptance
+remain open; no milestone-complete claim follows from this component's tests.

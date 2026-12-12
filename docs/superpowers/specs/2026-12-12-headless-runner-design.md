@@ -203,3 +203,70 @@ inferred. Path hashes and compiled-table identity remain report artifact fields.
 The callback contract additionally records unchanged-budget, no physical
 viewport edit, no message pump/sleep, logical bitmap and no fabricated repair
 policies. Trace limits remain diagnostic report fields, outside numeric identity.
+
+## In-memory run orchestration and decision ledger
+
+RunSimulation is the reusable no-IO core of Task4. It takes a decoded CityModel,
+the immutable numeric profile and owned request/provenance values. The file
+workflow must bind caller-supplied city/sprite/script hashes to the exact leased
+buffers; in-memory test identities are synthetic fixtures, not file provenance
+acceptance. The runner verifies/inserts the compiled table manifest and refuses
+a conflicting caller identity. CLI build identity is still a Task5 responsibility.
+Invalid requests and failed initial loads return no report; reached failures
+return a validated canonical report of the last committed owners.
+
+Equality-bearing configuration records `decisions.present`, ordered compact
+`decisions.planned`/`decisions.consumed` strings (`step:answer,...`) and their
+counts, plus remaining count. The raw script artifact must be present exactly
+when a script is supplied, including a header-only script. Public aggregate
+records are revalidated before use. Consumption means Session accepted the
+actual matching choice, even if its numeric continuation then rolls back.
+That failure attempt retains the accepted choice's ID/kind until commit; a
+successful commit clears the transient identity. Missing/future answers preserve
+the actual suspended choice and never choose a default.
+
+Stale entries are rejected at the committed boundary before the next tick,
+including startup and zero-tick runs. Any unused entries at ordinary requested
+completion are a host-boundary failure, preserving all already completed ticks.
+Original terminal and clock-limit outcomes take precedence over remaining
+entries, which remain visible in the ledger. A committed terminal tick counts
+once and remains Terminal even if it reaches the requested count exactly.
+
+Only completed Session results increment counts. The loop sets Swallow pacing,
+issues one initial heartbeat for positive requests and none for zero requests,
+and resumes callbacks/choices without another heartbeat. Initial RNG identity
+comes from the profile before Load, because utility initialization can draw.
+Callback IDs/routes are captured before dispatch can reject and clear them.
+Reached missing transport-root input has a typed transient SimulationInput
+marker set by its exact synchronous provider, rather than error-string parsing;
+this does not change committed state/schema or any numeric decision.
+
+After counting publication, the host consumes ordered unlock/milestone/terminal
+and phase23/24 panel/advice/status intents once without numeric replay. The
+canonical profile has no registered views, so unexpected view intents fail
+explicitly. Post-commit host failure is a boundary failure and never rolls back
+an already counted tick. Terminal remains primary if its logical presentation
+also fails, with the host reason retained. Global trace combines callback/tick
+observations and host intents chronologically, retaining only the configured
+prefix while counting all observations. Trace/pacing/resource diagnostics do
+not alter gameplay identity.
+
+## Captured file-to-run boundary
+
+RunSimulationFromFiles accepts validated run options and a caller build identity.
+It opens one ProtectedReportInputs set for city, SPECIAL, LARGE, SMALLMED and
+optional decision script before loading or hashing. Each original-handle buffer
+is used for both its decoder and SHA-256; no source pathname is reopened. The
+city uses CityFile::LoadBytes, metrics use the reviewed leased bank importer and
+the script uses the strict owned codec. The function constructs the immutable
+numeric profile and delegates all numeric work to RunSimulation.
+
+PreparedSimulationRun owns both the canonical report and complete input lease.
+It performs no output write or city save. The caller retains it through
+WriteSimulationReportFile's protected atomic publication, so alias checks use
+the same live input identities and original sources remain write/delete-denied.
+Failure during preparation returns no report and leaves preexisting output
+unchanged. Source/output paths are UTF-8 operational metadata. The CLI still
+must supply its authoritative compiled build identity and distinguish preparation,
+incomplete run and publication exit results. A real demo zero-tick load proves
+this input boundary only; it cannot satisfy month/year/stress acceptance.
