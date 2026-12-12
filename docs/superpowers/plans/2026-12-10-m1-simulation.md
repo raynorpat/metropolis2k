@@ -3066,3 +3066,14 @@ phase23 publication without phase0 and asset-free error provenance are covered.
 Full109-test Debug and Release suites pass. Growth scheduling and callback
 continuations remain gated pending the subsequent integration tasks; full M1
 acceptance is unchanged. See [evidence](../../../reports/m1/growth-session-runtime.md).
+
+### Growth Session continuation completed
+
+Session now runs all 16 growth offsets transactionally with separate typed growth
+callbacks, attempt-owned explicit scratch inputs and constrained nested return
+repair. Headless tests cover actual child/effect ordering, callback edits affecting
+later tiles, last-tile rollback, pause and stale IDs. Full 109-test Debug/Release
+suites and focused asset-free checks pass. See
+[evidence](../../../reports/m1/growth-session-continuation.md). Exclusive callback
+driver dispatch/cleanup, scheduled native trajectories, complete-month tests,
+frame movement, live adapters and multi-year/live M1 acceptance remain open.

@@ -1,12 +1,15 @@
 #include "sim/SimulationSession.h"
 #include "sim/OriginalTables.h"
 #include "data/CityFile.h"
+#include "bridge_chain_fixture.h"
+#include "port_growth_fixture.h"
 
 #include <climits>
 #include <cstdio>
 #include <filesystem>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
 
 #define CHECK(condition) do { if (!(condition)) { \
     std::fprintf(stderr,"FAIL session:%d: %s\n",__LINE__,#condition);return 1;} } while(0)
@@ -17,7 +20,7 @@ void Word(CityModel& city,unsigned index,std::uint32_t value)
 {
     for(int byte=3;byte>=0;--byte) {city.misc[index*4+byte]=static_cast<std::uint8_t>(value);value>>=8;}
 }
-void Fixture(CityModel& city)
+void SessionFixture(CityModel& city)
 {
     Word(city,0,0x122);Word(city,3,1950);Word(city,4,9600);Word(city,1019,4);
     Word(city,25,6);Word(city,26,15);Word(city,912,4);Word(city,124+0xf4,4);
@@ -31,7 +34,7 @@ void Fixture(CityModel& city)
 
 int LoadAndPacing()
 {
-    auto city=std::make_unique<CityModel>();Fixture(*city);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);
     SimulationInputs inputs({7,1,9},StatisticsScratch::Storage{});
     SimulationSession session;std::string error;
     CHECK(!session.Ready());CHECK(session.TryAdvance().status==AdvanceStatus::NotLoaded);
@@ -88,7 +91,7 @@ int LoadAndPacing()
 int IndependentAndTransactional()
 {
     if(!OriginalGraphMinima()) return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);
     Word(*city,4,9619); // Next genuine pass is water20.
     StatisticsScratch::Storage seed{};seed[0]=1234;
     SimulationInputs inputs({77,123,99},seed);
@@ -153,7 +156,7 @@ int DemoLoad()
 int TrafficPhase()
 {
     if(!OriginalGraphMinima()) return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,9618);city->xtrf->fill(255);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,9618);city->xtrf->fill(255);
     SimulationInputs inputs({7,1,9},StatisticsScratch::Storage{});
     SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));
     const auto flags=session.City().xbit;const auto streams=session.RandomStreams();
@@ -173,7 +176,7 @@ int TrafficPhase()
 int Phase21Session()
 {
     if(!OriginalNoticePriorities()||!OriginalNoticeDecayRates())return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,20);Word(*city,1019,3);Word(*city,22,1);Word(*city,8,6);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,20);Word(*city,1019,3);Word(*city,22,1);Word(*city,8,6);
     city->xbld.fill(6);city->xbit.fill(0);city->xzon.fill(0);
     for(unsigned i=0;i<17;++i)Word(*city,462+i,2100);Word(*city,474,1950);
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});std::string error;
@@ -219,7 +222,7 @@ int Phase22Session()
     SimulationSession empty;std::string rejected;CHECK(!empty.PendingChoice()&&!empty.ResolveDecision(0,7,rejected));
 #ifdef SC2K_DEMO_DIR
     CHECK(OriginalMilestoneThresholds()&&OriginalNoticePriorities());
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,21);Word(*city,8,3);Word(*city,1035,(*OriginalMilestoneThresholds())[3]+1);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,21);Word(*city,8,3);Word(*city,1035,(*OriginalMilestoneThresholds())[3]+1);
     city->xbld.fill(6);city->xbit.fill(0);city->xzon.fill(0);city->xter.fill(0);city->altm.fill(10);city->xund.emplace();city->xund->fill(0);
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.phase22.emplace();inputs.phase22->terminal.cityActive=1;
     const SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),0,0},OriginalNoticeDecayRates()}};
@@ -298,7 +301,7 @@ int Phase22Session()
 int Phase24Session()
 {
     if(!OriginalGraphMinima())return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,23);Word(*city,27,11);Word(*city,7,1);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,23);Word(*city,27,11);Word(*city,7,1);
     SimulationInputs inputs({7,1,9},StatisticsScratch::Storage{});
     inputs.phase24=EventSelectionRuntime{123,-456};
     SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),0,0},OriginalNoticeDecayRates()}};
@@ -337,7 +340,7 @@ int Phase24Session()
 int Phase23Session()
 {
     if(!OriginalGraphMinima())return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,22);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,22);
     city->xtxt.emplace();(*city->xtxt)[129]=0xfb;(*city->xtxt)[258]=0xc9;(*city->xthg)[0]=1;
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});
     inputs.phase23.emplace();inputs.phase23->runtime={0xa5a5a5a5,{9,10,11,12}};
@@ -409,7 +412,7 @@ int Phase23Session()
 int NeighbourNamesOnLoad()
 {
     const auto resources=OriginalNeighbourNameResources();if(!resources)return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});
     SimulationSession session;std::string error;
     CHECK(session.Load(*city,inputs,error));
@@ -461,7 +464,7 @@ int FullAvailabilityOnLoad()
 {
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});SimulationSession session;std::string error;
     if(!OriginalGraphMinima()){
-        auto city=std::make_unique<CityModel>();Fixture(*city);AvailabilityRefreshEffects effects{77,true};
+        auto city=std::make_unique<CityModel>();SessionFixture(*city);AvailabilityRefreshEffects effects{77,true};
         CHECK(!session.Load(*city,inputs,effects,error));CHECK(!session.Ready()&&effects.menuRefreshCount==77&&effects.markToolbarItem5);return 0;
     }
 #ifdef SC2K_DEMO_DIR
@@ -473,7 +476,7 @@ int FullAvailabilityOnLoad()
         0x06A3A129u };
     const unsigned milestones[]={5,6,0xffff,0x8000,0x7fff,0},masks[]={0,1,16,0x8000,0xffff};
     for(unsigned c=0;c<33;++c){
-        auto city=std::make_unique<CityModel>();Fixture(*city);
+        auto city=std::make_unique<CityModel>();SessionFixture(*city);
         if(c==32){auto loaded=std::make_unique<sc2k::data::CityFileResult>(sc2k::data::CityFile::Load(std::filesystem::path(SC2K_DEMO_DIR)/"DEMOCITY.SC2"));CHECK(loaded->ok);*city=std::move(loaded->city);}
         else {for(unsigned i=0;i<17;++i)Word(*city,462+i,c==31?0:2100);if(c!=30)Word(*city,474,0);
             Word(*city,8,c<30?milestones[c/5]:6);Word(*city,30,c<30?masks[c%5]:0);if(c==31){Word(*city,1000,0x20000);Word(*city,915,3);}}
@@ -494,7 +497,7 @@ int FullAvailabilityOnLoad()
 int Phase0Continuation()
 {
     if(!OriginalGraphMinima())return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,299);Word(*city,911,1);Word(*city,1020,1);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,299);Word(*city,911,1);Word(*city,1020,1);
     city->xtxt.emplace();(*city->xmic)[8]=0xe9;
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.phase0.emplace();inputs.phase0->annual={123,"USA"};
     SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),1,0},OriginalNoticeDecayRates()}};
@@ -524,7 +527,7 @@ int Phase0Continuation()
 int Phase0CallbackEdges()
 {
     if(!OriginalGraphMinima())return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,74);Word(*city,1025,1);city->xtxt.emplace();
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,74);Word(*city,1025,1);city->xtxt.emplace();
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.phase0.emplace();inputs.phase0->annual={123,"USA"};
     SimulationEnvironment environment{0,AdvisoryInputs{NoticeInsertionInputs{OriginalNoticePriorities(),1,0},OriginalNoticeDecayRates()}};
     SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));session.Heartbeat();
@@ -572,7 +575,7 @@ int Phase0CallbackEdges()
 int Phase0RemovalProtocol()
 {
     if(!OriginalGraphMinima())return 0;
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,297);Word(*city,911,1);Word(*city,1020,1);Word(*city,1024,1);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,297);Word(*city,911,1);Word(*city,1020,1);Word(*city,1024,1);
     city->xbld.fill(0);city->xbit.fill(0);city->xtxt.emplace();(*city->xtxt)[17*128+29]=52;
     (*city->xmic)[8]=0xc9;(*city->xmic)[9]=50;
     for(int dx=0;dx<4;++dx)for(int dy=0;dy<4;++dy)city->xbld[(17+dx)*128+29-dy]=0xc9;
@@ -646,7 +649,7 @@ int Phase0RemovalProtocol()
 
 int GrowthRuntimeOwnership()
 {
-    auto city=std::make_unique<CityModel>();Fixture(*city);Word(*city,4,18);
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,18);
     SimulationInputs inputs({7,11,9},StatisticsScratch::Storage{});inputs.growth.emplace();
     inputs.growth->vehicles={0x1111,0x2222,0x3333,0x4444,0xabcdef01,-123,456,0x5555,0x6666};
     auto& d=inputs.growth->redraw;d.dirty={9,10,11,12};d.traversalClip={21,22,23,24};d.rasterClip={31,32,33,34};d.shadowMode=0xa5a5a5a5;d.redrawWord=0xbeef;d.diagonalBounds={41,42,43,44};d.bufferBound=true;
@@ -678,8 +681,175 @@ int GrowthRuntimeOwnership()
     inputs.growth.reset();inputs.phase23.reset();CHECK(session.Load(*city,inputs,error)&&!session.GrowthState());return 0;
 }
 
+
+int GrowthSessionContinuation()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0);
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();inputs.growth->redraw.dirty={11,22,33,44};
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->removalReceivers.push_back({123,0,{},false});
+    SimulationSession session;std::string error;std::uint64_t previous=0;
+    for(unsigned phase=3;phase<=18;++phase){
+        const auto x=static_cast<std::int16_t>(4+(phase-3)/4),y=static_cast<std::int16_t>(4+(phase-3)%4);city->xbld.fill(0);city->xbld[x*128+y]=0x51;Word(*city,4,phase-1);
+        CHECK(session.Load(*city,inputs,error));const auto* committed=&session.City();session.Heartbeat();auto result=session.TryAdvance(env);
+        unsigned centers=0,entries=0,tails=0;std::uint64_t operation=0;
+        while(result.status==AdvanceStatus::NeedsCallback){
+            CHECK(result.growthCallback&&!result.callback&&!result.decision&&!session.PendingChoice()&&!session.PendingPhase0Callback());const auto call=*result.growthCallback;
+            CHECK(call.id>previous&&call.step==phase&&call.location&&(*call.location)[0]==x&&(*call.location)[1]==y);previous=call.id;
+            if(!operation)operation=call.operationId;CHECK(operation==call.operationId&&call.invocation==1&&call.receiver.receiverToken==123);
+            CHECK(session.Calendar().steps==phase-1&& &session.City()==committed&&session.City().xbld[x*128+y]==0x51);
+            CHECK(!session.ResolveGrowthCallback(call.id,error)&&session.ClaimGrowthCallback(call.id,error)&&!session.ClaimGrowthCallback(call.id,error));
+            CHECK(!session.ClaimCallback(call.id,error)&&!session.ResolveDecision(call.id,7,error));
+            if(call.kind==GrowthCallbackKind::Center){++centers;session.GrowthCallbackCity(call.id).xbld[x*128+y]=0;}
+            else{bool denied=false;try{session.GrowthCallbackCity(call.id);}catch(const std::logic_error&){denied=true;}CHECK(denied);CHECK(std::as_const(session).GrowthCallbackCity(call.id).xbld[x*128+y]==0);
+                if(call.kind==GrowthCallbackKind::Entry){++entries;CHECK(call.entry&&call.entry->acquireBitmapBuffer&&call.removalCallId==1);}
+                else{CHECK(call.kind==GrowthCallbackKind::Tail);++tails;}
+            }
+            CHECK(session.ResolveGrowthCallback(call.id,error)&&!session.ResolveGrowthCallback(call.id,error));result=session.TryAdvance(env);
+        }
+        CHECK(result.completed&&result.phase==phase&&centers==1&&entries==1&&tails==1&&result.growthEffects.tiles==1024&&result.growthEffects.maintenanceInvocations==1);
+        CHECK(session.Calendar().steps==phase&&session.City().xbld[x*128+y]==0&&session.GrowthState()->redraw.dirty.top==-1000&&session.GrowthState()->redraw.dirty.left==11);
+        CHECK(!session.PendingGrowthCallback()&&!session.ResolveGrowthCallback(previous,error)&&!session.PendingChoice());
+    }
+    city->xbld.fill(0);Word(*city,4,2);env.growth->receiver=RemovalReceiver{0,false};CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto nullReceiver=session.TryAdvance(env);CHECK(nullReceiver.status==AdvanceStatus::Failed&&session.Calendar().steps==2&&!nullReceiver.growthCallback&&nullReceiver.error.find("registered pass receiver")!=std::string::npos);
+    city->xbld[4*128+4]=0x51;env.growth->receiver=RemovalReceiver{123,false};CHECK(session.Load(*city,inputs,error));session.Heartbeat();auto pending=session.TryAdvance(env);CHECK(pending.growthCallback);const auto abandoned=pending.growthCallback->id;const auto original=session.RandomStreams();CHECK(session.ClaimGrowthCallback(abandoned,error));session.GrowthCallbackCity(abandoned).xbld[4*128+4]=0;CHECK(session.FailGrowthCallback(abandoned,"headless decline",error));
+    const auto declined=session.TryAdvance(env);CHECK(declined.status==AdvanceStatus::Failed&&declined.error=="headless decline"&&!declined.growthCallback&&declined.growthEffects.tiles==0&&!session.PendingChoice()&&!session.PendingGrowthOperationId()&&session.Calendar().steps==2&&session.City().xbld[4*128+4]==0x51&&session.RandomStreams().crt==original.crt);
+    CHECK(session.Load(*city,inputs,error));session.Heartbeat();pending=session.TryAdvance(env);CHECK(pending.growthCallback&&pending.growthCallback->id>abandoned&&!session.ResolveGrowthCallback(abandoned,error));const auto cancelled=pending.growthCallback->id;session.Reset();CHECK(!session.PendingGrowthCallback()&&!session.PendingGrowthOperationId()&&!session.ClaimGrowthCallback(cancelled,error));
+    return 0;
+}
+
+
+static_assert(!std::is_default_constructible_v<sc2k::sim::GrowthTransportScratch>,"Native scratch bytes must be explicit");
+static_assert(!std::is_constructible_v<sc2k::sim::GrowthTransportScratch,std::int16_t,std::int16_t>,"Coordinates alone do not supply native scratch");
+
+int GrowthScratchTransaction()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,17);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0x80);city->xund.emplace();city->xtxt.emplace();city->xbld[1]=0xc6;
+    for(int i:{3*128+3,127*128+127}){city->xbld[i]=0x70;city->xzon[i]=0x82;}
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();inputs.growth->redraw.dirty={11,22,33,44};
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->transportScratch={{3,3,0}};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));CHECK((session.City().xbit[3*128+3]&0x40)&&(session.City().xbit[127*128+127]&0x40));
+    const auto initial=session.City().xbld;const auto streams=session.RandomStreams();session.Heartbeat();const auto failed=session.TryAdvance(env);
+    CHECK(failed.status==AdvanceStatus::Failed&&!failed.completed&&!failed.growthCallback&&failed.growthEffects.tiles==0&&failed.error.find("(127,127)")!=std::string::npos);
+    CHECK(session.Calendar().steps==17&&session.City().xbld==initial&&session.RandomStreams().crt==streams.crt&&session.GrowthState()->redraw.dirty.top==22&&!session.PendingGrowthOperationId()&&!session.PendingChoice());
+    // The first attempt's private cursor is gone. Reload starts a fresh sequence;
+    // both explicitly supplied unequal bytes must bind to the two actual searches.
+    env.growth->transportScratch.push_back({127,127,0xa5});CHECK(session.Load(*city,inputs,error));session.Heartbeat();const auto completed=session.TryAdvance(env);
+    CHECK(completed.completed&&completed.phase==18&&!completed.growthCallback&&completed.growthEffects.tiles==1024&&session.Calendar().steps==18&&session.GrowthState()->redraw.dirty.top==-1000);
+    CHECK(env.growth->transportScratch.size()==2&&env.growth->transportScratch[0].cost==0&&env.growth->transportScratch[1].cost==0xa5);
+    return 0;
+}
+
+
+int GrowthRemovalCallbacks()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0);city->xtxt.emplace();city->xund.emplace();city->xbld[4*128+4]=0x51;
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();inputs.phase23.emplace();inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->removalReceivers.push_back({123,0,{},false});env.growth->removalReceivers[0].environment.tile.view.clip={-10000,-10000,10000,10000};
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));session.Heartbeat();auto result=session.TryAdvance(env);unsigned centers=0,entries=0,presents=0,waits=0,tails=0,loops=0;
+    while(result.status==AdvanceStatus::NeedsCallback){
+        CHECK(++loops<30&&result.growthCallback&&!result.callback&&!result.decision);const auto call=*result.growthCallback;CHECK(session.ClaimGrowthCallback(call.id,error));
+        const auto observed=session.TryAdvance(env);CHECK(observed.growthCallback&&observed.growthCallback->id==call.id&&observed.growthCallback->claimed);
+        CHECK(session.Calendar().steps==2&&session.City().xbld[4*128+4]==0x51&&session.GrowthState()->vehicles.helicopterTimer==0);
+        switch(call.kind){
+        case GrowthCallbackKind::Center:++centers;for(int x=4;x<8;++x)for(int y=1;y<=4;++y)session.GrowthCallbackCity(call.id).xbld[x*128+y]=0xc9;(*session.GrowthCallbackCity(call.id).xtxt)[4*128+4]=52;session.GrowthCallbackStreams(call.id)=Random({7,11,0});break;
+        case GrowthCallbackKind::Entry:++entries;CHECK(call.entry&&call.entry->acquireBitmapBuffer&&call.removalCallId==1&&call.invocation==1);break;
+        case GrowthCallbackKind::Present:{++presents;const auto* effect=std::get_if<OrdinaryRemovalStepEffects>(&*call.removal);CHECK(effect&&effect->frame&&effect->frame->requests.size()==16);unsigned invalidates=0;for(const auto& event:effect->frame->events)if(event.kind==RemovalExplosionEventKind::InvalidateActive)++invalidates;CHECK(invalidates==(waits?16u:0u));break;}
+        case GrowthCallbackKind::Wait:{++waits;const auto* effect=std::get_if<OrdinaryRemovalStepEffects>(&*call.removal);CHECK(effect&&!effect->frame&&effect->events.back().kind==OrdinaryRemovalEventKind::Wait);if(waits==1){auto& c=session.GrowthCallbackCity(call.id);c.xbld[8*128+8]=0xfb;c.xzon[8*128+8]=0x80;c.xbit[8*128+8]=0;(*c.xtxt)[8*128+8]=51;(*c.xmic)[0]=0xfb;(*c.xmic)[1]=0xa5;session.GrowthCallbackVehicles(call.id).helicopterTimer=0xabcdef01;env.growth->removalReceivers[0].environment.tile.view.automaticInvalidate=1;session.SetSpeed(Speed::Pause);}break;}
+        case GrowthCallbackKind::Tail:++tails;CHECK(std::as_const(session).GrowthCallbackCity(call.id).xbld[4*128+4]!=0xc9);break;
+        case GrowthCallbackKind::Frontend:break;
+        default:CHECK(false);
+        }
+        CHECK(session.ResolveGrowthCallback(call.id,error));result=session.TryAdvance(env);
+    }
+    CHECK(result.completed&&centers==1&&entries==1&&presents==4&&waits==4&&tails==1&&session.Calendar().steps==3);
+    CHECK((*session.City().xmic)[1]==3&&session.City().xbld[8*128+8]==0xfb&&session.GrowthState()->vehicles.helicopterTimer==0xabcdef01&&session.CurrentSpeed()==Speed::Pause);
+    session.Heartbeat();CHECK(session.TryAdvance(env).status==AdvanceStatus::Paused);return 0;
+}
+
+
+int GrowthFrontendWithoutMetrics()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0);city->xtxt.emplace();city->xund.emplace();city->xbld[4*128+4]=0xf3;city->xzon[4*128+4]=10;(*city->xund)[4*128+4]=35;
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->removalReceivers.push_back({123,0,{},false});
+    SimulationSession session;std::string error;for(bool available:{false,true}){inputs.phase23.reset();if(available){inputs.phase23.emplace();inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});}CHECK(session.Load(*city,inputs,error));session.Heartbeat();auto result=session.TryAdvance(env);unsigned frontend=0,entries=0,tails=0;
+    while(result.status==AdvanceStatus::NeedsCallback){const auto call=*result.growthCallback;CHECK(session.ClaimGrowthCallback(call.id,error));
+        if(call.kind==GrowthCallbackKind::Entry)++entries;
+        else if(call.kind==GrowthCallbackKind::Frontend){++frontend;const auto* effect=std::get_if<OrdinaryRemovalStepEffects>(&*call.removal);CHECK(effect&&effect->prefix&&effect->prefix->availability);session.GrowthCallbackState(call.id).treasury=777;}
+        else{CHECK(call.kind==GrowthCallbackKind::Tail);++tails;}
+        CHECK(session.ResolveGrowthCallback(call.id,error));result=session.TryAdvance(env);
+    }
+    CHECK(frontend==1&&entries==1);if(available)CHECK(result.completed&&tails==1&&session.State().treasury==777);else CHECK(result.status==AdvanceStatus::Failed&&tails==0&&result.error.find("sprite metric")!=std::string::npos&&session.Calendar().steps==2&&session.City().xbld[4*128+4]==0xf3&&!session.Phase23State());}return 0;
+}
+int RunGrowthNestedRepair(bool invalidReceiver)
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0);city->xtxt.emplace();city->xund.emplace();city->xbld[20*128+28]=0x51;
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();inputs.phase23.emplace();inputs.phase23->metrics.assign(1500,MarkerSpriteMetrics{8,8});
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{0x1111,false};bool nested=false;
+    const auto refresh=[&](){env.growth->removalReceivers.clear();for(auto token:{0x1111u,0x2222u}){Phase0RemovalInput r;r.receiverToken=token;r.receiverZoom=token==0x1111?0:2;r.environment.activeViewToken=nested?0x3333:0x2222;r.environment.tile.view.zoom=nested?0:1;r.environment.tile.view.originX=100;r.environment.tile.view.originY=200;r.environment.tile.view.clip={-10000,-10000,10000,10000};r.environment.tile.view.automaticInvalidate=1;r.environment.redraw.view.zoom=r.receiverZoom;r.environment.redraw.viewClip=r.environment.redraw.client={-10000,-10000,10000,10000};r.environment.redraw.activeView.view={static_cast<unsigned>(r.environment.tile.view.zoom),100,200};env.growth->removalReceivers.push_back(r);}};
+    refresh();SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));session.Heartbeat();auto result=session.TryAdvance(env);
+    unsigned entries=0,tails=0,childWaits=0,repairs=0,loops=0;std::vector<std::uint64_t> bindings,entered,returned;std::optional<std::array<std::uint8_t,kTileCount>> underground;RandomState repairRandom{};
+    while(result.status==AdvanceStatus::NeedsCallback){CHECK(++loops<80&&result.growthCallback);const auto call=*result.growthCallback;CHECK(session.ClaimGrowthCallback(call.id,error));
+        if(call.kind==GrowthCallbackKind::Center){ChainFixture f(168);session.GrowthCallbackCity(call.id)=*f.city;auto& state=session.GrowthCallbackState(call.id);state.buildingTileCounts[0xc9]=16;state.buildingTileCounts[0x61]=3;state.controls.mode=0;state.waterLevel=0;session.GrowthCallbackStreams(call.id)=Random({7,11,9});}
+        else if(call.kind==GrowthCallbackKind::Entry){++entries;CHECK(call.entry&&call.entry->acquireBitmapBuffer&&call.removalDepth==bindings.size()+1);bindings.push_back(call.removalCallId);entered.push_back(call.removalCallId);CHECK(call.receiver.receiverToken==(entries==1?0x1111u:0x2222u));}
+        else if(call.kind==GrowthCallbackKind::Nested){CHECK(bindings.size()==1&&call.nestedReceiverToken==0x2222);nested=true;}
+        else if(call.kind==GrowthCallbackKind::Tail){++tails;CHECK(!bindings.empty()&&bindings.back()==call.removalCallId);returned.push_back(call.removalCallId);bindings.pop_back();}
+        else if(call.kind==GrowthCallbackKind::Wait&&call.removalDepth==2){if(++childWaits==4){underground=session.GrowthCallbackCity(call.id).xund;session.GrowthCallbackCity(call.id).xund.reset();}}
+        else if(call.kind==GrowthCallbackKind::Repair){++repairs;CHECK(underground&&bindings==std::vector<std::uint64_t>{1}&&call.removalCallId==1&&call.removalDepth==1&&call.receiver.receiverToken==0x1111&&!call.repairError.empty());
+            const auto now=std::as_const(session).GrowthCallbackStreams(call.id).State();if(repairs==1)repairRandom=now;CHECK(now.crt==repairRandom.crt&&now.game==repairRandom.game&&now.feedback==repairRandom.feedback);
+            for(unsigned owner=0;owner<5;++owner){bool denied=false;try{if(owner==0)session.GrowthCallbackCity(call.id);else if(owner==1)session.GrowthCallbackState(call.id);else if(owner==2)session.GrowthCallbackStreams(call.id);else if(owner==3)session.GrowthCallbackRedraw(call.id);else session.GrowthCallbackVehicles(call.id);}catch(const std::logic_error&){denied=true;}CHECK(denied);}
+            CHECK(!session.AppendGrowthScratch(call.id,{{0,0,1}},error));if(repairs==2&&!invalidReceiver)CHECK(session.RepairGrowthUnderground(call.id,*underground,error));CHECK(repairs<=2);
+        }else CHECK(call.kind==GrowthCallbackKind::Present||call.kind==GrowthCallbackKind::Wait||call.kind==GrowthCallbackKind::Frontend);
+        CHECK(session.Calendar().steps==2&&session.City().xbld[20*128+28]==0x51);CHECK(session.ResolveGrowthCallback(call.id,error));refresh();if(invalidReceiver&&repairs)env.growth->removalReceivers.erase(env.growth->removalReceivers.begin());result=session.TryAdvance(env);
+    }
+    if(invalidReceiver){CHECK(result.status==AdvanceStatus::Failed&&result.error.find("does not describe")!=std::string::npos&&entries==2&&tails==1&&repairs==1&&bindings==std::vector<std::uint64_t>{1}&&session.Calendar().steps==2&&session.City().xbld[20*128+28]==0x51&&!session.PendingGrowthCallback());return 0;}
+    if(!result.completed)std::fprintf(stderr,"nested growth failed:%s\n",result.error.c_str());CHECK(result.completed&&entries==2&&tails==2&&repairs==2&&childWaits==4&&bindings.empty());CHECK((entered==std::vector<std::uint64_t>{1,2})&&(returned==std::vector<std::uint64_t>{2,1}));return 0;
+}
+
+
+int GrowthNestedRepair(){if(RunGrowthNestedRepair(false))return 1;return RunGrowthNestedRepair(true);}
+
+int GrowthTileEffects()
+{
+    if(!OriginalGraphMinima())return 0;
+    PortFixture port(5);auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,7);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0);city->xbld[129]=0x51;
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();inputs.phase23.emplace();inputs.phase23->metrics=port.metrics;
+    SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->tile=port.environment;env.growth->removalReceivers.push_back({123,0,{},false});
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));session.Heartbeat();auto result=session.TryAdvance(env);std::vector<std::array<std::int16_t,2>> tiles;
+    while(result.status==AdvanceStatus::NeedsCallback){const auto call=*result.growthCallback;CHECK(session.ClaimGrowthCallback(call.id,error));
+        if(call.kind==GrowthCallbackKind::Center){auto& c=session.GrowthCallbackCity(call.id);c=*port.city;session.GrowthCallbackState(call.id)=*port.state;session.GrowthCallbackStreams(call.id)=Random({7,3,9});
+            for(int x=1;x<128;x+=4)for(int y=1;y<128;y+=4){c.xbld[x*128+y]=0;c.xzon[x*128+y]=0;}
+            for(int y:{29,33}){c.xzon[17*128+y]=8;c.xbit[16*128+y]|=0x40;}
+        }else if(call.kind==GrowthCallbackKind::TileEffects){CHECK(call.location&&call.tile.port&&call.tile.port->activeInvalidations==1&&!call.tile.port->shipSound&&!call.tile.military);tiles.push_back(*call.location);CHECK(session.City().xbld[17*128+29]==0&&session.Calendar().steps==7);
+            const auto& c=std::as_const(session).GrowthCallbackCity(call.id);CHECK(c.xbld[17*128+29]==0xe1);if(tiles.size()==1)CHECK(c.xbld[17*128+33]==0);
+            bool denied=false;try{session.GrowthCallbackVehicles(call.id);}catch(const std::logic_error&){denied=true;}CHECK(denied&&!session.AppendGrowthScratch(call.id,{{1,1,0}},error));
+        }else CHECK(call.kind==GrowthCallbackKind::Entry||call.kind==GrowthCallbackKind::Tail);
+        CHECK(session.ResolveGrowthCallback(call.id,error));result=session.TryAdvance(env);
+    }
+    if(!result.completed)std::fprintf(stderr,"port growth failed:%s\n",result.error.c_str());CHECK(result.completed&&(tiles==std::vector<std::array<std::int16_t,2>>{{17,29},{17,33}})&&session.City().xbld[17*128+33]==0xe1);return 0;
+}
+int GrowthScratchAcrossCallback()
+{
+    if(!OriginalGraphMinima())return 0;
+    auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);city->xbld.fill(0);city->xzon.fill(0);city->xbit.fill(0x80);city->xtxt.emplace();city->xund.emplace();city->xbld[1]=0xc6;city->xbld[4*128+4]=0x51;
+    for(int index:{0,8*128+8}){city->xbld[index]=0x70;city->xzon[index]=0x82;}
+    SimulationInputs inputs({7,0,0},StatisticsScratch::Storage{});inputs.growth.emplace();SimulationEnvironment env{0,AdvisoryInputs{NoticeInsertionInputs{std::nullopt,1,0},std::nullopt}};env.growth.emplace();env.growth->receiver=RemovalReceiver{123,false};env.growth->transportScratch={{0,0,0}};env.growth->removalReceivers.push_back({123,0,{},false});
+    SimulationSession session;std::string error;CHECK(session.Load(*city,inputs,error));session.Heartbeat();auto result=session.TryAdvance(env);unsigned centers=0;
+    while(result.status==AdvanceStatus::NeedsCallback){const auto call=*result.growthCallback;CHECK(!session.AppendGrowthScratch(call.id,{{8,8,0xa5}},error)&&session.ClaimGrowthCallback(call.id,error));
+        if(call.kind==GrowthCallbackKind::Center){++centers;session.GrowthCallbackCity(call.id).xbld[4*128+4]=0;std::vector<GrowthTransportScratch> extra{{8,8,0xa5}};CHECK(session.AppendGrowthScratch(call.id,extra,error));extra[0]={99,99,0};env.growth->transportScratch={{99,99,1}};}
+        else CHECK((call.kind==GrowthCallbackKind::Entry||call.kind==GrowthCallbackKind::Tail)&&!session.AppendGrowthScratch(call.id,{{1,1,0}},error));
+        CHECK(session.ResolveGrowthCallback(call.id,error));result=session.TryAdvance(env);
+    }
+    if(!result.completed)std::fprintf(stderr,"callback scratch failed:%s\n",result.error.c_str());CHECK(result.completed&&centers==1&&result.growthEffects.tiles==1024);return 0;
+}
+
 int main()
 {
-    if(GrowthRuntimeOwnership() || LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
+    if(GrowthScratchAcrossCallback() || GrowthTileEffects() || GrowthNestedRepair() || GrowthFrontendWithoutMetrics() || GrowthRemovalCallbacks() || GrowthScratchTransaction() || GrowthSessionContinuation() || GrowthRuntimeOwnership() || LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }

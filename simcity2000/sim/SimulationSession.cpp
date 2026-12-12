@@ -46,6 +46,10 @@ struct SimulationSession::PendingStep
     std::optional<std::uint32_t> answer;
     std::uint32_t checkpoint=0;
     std::unique_ptr<Phase0Operation> phase0;
+    std::unique_ptr<GrowthScanOperation> growth;
+    std::optional<PendingGrowthCall> growthCallback;
+    std::vector<GrowthTransportScratch> scratchInputs;std::size_t scratchCursor=0;
+    std::optional<RemovalReceiver> repairReturn;
     std::optional<PendingPhase0Call> callback;
     bool callbackResolved=false;
     std::optional<AnnualMicroView> capturedView;
@@ -193,7 +197,7 @@ std::optional<Phase0Inputs> SimulationSession::Phase0State() const
 }
 std::optional<PendingDecision> SimulationSession::PendingChoice() const
 {
-    return pending_&&!pending_->phase0?std::optional<PendingDecision>(pending_->decision):std::nullopt;
+    return pending_&&!pending_->phase0&&!pending_->growth?std::optional<PendingDecision>(pending_->decision):std::nullopt;
 }
 std::optional<EventSelectionRuntime> SimulationSession::Phase24State() const
 {
@@ -202,7 +206,7 @@ std::optional<EventSelectionRuntime> SimulationSession::Phase24State() const
 }
 bool SimulationSession::ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error)
 {
-    if(!pending_||pending_->phase0||pending_->decision.id!=id||pending_->answer){error="Simulation decision is absent, stale or already answered";return false;}
+    if(!pending_||pending_->phase0||pending_->growth||pending_->decision.id!=id||pending_->answer){error="Simulation decision is absent, stale or already answered";return false;}
     pending_->answer=answer;error.clear();return true;
 }
 AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,AdvanceResult result)
@@ -217,14 +221,14 @@ AdvanceResult SimulationSession::Publish(std::unique_ptr<Snapshot> candidate,Adv
     result.calendarChanged=clock_.Month()!=calendar_.month||clock_.Year()!=calendar_.year;
     std::optional<std::int16_t> ending;
     for(unsigned i=0;i<result.phase22Effects.terminal.count;++i)if(result.phase22Effects.terminal.invocations[i].effects.stopsCity)ending=result.phase22Effects.terminal.invocations[i].code;
-    result.completed=true;result.status=ending?AdvanceStatus::Stopped:AdvanceStatus::Advanced;result.stopCode=ending;result.decision.reset();result.callback.reset();
+    result.completed=true;result.status=ending?AdvanceStatus::Stopped:AdvanceStatus::Advanced;result.stopCode=ending;result.decision.reset();result.callback.reset();result.growthCallback.reset();
     committed_=std::move(candidate);calendar_=CalendarOf(clock_);stopped_=ending.has_value();stopCode_=ending;NotifyCallbackDriver();
     return result;
 }
 AdvanceResult SimulationSession::Reject(AdvanceResult result,std::uint32_t checkpoint)
 {
     pending_.reset();clock_.RestoreTime(checkpoint);
-    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.callback.reset();result.phase0Effects={};result.phase22Effects={};result.phase23Effects={};result.phase24Effects={};result.unlockEffects={};result.stopCode.reset();
+    result.status=AdvanceStatus::Failed;result.completed=false;result.decision.reset();result.callback.reset();result.growthCallback.reset();result.growthEffects={};result.phase0Effects={};result.phase22Effects={};result.phase23Effects={};result.phase24Effects={};result.unlockEffects={};result.stopCode.reset();
     result.cityChanged=result.calendarChanged=false;failed_=true;failure_=result;NotifyCallbackDriver();return result;
 }
 
@@ -286,6 +290,157 @@ std::int16_t& SimulationSession::CallbackMonth(std::uint64_t id){return RequireC
 const std::int16_t& SimulationSession::CallbackMonth(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).Month();}
 std::int32_t& SimulationSession::CallbackSteps(std::uint64_t id){return RequireCallback(id,true).Steps();}
 const std::int32_t& SimulationSession::CallbackSteps(std::uint64_t id)const{return std::as_const(RequireCallback(id,false)).Steps();}
+
+std::optional<PendingGrowthCall> SimulationSession::PendingGrowthCallback()const
+{return pending_&&pending_->growth&&!pending_->callbackResolved?pending_->growthCallback:std::nullopt;}
+std::optional<std::uint64_t> SimulationSession::PendingGrowthOperationId()const
+{return pending_&&pending_->growth?std::optional<std::uint64_t>(pending_->operationId):std::nullopt;}
+GrowthScanOperation& SimulationSession::RequireGrowthCallback(std::uint64_t id,bool writable)const
+{
+    if(!pending_||!pending_->growth||!pending_->growthCallback||pending_->growthCallback->id!=id||pending_->callbackResolved||!pending_->growthCallback->claimed)
+        throw std::logic_error("Growth candidate requires a claimed unresolved callback");
+    const auto kind=pending_->growthCallback->kind;
+    if(writable&&kind!=GrowthCallbackKind::Center&&kind!=GrowthCallbackKind::Present&&kind!=GrowthCallbackKind::Wait&&kind!=GrowthCallbackKind::Frontend)
+        throw std::logic_error("Computed growth effects allow read-only candidate access");
+    return *pending_->growth;
+}
+bool SimulationSession::ClaimGrowthCallback(std::uint64_t id,std::string& error)
+{
+    if(!pending_||!pending_->growthCallback||pending_->growthCallback->id!=id||pending_->callbackResolved||pending_->growthCallback->claimed){error="Growth callback is absent, stale or already claimed";return false;}
+    pending_->growthCallback->claimed=true;error.clear();return true;
+}
+bool SimulationSession::ResolveGrowthCallback(std::uint64_t id,std::string& error)
+{try{RequireGrowthCallback(id,false);}catch(const std::logic_error& e){error=e.what();return false;}pending_->callbackResolved=true;error.clear();return true;}
+bool SimulationSession::FailGrowthCallback(std::uint64_t id,const std::string& reason,std::string& error)
+{
+    try{RequireGrowthCallback(id,false);}catch(const std::logic_error& e){error=e.what();return false;}
+    auto result=pending_->result;const auto checkpoint=pending_->checkpoint;result.error=reason.empty()?"Growth callback failed":reason;Reject(std::move(result),checkpoint);error.clear();return true;
+}
+#define GROWTH_VIEW(Type,Name,Member) Type& SimulationSession::GrowthCallback##Name(std::uint64_t id){return RequireGrowthCallback(id,true).Member();} const Type& SimulationSession::GrowthCallback##Name(std::uint64_t id)const{return std::as_const(RequireGrowthCallback(id,false)).Member();}
+GROWTH_VIEW(CityModel,City,City)
+GROWTH_VIEW(SimulationState,State,State)
+GROWTH_VIEW(Random,Streams,Streams)
+GROWTH_VIEW(DirtyRedrawRuntime,Redraw,Runtime)
+GROWTH_VIEW(EntityCreationRuntime,Vehicles,Vehicles)
+#undef GROWTH_VIEW
+bool SimulationSession::RepairGrowthUnderground(std::uint64_t id,const std::array<std::uint8_t,kTileCount>& values,std::string& error)
+{
+    try{auto& work=RequireGrowthCallback(id,false);if(pending_->growthCallback->kind!=GrowthCallbackKind::Repair){error="Growth underground repair is not pending";return false;}if(std::as_const(work).City().xund){error="Growth underground repair is already supplied";return false;}work.City().xund=values;}
+    catch(const std::logic_error& e){error=e.what();return false;}error.clear();return true;
+}
+bool SimulationSession::AppendGrowthScratch(std::uint64_t id,const std::vector<GrowthTransportScratch>& values,std::string& error)
+{
+    try{RequireGrowthCallback(id,true);}catch(const std::logic_error& e){error=e.what();return false;}
+    pending_->scratchInputs.insert(pending_->scratchInputs.end(),values.begin(),values.end());error.clear();return true;
+}
+
+AdvanceResult SimulationSession::ContinueGrowth(const SimulationEnvironment* environment)
+{
+    auto result=pending_->result;const auto checkpoint=pending_->checkpoint;
+    const auto fail=[&](const std::string& error){result.error=error;return Reject(std::move(result),checkpoint);};
+    try{
+        auto& attempt=*pending_;auto& work=*attempt.growth;std::string error;
+        const auto suspend=[&](PendingGrowthCall call){
+            if(nextCallbackId_==std::numeric_limits<std::uint64_t>::max())throw std::runtime_error("Growth callback identity exhausted");
+            call.id=nextCallbackId_++;call.operationId=attempt.operationId;call.step=result.step;call.invocation=work.MaintenanceInvocation();
+            if(!call.location)call.location=work.Current();call.receiver=work.Context().receiver;
+            if(const auto* maintenance=work.Maintenance();maintenance&&maintenance->Removal()){
+                call.receiver=*maintenance->RemovalView();call.removalCallId=maintenance->RemovalCallId();call.removalDepth=maintenance->RemovalDepth();
+            }
+            attempt.growthCallback=std::move(call);attempt.callbackResolved=false;NotifyCallbackDriver();
+            auto output=result;output.status=AdvanceStatus::NeedsCallback;output.growthCallback=attempt.growthCallback;return output;
+        };
+        if(attempt.growthCallback&&!attempt.callbackResolved){result.status=AdvanceStatus::NeedsCallback;result.growthCallback=attempt.growthCallback;return result;}
+        const auto* live=environment&&environment->growth?&*environment->growth:nullptr;
+        if(!live)return fail("Growth continuation requires current live inputs");
+        const auto receiverSnapshot=[&](RemovalReceiver receiver)->const Phase0RemovalInput*{
+            const Phase0RemovalInput* found=nullptr;
+            for(const auto& value:live->removalReceivers)if(value.receiverToken==receiver.receiverToken){if(found){error="Growth removal receiver snapshot is ambiguous";return nullptr;}found=&value;}
+            if(!found)error="Growth removal snapshot does not describe the captured receiver";
+            else if(found->mainReceiver!=receiver.mainReceiver){error="Growth removal receiver kind changed";return nullptr;}
+            return found;
+        };
+        bool recoverableNested=false;
+        const auto finishNested=[&](RemovalReceiver receiver){
+            const auto* snapshot=receiverSnapshot(receiver);if(!snapshot)return false;
+            const auto terrain=OriginalTerrainReconstructionTables();if(!terrain){error="Growth nested terrain rules unavailable";return false;}
+            const bool finished=work.FinishNestedRemoval(receiver,snapshot->environment,*terrain,error);
+            recoverableNested=!finished&&work.Maintenance()&&work.Maintenance()->Removal()&&work.Maintenance()->Removal()->Stage()==RemovalStage::ChildReturnPending&&!std::as_const(work).City().xund;
+            return finished;
+        };
+        if(attempt.growthCallback){
+            const auto kind=attempt.growthCallback->kind;bool resumed=false;
+            switch(kind){
+            case GrowthCallbackKind::Center:resumed=work.ResumeAfterCenter(error);break;
+            case GrowthCallbackKind::TileEffects:resumed=work.ResumeAfterTileEffects(error);break;
+            case GrowthCallbackKind::Entry:case GrowthCallbackKind::Nested:resumed=true;break;
+            case GrowthCallbackKind::Present:resumed=work.ResumeAfterPresent(error);break;
+            case GrowthCallbackKind::Wait:resumed=work.ResumeAfterWait(error);break;
+            case GrowthCallbackKind::Frontend:resumed=work.ResumeAfterFrontend(error);break;
+            case GrowthCallbackKind::Repair:resumed=finishNested(*attempt.repairReturn);break;
+            case GrowthCallbackKind::Tail:
+                if(work.Maintenance()->RemovalDepth()>1){attempt.repairReturn=work.Maintenance()->RemovalReturnView();resumed=finishNested(*attempt.repairReturn);}else resumed=work.FinishRemoval(error);break;
+            }
+            if(!resumed){
+                if(recoverableNested){PendingGrowthCall call;call.kind=GrowthCallbackKind::Repair;call.repairError=error;return suspend(std::move(call));}
+                return fail(error);
+            }
+            attempt.repairReturn.reset();attempt.growthCallback.reset();attempt.callbackResolved=false;
+        }
+        const auto tiles=OriginalTileDirtyTables();const auto entities=OriginalEntityDirtyTables();const auto sprites=OriginalEntitySpriteTables();const auto terrain=OriginalTerrainReconstructionTables();const auto transport=OriginalEntityTransportTables();
+        const TileDirtyTables emptyTiles;const EntityDirtyTables emptyEntities;const EntitySpriteTables emptySprites;const TerrainReconstructionTables emptyTerrain;const std::vector<MarkerSpriteMetrics> emptyMetrics;
+        const auto& metrics=attempt.candidate->phase23?attempt.candidate->phase23->metrics:emptyMetrics;
+        GrowthScanResources resources;resources.rci={OriginalZoneBuildingTables(),OriginalGrowthTransportTables(),OriginalGrowthBuildingTables(),OriginalCornerMarkers()};
+        resources.special={OriginalSpecialZoneTables(),OriginalCornerMarkers(),tiles?&*tiles:nullptr,entities?&*entities:nullptr,&metrics};resources.vehicles=transport?&*transport:nullptr;
+        GrowthScanEnvironment input{live->tile,{},environment->notices.insertion};
+        input.transportRootCost=[&](std::int16_t x,std::int16_t y)->std::optional<std::uint8_t>{
+            if(attempt.scratchCursor>=attempt.scratchInputs.size())return std::nullopt;
+            const auto& value=attempt.scratchInputs[attempt.scratchCursor];if(value.x!=x||value.y!=y)return std::nullopt;++attempt.scratchCursor;return value.cost;
+        };
+        for(;;){
+            if(work.Stage()==GrowthScanStage::Complete){
+                result.growthEffects=work.Summary();if(!work.Commit(attempt.candidate->city,attempt.candidate->state,attempt.candidate->random,*attempt.candidate->growth,attempt.candidate->redraw,error))return fail(error);
+                auto candidate=std::move(attempt.candidate);pending_.reset();return Publish(std::move(candidate),std::move(result));
+            }
+            const auto* maintenance=work.Maintenance();
+            if(work.Stage()==GrowthScanStage::Ready||(maintenance&&(maintenance->Stage()==GrowthMaintenanceStage::Ready||maintenance->Stage()==GrowthMaintenanceStage::Complete))){
+                const auto tile=work.Current();GrowthScanTileEffects effects;if(!work.Advance(input,resources,effects,error))return fail("Growth tile ("+std::to_string((*tile)[0])+","+std::to_string((*tile)[1])+"): "+error);
+                if(work.Stage()==GrowthScanStage::TileEffects){PendingGrowthCall call;call.kind=GrowthCallbackKind::TileEffects;call.tile=std::move(effects);return suspend(std::move(call));}continue;
+            }
+            if(!maintenance)return fail("Growth scan has no required maintenance continuation");
+            if(maintenance->Stage()==GrowthMaintenanceStage::NeedsCenter){PendingGrowthCall call;call.kind=GrowthCallbackKind::Center;return suspend(std::move(call));}
+            if(maintenance->Stage()==GrowthMaintenanceStage::NeedsRemoval){
+                const auto request=*maintenance->PendingRemoval();const auto* snapshot=receiverSnapshot(request.receiver);if(!snapshot)return fail(error);
+                if(!entities)return fail("Growth removal entity tables unavailable");BuildingCatalog catalog;
+                if(!work.StartRemoval(request.receiver,snapshot->receiverZoom,snapshot->environment,catalog,*entities,error))return fail(error);
+                PendingGrowthCall call;call.kind=GrowthCallbackKind::Entry;call.entry=work.Maintenance()->Removal()->EntryEffects();return suspend(std::move(call));
+            }
+            if(maintenance->Stage()!=GrowthMaintenanceStage::Removing)return fail("Growth maintenance reached an unsupported stage");
+            const auto* child=maintenance->Removal();
+            if(child->Stage()==RemovalStage::NestedRemoval){
+                const auto& request=child->PendingRemoval();const Phase0RemovalInput* snapshot=nullptr;
+                for(const auto& value:live->removalReceivers)if(value.receiverToken==request.ViewToken()){if(snapshot)return fail("Nested growth receiver snapshot is ambiguous");snapshot=&value;}
+                if(!snapshot||!entities)return fail("Nested growth receiver/entity rules unavailable");BuildingCatalog catalog;
+                if(!work.StartNestedRemoval({snapshot->receiverToken,snapshot->mainReceiver},snapshot->receiverZoom,snapshot->environment,catalog,*entities,error))return fail(error);
+                PendingGrowthCall call;call.kind=GrowthCallbackKind::Entry;call.entry=work.Maintenance()->Removal()->EntryEffects();return suspend(std::move(call));
+            }
+            const auto* snapshot=receiverSnapshot(*maintenance->RemovalView());if(!snapshot)return fail(error);
+            const bool noop=child->Route()==RemovalRoute::Noop;
+            if(!noop&&(!tiles||!entities||!sprites))return fail("Growth removal requires original rules and owned sprite metrics");
+            if((child->Route()==RemovalRoute::Bridge||child->Route()==RemovalRoute::Ordinary)&&!terrain)return fail("Growth removal terrain rules unavailable");
+            RemovalResources removal{tiles?*tiles:emptyTiles,entities?*entities:emptyEntities,neighbourNames_,sprites?*sprites:emptySprites,metrics,terrain?*terrain:emptyTerrain};RemovalStepEffects effects;
+            if(!work.AdvanceRemoval(snapshot->environment,removal,effects,error))return fail(error);
+            PendingGrowthCall call;switch(work.Maintenance()->Removal()->Stage()){
+            case RemovalStage::Presenting:call.kind=GrowthCallbackKind::Present;break;
+            case RemovalStage::Waiting:call.kind=GrowthCallbackKind::Wait;break;
+            case RemovalStage::Frontend:call.kind=GrowthCallbackKind::Frontend;break;
+            case RemovalStage::NestedRemoval:{call.kind=GrowthCallbackKind::Nested;const auto& request=work.Maintenance()->Removal()->PendingRemoval();call.nestedReceiverToken=request.ViewToken();call.location=std::array<std::int16_t,2>{request.X(),request.Y()};break;}
+            case RemovalStage::Complete:call.kind=GrowthCallbackKind::Tail;break;
+            default:return fail("Growth removal advanced to an unsupported host boundary");}
+            call.removal=std::move(effects);return suspend(std::move(call));
+        }
+    }catch(const std::exception& e){return fail(e.what());}
+}
 
 AdvanceResult SimulationSession::ContinuePhase0(const SimulationEnvironment* environment)
 {
@@ -427,6 +582,7 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
     if(stopped_){result.status=AdvanceStatus::Stopped;result.stopCode=stopCode_;return result;}
     if(pending_){
         if(pending_->phase0)return ContinuePhase0(environment);
+        if(pending_->growth)return ContinueGrowth(environment);
         result=pending_->result;result.decision=pending_->decision;
         if(!pending_->answer){result.status=AdvanceStatus::NeedsDecision;return result;}
         if(clock_.CurrentSpeed()==Speed::Pause){result.status=AdvanceStatus::Paused;return result;}
@@ -454,6 +610,21 @@ AdvanceResult SimulationSession::TryAdvanceWithEnvironment(const SimulationEnvir
                 attempt->phase0=Phase0Operation::Begin(candidate->city,candidate->state,candidate->random,*candidate->phase0,candidate->redraw,
                     {static_cast<std::int32_t>(clock_.ElapsedSteps()),NativeShort(clock_.Month()),NativeShort(clock_.Season()),NativeShort(clock_.ElapsedSteps()/300)},result.error);
                 if(attempt->phase0){attempt->candidate=std::move(candidate);pending_=std::move(attempt);return ContinuePhase0(environment);}
+            }
+        }else if(result.phase>=3&&result.phase<=18){
+            if(!candidate->growth)result.error="Simulation growth requires explicit frame runtime";
+            else if(!environment||!environment->growth||(!environment->growth->receiver||!environment->growth->receiver->receiverToken))result.error="Simulation growth requires its registered pass receiver and live environment";
+            else{
+                const auto tiles=OriginalTileDirtyTables();
+                if(!tiles)result.error="Simulation growth requires original prologue corner masks";
+                else if(nextCallbackId_==std::numeric_limits<std::uint64_t>::max())result.error="Growth operation identity exhausted";
+                else{
+                    auto attempt=std::make_unique<PendingStep>();attempt->checkpoint=checkpoint;attempt->result=result;attempt->operationId=nextCallbackId_++;
+                    const auto offset=result.phase-3;attempt->scratchInputs=environment->growth->transportScratch;
+                    attempt->growth=GrowthScanOperation::Begin(candidate->city,candidate->state,candidate->random,*candidate->growth,candidate->redraw,
+                        {static_cast<std::int16_t>(offset/4),static_cast<std::int16_t>(offset%4)},*environment->growth->receiver,tiles->corners,result.error);
+                    if(attempt->growth){attempt->candidate=std::move(candidate);pending_=std::move(attempt);return ContinueGrowth(environment);}
+                }
             }
         }else if(result.phase==22){
             if(!environment)result.error="Simulation phase22 requires an explicit notice environment";

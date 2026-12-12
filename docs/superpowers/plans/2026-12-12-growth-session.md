@@ -19,7 +19,7 @@ does not waive remaining mixed-family evidence or live/multi-year acceptance.
    Release; asset-free load still fails at its existing original-table gate.
    Files: SimulationSession.h/.cpp and test_simulation_session.cpp.
 
-2. [ ] Add complete growth tick continuation and distinct typed callback API.
+2. [x] Add complete growth tick continuation and distinct typed callback API.
    Capture explicit registered pass receiver and original four-WORD masks once;
    map phases3..18 to ((phase-3)/4,(phase-3)%4). Pull scratch only at reached
    searches, use original providers with lazy child resources, fresh notice/tile/
@@ -86,4 +86,15 @@ growth+phase0, growth+phase23 and all three; all 19 full-redraw seed fields and 
 nine vehicle fields have distinct sentinels. A phase23 tick without phase0 changes
 the canonical dirty rectangle and preserves all other seeded runtime fields.
 Fresh implementation review found no production defect; its asset-gate assertion
-finding was fixed. Task 2 and later are still open; growth phases remain gated.
+finding was fixed. At that Task 1 checkpoint growth phases remained gated; Task 2 is completed below.
+
+Task 2 completed with typed growth continuations and direct headless consumers.
+All 16 offsets, ordinary/Frontend/ordered-port effects, attempt-owned scratch,
+last-tile failure, stale IDs, pause continuation and repeated constrained nested
+repair pass. Original providers are used; no default scratch byte is available.
+Final full 109-test Debug/Release suites pass in 259.37s/52.93s; separate asset-free
+Session/phase0-driver checks pass 2/2. Review findings and the failing retry/type
+regressions are documented in [evidence](../../../reports/m1/growth-session-continuation.md).
+Task 3 exclusive driver dispatch/cleanup remains open. Task 4 scheduled native
+comparisons and Task 5 full-month/cross-phase acceptance remain open; these direct
+headless tests do not complete live or multi-year M1 acceptance.

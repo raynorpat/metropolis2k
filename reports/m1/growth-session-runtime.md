@@ -34,3 +34,7 @@ and complete-month work. Its review added explicit child-return repair/retry,
 callback-free scratch cleanup, original-table scheduled fixtures, train/ferry
 admission and cross-phase counter witnesses. Frame movement, live adapters and
 multi-year/live M1 acceptance remain open.
+
+Follow-up: the [Session continuation](growth-session-continuation.md) now runs
+growth phases with direct headless callback consumers. Exclusive driver and live
+host integration remain open.

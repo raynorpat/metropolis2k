@@ -13,6 +13,7 @@
 #include "sim/AnnualMicro.h"
 #include "sim/Phase0.h"
 #include "sim/EntityCreation.h"
+#include "sim/GrowthScan.h"
 
 #include <memory>
 #include <string>
@@ -71,12 +72,25 @@ struct Phase0Environment
     // the active helper view can differ from every captured receiver.
     std::vector<Phase0RemovalInput> removalReceivers;
 };
+struct GrowthTransportScratch
+{
+    GrowthTransportScratch(std::int16_t px,std::int16_t py,std::uint8_t byte):x(px),y(py),cost(byte){}
+    std::int16_t x,y;std::uint8_t cost; // No implicit initialization for the native unresolved byte.
+};
+struct GrowthEnvironment
+{
+    std::optional<RemovalReceiver> receiver; // Captured once at pass entry.
+    TileDirtyEnvironment tile;
+    std::vector<GrowthTransportScratch> transportScratch; // Copied into the attempt; consumed only at reached searches.
+    std::vector<Phase0RemovalInput> removalReceivers; // Fresh unique registered receiver snapshots.
+};
 struct SimulationEnvironment
 {
     std::uint32_t playbackState; // Live music-object DWORD, supplied per attempt.
     AdvisoryInputs notices; // Explicit resource and suppression environment.
     std::optional<Phase23Environment> phase23; // Live registered views and app gates, per attempt.
     std::optional<Phase0Environment> phase0;
+    std::optional<GrowthEnvironment> growth;
 };
 enum class Phase0CallbackKind {Outer,Finance,Annual,PlantEntry,PlantWait,PlantTail,PlantPresent,PlantFrontend,PlantNested};
 struct PendingPhase0Call
@@ -106,6 +120,26 @@ struct PendingPhase0Call
     std::optional<RemovalEntryEffects> entry;
     std::optional<RemovalStepEffects> removal;
 };
+enum class GrowthCallbackKind {Center,TileEffects,Entry,Present,Wait,Frontend,Nested,Tail,Repair};
+// Entry/TileEffects/Nested/Tail consume ordered intents without pumping and
+// expose const owners only. Center/Present/Wait/Frontend permit their actual
+// callbacks. Repair is non-pumping and can restore only missing XUND. Bitmap
+// bindings use (operationId,invocation,removalCallId); retire a child at Tail
+// before its return is retried on the parent. Location is the scan tile except
+// Nested, where it is the requested child coordinate.
+struct PendingGrowthCall
+{
+    std::uint64_t id=0,operationId=0,invocation=0,removalCallId=0;
+    std::uint32_t step=0;std::size_t removalDepth=0;bool claimed=false;
+    GrowthCallbackKind kind=GrowthCallbackKind::Center;
+    RemovalReceiver receiver;
+    std::optional<std::array<std::int16_t,2>> location;
+    std::optional<std::uint32_t> nestedReceiverToken;
+    std::optional<RemovalEntryEffects> entry;
+    std::optional<RemovalStepEffects> removal;
+    GrowthScanTileEffects tile;
+    std::string repairError; // Non-pumping resource repair after child binding retirement; no child replay.
+};
 enum class DecisionKind { SpecialAreaOffer };
 struct PendingDecision
 {
@@ -123,6 +157,8 @@ struct AdvanceResult
     bool completed=false; // Includes a valid terminal tick; false for later stopped attempts.
     std::optional<PendingDecision> decision;
     std::optional<PendingPhase0Call> callback;
+    std::optional<PendingGrowthCall> growthCallback;
+    GrowthScanSummary growthEffects;
     Phase0Effects phase0Effects; // Completed tick only; transient graphics live in callback payloads.
     Phase22Effects phase22Effects; // Only from this committed tick.
     Phase23Effects phase23Effects; // Numeric frames and ordered callback intents; committed tick only.
@@ -167,6 +203,22 @@ public:
     bool ResolveDecision(std::uint64_t id,std::uint32_t answer,std::string& error);
     std::optional<PendingPhase0Call> PendingPhase0Callback()const;
     std::optional<std::uint64_t> PendingPhase0OperationId()const;
+    // Claim/resolve once; borrows require a claimed unresolved identity and
+    // expire across resolve/advance/reset/reload. In-flight growth can finish
+    // while paused; Pause prevents the next tick. No implicit host receipt.
+    std::optional<PendingGrowthCall> PendingGrowthCallback()const;
+    std::optional<std::uint64_t> PendingGrowthOperationId()const;
+    bool ClaimGrowthCallback(std::uint64_t id,std::string& error);
+    bool ResolveGrowthCallback(std::uint64_t id,std::string& error);
+    bool FailGrowthCallback(std::uint64_t id,const std::string& reason,std::string& error);
+    CityModel& GrowthCallbackCity(std::uint64_t);const CityModel& GrowthCallbackCity(std::uint64_t)const;
+    SimulationState& GrowthCallbackState(std::uint64_t);const SimulationState& GrowthCallbackState(std::uint64_t)const;
+    Random& GrowthCallbackStreams(std::uint64_t);const Random& GrowthCallbackStreams(std::uint64_t)const;
+    DirtyRedrawRuntime& GrowthCallbackRedraw(std::uint64_t);const DirtyRedrawRuntime& GrowthCallbackRedraw(std::uint64_t)const;
+    EntityCreationRuntime& GrowthCallbackVehicles(std::uint64_t);const EntityCreationRuntime& GrowthCallbackVehicles(std::uint64_t)const;
+    // Only a claimed mutable host boundary may append future search inputs.
+    bool RepairGrowthUnderground(std::uint64_t,const std::array<std::uint8_t,kTileCount>&,std::string& error);
+    bool AppendGrowthScratch(std::uint64_t,const std::vector<GrowthTransportScratch>&,std::string& error);
     bool ClaimCallback(std::uint64_t id,std::string& error);
     bool ResolveCallback(std::uint64_t id,std::string& error);
     bool FailCallback(std::uint64_t id,const std::string& reason,std::string& error);
@@ -194,6 +246,8 @@ private:
     AdvanceResult TryAdvanceWithEnvironment(const SimulationEnvironment* environment);
     struct Snapshot;
     struct PendingStep;
+    AdvanceResult ContinueGrowth(const SimulationEnvironment* environment);
+    GrowthScanOperation& RequireGrowthCallback(std::uint64_t,bool writable)const;
     AdvanceResult ContinuePhase0(const SimulationEnvironment* environment);
     Phase0Operation& RequireCallback(std::uint64_t id,bool writable)const;
     AdvanceResult Publish(std::unique_ptr<Snapshot> candidate,AdvanceResult result);
