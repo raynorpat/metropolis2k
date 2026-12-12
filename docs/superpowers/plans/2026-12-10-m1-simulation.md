@@ -2889,3 +2889,25 @@ provably just-cleared footprint cells(XBLD<=4); no unreachable child-return API
 is required. The existing bridge endpoint continuation remains necessary.
 Remaining growth/full scan, movement, live migration and multi-year/live M1
 acceptance remain open.
+
+### Ordinary removal lifecycle
+
+`reports/m1/ordinary-removal.md` records the complete ordinary route through
+0044A2B1 return. Cached original click, origin/size/type/projection/receiver scale
+compose with current callback owners, metrics and view data. Explicit Present,
+first-frame sound, per-frame waits and frontend returns precede footprint/tail
+work. Mode/water/rotation derive from private State. The terrain tail visits
+exactly just-cleared cells(XBLD<=4), including four ordered transport corners;
+its recursive removal path is unreachable for native-acquired footprints.
+Every C++ packet byte matches224 native profiles/four fills over31,517,314 bytes.
+Independent arithmetic verifies1,918 sprites,226 frames,4,385 CRT calls,209
+terrain targets,61 Menu calls and2,804 counter writes. Additional stack-fill
+replays and initializer guards cover terminal resource failure. Successful
+numeric redraw controls verify graphics order, fresh overlay randomness and
+callback state; stale water/mode/rotation regressions fail before correction.
+All105 Debug/Release CTests pass, and the complete new suite passes asset-free.
+No table or scheduled phase was added. Actual graphics binding, frontend and
+filtered-timer execution remain host preconditions pending live migration.
+Unified removal selection and growth/annual caller migration are next. Full
+growth scan, frame movement, live integration and multi-year/live M1 acceptance
+remain open.

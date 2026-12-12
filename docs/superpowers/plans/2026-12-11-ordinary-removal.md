@@ -23,7 +23,7 @@ necessary dependency of full building maintenance and staggered growth scans.
   Removal query defers rotation validation until reached marker lookup; bounded
   QueryOrigin retains its public valid-rotation contract. Native guarded proof,
   failing catalog regression, focused/asset-free/full checks and review.
-- [ ] Compose ordinary wrapper with original input, cached origin/size/type/
+- [x] Compose ordinary wrapper with original input, cached origin/size/type/
   receiver scale, original-click water choice but resolved ALTM, special FB..FF
   dirty.top reset and generic explosion frames. Separate post-Present/real wait
   boundaries from subsequent mutation and fresh contexts. Reuse prefix and
@@ -31,7 +31,7 @@ necessary dependency of full building maintenance and staggered growth scans.
   before footprint work, allowing actual host callback edits; preserve exact
   metadata/count/random semantics. Cover sizes0..4 and safe derived outside
   origins; reject reached unsafe native reads, not arbitrary unused fields.
-- [ ] Complete post-footprint terrain calls: four corners for49..50/61..6B,
+- [x] Complete post-footprint terrain calls: four corners for49..50/61..6B,
   otherwise size1/type<70/nonzero current terrain single call. Prove the local
   footprint invariant: every in-map terrain target was just replaced by0..4;
   terrain updates only its own tile, so recursive removal cannot be reached in
@@ -40,8 +40,10 @@ necessary dependency of full building maintenance and staggered growth scans.
   Finish common original-click/cached-size redraw. Native end-to-end evidence, successful
   numeric draw controls, independent review and full regressions before commit.
 - [ ] Compose entry routing/no-op/bridge/tunnel/port/ordinary selection without
-  rerunning acquisition/entity prefix. Migrate required growth/annual consumers
-  to real removal continuations and verify deterministic composition.
+  rerunning acquisition/entity prefix. Preserve selected operation boundaries,
+  noop acquisition and actual bridge child-return/retry behavior.
+- [ ] Migrate required growth/annual consumers to unified real removal
+  continuations and verify deterministic composition.
 
 Actual graphics binding, frontend execution, presentation and timer dispatch
 remain explicit host responsibilities until live Session/MFC migration. Full
@@ -65,3 +67,10 @@ edit working game owners before footprint cleanup. Capture those edits to mask,
 XBLD/XTER and CRT, including same-value setter and zero-to-nonzero cases. Prove
 terrain entry XBLD<=4, seed targets and nearby non-targets above12, and make an
 earlier terrain update raise ALTM to distinguish later neighbor-read ordering.
+
+Lifecycle completion: mode/water/rotation are read from private State, avoiding
+stale duplicated inputs after callbacks. Advance Ready-step failures/exceptions
+seal private owners; wrong-stage calls preserve resumability. Host callback
+exceptions require discarding the operation. Both resource-failure observation
+and successful numeric redraw effect order have explicit tests. Full dispatch
+and caller migration remain separate from this completed ordinary route.
