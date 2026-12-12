@@ -3124,3 +3124,16 @@ Debug/Release/asset-free Session checks and final review pass. See
 [evidence](../../../reports/m1/growth-scheduled-context.md). Positive original-
 provider F7, other scheduled mixed child trajectories and Task5 complete-month
 proof remain open, along with movement and live/multiyear acceptance.
+
+
+Scheduled positive F7 increment: canonical phase3 with original providers and
+actual Load initialization matches native entry/exit projected owners. Center
+makes the live F7 predicate false; the later construction still uses the cached
+true gate to convert four cells, with live rotation1 corner markers and counts
+104/-4. Mixed aircraft and abandoned-RCI witnesses remain present. Four literal
+native fills, an exact-boundary live-gate negative control, targeted Session
+Debug/Release/asset-free checks and fresh review pass. See
+[evidence](../../../reports/m1/growth-scheduled-f7.md). This closes positive
+original-provider scheduled F7 evidence only. Other mixed scheduled children,
+Task5 complete-month/cross-phase proof, movement, Win32 callbacks and
+multiyear/live M1 acceptance remain open.

@@ -6,6 +6,7 @@
 #include "growth_scheduled_vehicles_expected.h"
 #include "growth_scheduled_callback_expected.h"
 #include "growth_scheduled_context_expected.h"
+#include "growth_scheduled_f7_expected.h"
 
 #include <climits>
 #include <cstdio>
@@ -852,11 +853,12 @@ int GrowthScratchAcrossCallback()
 }
 
 
-int GrowthScheduledCallback(bool context=false)
+int GrowthScheduledCallback(unsigned mode=0)
 {
-    if(!OriginalGraphMinima())return 0;
+    if(!OriginalGraphMinima())return 0;const bool context=mode!=0,f7=mode==2;
     const auto zones=OriginalZoneBuildingTables();const auto tiles=OriginalTileDirtyTables();CHECK(zones&&tiles);unsigned rci=0;while(rci<86&&(zones->states[rci]!=2||zones->growthClasses[rci]<=0))++rci;CHECK(rci<86);
-    const auto* expected=context?growthScheduledContextExpected:growthScheduledCallbackExpected;
+    const auto corners=OriginalCornerMarkers();unsigned construction=0;while(construction<86&&(zones->states[construction]!=1||!(zones->growthClasses[construction]&2)))++construction;CHECK(construction<86&&corners);
+    const auto* expected=f7?growthScheduledF7Expected:context?growthScheduledContextExpected:growthScheduledCallbackExpected;
     auto city=std::make_unique<CityModel>();SessionFixture(*city);Word(*city,4,2);if(context)Word(*city,1035,1);city->xbld.fill(0);city->xbit.fill(0);city->xzon.fill(0);
     city->xbld[4*128+4]=0x51;city->xzon[4*128+8]=0x80;city->xtxt.emplace();city->xund.emplace();(*city->xtxt)[4*128+8]=51;(*city->xmic)[0]=0xfb;(*city->xmic)[1]=0xa5;
     std::array<unsigned,256> counts{};for(auto id:city->xbld)++counts[id];for(unsigned id=0;id<256;++id)Word(*city,124+id,counts[id]);
@@ -881,7 +883,8 @@ int GrowthScheduledCallback(bool context=false)
         CHECK(result.growthCallback&&order.size()<3);const auto call=*result.growthCallback;order.push_back(call.kind);CHECK(call.location&&(*call.location==std::array<std::int16_t,2>{4,4})&&call.invocation==1&&call.receiver.receiverToken==123);
         CHECK(session.ClaimGrowthCallback(call.id,error)&&snapshot()==expected[0]&&session.Calendar().steps==2);
         if(call.kind==GrowthCallbackKind::Center){auto& c=session.GrowthCallbackCity(call.id);c.xbld[4*128+4]=0;if(context){c.xbld[4*128+8]=0xdd;c.xzon[4*128+8]=8;c.xbit[4*128+8]=0x40;c.xbld[4*128+12]=static_cast<std::uint8_t>(0x70+rci);c.xzon[4*128+12]=static_cast<std::uint8_t>(tiles->corners[0]|2);
-                session.GrowthCallbackState(call.id).controls.rotation=1;session.GrowthCallbackState(call.id).census.population=0;session.GrowthCallbackStreams(call.id)=Random({7,159,9});}
+                session.GrowthCallbackState(call.id).controls.rotation=1;session.GrowthCallbackState(call.id).census.population=0;session.GrowthCallbackStreams(call.id)=Random({7,f7?958u:159u,9});
+                if(f7){session.GrowthCallbackState(call.id).buildingTileCounts[0xf7]=100;for(int x:{4,5})for(int y:{15,16}){const auto i=x*128+y;c.xbld[i]=static_cast<std::uint8_t>(0x70+construction);c.xzon[i]=static_cast<std::uint8_t>(x==4&&y==16?(tiles->corners[0]|2):2);c.xbit[i]=0;}}}
             else c.xbld[4*128+8]=0xfb;}
         else CHECK(call.kind==GrowthCallbackKind::Entry||call.kind==GrowthCallbackKind::Tail);
         CHECK(snapshot()==expected[0]&&session.Calendar().steps==2);
@@ -891,7 +894,9 @@ int GrowthScheduledCallback(bool context=false)
     CHECK((order==std::vector<GrowthCallbackKind>{GrowthCallbackKind::Center,GrowthCallbackKind::Entry,GrowthCallbackKind::Tail}));
     CHECK(result.completed&&result.phase==3&&result.growthEffects.tiles==1024&&result.growthEffects.maintenanceInvocations==1&&result.growthEffects.maintenanceNotices==1);
     CHECK(snapshot()==expected[1]&&(*session.City().xmic)[1]==(context?0xa5:3));
-    if(context)CHECK(session.State().census.scanTotals[7]==static_cast<unsigned>(zones->scanWeights[zones->growthClasses[rci]])&&session.GrowthState()->vehicles.airplanes==1&&session.State().controls.rotation==1);return 0;
+    if(context)CHECK(session.State().census.scanTotals[7]==static_cast<unsigned>(zones->scanWeights[zones->growthClasses[rci]])&&session.GrowthState()->vehicles.airplanes==1&&session.State().controls.rotation==1);
+    if(f7){CHECK(session.State().buildingTileCounts[0xf7]==104&&session.State().buildingTileCounts[0x70+construction]==-4);unsigned i=0;const unsigned indices[]={4,7,5,6};for(int x:{4,5})for(int y:{15,16}){const auto at=x*128+y;CHECK(session.City().xbld[at]==0xf7&&session.City().xbit[at]==0xe0&&session.City().xzon[at]==(*corners)[indices[i++]]);}}
+    return 0;
 }
 
 int GrowthScheduledVehicles()
@@ -939,6 +944,6 @@ int GrowthScheduledVehicles()
 
 int main()
 {
-    if(GrowthScheduledCallback(true) || GrowthScheduledCallback() || GrowthScheduledVehicles() || GrowthScratchAcrossCallback() || GrowthTileEffects() || GrowthNestedRepair() || GrowthFrontendWithoutMetrics() || GrowthRemovalCallbacks() || GrowthScratchTransaction() || GrowthSessionContinuation() || GrowthRuntimeOwnership() || LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
+    if(GrowthScheduledCallback(2) || GrowthScheduledCallback(true) || GrowthScheduledCallback() || GrowthScheduledVehicles() || GrowthScratchAcrossCallback() || GrowthTileEffects() || GrowthNestedRepair() || GrowthFrontendWithoutMetrics() || GrowthRemovalCallbacks() || GrowthScratchTransaction() || GrowthSessionContinuation() || GrowthRuntimeOwnership() || LoadAndPacing() || IndependentAndTransactional() || DemoLoad() || TrafficPhase() || Phase21Session() || Phase22Session() || Phase23Session() || Phase24Session() || FullAvailabilityOnLoad() || NeighbourNamesOnLoad() || Phase0Continuation() || Phase0CallbackEdges() || Phase0RemovalProtocol()) return 1;
     std::printf("simulation session ownership tests passed\n");return 0;
 }
