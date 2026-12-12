@@ -1,6 +1,7 @@
 #include "SimcityView.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
+#include "resource.h"
 #include <algorithm>
 
 #ifdef _DEBUG
@@ -16,6 +17,8 @@ BEGIN_MESSAGE_MAP(CSimcityView, CView)
     ON_WM_KEYDOWN()
     ON_WM_MOUSEWHEEL()
     ON_WM_LBUTTONDOWN()
+    ON_WM_CONTEXTMENU()
+    ON_COMMAND(ID_QUERY_TILE, &CSimcityView::OnQueryTile)
     ON_WM_MBUTTONDOWN()
     ON_WM_MBUTTONUP()
     ON_WM_MOUSEMOVE()
@@ -159,6 +162,9 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
 {
     const int step = (::GetKeyState(VK_SHIFT) & 0x8000) ? 128 : 32;
     switch (key) {
+    case 'Q':
+        if (!(flags & KF_REPEAT) && !(::GetKeyState(VK_CONTROL) & 0x8000)) OnQueryTile();
+        return;
     case 'D':
     case VK_ESCAPE: {
         using sc2k::render::DataLayer;
@@ -205,13 +211,45 @@ BOOL CSimcityView::OnMouseWheel(UINT, short delta, CPoint point)
     return TRUE;
 }
 
-void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
+void CSimcityView::SelectTile(CPoint point)
 {
     lastPick_.reset();
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
     if (doc && doc->Ready() && !dragging_ && renderError_.IsEmpty() && !legendRect_.PtInRect(point))
         lastPick_ = navigation_.Pick(doc->City(), point.x, point.y);
+}
+
+void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
+{
+    SelectTile(point);
     CView::OnLButtonDown(flags, point);
+}
+
+void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
+{
+    if (dragging_) return;
+    if (screen == CPoint(-1,-1)) {
+        CRect r;
+        GetClientRect(&r);
+        screen = r.CenterPoint();
+        ClientToScreen(&screen);
+    } else {
+        auto point = screen;
+        ScreenToClient(&point);
+        SelectTile(point);
+    }
+    if (!lastPick_) return;
+    CMenu menu;
+    if (!menu.LoadMenu(IDR_TILE_SHORTCUT)) return;
+    auto* popup = menu.GetSubMenu(0);
+    if (!popup) return;
+    // Center and bulldoze have no command handlers yet.
+    for (int i = 0; i < popup->GetMenuItemCount(); ++i)
+        if (popup->GetMenuItemID(i) != ID_QUERY_TILE)
+            popup->EnableMenuItem(i, MF_BYPOSITION | MF_GRAYED);
+    const auto command = ::TrackPopupMenu(popup->GetSafeHmenu(), TPM_RIGHTBUTTON | TPM_RETURNCMD |
+        TPM_NONOTIFY, screen.x, screen.y, 0, GetSafeHwnd(), nullptr);
+    if (command == ID_QUERY_TILE) OnQueryTile();
 }
 
 void CSimcityView::OnMButtonDown(UINT, CPoint point)

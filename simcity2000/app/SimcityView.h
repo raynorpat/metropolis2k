@@ -28,6 +28,8 @@ protected:
     afx_msg void OnKeyDown(UINT key, UINT repeat, UINT flags);
     afx_msg BOOL OnMouseWheel(UINT flags, short delta, CPoint point);
     afx_msg void OnLButtonDown(UINT flags, CPoint point);
+    afx_msg void OnContextMenu(CWnd* window, CPoint screen);
+    afx_msg void OnQueryTile();
     afx_msg void OnMButtonDown(UINT flags, CPoint point);
     afx_msg void OnMButtonUp(UINT flags, CPoint point);
     afx_msg void OnMouseMove(UINT flags, CPoint point);
@@ -36,6 +38,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 private:
     void Changed();
+    void SelectTile(CPoint point);
     void DrawLegend(CDC& dc);
     CRect legendRect_{0,0,0,0};
     void Zoom(int direction, CPoint anchor);

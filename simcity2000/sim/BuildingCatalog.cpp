@@ -152,4 +152,43 @@ std::optional<FootprintOrigin> BuildingCatalog::ResolveOrigin(const CityModel& c
     return FootprintOrigin{x, y, *size};
 }
 
+std::optional<FootprintOrigin> BuildingCatalog::OwnedFootprint(
+    const CityModel& city, int x, int y, int rotation) const
+{
+    const auto cell = TileIndex(x,y);
+    if (!cell || rotation < 0 || rotation > 3) return std::nullopt;
+    const auto id = city.xbld[*cell];
+    const auto size = FootprintSize(id);
+    if (!size || *size < 1 || *size > 4) return std::nullopt;
+    if (*size == 1) return FootprintOrigin{x,y,1};
+
+    // Native marker searches can read beyond the edge. Instead verify every
+    // possible containing square (at most 16), including all four corners.
+    const int n = *size;
+    const bool aligned = id < 0x70;
+    if (!aligned && !corners_) return std::nullopt;
+    for (int left = x-n+1; left <= x; ++left) {
+        for (int top = y-n+1; top <= y; ++top) {
+            if (aligned && ((left | top) & 1)) continue;
+            if (!TileIndex(left,top) || !TileIndex(left+n-1,top+n-1)) continue;
+            bool valid = true;
+            for (int dx = 0; dx < n && valid; ++dx) {
+                for (int dy = 0; dy < n && valid; ++dy) {
+                    const auto i = *TileIndex(left+dx,top+dy);
+                    valid = city.xbld[i] == id;
+                    if (aligned) continue;
+                    int marker = 0;
+                    if ((dx == 0 || dx == n-1) && (dy == 0 || dy == n-1)) {
+                        const int corner = dy == 0 ? (dx == 0 ? 0 : 1) : (dx == 0 ? 3 : 2);
+                        marker = (*corners_)[rotation*4 + corner];
+                    }
+                    valid = valid && (city.xzon[i] & 0xf0) == marker;
+                }
+            }
+            if (valid) return FootprintOrigin{left,top+n-1,n};
+        }
+    }
+    return std::nullopt;
+}
+
 } // namespace sc2k::sim

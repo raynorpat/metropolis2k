@@ -63,6 +63,8 @@ public:
     // Read-only native origin query, not footprint ownership validation. Invalid
     // coordinates/rotation, unavailable tables or unsafe native reads return none.
     std::optional<FootprintOrigin> QueryOrigin(const CityModel& city, int x, int y, int rotation) const;
+    // Presentation only. Require a complete footprint containing the selected cell.
+    std::optional<FootprintOrigin> OwnedFootprint(const CityModel& city, int x, int y, int rotation) const;
     // Native removal query retaining safely derived outside results and raw
     // fast-return sizes. Rotation is required only for reached marker lookups;
     // singleton/aligned transport and table sizes outside2..4 do not use it.

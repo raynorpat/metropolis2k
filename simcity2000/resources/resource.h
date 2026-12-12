@@ -26,6 +26,25 @@
 #define ID_CITY_SAVE_AS    32806
 #define IDS_DEMO_SAVE      83
 #define ID_CITY_MAP        32783
+#define IDR_TILE_SHORTCUT  243
+#define ID_QUERY_TILE      32939
+
+// Reconstruction-only dialog and controls.
+#define IDD_TILE_QUERY     4100
+#define IDC_QUERY_NAME     4101
+#define IDC_QUERY_TILE     4102
+#define IDC_QUERY_OWNER    4103
+#define IDC_QUERY_ZONE     4104
+#define IDC_QUERY_HEIGHT   4105
+#define IDC_QUERY_POWER    4106
+#define IDC_QUERY_WATER    4107
+#define IDC_QUERY_VALUE    4108
+#define IDC_QUERY_CRIME    4109
+#define IDC_QUERY_POLLUTION 4110
+#define IDC_QUERY_TRAFFIC  4111
+#define IDC_QUERY_POLICE   4112
+#define IDC_QUERY_FIRE     4113
+#define IDC_QUERY_DENSITY  4114
 
 #define ID_SPEED_PAUSE     32768
 #define ID_SPEED_TURTLE    32769

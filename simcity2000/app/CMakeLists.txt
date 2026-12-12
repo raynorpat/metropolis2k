@@ -16,6 +16,8 @@ add_executable(simcity2000 WIN32
     ClockSmoke.cpp
     CommandRouting.cpp
     ToolPalette.cpp
+    TileQuery.cpp
+    TileQuery.rc
 )
 target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"

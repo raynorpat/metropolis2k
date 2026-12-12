@@ -103,6 +103,41 @@ BEGIN_MESSAGE_MAP(ModalClockCheck, CDialog)
     ON_WM_TIMER()
 END_MESSAGE_MAP()
 
+// Drive the actual modal command through its nested message pump.
+class QueryCheck : public CWnd
+{
+public:
+    ~QueryCheck() { if (GetSafeHwnd()) DestroyWindow(); }
+    CString tile, power, crime;
+    bool observed = false;
+protected:
+    static BOOL CALLBACK Inspect(HWND window, LPARAM param)
+    {
+        auto& check = *reinterpret_cast<QueryCheck*>(param);
+        auto* dialog = CWnd::FromHandle(window);
+        CString title, where, service, rating;
+        dialog->GetWindowText(title);
+        if (title != "Query Tile") return TRUE;
+        dialog->GetDlgItemText(IDC_QUERY_TILE, where);
+        dialog->GetDlgItemText(IDC_QUERY_POWER, service);
+        dialog->GetDlgItemText(IDC_QUERY_CRIME, rating);
+        check.observed = where == check.tile && service == check.power && rating.Find(check.crime) >= 0;
+        dialog->PostMessage(WM_COMMAND, check.dismiss_);
+        return FALSE;
+    }
+    afx_msg void OnTimer(UINT_PTR id)
+    {
+        dismiss_ = static_cast<UINT>(id);
+        ::EnumThreadWindows(::GetCurrentThreadId(), Inspect, reinterpret_cast<LPARAM>(this));
+    }
+    DECLARE_MESSAGE_MAP()
+private:
+    UINT dismiss_ = IDCANCEL;
+};
+BEGIN_MESSAGE_MAP(QueryCheck, CWnd)
+    ON_WM_TIMER()
+END_MESSAGE_MAP()
+
 class RemovalWaitClockCheck : public CWnd
 {
 public:
@@ -342,11 +377,35 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     frame->SendMessage(WM_TIMER, 1);
     if (sc2k::tools::EncodeSessionGameplay(city->Session(), cycleError) != beforeCycle)
         return fail("Color cycling changed gameplay state.");
-    const auto initial = PaintMap(*first);
-    if (uncycled.empty() || initial == uncycled || first->MapUpdates() != updatesBeforeCycle)
+    const auto cycled = PaintMap(*first);
+    if (uncycled.empty() || cycled == uncycled || first->MapUpdates() != updatesBeforeCycle)
         return fail("Palette beat did not recolor the cached map independently of city updates.");
+    if (cycled.empty() || PaintMap(*second) != cycled)
+        return fail("Shared views did not paint the same cycled map.");
+    {
+        first->SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(400,300));
+        const auto picked = first->LastPick();
+        if (!picked || !city->City().xcrm) return fail("Missing query target.");
+        const auto [x,y] = *picked;
+        QueryCheck check;
+        if (!check.CreateEx(0,AfxRegisterWndClass(0),"",0,0,0,0,0,HWND_MESSAGE,nullptr))
+            return fail("Cannot create query check.");
+        check.tile.Format("%d, %d", x, y);
+        check.power = city->City().xbit[x*128+y] & 0x40 ? "Yes" : "No";
+        check.crime.Format("(%d)", int((*city->City().xcrm)[x/2*64+y/2]));
+        for (UINT button : {IDOK, IDCANCEL}) {
+            check.observed = false;
+            if (!check.PostMessage(WM_TIMER,button)) return fail("Cannot schedule query check.");
+            if (button == IDOK) first->SendMessage(WM_COMMAND,ID_QUERY_TILE);
+            else first->SendMessage(WM_KEYDOWN,'Q');
+            if (!check.observed || sc2k::tools::EncodeSessionGameplay(city->Session(), cycleError) != beforeCycle)
+                return fail("Query dialog missed the selected cell or changed gameplay.");
+        }
+    }
+    // The nested modal pump may have delivered another palette heartbeat.
+    const auto initial = PaintMap(*first);
     if (initial.empty() || PaintMap(*second) != initial)
-        return fail("Shared views did not paint the same initial map.");
+        return fail("Shared views diverged after the tile query.");
     CPoint center(400, 300);
     second->ClientToScreen(&center);
     const auto wheelPoint = MAKELPARAM(center.x, center.y);
