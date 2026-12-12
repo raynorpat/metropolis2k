@@ -2681,3 +2681,22 @@ All94 Debug/Release CTests pass with no new original table or scheduled phase.
 Parent zone8/9 composition, train/ferry and other remaining growth branches,
 frame runtime/movement, full staggered scan, live Session/MFC migration and
 multi-year M1 acceptance remain open.
+
+### Airport/seaport growth composition
+
+`reports/m1/port-growth.md` records complete selected zone8/9 branches of00429D26
+through the next tile with actual special-zone placement and aircraft/ship
+creation. A production selector uses widened signed normal building counts,
+distinct from military sectors. Placement/creation admission, local-versus-nearby
+power, cached buildings, rotation/mask0x02 orientation and native0-only fallback
+retain source behavior. Accepted-but-unbuilt placements suppress fallback;
+E3-to-E3 duplicate refusals and successful E0/F0/F2 fallbacks are captured.
+All786 parent profiles repeat over four native fills, including complete
+placement/creation arguments, child returns, full published packets and sound
+ordering guards. C++ packet hashes, selector choices, streams and effects match.
+The18 ownership/rollback controls and full corpus pass asset-free; all95 Debug/
+Release CTests pass. Shared824-profile military and1472-profile standalone native
+regeneration is unchanged. No scheduled phase or original table was added.
+Train/ferry, remaining zone0/underground maintenance, complete staggered scan,
+frame runtime/movement, live Session/MFC migration and multi-year M1 acceptance
+remain open.

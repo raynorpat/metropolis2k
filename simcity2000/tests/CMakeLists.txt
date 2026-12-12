@@ -89,6 +89,10 @@ add_executable(simcity2000_airport_seaport_creation_tests test_airport_seaport_c
 target_link_libraries(simcity2000_airport_seaport_creation_tests PRIVATE sc2k_core)
 add_test(NAME AirportSeaportCreation COMMAND simcity2000_airport_seaport_creation_tests)
 
+add_executable(simcity2000_port_growth_tests test_port_growth.cpp)
+target_link_libraries(simcity2000_port_growth_tests PRIVATE sc2k_core)
+add_test(NAME PortGrowth COMMAND simcity2000_port_growth_tests)
+
 add_executable(simcity2000_catalog_tests test_building_catalog.cpp)
 target_link_libraries(simcity2000_catalog_tests PRIVATE sc2k_core)
 add_test(NAME BuildingCatalog COMMAND simcity2000_catalog_tests)
