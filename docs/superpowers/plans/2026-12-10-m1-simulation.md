@@ -2852,3 +2852,21 @@ presentation/paint and timer dispatch remain host preconditions pending live
 adapter wiring. Ordinary fallback removal, remaining growth maintenance/full
 staggered scan, frame movement, live migration and multi-year M1 acceptance
 remain open.
+
+### Ordinary removal prefix
+
+`reports/m1/ordinary-removal-prefix.md` records0044B256..exclusive0044B2FE after
+animation and before footprint mutation. Cached F3/D0/DB/FF re-enable features
+0/1/2/3 with actual setter requests; cached D7 reads current origin metadata and
+performs wrapping sector-mask subtraction, including reserved records51..60 and
+zero-delta writes for shifted counts16..31. Only reached optional owners and
+coordinates are required, successful no-op clears effects, and failures retain
+prior state/events. Native code/data-read/write/frame guards and four fills
+prove2,336 cases over67,744 packet bytes; independent arithmetic/evidence review
+and176 bounded native replays confirm the reference. Asymmetric and second-origin
+controls distinguish input coordinates, cached types, metadata fields and failed
+event preservation. All104 Debug/Release CTests pass; the new suite passes
+asset-free. No table or scheduled phase was added. The ordinary wrapper's
+animation/frontend returns, footprint/terrain/redraw composition and full removal
+dispatcher remain open under2026-12-11-ordinary-removal.md. Remaining growth/full
+scan, frame movement, live migration and multi-year M1 acceptance still follow.
