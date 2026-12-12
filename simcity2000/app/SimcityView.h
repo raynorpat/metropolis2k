@@ -18,6 +18,7 @@ public:
     void OnInitialUpdate() override;
     void OnUpdate(CView* sender, LPARAM hint, CObject* object) override;
     unsigned MapUpdates() const { return mapUpdates_; }
+    std::optional<sc2k::render::MapTile> LastPick() const { return lastPick_; }
     CToolPalette& Palette() { return palette_; }
 
 protected:
@@ -26,6 +27,7 @@ protected:
     afx_msg BOOL OnEraseBkgnd(CDC* dc);
     afx_msg void OnKeyDown(UINT key, UINT repeat, UINT flags);
     afx_msg BOOL OnMouseWheel(UINT flags, short delta, CPoint point);
+    afx_msg void OnLButtonDown(UINT flags, CPoint point);
     afx_msg void OnMButtonDown(UINT flags, CPoint point);
     afx_msg void OnMButtonUp(UINT flags, CPoint point);
     afx_msg void OnMouseMove(UINT flags, CPoint point);
@@ -37,6 +39,7 @@ private:
     void Zoom(int direction, CPoint anchor);
     sc2k::render::Dib dib_;
     sc2k::ui::MapNavigation navigation_;
+    std::optional<sc2k::render::MapTile> lastPick_;
     CToolPalette palette_;
     bool dirty_ = true;
     unsigned mapUpdates_ = 0;

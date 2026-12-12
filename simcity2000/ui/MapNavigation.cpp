@@ -10,11 +10,19 @@ int Scale(render::Zoom zoom) { return zoom == render::Zoom::Large ? 4 : zoom == 
 }
 void MapNavigation::Resize(int width, int height)
 {
-    if (width <= 0 || height <= 0) return;
-    if (initialized_) Pan((width - width_) / 2, (height - height_) / 2);
+    // Preserve the last usable dimensions for restoration after minimize.
+    hasClient_ = width > 0 && height > 0;
+    if (!hasClient_) return;
+    const bool first = width_ == 0;
+    if (!first) Pan((width - width_) / 2, (height - height_) / 2);
     width_ = width;
     height_ = height;
-    if (!initialized_) { initialized_ = true; Reset(); }
+    if (first) Reset();
+}
+std::optional<render::MapTile> MapNavigation::Pick(const sim::CityModel& city, int x, int y) const
+{
+    if (!hasClient_ || x < 0 || x >= width_ || y < 0 || y >= height_) return std::nullopt;
+    return render::MapRenderer::Pick(city, viewport_, x, y);
 }
 void MapNavigation::Reset()
 {

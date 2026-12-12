@@ -14,6 +14,7 @@ BEGIN_MESSAGE_MAP(CSimcityView, CView)
     ON_WM_ERASEBKGND()
     ON_WM_KEYDOWN()
     ON_WM_MOUSEWHEEL()
+    ON_WM_LBUTTONDOWN()
     ON_WM_MBUTTONDOWN()
     ON_WM_MBUTTONUP()
     ON_WM_MOUSEMOVE()
@@ -113,6 +114,15 @@ BOOL CSimcityView::OnMouseWheel(UINT, short delta, CPoint point)
     ScreenToClient(&point);
     if (delta) Zoom(delta > 0 ? 1 : -1, point);
     return TRUE;
+}
+
+void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
+{
+    lastPick_.reset();
+    const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
+    if (doc && doc->Ready() && !dragging_ && renderError_.IsEmpty())
+        lastPick_ = navigation_.Pick(doc->City(), point.x, point.y);
+    CView::OnLButtonDown(flags, point);
 }
 
 void CSimcityView::OnMButtonDown(UINT, CPoint point)

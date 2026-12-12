@@ -14,11 +14,12 @@ public:
     void Reset();
     void Pan(int dx, int dy);
     void Zoom(int direction, int anchorX, int anchorY);
+    std::optional<render::MapTile> Pick(const sim::CityModel& city, int x, int y) const;
 private:
     // Original normal-map brush: PALETTERGB(55,23,0), PAL_MSTR index 130.
     render::Viewport viewport_{render::Zoom::Medium, 0, 0, 130};
     int width_ = 0, height_ = 0;
-    bool initialized_ = false;
+    bool hasClient_ = false;
 };
 
 } // namespace sc2k::ui

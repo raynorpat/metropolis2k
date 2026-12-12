@@ -4,6 +4,7 @@
 #include "render/Dib.h"
 #include "sim/CityModel.h"
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace sc2k::render {
@@ -21,6 +22,7 @@ struct Viewport
 };
 
 struct ScreenPoint { std::int64_t x = 0, y = 0; };
+struct MapTile { int x, y; };
 
 struct MapRenderResult
 {
@@ -38,6 +40,10 @@ public:
     // ALTM contains packed ground and water elevations, not one scalar height.
     static ScreenPoint Project(int x, int y, std::uint16_t altm,
                                std::uint8_t terrain, const Viewport& viewport);
+
+    // Normal surface, default orientation. The caller owns client clipping.
+    static std::optional<MapTile> Pick(const sim::CityModel& city, const Viewport& viewport,
+                                       int screenX, int screenY);
 
     // Normal above-ground map, default orientation. Banks are borrowed for
     // this call only. Small/medium use SMALLMED.DAT; large uses LARGE.DAT.

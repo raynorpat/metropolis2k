@@ -126,8 +126,24 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
     if (!ControlKey(frame, 'M')) return fail("Map accelerator was not handled");
     pos = city->GetFirstViewPosition();
     unsigned views = 0;
-    while (pos) { city->GetNextView(pos); ++views; }
+    CSimcityView* other = nullptr;
+    while (pos) {
+        auto* candidate = city->GetNextView(pos);
+        if (candidate != view) other = static_cast<CSimcityView*>(candidate);
+        ++views;
+    }
     if (views != 2 || frame.ActiveCity() != city) return fail("Map accelerator lost the active document");
+    auto* first = static_cast<CSimcityView*>(view);
+    first->SetWindowPos(nullptr, 0, 0, 800, 600, SWP_NOZORDER | SWP_NOACTIVATE);
+    first->SendMessage(WM_KEYDOWN, VK_HOME);
+    first->SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(400,300));
+    const auto hit = first->LastPick();
+    const auto expected = sc2k::render::MapRenderer::Pick(city->City(),
+        {sc2k::render::Zoom::Medium, 392, -188}, 400, 300);
+    if (!other || other->LastPick() || !hit || !expected ||
+        hit->x != expected->x || hit->y != expected->y) return fail("Shared view pick mismatch");
+    first->SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(-1,300));
+    if (first->LastPick()) return fail("Off-client click retained a stale pick");
     frame.SendMessage(WM_TIMER, 1);
     if (OnIdle(1) || !check(true, false)) return fail("Stopped command state mismatch");
     frame.SendMessage(WM_COMMAND, ID_SPEED_TURTLE);

@@ -16,6 +16,10 @@ add_executable(simcity2000_tool_tests test_tool_hit.cpp)
 target_link_libraries(simcity2000_tool_tests PRIVATE sc2k_core)
 add_test(NAME ToolHitTest COMMAND simcity2000_tool_tests)
 
+add_executable(simcity2000_picking_tests test_map_picking.cpp)
+target_link_libraries(simcity2000_picking_tests PRIVATE sc2k_core)
+add_test(NAME MapPicking COMMAND simcity2000_picking_tests)
+
 add_executable(simcity2000_simulation_tests test_simulation.cpp)
 target_link_libraries(simcity2000_simulation_tests PRIVATE sc2k_core)
 add_test(NAME Simulation COMMAND simcity2000_simulation_tests)

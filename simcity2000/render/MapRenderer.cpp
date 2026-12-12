@@ -172,6 +172,42 @@ ScreenPoint MapRenderer::Project(int x, int y, std::uint16_t altm,
             viewport.originY + (std::int64_t(x) + y) * 2 * scale - elevation * 3 * scale};
 }
 
+std::optional<MapTile> MapRenderer::Pick(const sim::CityModel& city, const Viewport& viewport,
+                                         int screenX, int screenY)
+{
+    const int scale = Scale(viewport.zoom);
+    if (!scale) return std::nullopt;
+    // 00437EA4 uses arithmetic shift for the half-pixel term, then signed
+    // division toward zero for the initial tile. Keep wide panned coordinates.
+    const auto dx = std::int64_t(screenX) - viewport.originX - 6;
+    const auto dy = std::int64_t(screenY) - viewport.originY;
+    const auto half = (dx - (dx < 0 ? 1 : 0)) / 2;
+    const auto u = dy + half - 3 + (scale == 1 ? 8 : scale == 2 ? 12 : 16);
+    const auto v = dy - half - 1 + 6 * scale;
+    const int step = 4 * scale;
+    auto x = u / step, y = v / step;
+    if (x >= 128 || y >= 128 || x < -128 || y < -128) return std::nullopt;
+    MapTile best{static_cast<int>(x), static_cast<int>(y)};
+
+    // 004386C4 / 004388E7 / 00438B0A keep the last qualifying foreground
+    // candidate. A failed height comparison does not terminate the scan.
+    const bool xFirst = u > v;
+    for (int i = 0; i < 256; ++i) {
+        const bool advanceX = (i % 2 == 0) == xFirst;
+        if (advanceX) ++x;
+        else ++y;
+        if (x >= 128 || y >= 128) break;
+        if (x < 0 || y < 0) continue;
+        const MapTile tile{static_cast<int>(x), static_cast<int>(y)};
+        const auto altm = city.altm[Index(tile.x, tile.y)];
+        const int height = std::max(altm & 31, (altm >> 5) & 31);
+        if ((advanceX ? x : y) * step - height * 3 * scale < (advanceX ? u : v))
+            best = tile;
+    }
+    if (best.x < 0 || best.y < 0) return std::nullopt;
+    return best;
+}
+
 MapRenderResult MapRenderer::Render(const sim::CityModel& city, Dib& target,
                                     const data::SpriteBankResult& large,
                                     const data::SpriteBankResult& smallmed,
