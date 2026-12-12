@@ -3137,3 +3137,15 @@ Debug/Release/asset-free checks and fresh review pass. See
 original-provider scheduled F7 evidence only. Other mixed scheduled children,
 Task5 complete-month/cross-phase proof, movement, Win32 callbacks and
 multiyear/live M1 acceptance remain open.
+
+
+Scheduled powered RCI transport increment: canonical phase3 native and Session
+projected entry/exit owners agree with actual utility and radius initialization,
+original providers, and root0 read during backtracking. A whole-pass rootA5
+control changes the native owner hash. Session copies appended input across
+Center despite live caller/environment mutation; missing input fails at exact
+(4,12), after Center/Entry/Tail, with public owners/all calendar fields unchanged
+and continuation identities retired. Targeted Debug/Release/asset-free checks
+pass. See [evidence](../../../reports/m1/growth-scheduled-transport.md).
+Other Task4 mixed scheduled children and Task5 complete-month/cross-phase proof
+remain open, as do movement, physical callbacks and multiyear/live acceptance.
