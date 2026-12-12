@@ -148,7 +148,7 @@ def validate(rows):
 
 
 def run(exe,out):
-    exe,out=exe.resolve(),out.resolve();root=Path('work/m1').resolve();targets=[out/'growth-maintenance.json',out/'growth-maintenance.bin',out/'growth_maintenance_expected.h']
+    exe,out=exe.resolve(),out.resolve();root=Path('work/m1').resolve();targets=[out/'growth-maintenance.json',out/'growth-maintenance.bin',out/'growth_maintenance_expected.h',out/'growth_maintenance_tile_expected.h']
     if not out.is_relative_to(root)or any(not p.resolve().is_relative_to(root)or p.is_symlink()or(p.exists()and p.stat().st_nlink!=1)or p==exe or(p.exists()and p.samefile(exe))for p in targets):raise ValueError('unaliased outputs must stay under work/m1')
     raw=exe.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=HASH:raise ValueError('unsupported executable')
@@ -165,6 +165,7 @@ def run(exe,out):
     validate(rows);out.mkdir(parents=True,exist_ok=True)
     targets[0].write_text(json.dumps(dict(exe_sha256=HASH,scope=__doc__,unique_instructions=len(seen),cases=rows),indent=2)+'\n',encoding='utf-8');targets[1].write_bytes(b''.join(packets))
     targets[2].write_text('// Original00429D26 first maintenance boundary/writer return.\n#pragma once\nstruct GrowthMaintenanceExpected{unsigned hash,route,crt,feedback;};\ninline constexpr GrowthMaintenanceExpected growthMaintenanceExpected[]={'+','.join('{'+','.join(hex(r['hash'])+'u'if k=='hash'else str(r[k])+'u'for k in('hash','route','crt','feedback'))+'}'for r in rows)+'};\n',encoding='utf-8')
+    targets[3].write_text('// Native per-tile projection; excludes pass prologue and ISA call trace.\n#pragma once\ninline constexpr unsigned growthMaintenanceTileExpected[]={'+','.join(hex(fnv(packet[:12]+packet[18:20]+packet[24:40]))+'u'for packet in packets)+'};\n',encoding='utf-8')
     print(CASES,'maintenance cases, four fills twice,',len(seen),'instructions')
 
 if __name__=='__main__':

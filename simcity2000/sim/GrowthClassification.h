@@ -1,0 +1,8 @@
+#pragma once
+namespace sc2k::sim::growth_detail {
+inline bool Road(unsigned id){return (id>=0x1d&&id<=0x2b)||(id>=0x3f&&id<=0x46)||id==0x4b||id==0x4c||(id>=0x5d&&id<=0x60);}
+inline bool Rail(unsigned id){return (id>=0x2c&&id<=0x3e)||(id>=0x45&&id<=0x48)||(id>=0x6c&&id<=0x6f)||id==0x4d||id==0x4e;}
+inline bool Highway(unsigned id){return (id>=0x51&&id<=0x5c)||id==0x6a||id==0x6b;}
+inline bool Bridge(unsigned id){return (id>=0x61&&id<=0x6b)||(id>=0x49&&id<=0x50);}
+inline bool Underground(unsigned id){return (id>0&&id<0x10)||id==0x23||id==0x1f||id==0x20||id==0x22;}
+}

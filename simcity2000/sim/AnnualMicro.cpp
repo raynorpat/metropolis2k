@@ -6,8 +6,6 @@
 #include <stdexcept>
 #include <utility>
 #include <memory>
-#include <limits>
-#include <type_traits>
 namespace sc2k::sim {
 namespace {
 std::int32_t I(std::uint32_t v){return v<=0x7fffffffu?static_cast<std::int32_t>(v):-1-static_cast<std::int32_t>(0xffffffffu-v);}
@@ -43,9 +41,8 @@ struct AnnualMicroOperation::Impl
     std::optional<AnnualMicroNotice> pendingNotice;
     std::optional<std::uint16_t> pendingMessage;
     std::optional<std::array<std::int16_t,2>> pendingLocation;
-    struct Frame {std::uint64_t id;AnnualMicroView receiver;std::unique_ptr<RemovalOperation> operation;};
-    std::vector<Frame> frames;std::uint64_t nextCall=1;
-    RemovalOperation* Child()const{return frames.empty()?nullptr:frames.back().operation.get();}
+    RemovalCalls calls;
+    const RemovalOperation* Child()const{return calls.Active();}
     void RequireReadable()const{if(stage==AnnualMicroStage::Failed||stage==AnnualMicroStage::Committed)throw std::logic_error("Annual XMIC owners are unavailable");}
     void RequireWorking()const{
         RequireReadable();if(stage==AnnualMicroStage::Complete)throw std::logic_error("Annual XMIC owners are sealed");
@@ -248,16 +245,16 @@ const AnnualMicroEffects& AnnualMicroOperation::Effects()const{return impl_->eff
 std::optional<AnnualMicroNotice> AnnualMicroOperation::PendingNotice()const{return impl_->pendingNotice;}
 std::optional<std::uint16_t> AnnualMicroOperation::PendingMessage()const{return impl_->pendingMessage;}
 std::optional<std::array<std::int16_t,2>> AnnualMicroOperation::PendingLocation()const{return impl_->pendingLocation;}
-CityModel& AnnualMicroOperation::City(){impl_->RequireWorking();return impl_->Child()?impl_->Child()->City():impl_->city;}
-SimulationState& AnnualMicroOperation::State(){impl_->RequireWorking();return impl_->Child()?impl_->Child()->State():impl_->state;}
-Random& AnnualMicroOperation::Streams(){impl_->RequireWorking();return impl_->Child()?impl_->Child()->Streams():impl_->random;}
+CityModel& AnnualMicroOperation::City(){impl_->RequireWorking();return impl_->Child()?impl_->calls.City():impl_->city;}
+SimulationState& AnnualMicroOperation::State(){impl_->RequireWorking();return impl_->Child()?impl_->calls.State():impl_->state;}
+Random& AnnualMicroOperation::Streams(){impl_->RequireWorking();return impl_->Child()?impl_->calls.Streams():impl_->random;}
 AnnualMicroRuntime& AnnualMicroOperation::Runtime(){impl_->RequireWorking();return impl_->context;}
-DirtyRedrawRuntime& AnnualMicroOperation::Redraw(){impl_->RequireWorking();return impl_->Child()?impl_->Child()->Runtime():impl_->redraw;}
-const CityModel& AnnualMicroOperation::City()const{impl_->RequireReadable();return impl_->Child()?std::as_const(*impl_->Child()).City():impl_->city;}
-const SimulationState& AnnualMicroOperation::State()const{impl_->RequireReadable();return impl_->Child()?std::as_const(*impl_->Child()).State():impl_->state;}
-const Random& AnnualMicroOperation::Streams()const{impl_->RequireReadable();return impl_->Child()?std::as_const(*impl_->Child()).Streams():impl_->random;}
+DirtyRedrawRuntime& AnnualMicroOperation::Redraw(){impl_->RequireWorking();return impl_->Child()?impl_->calls.Runtime():impl_->redraw;}
+const CityModel& AnnualMicroOperation::City()const{impl_->RequireReadable();return impl_->Child()?std::as_const(impl_->calls).City():impl_->city;}
+const SimulationState& AnnualMicroOperation::State()const{impl_->RequireReadable();return impl_->Child()?std::as_const(impl_->calls).State():impl_->state;}
+const Random& AnnualMicroOperation::Streams()const{impl_->RequireReadable();return impl_->Child()?std::as_const(impl_->calls).Streams():impl_->random;}
 const AnnualMicroRuntime& AnnualMicroOperation::Runtime()const{impl_->RequireReadable();return impl_->context;}
-const DirtyRedrawRuntime& AnnualMicroOperation::Redraw()const{impl_->RequireReadable();return impl_->Child()?std::as_const(*impl_->Child()).Runtime():impl_->redraw;}
+const DirtyRedrawRuntime& AnnualMicroOperation::Redraw()const{impl_->RequireReadable();return impl_->Child()?std::as_const(impl_->calls).Runtime():impl_->redraw;}
 bool AnnualMicroOperation::Advance(const std::optional<PlantRenewalCosts>& costs,const NoticeInsertionInputs& notices,std::string& error)
 {
     if(impl_->stage!=AnnualMicroStage::Ready){error="Annual XMIC is not ready to advance";return false;}
@@ -280,92 +277,46 @@ bool AnnualMicroOperation::StartPlantRemoval(std::uint32_t receiverToken,std::ui
         error="Annual plant removal requires its captured receiver and pending location";return false;
     }
     const auto& point=*next.pendingLocation;
-    if(next.nextCall==std::numeric_limits<std::uint64_t>::max()){error="Annual removal call identity exhausted";return false;}
-    next.frames.reserve(1);
-    auto child=RemovalOperation::Begin(next.city,next.state,next.random,next.redraw,
-        {point[0],point[1],receiverZoom,true,next.view.mainReceiver},environment,catalog,entities,error);
-    if(!child)return false;
-    next.frames.push_back({next.nextCall,next.view,std::move(child)});++next.nextCall;
+    if(!next.calls.StartRoot(next.city,next.state,next.random,next.redraw,{point[0],point[1],receiverZoom,true,next.view.mainReceiver},next.view,environment,catalog,entities,error))return false;
     next.stage=AnnualMicroStage::Removing;error.clear();return true;
 }
 const RemovalOperation* AnnualMicroOperation::PendingPlant()const{return impl_->Child();}
-std::uint64_t AnnualMicroOperation::RemovalCallId()const{return impl_->frames.empty()?0:impl_->frames.back().id;}
-std::size_t AnnualMicroOperation::RemovalDepth()const{return impl_->frames.size();}
-std::optional<AnnualMicroView> AnnualMicroOperation::RemovalView()const{return impl_->frames.empty()?std::nullopt:std::optional<AnnualMicroView>(impl_->frames.back().receiver);}
-bool AnnualMicroOperation::AdvancePlantRemoval(const RemovalEnvironment& environment,const RemovalResources& resources,
-    RemovalStepEffects& effects,std::string& error)
-{
-    if(impl_->stage!=AnnualMicroStage::Removing||!impl_->Child()){error="Annual XMIC has no active removal child";return false;}
-    try {
-        if(!impl_->Child()->Advance(environment,resources,effects,error)){
-            if(impl_->Child()->Stage()==RemovalStage::Failed)impl_->stage=AnnualMicroStage::Failed;
-            return false;
-        }
-        auto& draws=impl_->effects.removalDraws;
-        std::visit([&](const auto& step){using T=std::decay_t<decltype(step)>;
-            if constexpr(!std::is_same_v<T,std::monostate>){
-                if constexpr(std::is_same_v<T,OrdinaryRemovalStepEffects>){if(step.frame)draws[1]+=step.frame->crtDraws;if(step.footprint)draws[1]+=step.footprint->crtDraws;}
-                else if constexpr(std::is_same_v<T,BridgeRemovalStepEffects>){for(const auto& span:step.spans)draws[1]+=span.crtDraws;}
-                else draws[1]+=step.crtDraws;
-                if(step.redraw){draws[1]+=step.redraw->redraw.overlay.crtDraws;draws[2]+=step.redraw->redraw.overlay.feedbackDraws;}
-            }
-        },effects);
-        error.clear();return true;
+std::uint64_t AnnualMicroOperation::RemovalCallId()const{return impl_->calls.Id();}
+std::size_t AnnualMicroOperation::RemovalDepth()const{return impl_->calls.Depth();}
+std::optional<AnnualMicroView> AnnualMicroOperation::RemovalView()const{return impl_->calls.View();}
+std::optional<AnnualMicroView> AnnualMicroOperation::RemovalReturnView()const{return impl_->calls.ReturnView();}
+bool AnnualMicroOperation::AdvancePlantRemoval(const RemovalEnvironment& environment,const RemovalResources& resources,RemovalStepEffects& effects,std::string& error){
+    if(impl_->stage!=AnnualMicroStage::Removing){error="Annual XMIC has no active removal child";return false;}
+    try{
+        if(!impl_->calls.Advance(environment,resources,effects,error)){if(impl_->Child()&&impl_->Child()->Stage()==RemovalStage::Failed)impl_->stage=AnnualMicroStage::Failed;return false;}
+        impl_->effects.removalDraws=impl_->calls.Draws();error.clear();return true;
     }catch(...){impl_->stage=AnnualMicroStage::Failed;throw;}
 }
-bool AnnualMicroOperation::ResumePlantAfterPresent(std::string& error)
-{
-    if(impl_->stage!=AnnualMicroStage::Removing||!impl_->Child()){error="Annual XMIC has no active removal child";return false;}
-    return impl_->Child()->ResumeAfterPresent(error);
+bool AnnualMicroOperation::ResumePlantAfterPresent(std::string& error){
+    if(impl_->stage!=AnnualMicroStage::Removing){error="Annual XMIC has no active removal child";return false;}
+    return impl_->calls.ResumeAfterPresent(error);
 }
-bool AnnualMicroOperation::ResumePlantAfterFrontend(std::string& error)
-{
-    if(impl_->stage!=AnnualMicroStage::Removing||!impl_->Child()){error="Annual XMIC has no active removal child";return false;}
-    return impl_->Child()->ResumeAfterFrontend(error);
+bool AnnualMicroOperation::ResumePlantAfterFrontend(std::string& error){
+    if(impl_->stage!=AnnualMicroStage::Removing){error="Annual XMIC has no active removal child";return false;}
+    return impl_->calls.ResumeAfterFrontend(error);
 }
-bool AnnualMicroOperation::ResumePlantAfterWait(std::string& error)
-{
-    if(impl_->stage!=AnnualMicroStage::Removing||!impl_->Child()){error="Annual XMIC has no active removal child";return false;}
-    return impl_->Child()->ResumeAfterWait(error);
+bool AnnualMicroOperation::ResumePlantAfterWait(std::string& error){
+    if(impl_->stage!=AnnualMicroStage::Removing){error="Annual XMIC has no active removal child";return false;}
+    return impl_->calls.ResumeAfterWait(error);
 }
-bool AnnualMicroOperation::StartNestedRemoval(AnnualMicroView receiver,std::uint16_t zoom,const RemovalEnvironment& environment,
-    const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error)
-{
-    auto& n=*impl_;
-    if(n.stage!=AnnualMicroStage::Removing||!n.Child()||n.Child()->Stage()!=RemovalStage::NestedRemoval){error="Annual removal has no pending nested call";return false;}
-    const auto& request=n.Child()->PendingRemoval();
-    if(receiver.receiverToken==0||receiver.receiverToken!=request.ViewToken()){error="Nested removal requires the captured receiver";return false;}
-    if(n.nextCall==std::numeric_limits<std::uint64_t>::max()){error="Annual removal call identity exhausted";return false;}
-    n.frames.reserve(n.frames.size()+1);
-    const auto& parent=std::as_const(*n.Child());
-    auto child=RemovalOperation::Begin(parent.City(),parent.State(),parent.Streams(),parent.Runtime(),
-        {request.X(),request.Y(),zoom,true,receiver.mainReceiver},environment,catalog,entities,error);
-    if(!child)return false;
-    n.frames.push_back({n.nextCall,receiver,std::move(child)});++n.nextCall;error.clear();return true;
+bool AnnualMicroOperation::StartNestedRemoval(AnnualMicroView receiver,std::uint16_t zoom,const RemovalEnvironment& environment,const BuildingCatalog& catalog,const EntityDirtyTables& entities,std::string& error){
+    if(impl_->stage!=AnnualMicroStage::Removing){error="Annual XMIC has no active removal child";return false;}
+    return impl_->calls.StartNested(receiver,zoom,environment,catalog,entities,error);
 }
-std::optional<AnnualMicroView> AnnualMicroOperation::RemovalReturnView()const{
-    if(impl_->Child()&&impl_->Child()->Stage()==RemovalStage::ChildReturnPending)return impl_->frames.back().receiver;
-    if(impl_->frames.size()>1)return impl_->frames[impl_->frames.size()-2].receiver;
-    return std::nullopt;
-}
-bool AnnualMicroOperation::FinishNestedRemoval(AnnualMicroView receiver,const RemovalEnvironment& environment,const TerrainReconstructionTables& terrain,std::string& error)
-{
-    auto& n=*impl_;
-    if(n.stage!=AnnualMicroStage::Removing||!n.Child()){error="Annual removal has no active nested return";return false;}
-    const auto target=RemovalReturnView();if(!target||receiver.receiverToken!=target->receiverToken||receiver.mainReceiver!=target->mainReceiver){error="Nested return requires the parent receiver";return false;}
-    if(n.Child()->Stage()==RemovalStage::ChildReturnPending)return n.Child()->ResumeAfterNestedRemoval(environment,terrain,error);
-    if(n.frames.size()<2||n.Child()->Stage()!=RemovalStage::Complete){error="Annual nested removal is not complete";return false;}
-    auto& parent=*n.frames[n.frames.size()-2].operation;
-    if(!n.Child()->Commit(parent.City(),parent.State(),parent.Streams(),parent.Runtime(),error))return false;
-    n.frames.pop_back();
-    return n.Child()->ResumeAfterNestedRemoval(environment,terrain,error);
+bool AnnualMicroOperation::FinishNestedRemoval(AnnualMicroView receiver,const RemovalEnvironment& environment,const TerrainReconstructionTables& terrain,std::string& error){
+    if(impl_->stage!=AnnualMicroStage::Removing){error="Annual XMIC has no active removal child";return false;}
+    return impl_->calls.FinishNested(receiver,environment,terrain,error);
 }
 bool AnnualMicroOperation::FinishPlantRemoval(std::string& error)
 {
     auto& next=*impl_;
-    if(next.stage!=AnnualMicroStage::Removing||next.frames.size()!=1||next.Child()->Stage()!=RemovalStage::Complete){error="Annual plant child is not complete";return false;}
-    if(!next.Child()->Commit(next.city,next.state,next.random,next.redraw,error))return false;
-    next.frames.clear();
+    if(next.stage!=AnnualMicroStage::Removing||next.calls.Depth()!=1||next.Child()->Stage()!=RemovalStage::Complete){error="Annual plant child is not complete";return false;}
+    if(!next.calls.FinishRoot(next.city,next.state,next.random,next.redraw,error))return false;
     if(next.cursor==Impl::Cursor::RegionalScan){
         ++next.scan;next.pendingLocation.reset();next.stage=AnnualMicroStage::Ready;error.clear();return true;
     }

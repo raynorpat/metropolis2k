@@ -1,6 +1,6 @@
 #pragma once
 #include "sim/Notices.h"
-#include "sim/RemovalOperation.h"
+#include "sim/RemovalCalls.h"
 #include <array>
 #include <memory>
 #include <vector>
@@ -31,7 +31,7 @@ bool UpdateAnnualMicro(CityModel& city,SimulationState& state,Random& random,
     AnnualMicroRuntime& runtime,const std::optional<PlantRenewalCosts>& costs,
     const NoticeInsertionInputs& notices,AnnualMicroEffects& effects,std::string& error);
 enum class AnnualMicroStage : std::uint8_t {Ready,NeedsNewspaper,NeedsCenter,NeedsMessage,NeedsPlantRemoval,Removing,Complete,Failed,Committed};
-struct AnnualMicroView{std::uint32_t receiverToken=0;bool mainReceiver=false;};
+using AnnualMicroView=RemovalReceiver;
 // Private annual transaction with a source cursor across actual callback/child
 // work. No root owner changes until Commit. Caller must consume actual callback
 // effects before ResumeAfterCallback and actual child frame/wait effects before

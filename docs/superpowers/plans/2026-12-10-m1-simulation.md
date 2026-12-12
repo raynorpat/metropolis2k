@@ -2952,3 +2952,17 @@ evidence pending continuous composition. No C++ pass or scheduled phase was
 added. Owned growth-maintenance/general-removal continuation and the complete
 staggered scan are next; movement, live adapters and multi-year/live acceptance
 remain open.
+
+### Owned remaining growth maintenance
+
+`reports/m1/growth-maintenance-operation.md` records the selected highway,
+otherwise-unhandled zone0 and decoded A..F underground tile continuation. All2196
+admission/writer cases and512 original ownership routes match. Five continuous
+original caller/general-child captures verify cached receiver/fresh zoom, real
+nested return, late notice inputs, surviving callback ED target and unanimated
+tunnel presentation. Annual and growth share the verified private recursive
+RemovalCalls owner; failed tails repair without child replay. Published counters
+exclude external callback draws. All108 Debug/Release tests and four affected
+asset-free suites pass. No new table or scheduled phase was added. Complete
+staggered traversal/caller composition is next; frame movement, live adapters
+and multi-year/live M1 acceptance remain open.

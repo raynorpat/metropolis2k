@@ -1,4 +1,5 @@
 #include "sim/Growth.h"
+#include "sim/GrowthClassification.h"
 #include "sim/CityModel.h"
 #include "sim/MapLayers.h"
 #include <array>
@@ -20,17 +21,7 @@ int SignedWord(int value)
     const auto raw=static_cast<unsigned>(value)&65535u;
     return raw<32768u?int(raw):int(raw)-65536;
 }
-bool Road(unsigned id)
-{
-    return (id>=0x1d&&id<=0x2b)||(id>=0x3f&&id<=0x46)||id==0x4b||id==0x4c||(id>=0x5d&&id<=0x60);
-}
-bool Rail(unsigned id)
-{
-    return (id>=0x2c&&id<=0x3e)||(id>=0x45&&id<=0x48)||(id>=0x6c&&id<=0x6f)||id==0x4d||id==0x4e;
-}
-bool Highway(unsigned id){return (id>=0x51&&id<=0x5c)||id==0x6a||id==0x6b;}
-bool Bridge(unsigned id){return (id>=0x61&&id<=0x6b)||(id>=0x49&&id<=0x50);}
-bool Underground(unsigned id){return (id>0&&id<0x10)||id==0x23||id==0x1f||id==0x20||id==0x22;}
+using namespace growth_detail;
 }
 bool HasGrowthPowerAccess(const CityModel& city,std::int16_t x,std::int16_t y)
 {

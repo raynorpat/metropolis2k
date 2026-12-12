@@ -61,7 +61,7 @@ def context(pe):
     imports={i.name.decode():i.address for e in pe.DIRECTORY_ENTRY_IMPORT for i in e.imports if i.name}
     return pe.get_memory_mapped_image(),allowed,imports
 
-def execute(pe,case,fill,cache):
+def execute(pe,case,fill,cache,consumer=None):
     f=fixture(case);image,allowed,imports=cache;cpu=Uc(UC_ARCH_X86,UC_MODE_32);cpu.mem_map(0x400000,0x200000);cpu.mem_write(0x400000,image);cpu.mem_map(0x2000000,0x10000)
     for base in(ALTM,TERRAIN,BUILD,ZONES,UNDER,TEXT,FLAGS,THINGS,METRICS,COUNTS,SECTORS):cpu.mem_map(base,0x10000)
     for table,base,stride in((0x4b3a10,ALTM,256),(0x4b2b58,TERRAIN,128),(0x4b50f0,BUILD,128),(0x4b2df0,ZONES,128),(0x4b3dd0,UNDER,128),(0x4b3200,TEXT,128),(0x4b3710,FLAGS,128)):
@@ -120,6 +120,7 @@ def execute(pe,case,fill,cache):
     saved=(UC_X86_REG_EBP,UC_X86_REG_EBX,UC_X86_REG_ESI,UC_X86_REG_EDI);canaries=[(0x13572468+i*0x12121212)^(fill*0x1010101)for i in range(4)]
     for r,v in zip(saved,canaries):cpu.reg_write(r,v)
     cpu.reg_write(UC_X86_REG_ECX,RECEIVER);cpu.reg_write(UC_X86_REG_ESP,STACK)
+    if consumer is not None:consumer.prepare(cpu,f)
     events=[];requests=[];roots=[];entry_sp=[];seen=set();waits=draws=0;bindings={};receivers={}
     def rect(a):return struct.unpack('<4i',cpu.mem_read(a,16))
     def event(kind,x=0,y=0,value=0,rectangle=None):events.append((kind,x,y,value,rectangle))
@@ -127,6 +128,7 @@ def execute(pe,case,fill,cache):
     def instruction(m,a,n,data):
         nonlocal waits,draws
         sp=m.reg_read(UC_X86_REG_ESP)
+        if consumer is not None and consumer.instruction(m,a,sp,events):return
         if 0x401000<=a<0x403000:
             if resolve(pe,a)not in adapters and resolve(pe,a)not in allowed:raise RuntimeError(f'chain thunk escape {a:08X}')
             seen.add(a);return
@@ -136,16 +138,16 @@ def execute(pe,case,fill,cache):
             roots.append((x,y,int(bool(u32(m,sp+12))),m.mem_read(BUILD+x*128+y,1)[0],struct.unpack('<h',m.mem_read(view+0x140,2))[0]))
             receivers[sp-4]=view;bindings[sp-4]=0x12340000+len(roots)*0x100
         if a==0x479d15:draws+=1
-        if a in(0x42e439,0x43a199,WRITE)and 0x44a300<=u32(m,sp)<0x44b000:
+        if a in(0x42e439,0x43a199,WRITE)and 0x44a300<=u32(m,sp)<(consumer.numeric_trace_end(a) if consumer is not None else 0x44b000):
             x,y=(struct.unpack('<h',m.mem_read(sp+i,2))[0]for i in(4,8));event({0x42e439:1,0x43a199:2,WRITE:3}[a],x,y)
         if a==0x42dcfb:event(12)
-        if a in adapters:
+        if a in adapters and not(a==0x477937 and consumer is not None):
             ret=u32(m,sp);result=0
             if a==0x466050:
                 frame=m.reg_read(UC_X86_REG_EBP)
                 if m.reg_read(UC_X86_REG_ECX)!=u32(m,receivers[frame]+0x34):raise RuntimeError('chain bitmap receiver binding')
                 event(0);result=bindings[frame]
-            elif a==0x477937:result=ACTIVE
+            elif a==0x477937:result=consumer.view(ret)if consumer is not None else ACTIVE
             elif a==0x47f4ab:
                 if ret!=0x479d1a:raise RuntimeError('chain TLS caller')
                 result=TLS
@@ -162,16 +164,19 @@ def execute(pe,case,fill,cache):
             elif a==0x429c65:
                 frame=m.reg_read(UC_X86_REG_EBP);receiver=receivers[frame]
                 if u32(m,sp+4)!=receiver or u32(m,sp+8)!=bindings[frame]or u32(m,sp+12)!=u32(m,receiver+0x44)or(u32(m,sp+16)&65535)!=(u32(m,receiver+0x48)&65535)or u32(m,sp+20)!=receiver+0x130:raise RuntimeError('chain cached bitmap/live receiver binding')
-                event(7);result=0
+                event(7,rectangle=rect(u32(m,sp+20))if consumer is not None and consumer.tunnel else None);result=0
             elif a==0x429d06:event(8)
             elif a==0x41ea6f:event(6,value=u32(m,sp+4))
-            elif a==PRESENT:event(10)
+            elif a==PRESENT:
+                event(10)
+                if consumer is not None:consumer.after_present(m)
             elif a==0x44c72d:
                 if u32(m,sp+4)!=100:raise RuntimeError('chain wait duration')
                 event(11,value=100);waits+=1;put(m,TLS+20,u32(m,TLS+20)^(0x12345678+waits))
                 for target,value,width in((ACTIVE+0x140,waits%3,2),(ACTIVE+0x142,waits%2,4),(RECEIVER+0x140,(f['receiver']+waits)%3,2),(0x4b3918,1000+waits,2),(0x4b391c,2000+waits,2),(0x4b394c,-700-waits,4),(0x4b302c,waits%2,2),(0x4b3418,7+waits,2)):put(m,target,value,width)
                 for view,base in((RECEIVER,0x11110000),(ACTIVE,0x22220000)):
                     put(m,view+0x44,base+waits);put(m,view+0x48,(5 if view==RECEIVER else 10)+waits,2)
+                if consumer is not None:consumer.after_wait(m,waits)
             elif a in(UNION,INTERSECT):
                 dst,left,right=(u32(m,sp+i)for i in(4,8,12));ra=wintypes.RECT(*rect(left));rb=wintypes.RECT(*rect(right));out=wintypes.RECT()
                 if dst not in(0x4b3948,0x4b0908):raise RuntimeError('chain rectangle destination')
@@ -181,15 +186,18 @@ def execute(pe,case,fill,cache):
         seen.add(a)
     ranges=((STACK-0x4000,STACK),(ALTM,ALTM+32768),(TERRAIN,TERRAIN+16384),(BUILD,BUILD+16384),(ZONES,ZONES+16384),(UNDER,UNDER+16384),(FLAGS,FLAGS+16384),(COUNTS,COUNTS+512),(SECTORS,SECTORS+32),(TLS+20,TLS+24),(0x4b3948,0x4b3958),(0x4b0908,0x4b0918),(0x4b301c,0x4b301e))+tuple((a,a+2)for a in(0x4b3a00,0x4b3c24,0x4b2de4,0x4b3420))
     def written(m,access,a,n,value,data):
+        if consumer is not None and consumer.writable(a,n):return
         if not any(lo<=a and a+n<=hi for lo,hi in ranges):raise RuntimeError(f'chain write escape {a:08X}/{n}')
     cpu.hook_add(UC_HOOK_CODE,instruction);cpu.hook_add(UC_HOOK_MEM_WRITE,written)
-    try:cpu.emu_start(0x44a2b1,STOP,count=500000)
+    try:cpu.emu_start(consumer.start if consumer is not None else 0x44a2b1,STOP,count=500000)
     except Exception as error:raise RuntimeError(f'chain case{case} fill{fill} EIP{cpu.reg_read(UC_X86_REG_EIP):08X}')from error
-    if cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+16 or any(cpu.reg_read(r)!=v for r,v in zip(saved,canaries)):raise RuntimeError('chain return frame')
+    if consumer is not None:consumer.finish(cpu,roots,waits)
+    elif cpu.reg_read(UC_X86_REG_EIP)!=STOP or cpu.reg_read(UC_X86_REG_ESP)!=STACK+16 or any(cpu.reg_read(r)!=v for r,v in zip(saved,canaries)):raise RuntimeError('chain return frame')
     packet=b''.join(bytes(cpu.mem_read(a,n))for a,n in((ALTM,32768),(BUILD,16384),(FLAGS,16384),(ZONES,16384),(TERRAIN,16384),(UNDER,16384),(TEXT,16384),(THINGS,480),(COUNTS,512),(SECTORS,32),(0x4b301c,2),(0x4b3948,16),(0x4b0908,16)))
     packet+=b''.join(bytes(cpu.mem_read(a,2))for a in(0x4b3a00,0x4b3c24,0x4b2de4,0x4b3420))+struct.pack('<4I',u32(cpu,TLS+20),waits,draws,len(roots))+b''.join(struct.pack('<2h3H',*r)for r in roots)
     packet+=struct.pack('<I',len(requests))+b''.join(struct.pack('<4H',*r)for r in requests)+struct.pack('<I',len(events))
     for k,x,y,v,r in events:packet+=struct.pack('<BhhIB4i',k,x,y,v,r is not None,*(r or(0,0,0,0)))
+    if consumer is not None:packet+=consumer.packet(cpu)
     return dict(case=case,hash=fnv(packet),waits=waits,draws=draws,roots=roots,entry_sp=entry_sp,requests=requests,events=events),packet,seen
 
 def validate(rows):

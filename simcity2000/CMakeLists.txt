@@ -106,6 +106,7 @@ add_library(sc2k_core STATIC
     sim/BuildingEdits.cpp
     sim/BuildingMutation.cpp
     sim/Growth.cpp
+    sim/GrowthMaintenance.cpp
     sim/SpecialZonePlacement.cpp
     sim/MilitaryGrowth.cpp
     sim/PortGrowth.cpp
@@ -121,6 +122,7 @@ add_library(sc2k_core STATIC
     sim/OrdinaryRemovalPrefix.cpp
     sim/OrdinaryRemoval.cpp
     sim/RemovalOperation.cpp
+    sim/RemovalCalls.cpp
     sim/BuildingRemoval.cpp
     sim/RemovalRedraw.cpp
     sim/PlantRemoval.cpp
