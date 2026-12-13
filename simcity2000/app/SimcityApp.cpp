@@ -1,5 +1,5 @@
 #include "SimcityApp.h"
-#include <afxdlgs.h>
+#include "CityFileDialog.h"
 #include "MainFrame.h"
 #include "ChildFrame.h"
 #include "SimcityDoc.h"
@@ -20,10 +20,8 @@ BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
     ON_COMMAND(ID_LOAD_SCENARIO, &CSimcityApp::OnScenario)
     ON_UPDATE_COMMAND_UI(ID_LOAD_TILE_SET, &CSimcityApp::DisableUnavailable)
     ON_COMMAND(ID_CITY_LOAD, &CSimcityApp::OnLoadCity)
-    ON_COMMAND(ID_CITY_SAVE, &CSimcityApp::OnDemoSave)
-    ON_COMMAND(ID_CITY_SAVE_AS, &CSimcityApp::OnDemoSave)
-    ON_UPDATE_COMMAND_UI(ID_CITY_SAVE, &CSimcityApp::OnUpdateDemoSave)
-    ON_UPDATE_COMMAND_UI(ID_CITY_SAVE_AS, &CSimcityApp::OnUpdateDemoSave)
+    ON_COMMAND_RANGE(ID_CITY_SAVE, ID_CITY_SAVE_AS, &CSimcityApp::OnCitySave)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_CITY_SAVE, ID_CITY_SAVE_AS, &CSimcityApp::OnUpdateCitySave)
 END_MESSAGE_MAP()
 
 BOOL CSimcityApp::PreTranslateMessage(MSG* message)
@@ -91,6 +89,16 @@ int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
     // Includes messages raised by MFC itself, e.g. failed document/frame
     // creation. Self-checks must never leave CTest waiting for a modal UI.
     if (smokeTest_) {
+#ifndef SIMCITY2K_DEMO
+        if (!expectedSaveError_.IsEmpty() && CString(prompt).Find(expectedSaveError_)==0) {
+            expectedSaveError_.Empty();
+            return IDOK;
+        }
+        if (saveAnswer_ && ((type & MB_TYPEMASK)==MB_YESNOCANCEL || (type & MB_TYPEMASK)==MB_YESNO)) {
+            ++saveQuestions_;
+            return saveAnswer_;
+        }
+#endif
         CString notice;
         if (demoTest_) {
             for (UINT id : {81u,82u,83u})
@@ -139,7 +147,7 @@ BOOL CSimcityApp::OnIdle(LONG count)
     if (RemovalInProgress()) return FALSE;
     auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
     auto* city = frame ? frame->ActiveCity() : nullptr;
-    if (frame && frame->HelpBusy()) return FALSE;
+    if (frame && (frame->HelpBusy() || !frame->IsWindowEnabled())) return FALSE;
     if (city && city->DemoEnded()) {
         city->OnCloseDocument();
         effects_.Stop();
@@ -193,7 +201,9 @@ BOOL CSimcityApp::InitInstance()
     smokeTest_ = audit || demoTest_ || windowsTest || routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
 #ifndef SIMCITY2K_DEMO
     const bool scenarioTest=arguments.CompareNoCase("--scenario-test")==0;
-    smokeTest_=smokeTest_ || scenarioTest;
+    const bool reopen=arguments.CompareNoCase("--save-reopen")==0;
+    const bool saveTest=reopen || arguments.CompareNoCase("--save-lifecycle")==0;
+    smokeTest_=smokeTest_ || scenarioTest || saveTest;
 #endif
     if (!CWinApp::InitInstance()) return FALSE;
     std::vector<wchar_t> path(32768);
@@ -259,7 +269,9 @@ BOOL CSimcityApp::InitInstance()
     }
     auto* city=static_cast<CSimcityDoc*>(document);
 #ifndef SIMCITY2K_DEMO
-    if (scenarioTest) {
+    if (saveTest) {
+        if (!CheckCitySave(city,reopen)) exitCode_=2;
+    } else if (scenarioTest) {
         if (!CheckScenario()) exitCode_=2;
     } else
 #endif
@@ -317,44 +329,47 @@ bool CSimcityApp::CheckStartup(CDocument* document)
     return true;
 }
 
-void CSimcityApp::OnUpdateDemoSave(CCmdUI* command)
+void CSimcityApp::OnUpdateCitySave(CCmdUI* command)
 {
-#ifdef SIMCITY2K_DEMO
     auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
-    command->Enable(frame && frame->ActiveCity());
+    auto* city = frame ? frame->ActiveCity() : nullptr;
+#ifdef SIMCITY2K_DEMO
+    command->Enable(city!=nullptr);
 #else
-    command->Enable(FALSE); // No city writer yet.
+    command->Enable(city && city->CanSaveCity());
 #endif
 }
 
-void CSimcityApp::OnDemoSave()
+void CSimcityApp::OnCitySave(UINT id)
 {
+    auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
+    auto* city = frame ? frame->ActiveCity() : nullptr;
+    if (!city) return;
 #ifdef SIMCITY2K_DEMO
     // Original 00427150 and 004271E7 only present the demo restriction.
-    auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
-    if (frame && frame->ActiveCity()) AfxMessageBox(IDS_DEMO_SAVE);
+    AfxMessageBox(IDS_DEMO_SAVE);
+#else
+    if (!city->CanSaveCity()) return;
+    if (id==ID_CITY_SAVE) city->DoFileSave();
+    else city->DoSave(nullptr);
 #endif
 }
 
 void CSimcityApp::OnLoadCity()
 {
-    class CityPicker final : public CFileDialog {
-    public:
-        CityPicker():CFileDialog(TRUE,"sc2",nullptr,OFN_FILEMUSTEXIST | OFN_HIDEREADONLY |
-            OFN_NOCHANGEDIR,"SimCity 2000 Cities (*.sc2)|*.sc2||",nullptr,0,!theApp.SmokeTest()) {}
-        void OnInitDone() override {
-            CFileDialog::OnInitDone();
-            if (theApp.SmokeTest()) GetParent()->PostMessage(WM_COMMAND,IDCANCEL);
-        }
-    } dialog;
+    CString selection;
+#ifndef SIMCITY2K_DEMO
+    if (smokeTest_) selection=saveTestPath_;
+#endif
+    CityFileDialog dialog(TRUE,selection,selection.IsEmpty());
     if (dialog.DoModal()!=IDOK) return;
     if (dialog.GetFileExt().CompareNoCase("scn")==0) {
 #ifdef SIMCITY2K_DEMO
         OnScenario();
 #else
-        cityTemplate_->OpenDocumentFile(dialog.GetPathName());
+        OpenDocumentFile(dialog.GetPathName());
 #endif
         return;
     }
-    cityTemplate_->OpenDocumentFile(dialog.GetPathName());
+    OpenDocumentFile(dialog.GetPathName());
 }

@@ -209,6 +209,7 @@ sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
         if (result.status==EditStatus::Committed) theApp.PlayEffect(request.tool==EditTool::Trees ? 503 : 511);
     }
     if (result.status == EditStatus::Committed) {
+        MarkChanged();
         TileHint tile;
         tile.x = request.x;
         tile.y = request.y;
@@ -238,6 +239,7 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
     if (!dezone && (result.status==EditStatus::Blocked || result.status==EditStatus::InsufficientFunds ||
                     result.status==EditStatus::Unchanged)) theApp.PlayEffect(501);
     if (result.status==EditStatus::Committed) {
+        MarkChanged();
         // 00432A85, after the placement result is known.
         if (site) {
             using K=FacilityKind;
@@ -275,6 +277,7 @@ bool CSimcityDoc::SetLabel(int x,int y,unsigned tag,const CString& name,int team
 {
     if (!Ready() || simulation_->advancing || simulation_->stopped ||
         !simulation_->session.CommitLabel(x,y,tag,name.GetString(),team)) return false;
+    MarkChanged();
     UpdateAllViews(nullptr,MapChanged);
     return true;
 }
@@ -289,12 +292,13 @@ void CSimcityDoc::DisasterCommand(UINT id,sc2k::sim::EventSelectionRuntime centr
     if (!CanRouteDisaster()) return;
     using sc2k::sim::Disaster;
     auto& session=simulation_->session;
-    if (id==32782) { session.ToggleDisasters(); return; }
+    if (id==32782) { session.ToggleDisasters(); MarkChanged(); return; }
     constexpr Disaster commands[]={Disaster::Fire,Disaster::Flood,Disaster::AirCrash,
         Disaster::Tornado,Disaster::Earthquake,Disaster::Monster};
     if (id>=32776 && id<=32781) session.RequestDisaster(commands[id-32776],centre);
     if (id==32919) session.RequestDisaster(Disaster::Hurricane,centre);
     if (id==32920) session.RequestDisaster(Disaster::Riot,centre);
+    if (session.State().events.pending) MarkChanged();
 }
 
 void CSimcityDoc::Dispatch(unsigned service,int x,int y)
@@ -303,6 +307,7 @@ void CSimcityDoc::Dispatch(unsigned service,int x,int y)
     using sc2k::sim::DispatchStatus;
     const auto status=simulation_->session.Dispatch(service,x,y);
     if (status==DispatchStatus::Placed) {
+        MarkChanged();
         constexpr int sounds[]={506,509,525};
         theApp.PlayEffect(sounds[service]);
         UpdateAllViews(nullptr,MapChanged);
@@ -382,6 +387,7 @@ bool CSimcityDoc::AdvanceSimulation()
             return false;
         }
         if (step==Step::Idle) return false;
+        MarkChanged();
         for (int id:live.session.Disasters().sounds) theApp.PlayEffect(id);
         if (step==Step::Finished) {
             theApp.CueMusic(sc2k::audio::MusicEvent::Resume);
@@ -397,6 +403,7 @@ bool CSimcityDoc::AdvanceSimulation()
         const auto result = live.driver.Advance();
         if (!result) return false;
         if (result->completed) {
+            MarkChanged();
             // 004763A6 consumes the pending word after the simulation call.
             // The numeric runner retains its selection-only contract.
             const auto step=advanceEmergency(true);
@@ -464,15 +471,18 @@ void CSimcityDoc::SetIndustryTax(int index,int rate,bool all)
 {
     if (!Ready() || simulation_->stopped || simulation_->advancing) return;
     sc2k::sim::BudgetDraft draft(Session().State());
-    if (draft.SetIndustryTax(index,rate,all) && simulation_->session.CommitBudget(draft))
+    if (draft.SetIndustryTax(index,rate,all) && simulation_->session.CommitBudget(draft)) {
+        MarkChanged();
         RefreshInformation();
+    }
 }
 
 void CSimcityDoc::OnCityOption(UINT id)
 {
     using sc2k::sim::CityOption;
-    if (Ready() && !simulation_->stopped && !simulation_->advancing)
-        simulation_->session.ToggleOption(id==ID_AUTO_BUDGET ? CityOption::AutoBudget : CityOption::AutoGoto);
+    if (Ready() && !simulation_->stopped && !simulation_->advancing &&
+        simulation_->session.ToggleOption(id==ID_AUTO_BUDGET ? CityOption::AutoBudget : CityOption::AutoGoto))
+        MarkChanged();
 }
 
 void CSimcityDoc::OnUpdateCityOption(CCmdUI* ui)
@@ -502,11 +512,12 @@ void CSimcityDoc::OnNewspaper(UINT id)
     if (!Ready() || simulation_->stopped || simulation_->advancing) return;
     auto& live=*simulation_;
     if (id<ID_PAPER_FIRST) {
-        live.session.ToggleOption(id==ID_SUBSCRIPTION ? CityOption::Subscription : CityOption::Extra);
+        if (live.session.ToggleOption(id==ID_SUBSCRIPTION ? CityOption::Subscription : CityOption::Extra)) MarkChanged();
         return;
     }
     const unsigned index=id-ID_PAPER_FIRST;
     if (!live.session.SelectPublication(index)) return;
+    MarkChanged();
     live.advancing=true;
     struct Guard { bool& flag; ~Guard(){flag=false;} } guard{live.advancing};
     ShowNewspaper(theApp.newspapers.Issue(Session().State(),Session().City().name,
@@ -532,6 +543,7 @@ void CSimcityDoc::OnBudget(UINT id)
         theApp.ReportFailure("Unable to apply budget changes.");
         return;
     }
+    MarkChanged();
     UpdateAllViews(nullptr,ToolsChanged);
     RefreshInformation();
     RefreshCityStatus();
@@ -544,6 +556,7 @@ void CSimcityDoc::OnDebugAction(UINT id)
     const auto action=id==32909?DebugAction::Funds:id==32910?DebugAction::Gifts:
         id==32931?DebugAction::Graphs:static_cast<DebugAction>(unsigned(DebugAction::Riots)+id-32922);
     if (!simulation_->session.ApplyDebugAction(action)) return;
+    MarkChanged();
     UpdateAllViews(nullptr,ToolsChanged);
     RefreshInformation();
     RefreshCityStatus();
@@ -559,6 +572,7 @@ void CSimcityDoc::OnSpeed(UINT command)
         theApp.CueMusic(sc2k::audio::MusicEvent::Resume);
         UpdateDateTitle();
     }
+    if (Session().CurrentSpeed()!=speed) MarkChanged();
     simulation_->session.SetSpeed(speed);
     RefreshCityStatus();
 }

@@ -54,7 +54,8 @@ The native evidence above does not establish equivalent runtime states.
 | Load City and Exit | Enabled | Enabled | Enabled |
 | Document speeds | Enabled | Disabled | Disabled |
 | Frame Map | Enabled | Enabled | Disabled |
-| Application Save and Save As | Notice only | Notice only | Disabled |
+| Demo Save and Save As | Notice only | Notice only | Disabled |
+| Non-demo Save and Save As | Enabled for eligible cities | Disabled | Disabled |
 
 Run `ctest --test-dir build -C Release -R "^(CommandRouting|LaunchSmoke.*)$" --output-on-failure`
 and repeat with Debug. Both configurations passed all seven cases.
@@ -62,7 +63,8 @@ CommandRouting refreshes real popups, translates Ctrl+P and Ctrl+1–4,
 toggles City Map with Ctrl+M, opens a shared editing view with New Window
 and forces the existing failed-tick fixture
 at step 9623. The harness expects exit 1 and precisely the divisor diagnostic.
-Save, Save As and Ctrl+S must produce three notices before failure, three
+In the demo, Save, Save As and Ctrl+S produce three notices before failure, three
 after failure and none after document closure. The temporary city must
 remain byte-identical with no additional SC2 file. Load and Exit are checked
-for enablement only. No interactive file dialog or external help is launched.
+for enablement in this check. Non-demo save pickers are cancelled here.
+[SaveLifecycle](../m5/document-save.md) exercises successful saves and reloads.

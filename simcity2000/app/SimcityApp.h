@@ -47,6 +47,11 @@ private:
     bool LoadAssets();
 #ifndef SIMCITY2K_DEMO
     bool CheckScenario();
+    bool CheckCitySave(CSimcityDoc* city, bool reopen);
+    int saveAnswer_=0;
+    unsigned saveQuestions_=0;
+    CString saveTestPath_, expectedSaveError_;
+    friend class CSimcityDoc;
 #endif
     bool CheckReachability(CSimcityDoc*);
     bool CheckDemoLifecycle(CSimcityDoc* city);
@@ -70,8 +75,8 @@ private:
     afx_msg void OnAudio(UINT);
     afx_msg void OnUpdateAudio(CCmdUI*);
     afx_msg void OnLoadCity();
-    afx_msg void OnDemoSave();
-    afx_msg void OnUpdateDemoSave(CCmdUI* command);
+    afx_msg void OnCitySave(UINT id);
+    afx_msg void OnUpdateCitySave(CCmdUI* command);
     CMultiDocTemplate* cityTemplate_ = nullptr; // owned by MFC's document manager
     std::filesystem::path dataDirectory_;
     int exitCode_ = 0;

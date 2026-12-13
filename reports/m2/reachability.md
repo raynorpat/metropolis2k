@@ -19,8 +19,8 @@ ON uses the [demo lifecycle](demo-lifecycle.md). OFF removes the countdown,
 forced incident draws, time limit and demo notices. Load City on welcome
 opens the city picker. The app still requires the supplied data and resources.
 Load Scenario opens the [scenario chooser](interactive-dialogs.md).
-Save, Save As and tile-set import lack implementations and
-stay unavailable. Bankruptcy and regular simulation events still apply.
+[Save and Save As](../m5/document-save.md) are available for ordinary cities.
+Tile-set import remains unavailable. Bankruptcy and regular simulation events still apply.
 DemoLifecycle advances the paused OFF build past 9,000 beats and checks
 the CRT state and absence of notices 81â€“83. CommandRouting verifies the
 File popup and checks that no save route changes the temporary city.

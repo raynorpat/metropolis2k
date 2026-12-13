@@ -30,6 +30,8 @@ add_executable(simcity2000 WIN32
 )
 if(SIMCITY2K_DEMO)
     target_compile_definitions(simcity2000 PRIVATE SIMCITY2K_DEMO)
+else()
+    target_sources(simcity2000 PRIVATE DocumentSave.cpp SaveSmoke.cpp)
 endif()
 target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"

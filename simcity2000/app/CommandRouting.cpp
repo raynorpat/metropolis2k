@@ -368,7 +368,7 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
             Enabled(frame, ID_CITY_NEW, true) && Enabled(frame, ID_EDIT_MAP, true) &&
             Enabled(frame, ID_LOAD_SCENARIO, true) && Enabled(frame, ID_LOAD_TILE_SET, false) &&
             Enabled(frame, ID_CITY_MAP, present) && Enabled(frame, ID_CITY_LOAD, true) &&
-            Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, demo && present) && Enabled(frame, ID_CITY_SAVE_AS, demo && present);
+            Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, demo ? present : running) && Enabled(frame, ID_CITY_SAVE_AS, demo ? present : running);
     };
     if (frame.ActiveCity() != city || !check(true, true)) return fail("Active command state mismatch");
     // Exercise the same menu and frame gates without opening a MIDI device.
@@ -422,7 +422,7 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
     const auto trySave = [&](bool present) {
         frame.SendMessage(WM_COMMAND, ID_CITY_SAVE);
         frame.SendMessage(WM_COMMAND, ID_CITY_SAVE_AS);
-        return ControlKey(frame, 'S', demo && present);
+        return ControlKey(frame, 'S', present && (demo || city->CanRouteDisaster()));
     };
     if (!trySave(true)) return fail("Active save routing failed");
     if (!ControlKey(frame, 'M') || !city->InformationWindow(ID_CITY_MAP) ||

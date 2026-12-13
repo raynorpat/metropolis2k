@@ -212,6 +212,7 @@ BOOL CSimcityDoc::OnNewDocument()
     progress.SetDlgItemText(117,"Starting city");
     progress.UpdateWindow();
     const BOOL started=StartCity(*map,setup.name);
+    if (started) MarkChanged();
     progress.DestroyWindow();
     return started;
 }

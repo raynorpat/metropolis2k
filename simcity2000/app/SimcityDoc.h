@@ -22,6 +22,13 @@ public:
     unsigned DemoRemaining() const;
 #endif
     BOOL OnOpenDocument(LPCTSTR path) override;
+#ifndef SIMCITY2K_DEMO
+    BOOL CanCloseFrame(CFrameWnd* frame) override;
+    BOOL DoFileSave() override;
+    BOOL DoSave(LPCTSTR path, BOOL replace = TRUE) override;
+    BOOL OnSaveDocument(LPCTSTR path) override;
+    bool CanSaveCity() const;
+#endif
     void DeleteContents() override;
     const sc2k::sim::CityModel& City() const { return Session().City(); }
     bool Ready() const { return simulation_ != nullptr; }
@@ -71,6 +78,15 @@ private:
     BOOL StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
                    const sc2k::sim::ScenarioProgression* scenario=nullptr);
     void RefreshInformation();
+    void MarkChanged() {
+#ifndef SIMCITY2K_DEMO
+        SetModifiedFlag(TRUE);
+#endif
+    }
+#ifndef SIMCITY2K_DEMO
+    bool saving_ = false;
+    BOOL WriteCity(LPCTSTR path, bool overwrite);
+#endif
     std::array<std::unique_ptr<CInformationWindow>,5> information_;
     struct LiveSimulation;
     std::unique_ptr<LiveSimulation> simulation_;
