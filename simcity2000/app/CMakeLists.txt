@@ -13,6 +13,8 @@ add_executable(simcity2000 WIN32
     ChildFrame.cpp
     SimcityDoc.cpp
     SimcityView.cpp
+    MapEditor.cpp
+    MapEditor.rc
     ClockSmoke.cpp
     DemoLifecycle.cpp
     Scenario.cpp

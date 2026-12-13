@@ -72,8 +72,8 @@ audio, tile banks or saved city were added to source control.
 
 Budget consolidates advisor and book functions. Sign editing, stadium
 naming, query rename, alternative bridge choices and highway/ramp
-construction remain incomplete. New maps use flat terrain and the city
-palette. The original generator and dedicated editor remain outstanding.
+construction remain incomplete. [M5-05](../m5/new-city.md) subsequently added terrain
+generation and the map editor.
 The timed introduction and original illustrated and audio presentation
 are absent. Scenario tests use controlled goals. Disabling demo limits
 does not implement saving, retail SCN loading or tile-set import.

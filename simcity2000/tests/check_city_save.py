@@ -25,4 +25,4 @@ with tempfile.TemporaryDirectory(prefix="sc2k-save-") as folder:
         if result.returncode:
             raise RuntimeError((result.returncode, result.stderr))
         assert fixture.read_bytes() == before
-        assert {p.name for p in saves.iterdir()} == {"First city.sc2", "Second city.sc2", "New city.sc2"}
+        assert {p.name for p in saves.iterdir()} == {"First city.sc2", "Second city.sc2", "New city.sc2", "Terrain.sc2"}

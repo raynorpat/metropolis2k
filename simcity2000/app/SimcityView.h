@@ -4,6 +4,7 @@
 #include "render/Dib.h"
 #include "ui/MapNavigation.h"
 #include "ToolPalette.h"
+#include "MapEditor.h"
 #include "SimcityDoc.h"
 
 // Each view has its own viewport and cached offscreen frame.
@@ -23,6 +24,7 @@ public:
     unsigned EditPatches() const { return editPatches_; }
     std::optional<sc2k::render::MapTile> LastPick() const { return lastPick_; }
     bool LayerVisible(int slot) const { return slot>=28 && slot<=31 && visible_[slot-28]; }
+    CMapEditor& Editor() { return editor_; }
     CToolPalette& Palette() { return palette_; }
     sc2k::render::Zoom MapZoom() const { return navigation_.Viewport().zoom; }
     sc2k::render::DataLayer CurrentLayer() const { return navigation_.Viewport().dataLayer; }
@@ -84,6 +86,9 @@ private:
     void DrawSigns(CDC& dc) const;
     sc2k::render::Viewport RenderViewport() const;
     CToolPalette palette_;
+    CMapEditor editor_;
+    std::optional<sc2k::render::MapTile> paintTile_;
+    int paintHeight_=0,paintY_=0;
     bool dirty_ = true;
     unsigned mapUpdates_ = 0;
     bool dragging_ = false;

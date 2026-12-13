@@ -29,7 +29,7 @@ private:
 
 bool CSimcityDoc::CanSaveCity() const
 {
-    if (saving_ || !CanRouteDisaster() || theApp.RemovalInProgress()) return false;
+    if (saving_ || (!EditingMap() && !CanRunCityCommands()) || theApp.RemovalInProgress()) return false;
     const auto& state=Session().State();
     const auto& phase=Session().Phase22State();
     return state.controls.mode!=2 && !state.events.active && !state.events.pending &&

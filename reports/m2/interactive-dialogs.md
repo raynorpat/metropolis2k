@@ -8,8 +8,7 @@ The following changes supersede the limitations recorded at M2-25.
 
 Registration 106 uses the two profile keys and defaults at 004067AF.
 The state 5 timer lasts up to 5,001 ms. A key or click skips it.
-Progress dialog 104 accompanies initialization of the existing flat
-new city. It does not implement the original terrain generator.
+Progress dialog 104 accompanies [terrain generation](../m5/new-city.md).
 
 With SIMCITY2K_DEMO enabled, Load Demo City opens DEMOCITY.SC2.
 Welcome button 114 stays disabled and File > Load Scenario gives

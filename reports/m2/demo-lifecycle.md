@@ -12,7 +12,7 @@ The M1 numeric runner retains its own clock and event selection policy.
 | --- | --- | --- |
 | Load Demo City | 004102C4 renames control 111 and sets focus. 004763A6 routes result 1 to 00426A53, which names DEMOCITY.SC2. | Load a fresh document from the executable's data_files directory. The existing File menu city picker remains available. |
 | Start New City | Result 2 enters 00426485. 004266A2 uses dialog 101 via 0041826F. | Choose a name, year from 1900 to 2050 in 50-year intervals, and difficulty. Easy starts with 20,000, Medium with 10,000 and Hard with 10,000 and a 3% bond. |
-| Edit New Map | Result 3 enters 00426589 and uses a separate terrain state. | Start paused with the countdown suspended. Use the existing terrain tools and select a running speed to enter play. |
+| Edit New Map | Result 3 enters 00426589 and uses a separate terrain state. | Start paused with the countdown suspended. Use the map editor and choose Done or a running speed to open city setup. |
 | Load Scenario | 0041030F disables 114 through EnableWindow. The File handler at 0042704F loads string 83 at 00427078 and displays it via 0049BD49. | The welcome control is disabled. File command 32804 and an explicit SCN selection in the city picker display the restriction. No scenario file is opened. |
 | Load Tile Set | Control 116 has no WS_VISIBLE. Result 6 has no case in 004763A6. No menu 32917 action appeared in the [message map audit](command-routing.md). | Hidden on welcome and disabled on File. |
 | Quit | Result 5 calls 00476B82. | Close the frame. Escape also exits the welcome screen. |
@@ -58,8 +58,6 @@ title and buttons appeared together and the city replaced the title.
 
 The reconstructed opening skips the timed splash sequence. Countdown
 text uses the document title. Terminal notices use message boxes and omit
-the original sound and illustrated dialogs. New maps use a flat plain,
-initial budget defaults and the current city tool palette. Native terrain
-generation, the dedicated editor interface and exact economic setup remain
-unverified. Scenario success and failure use controlled inputs. Retail SCN
+the original sound and illustrated dialogs. [M5-05](../m5/new-city.md) replaces the original flat placeholder
+with generated landscapes and a dedicated editor. Scenario success and failure use controlled inputs. Retail SCN
 decoding and tile-set import are outside the demo routes.

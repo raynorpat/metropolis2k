@@ -41,6 +41,7 @@ END_MESSAGE_MAP()
 
 void CSimcityView::OnDestroy()
 {
+    if (editor_.GetSafeHwnd()) editor_.DestroyWindow();
     if (palette_.GetSafeHwnd()) palette_.DestroyWindow();
     CView::OnDestroy();
 }
@@ -61,7 +62,11 @@ void CSimcityView::OnInitialUpdate()
         return;
     }
     palette_.Fit(client.Width(),client.Height());
-    palette_.ShowWindow(SW_SHOWNOACTIVATE);
+    if (doc->EditingMap()) {
+        palette_.ShowWindow(SW_HIDE);
+        if (!editor_.Open(*this,*static_cast<CSimcityDoc*>(GetDocument())))
+            theApp.ReportFailure("Unable to open the map editor.");
+    } else palette_.ShowWindow(SW_SHOWNOACTIVATE);
     Changed();
 }
 
@@ -135,6 +140,10 @@ void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject* object)
         return;
     }
     if (hint == CSimcityDoc::ToolsChanged) {
+        if (editor_.GetSafeHwnd() && !static_cast<CSimcityDoc*>(GetDocument())->EditingMap()) {
+            editor_.ShowWindow(SW_HIDE);
+            palette_.ShowWindow(SW_SHOWNOACTIVATE);
+        }
         palette_.Refresh();
         return;
     }
@@ -387,7 +396,9 @@ void CSimcityView::DrawPreview(CDC& dc)
                     if (auto i=sim::TileIndex(x,y)) tiles.push_back(int(*i));
         }
     };
-    if (!stroke_ && !preview_) {
+    if (doc->EditingMap() && hover_) {
+        tiles.push_back(hover_->x*128+hover_->y);
+    } else if (!stroke_ && !preview_) {
         if (view.dataLayer!=render::DataLayer::Off) return;
         const auto [x,y]=*hover_;
         const int cmd=hoverClear_ ? 32831 : palette_.SelectedCommand();
@@ -546,6 +557,10 @@ void CSimcityView::RefreshToolCursor()
 BOOL CSimcityView::OnSetCursor(CWnd* window, UINT hit, UINT message)
 {
     if (hit == HTCLIENT && window == this && !dragging_) {
+        if (static_cast<CSimcityDoc*>(GetDocument())->EditingMap()) {
+            ::SetCursor(::LoadCursor(nullptr,IDC_CROSS));
+            return TRUE;
+        }
         const int id = palette_.Cursor();
         if (id) {
             if (auto cursor = theApp.LoadCursor(id)) {
@@ -597,7 +612,10 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
         if (!(flags & KF_REPEAT) && !(::GetKeyState(VK_CONTROL) & 0x8000)) OnQueryTile();
         return;
     case 'D':
+        if (static_cast<CSimcityDoc*>(GetDocument())->EditingMap()) return;
+        [[fallthrough]];
     case VK_ESCAPE: {
+        if (paintTile_ && GetCapture()==this) ReleaseCapture();
         using sc2k::render::DataLayer;
         const auto current = navigation_.Viewport().dataLayer;
         if (preview_ && GetCapture()==this) ReleaseCapture();
@@ -653,6 +671,12 @@ BOOL CSimcityView::OnMouseWheel(UINT, short delta, CPoint point)
 
 std::optional<sc2k::render::MapTile> CSimcityView::PickTile(CPoint point)
 {
+    if (editor_.GetSafeHwnd() && (editor_.GetStyle()&WS_VISIBLE)) {
+        CRect bounds;
+        editor_.GetWindowRect(&bounds);
+        ScreenToClient(&bounds);
+        if (bounds.PtInRect(point)) return {};
+    }
     // Capture delivers moves to the view even above its child or popup.
     if (palette_.GetSafeHwnd() && (palette_.GetStyle() & WS_VISIBLE)) {
         CRect bounds;
@@ -669,7 +693,7 @@ std::optional<sc2k::render::MapTile> CSimcityView::PickTile(CPoint point)
 void CSimcityView::OnUpdateDisaster(CCmdUI* ui)
 {
     const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
-    ui->Enable(doc && doc->CanRouteDisaster());
+    ui->Enable(doc && doc->CanRunCityCommands());
     if (ui->m_nID==32782)
         ui->SetCheck(doc && doc->Ready() && doc->Session().State().settings.eventSuppression!=0);
 }
@@ -677,7 +701,7 @@ void CSimcityView::OnUpdateDisaster(CCmdUI* ui)
 void CSimcityView::OnDisaster(UINT id)
 {
     auto* doc=static_cast<CSimcityDoc*>(GetDocument());
-    if (!doc || !doc->CanRouteDisaster()) return;
+    if (!doc || !doc->CanRunCityCommands()) return;
     CRect client;
     GetClientRect(client);
     const auto centre=client.CenterPoint();
@@ -693,6 +717,19 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     CView::OnLButtonDown(flags, point);
     if (!lastPick_) return;
     if (flags & MK_SHIFT) { OnQueryTile(); return; }
+    auto* cityDoc=static_cast<CSimcityDoc*>(GetDocument());
+    if (cityDoc->EditingMap()) {
+        using sc2k::sim::MapBrush;
+        const auto [x,y]=*lastPick_;
+        paintTile_=lastPick_;
+        paintHeight_=cityDoc->City().altm[x*128+y]&31;
+        paintY_=point.y;
+        SetFocus();
+        SetCapture();
+        if (editor_.Brush()!=MapBrush::Stretch && editor_.Brush()!=MapBrush::Level)
+            cityDoc->Paint(editor_.Brush(),x,y);
+        return;
+    }
     using sc2k::sim::EditTool;
     std::optional<EditTool> tool;
     const int command=(flags & MK_CONTROL) ? 32831 : palette_.SelectedCommand();
@@ -823,6 +860,7 @@ void CSimcityView::UpdateDragEnd(CPoint point)
 
 void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
 {
+    if (paintTile_ && GetCapture()==this) ReleaseCapture();
     if (preview_ && GetCapture()==this) {
         UpdateDragEnd(point);
         auto drag=*preview_;
@@ -845,7 +883,7 @@ void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
 
 void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
 {
-    if (dragging_ || preview_ || stroke_) return;
+    if (dragging_ || preview_ || stroke_ || static_cast<CSimcityDoc*>(GetDocument())->EditingMap()) return;
     if (screen == CPoint(-1,-1)) {
         if (!lastPick_) return;
         const auto& city=static_cast<CSimcityDoc*>(GetDocument())->City();
@@ -888,7 +926,7 @@ void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
 
 void CSimcityView::OnMButtonDown(UINT, CPoint point)
 {
-    if (stroke_ || preview_) return;
+    if (stroke_ || preview_ || paintTile_) return;
     SetFocus();
     SetCapture();
     dragging_ = true;
@@ -912,6 +950,18 @@ void CSimcityView::OnMouseLeave()
 
 void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 {
+    if (paintTile_ && GetCapture()==this) {
+        auto* doc=static_cast<CSimcityDoc*>(GetDocument());
+        if (!(flags&MK_LBUTTON) || !doc->EditingMap()) ReleaseCapture();
+        else if (editor_.Brush()==sc2k::sim::MapBrush::Stretch) {
+            int height=std::clamp<int>(paintHeight_+(paintY_-point.y)/8,0,31);
+            auto [x,y]=*paintTile_;
+            if (height!=(doc->City().altm[x*128+y]&31)) doc->Paint(editor_.Brush(),x,y,height);
+        } else if (auto tile=PickTile(point);tile && (tile->x!=paintTile_->x || tile->y!=paintTile_->y)) {
+            paintTile_=tile;
+            doc->Paint(editor_.Brush(),tile->x,tile->y,paintHeight_);
+        }
+    }
     if (!dragging_ && !stroke_ && !preview_) {
         const auto picked=(flags&MK_SHIFT) ? std::nullopt : PickTile(point);
         const bool clear=(flags&MK_CONTROL)!=0;
@@ -953,6 +1003,7 @@ void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 
 void CSimcityView::OnCaptureChanged(CWnd* window)
 {
+    paintTile_.reset();
     if (preview_) {
         preview_.reset();
         Invalidate(FALSE);

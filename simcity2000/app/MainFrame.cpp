@@ -232,6 +232,6 @@ void CMainFrame::OnInformation(UINT id)
 void CMainFrame::OnUpdateInformation(CCmdUI* command)
 {
     auto* city=ActiveCity();
-    command->Enable(city!=nullptr);
+    command->Enable(city && !city->EditingMap());
     command->SetCheck(city && city->InformationWindow(command->m_nID));
 }

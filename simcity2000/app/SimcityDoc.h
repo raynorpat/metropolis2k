@@ -5,6 +5,7 @@
 #include "sim/CityModel.h"
 #include "sim/SimulationSession.h"
 #include <variant>
+#include "sim/NewCity.h"
 
 class CInformationWindow;
 
@@ -17,6 +18,10 @@ public:
     CSimcityDoc();
     ~CSimcityDoc() override;
     BOOL OnNewDocument() override;
+    bool EditingMap() const;
+    bool MakeMap(const sc2k::sim::Landscape& settings);
+    bool Paint(sc2k::sim::MapBrush brush,int x,int y,int target=0);
+    bool FinishMap();
     bool DemoEnded() const;
 #ifdef SIMCITY2K_DEMO
     unsigned DemoRemaining() const;
@@ -56,7 +61,7 @@ public:
     void ToggleInformation(UINT id);
     void ActivateInformation(bool active);
     void Heartbeat();
-    bool CanRouteDisaster() const;
+    bool CanRunCityCommands() const;
     void DisasterCommand(UINT id,sc2k::sim::EventSelectionRuntime centre);
     void Dispatch(unsigned service,int x,int y);
     bool AdvanceSimulation();
@@ -77,6 +82,7 @@ private:
     friend class CSimcityApp;
     BOOL StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
                    const sc2k::sim::ScenarioProgression* scenario=nullptr);
+    bool PublishMap(const sc2k::sim::CityModel&);
     void RefreshInformation();
     void MarkChanged() {
 #ifndef SIMCITY2K_DEMO

@@ -33,6 +33,8 @@ struct CSimcityDoc::LiveSimulation {
     unsigned remaining=9000;
     bool demoPulse=false;
 #endif
+    std::unique_ptr<sc2k::sim::SimulationInputs> editorInputs;
+    unsigned seed=0;
     bool editor=false, ended=false;
     bool stopped = false;
     bool advancing = false;
@@ -158,7 +160,12 @@ BOOL CSimcityDoc::StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
     cityLabel_ = city.name.empty()
         ? CString(std::filesystem::path(path).stem().c_str()) : CString(city.name.c_str());
     for (auto& window:information_) window.reset();
-    next->editor=theApp.StartingEditor();
+    next->editor=!scenario && next->session.State().controls.mode==0;
+    if (next->editor) {
+        next->editorInputs=std::make_unique<sc2k::sim::SimulationInputs>(std::move(inputs));
+        next->session.SetSpeed(sc2k::sim::Speed::Pause);
+        next->seed=theApp.SmokeTest()?42u:GetTickCount();
+    }
     simulation_ = std::move(next);
     mapPalette_ = theApp.palette;
     turns_ = 0;
@@ -167,6 +174,38 @@ BOOL CSimcityDoc::StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
                                                     sc2k::audio::MusicEvent::Resume);
     SetModifiedFlag(FALSE);
     return TRUE;
+}
+
+bool CSimcityDoc::EditingMap() const { return Ready() && simulation_->editor; }
+
+bool CSimcityDoc::PublishMap(const sc2k::sim::CityModel& map)
+{
+    std::string error;
+    if (!simulation_->session.Load(map,*simulation_->editorInputs,error)) {
+        theApp.ReportFailure(error.c_str());
+        return false;
+    }
+    simulation_->session.SetSpeed(sc2k::sim::Speed::Pause);
+    MarkChanged();
+    UpdateAllViews(nullptr,MapChanged);
+    return true;
+}
+
+bool CSimcityDoc::MakeMap(const sc2k::sim::Landscape& settings)
+{
+    if (!EditingMap()) return false;
+    CWaitCursor wait;
+    auto map=sc2k::sim::GenerateMap(settings,++simulation_->seed);
+    if (!map) return false;
+    map->name=City().name;
+    return PublishMap(*map);
+}
+
+bool CSimcityDoc::Paint(sc2k::sim::MapBrush brush,int x,int y,int target)
+{
+    if (!EditingMap()) return false;
+    auto map=std::make_unique<sc2k::sim::CityModel>(City());
+    return sc2k::sim::PaintMap(*map,brush,x,y,target,++simulation_->seed) && PublishMap(*map);
 }
 
 void CSimcityDoc::DeleteContents()
@@ -182,7 +221,7 @@ void CSimcityDoc::DeleteContents()
 
 void CSimcityDoc::ToggleUnderground()
 {
-    if (!Ready()) return;
+    if (!Ready() || EditingMap()) return;
     underground_ = !underground_;
     UpdateAllViews(nullptr, UndergroundChanged);
 }
@@ -198,7 +237,7 @@ void CSimcityDoc::Rotate(bool clockwise)
 sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
 {
     using namespace sc2k::sim;
-    if (!Ready()) return {EditStatus::NotLoaded};
+    if (!Ready() || EditingMap()) return {EditStatus::NotLoaded};
     if (simulation_->advancing) return {EditStatus::Busy};
     if (simulation_->stopped) return {EditStatus::Stopped};
     const auto prior = Session().State().availability.masks;
@@ -225,7 +264,7 @@ sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
 sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
 {
     using namespace sc2k::sim;
-    if (!Ready()) return {EditStatus::NotLoaded};
+    if (!Ready() || EditingMap()) return {EditStatus::NotLoaded};
     if (simulation_->advancing) return {EditStatus::Busy};
     if (simulation_->stopped) return {EditStatus::Stopped};
     const auto* zone=std::get_if<ZoneDrag>(&drag);
@@ -275,21 +314,21 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
 
 bool CSimcityDoc::SetLabel(int x,int y,unsigned tag,const CString& name,int team)
 {
-    if (!Ready() || simulation_->advancing || simulation_->stopped ||
+    if (!Ready() || EditingMap() || simulation_->advancing || simulation_->stopped ||
         !simulation_->session.CommitLabel(x,y,tag,name.GetString(),team)) return false;
     MarkChanged();
     UpdateAllViews(nullptr,MapChanged);
     return true;
 }
 
-bool CSimcityDoc::CanRouteDisaster() const
+bool CSimcityDoc::CanRunCityCommands() const
 {
-    return Ready() && !simulation_->stopped && !simulation_->advancing;
+    return Ready() && !EditingMap() && !simulation_->stopped && !simulation_->advancing;
 }
 
 void CSimcityDoc::DisasterCommand(UINT id,sc2k::sim::EventSelectionRuntime centre)
 {
-    if (!CanRouteDisaster()) return;
+    if (!CanRunCityCommands()) return;
     using sc2k::sim::Disaster;
     auto& session=simulation_->session;
     if (id==32782) { session.ToggleDisasters(); MarkChanged(); return; }
@@ -303,7 +342,7 @@ void CSimcityDoc::DisasterCommand(UINT id,sc2k::sim::EventSelectionRuntime centr
 
 void CSimcityDoc::Dispatch(unsigned service,int x,int y)
 {
-    if (!CanRouteDisaster() || service>=3) return;
+    if (!CanRunCityCommands() || service>=3) return;
     using sc2k::sim::DispatchStatus;
     const auto status=simulation_->session.Dispatch(service,x,y);
     if (status==DispatchStatus::Placed) {
@@ -344,7 +383,7 @@ void CSimcityDoc::Heartbeat()
 bool CSimcityDoc::AdvanceSimulation()
 {
     using namespace sc2k::sim;
-    if (!Ready() || simulation_->stopped || simulation_->advancing) return false;
+    if (!CanRunCityCommands()) return false;
     auto& live = *simulation_;
     live.advancing = true;
     struct Guard { bool& flag; ~Guard() { flag = false; } } guard{live.advancing};
@@ -456,7 +495,7 @@ void CSimcityDoc::UpdateDateTitle()
     CString title;
     const auto date = sc2k::ui::StatusSnapshot::Read(&Session()).Date();
     title.Format("%s - %s", cityLabel_.GetString(), date.c_str());
-    if (simulation_->editor) title+="  [Editing terrain - select a speed to start]";
+    if (simulation_->editor) title+="  [Map Editor - choose Done to start]";
 #ifdef SIMCITY2K_DEMO
     else if (!theApp.SmokeTest()) {
         CString timer;
@@ -469,7 +508,7 @@ void CSimcityDoc::UpdateDateTitle()
 
 void CSimcityDoc::SetIndustryTax(int index,int rate,bool all)
 {
-    if (!Ready() || simulation_->stopped || simulation_->advancing) return;
+    if (!CanRunCityCommands()) return;
     sc2k::sim::BudgetDraft draft(Session().State());
     if (draft.SetIndustryTax(index,rate,all) && simulation_->session.CommitBudget(draft)) {
         MarkChanged();
@@ -495,7 +534,7 @@ void CSimcityDoc::OnUpdateCityOption(CCmdUI* ui)
 
 void CSimcityDoc::OnUpdateNewspaper(CCmdUI* ui)
 {
-    if (!Ready()) { ui->Enable(FALSE); ui->SetCheck(FALSE); return; }
+    if (!Ready() || EditingMap()) { ui->Enable(FALSE); ui->SetCheck(FALSE); return; }
     const auto& state=Session().State();
     const auto id=ui->m_nID;
     ui->Enable(!simulation_->stopped && !simulation_->advancing &&
@@ -509,7 +548,7 @@ void CSimcityDoc::OnUpdateNewspaper(CCmdUI* ui)
 void CSimcityDoc::OnNewspaper(UINT id)
 {
     using sc2k::sim::CityOption;
-    if (!Ready() || simulation_->stopped || simulation_->advancing) return;
+    if (!CanRunCityCommands()) return;
     auto& live=*simulation_;
     if (id<ID_PAPER_FIRST) {
         if (live.session.ToggleOption(id==ID_SUBSCRIPTION ? CityOption::Subscription : CityOption::Extra)) MarkChanged();
@@ -526,12 +565,12 @@ void CSimcityDoc::OnNewspaper(UINT id)
 
 void CSimcityDoc::OnUpdateBudget(CCmdUI* ui)
 {
-    ui->Enable(Ready() && !simulation_->stopped && !simulation_->advancing);
+    ui->Enable(CanRunCityCommands());
 }
 
 void CSimcityDoc::OnBudget(UINT id)
 {
-    if (!Ready() || simulation_->stopped || simulation_->advancing) return;
+    if (!CanRunCityCommands()) return;
     auto& live=*simulation_;
     live.advancing=true;
     struct Guard { bool& flag; ~Guard(){flag=false;} } guard{live.advancing};
@@ -552,7 +591,7 @@ void CSimcityDoc::OnBudget(UINT id)
 void CSimcityDoc::OnDebugAction(UINT id)
 {
     using sc2k::sim::DebugAction;
-    if (!CanRouteDisaster()) return;
+    if (!CanRunCityCommands()) return;
     const auto action=id==32909?DebugAction::Funds:id==32910?DebugAction::Gifts:
         id==32931?DebugAction::Graphs:static_cast<DebugAction>(unsigned(DebugAction::Riots)+id-32922);
     if (!simulation_->session.ApplyDebugAction(action)) return;
@@ -568,9 +607,7 @@ void CSimcityDoc::OnSpeed(UINT command)
     const auto speed = command == ID_SPEED_SWALLOW ? sc2k::sim::Speed::Swallow
         : static_cast<sc2k::sim::Speed>(command - ID_SPEED_PAUSE + 1);
     if (simulation_->editor && speed!=sc2k::sim::Speed::Pause) {
-        simulation_->editor=false;
-        theApp.CueMusic(sc2k::audio::MusicEvent::Resume);
-        UpdateDateTitle();
+        if (!FinishMap()) return;
     }
     if (Session().CurrentSpeed()!=speed) MarkChanged();
     simulation_->session.SetSpeed(speed);

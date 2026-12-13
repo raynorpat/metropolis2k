@@ -124,5 +124,27 @@ bool CSimcityApp::CheckCitySave(CSimcityDoc* city, bool reopen)
     saveAnswer_=IDNO;
     child->SendMessage(WM_CLOSE);
     CHECK(saveQuestions_==5 && !frame.ActiveCity());
+    startingEditor_=true;
+    auto* editor=static_cast<CSimcityDoc*>(cityTemplate_->OpenDocumentFile(nullptr,FALSE));
+    startingEditor_=false;
+    CHECK(editor && editor->EditingMap());
+    activate(editor);
+    CHECK(editor->MakeMap({12,0,0,false,false}));
+    CHECK(editor->Paint(sc2k::sim::MapBrush::Forest,45,45));
+    auto terrain=std::make_unique<sc2k::sim::CityModel>(editor->City());
+    saveTestPath_=CString((root/"Terrain.sc2").c_str());
+    CHECK(editor->DoFileSave() && !editor->IsModified());
+    const CString terrainPath=editor->GetPathName();
+    editor->OnCloseDocument();
+    editor=static_cast<CSimcityDoc*>(cityTemplate_->OpenDocumentFile(terrainPath,FALSE));
+    CHECK(editor && editor->EditingMap() && editor->City().altm==terrain->altm &&
+          editor->City().xbld==terrain->xbld && editor->City().xter==terrain->xter);
+    activate(editor);
+    editor->OnCmdMsg(ID_SPEED_SWALLOW,CN_COMMAND,nullptr,nullptr);
+    CHECK(!editor->EditingMap() && editor->IsModified() && editor->DoFileSave());
+    editor->OnCloseDocument();
+    auto* playable=static_cast<CSimcityDoc*>(cityTemplate_->OpenDocumentFile(terrainPath,FALSE));
+    CHECK(playable && !playable->EditingMap() && playable->City().xbld==terrain->xbld);
+    playable->OnCloseDocument();
     return true;
 }

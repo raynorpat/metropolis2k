@@ -2,6 +2,7 @@
 #include "DialogPlacement.h"
 #include "MainFrame.h"
 #include "SimcityDoc.h"
+#include "SimcityView.h"
 #include "resource.h"
 #include <cstdio>
 #include <commctrl.h>
@@ -151,7 +152,8 @@ public:
 
 class CitySetup final : public CDialog {
 public:
-    CitySetup():CDialog(101) { name.LoadString(895); }
+    explicit CitySetup(bool fromEditor=false):CDialog(101),finishing(fromEditor) { name.LoadString(895); }
+    bool finishing;
     CString name;
     int year=1900,difficulty=1;
     BOOL OnInitDialog() override {
@@ -160,6 +162,11 @@ public:
         SendDlgItemMessage(101,EM_SETLIMITTEXT,31);
         CheckRadioButton(104,107,104);
         CheckRadioButton(109,111,109);
+        if (theApp.SmokeTest() && finishing) {
+            SetDlgItemText(101,"  Hill Valley  ");
+            CheckRadioButton(104,107,107);
+            CheckRadioButton(109,111,111);
+        }
         sc2k::ui::CenterGameDialog(*this);
         if (theApp.SmokeTest()) PostMessage(WM_COMMAND,IDOK);
         return TRUE;
@@ -189,32 +196,42 @@ BOOL CSimcityDoc::OnNewDocument()
     CDialog progress(104,AfxGetMainWnd());
     if (!progress.Create(104,AfxGetMainWnd())) return FALSE;
     progress.SetDlgItemText(116,setup.name);
-    progress.SetDlgItemText(117,"Preparing map");
+    CString message;
+    message.LoadString(801);
+    progress.SetDlgItemText(117,message);
     sc2k::ui::CenterGameDialog(progress);
+    progress.ShowWindow(SW_SHOWNOACTIVATE);
     progress.UpdateWindow();
-    auto map=std::make_unique<sc2k::sim::CityModel>();
-    map->name=setup.name.GetString();
-    map->altm.fill(4);
-    map->xund.emplace(); map->xtxt.emplace(); map->xlab.emplace();
-    map->xmic.emplace(); map->xthg.emplace(); map->xtrf.emplace();
-    map->xplt.emplace(); map->xval.emplace(); map->xcrm.emplace();
-    map->xplc.emplace(); map->xfir.emplace(); map->xpop.emplace(); map->xrog.emplace();
-    // 004266A2 startup choices. Use an empty plain for the terrain workspace.
-    Word(*map,0,0x122); Word(*map,1,1); Word(*map,3,setup.year);
-    Word(*map,5,setup.difficulty==1?20000:10000);
-    Word(*map,7,setup.difficulty);
-    if (setup.difficulty==3) { Word(*map,6,1); Word(*map,388,3); }
-    for (int i=0;i<11;++i) Word(*map,92+i*3,7);
-    for (int i=0;i<16;++i) Word(*map,480+i*27,i<3?7:100);
-    Word(*map,912,2); Word(*map,1019,editor?1:3); Word(*map,1020,1);
-    Word(*map,1028,0x4040); Word(*map,1029,2);
-    Word(*map,1030,64); Word(*map,1031,64);
+    const unsigned seed=theApp.SmokeTest()?42u:GetTickCount();
+    auto map=sc2k::sim::GenerateMap({},seed);
+    if (!map) { progress.DestroyWindow(); return FALSE; }
+    if (editor) map->name=setup.name.GetString();
+    else sc2k::sim::ConfigureCity(*map,setup.name.GetString(),setup.year,setup.difficulty,seed);
     progress.SetDlgItemText(117,"Starting city");
     progress.UpdateWindow();
     const BOOL started=StartCity(*map,setup.name);
     if (started) MarkChanged();
     progress.DestroyWindow();
     return started;
+}
+
+bool CSimcityDoc::FinishMap()
+{
+    if (!EditingMap()) return false;
+    CitySetup setup(true);
+    if (setup.DoModal()!=IDOK) return false;
+    auto map=std::make_unique<sc2k::sim::CityModel>(City());
+    sc2k::sim::ConfigureCity(*map,setup.name.GetString(),setup.year,setup.difficulty,
+                             theApp.SmokeTest()?42u:GetTickCount());
+    const int turns=Turns();
+    if (!StartCity(*map,setup.name)) return false;
+    turns_=turns;
+    MarkChanged();
+    UpdateDateTitle();
+    UpdateAllViews(nullptr,ToolsChanged);
+    UpdateAllViews(nullptr,MapChanged);
+    static_cast<CMainFrame*>(theApp.m_pMainWnd)->RefreshStatus();
+    return true;
 }
 
 #ifdef SIMCITY2K_DEMO
@@ -352,6 +369,39 @@ bool CSimcityApp::CheckDemoLifecycle(CSimcityDoc* city)
 #ifdef SIMCITY2K_DEMO
         if (city->DemoRemaining()!=(choice==113?9000:8999)) return fail("editor timer");
 #endif
+        if (choice==113) {
+            auto viewPos=city->GetFirstViewPosition();
+            auto* view=static_cast<CSimcityView*>(city->GetNextView(viewPos));
+            view->MoveWindow(0,0,800,600);
+            if (!view->Palette().GetSafeHwnd()) view->OnInitialUpdate();
+            auto& panel=view->Editor();
+            if (!city->EditingMap() || !panel.GetSafeHwnd() || (view->Palette().GetStyle()&WS_VISIBLE) ||
+                city->CanRunCityCommands() || city->AdvanceSimulation()) return fail("editor isolation");
+            auto click=[&](int id){ panel.SendDlgItemMessage(id,BM_CLICK); };
+            click(792);
+            for (int id=820;id<=822;++id)
+                panel.SendMessage(WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,0),
+                                  reinterpret_cast<LPARAM>(panel.GetDlgItem(id)->m_hWnd));
+            click(793);
+            if (city->Session().State().waterLevel || std::any_of(city->City().xbld.begin(),
+                city->City().xbld.end(),[](int v){return v!=0;})) return fail("editor make");
+            click(68);
+            if (city->Session().State().waterLevel!=1) return fail("editor sea");
+            click(69);
+            click(72);
+            view->SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(400,300));
+            view->SendMessage(WM_LBUTTONUP,0,MAKELPARAM(400,300));
+            const auto tile=view->LastPick();
+            if (!tile || city->City().xbld[tile->x*128+tile->y]!=6 || city->Session().State().treasury!=20000)
+                return fail("editor tree");
+            click(794);
+            if (city->City().name!="Hill Valley" || city->Session().Calendar().year!=2050 ||
+                city->Session().State().treasury!=10000 || city->Session().State().bondCount!=1)
+                return fail("editor city setup");
+            if (city->EditingMap() || !(view->Palette().GetStyle()&WS_VISIBLE) ||
+                (panel.GetStyle()&WS_VISIBLE) || city->City().xbld[tile->x*128+tile->y]!=6)
+                return fail("editor done");
+        }
         city->OnCmdMsg(ID_SPEED_SWALLOW,CN_COMMAND,nullptr,nullptr);
         for (int step=1;step<=25;++step) {
             city->Heartbeat();

@@ -55,7 +55,7 @@ HWND CSimcityDoc::InformationWindow(UINT command) const
 void CSimcityDoc::ToggleInformation(UINT command)
 {
     const auto i=Index(command);
-    if (!Ready() || i<0) return;
+    if (!Ready() || EditingMap() || i<0) return;
     auto& window=information_[i];
     if (!window) {
         window=std::make_unique<CInformationWindow>(*this,command);

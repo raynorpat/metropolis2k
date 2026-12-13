@@ -422,7 +422,7 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
     const auto trySave = [&](bool present) {
         frame.SendMessage(WM_COMMAND, ID_CITY_SAVE);
         frame.SendMessage(WM_COMMAND, ID_CITY_SAVE_AS);
-        return ControlKey(frame, 'S', present && (demo || city->CanRouteDisaster()));
+        return ControlKey(frame, 'S', present && (demo || city->CanRunCityCommands()));
     };
     if (!trySave(true)) return fail("Active save routing failed");
     if (!ControlKey(frame, 'M') || !city->InformationWindow(ID_CITY_MAP) ||
