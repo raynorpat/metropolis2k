@@ -29,11 +29,42 @@ tables are then omitted or skipped, and live simulation requires a rebuild
 with those tables.
 
 The POSIX build supports city saves, CPU rendering with indexed pixels and
-palette updates, MIDI parsing and optional DBOPL synthesis. Desktop windows
-and audio device playback remain Windows-only. The runner uses OpenSSL for
+palette updates, MIDI parsing and optional DBOPL synthesis. The runner uses OpenSSL for
 SHA-256. It takes shared advisory locks on inputs and rechecks their identity
 and contents before publishing a report. Use a trusted local directory for
 outputs because other processes can ignore advisory locks.
+
+## Linux desktop with SDL3 and Dear ImGui
+
+Install the headless prerequisites above and SDL 3.2 or newer with development
+headers (`libsdl3-dev` on Ubuntu 26.04). CMake downloads Dear ImGui 1.92.5
+and verifies its SHA-256. For an offline build, add
+`-DFETCHCONTENT_SOURCE_DIR_IMGUI=/absolute/path/to/imgui-1.92.5`.
+
+```sh
+cmake -S simcity2000 -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSIMCITY2K_SDL3=ON -DSIMCITY2K_DEMO=OFF -DSC2K_DEMO_DIR=work/win95
+cmake --build build/sdl --target simcity2000_sdl
+ctest --test-dir build/sdl -C Release -R '^SDLDesktop$' --output-on-failure
+build/sdl/bin/simcity2000_sdl
+```
+
+The desktop opens DEMOCITY.SC2. Use `--assets DIR` to relocate runtime data
+and `--city FILE` to open another city. With `SIMCITY2K_DEMO=ON`, only the
+demo city can be loaded and new/save commands are hidden. The SDL frontend
+does not implement the timed Windows demo showcase.
+
+Right-drag to pan, scroll to zoom and left-click to inspect or build.
+Drag between tiles for zoning and transport. Use the sidebar to select
+speed, rotate the view, show underground infrastructure or change data layers.
+The File menu supports new cities and loading and saving by path. This is
+a separate desktop frontend with a subset of the MFC dialogs.
+
+SDL mixes WAV effects with MIDI music synthesized by DBOPL. Disable the
+synthesizer with `-DSIMCITY2K_DBOPL=OFF` for effects only. The desktop can
+run without a playback device. The SDLDesktop test uses SDL's dummy drivers
+and software renderer. Run `build/sdl/bin/simcity2000_sdl --smoke` to check
+the local display, simulation and playback device for about two seconds.
 
 ## Windows desktop build
 
