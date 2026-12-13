@@ -41,4 +41,5 @@ protected:
     DECLARE_MESSAGE_MAP()
 private:
     CCityStatusBar status_;
+    bool motionTimer_=false;
 };

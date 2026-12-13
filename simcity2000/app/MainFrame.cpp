@@ -1,4 +1,5 @@
 #include "MainFrame.h"
+#include "sim/DisasterEffects.h"
 #include "resource.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
@@ -89,6 +90,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT create)
 void CMainFrame::OnDestroy()
 {
     KillTimer(1);
+    if (motionTimer_) KillTimer(2);
     CMDIFrameWnd::OnDestroy();
 }
 
@@ -103,6 +105,10 @@ void CMainFrame::RefreshStatus()
 {
     if (!status_.GetSafeHwnd() || !::IsWindow(m_hWndMDIClient)) return;
     auto* city = ActiveCity();
+    const bool emergency=city && city->Ready() && city->Session().State().controls.mode==2 &&
+        city->Session().CurrentSpeed()!=sc2k::sim::Speed::Pause && sc2k::sim::HasDisasterMotion(city->City());
+    if (emergency && !motionTimer_) motionTimer_=SetTimer(2,31,nullptr)!=0;
+    if (!emergency && motionTimer_) { KillTimer(2); motionTimer_=false; }
     status_.Present(sc2k::ui::StatusSnapshot::Read(city ? &city->Session() : nullptr));
 }
 
@@ -110,6 +116,11 @@ void CMainFrame::OnTimer(UINT_PTR timer)
 {
     if (timer == 1) {
         if (auto* city = ActiveCity()) city->Heartbeat();
+    }
+    if (timer==2 && motionTimer_ && IsWindowEnabled() && !theApp.RemovalInProgress()) {
+        auto* city=ActiveCity();
+        if (city && city->Ready() && city->Session().State().controls.mode==2)
+            city->AdvanceSimulation();
     }
     CMDIFrameWnd::OnTimer(timer);
 }

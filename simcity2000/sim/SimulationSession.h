@@ -226,7 +226,9 @@ public:
     bool SelectPublication(unsigned index);
     bool RequestDisaster(Disaster kind,EventSelectionRuntime centre);
     bool ToggleDisasters();
-    bool RoutePendingDisaster();
+    // The live host calls this after a calendar commit and on emergency idle.
+    enum class EmergencyStep { Idle, Advanced, Finished, Failed };
+    EmergencyStep AdvanceEmergency(std::uint32_t milliseconds,bool afterTick,std::string& error);
     const DisasterRuntime& Disasters() const;
     DispatchStatus Dispatch(unsigned service,int x,int y);
     bool CommitBudget(const BudgetDraft&);

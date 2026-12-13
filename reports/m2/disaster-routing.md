@@ -63,7 +63,7 @@ A dispatch needs an in-bounds dry tile with empty XTXT. Each service
 warns once for an invalid site. Replacing a unit checks its previous link
 and kind. 00442B1F uses the first free slot in 1–39, reusing 39 when full
 in emergency mode. Police, firefighters and military use kinds 7, 8 and
-14. XTXT stores 201 plus the slot. The view draws temporary target and
+14. XTXT stores 201 plus the slot. The view draws hazards and
 service labels over the projected tiles.
 
 ## Verification and remaining work
@@ -74,8 +74,7 @@ masks, invalid tile warnings, replacement and restored links.
 WindowLifecycle sends all eight menu commands and toggles suppression
 through the frame, advances a tick, selects available services and reloads.
 
-This stage routes starts and dispatches units. The incident remains active
-until replaced or reloaded. M2-22 owns event-specific damage, motion,
-response, expiration and service rebuilds. The other automatic event IDs
-currently retain generic start records. Fire side effects on occupied
-tiles, sprite timing, sounds and effect-specific random draws are pending.
+[M2-22 disaster effects](disaster-effects.md) consumes these starts,
+moves entities, resolves hazards and response, clears the incident and
+rebuilds services. Its report describes native comparisons and remaining
+differences.

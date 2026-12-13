@@ -81,6 +81,7 @@ add_library(sc2k_core STATIC
     sim/CityAdvice.cpp
     sim/EventSelection.cpp
     sim/Disaster.cpp
+    sim/DisasterEffects.cpp
     sim/Phase24.cpp
     sim/MonthlyLedger.cpp
     sim/Budget.cpp

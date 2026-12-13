@@ -53,7 +53,9 @@ std::optional<Point> Fire(const CityModel& city,Point centre,Random& random)
     return {};
 }
 
-std::optional<Point> Flood(const CityModel& city,Point origin,Random& random)
+}
+
+std::optional<Point> FindFloodSite(const CityModel& city,Point origin,Random& random)
 {
     // 0044EA75 visits increasing squares in X-major order. Each inner
     // square has already failed, so only inspect the new perimeter.
@@ -73,6 +75,20 @@ std::optional<Point> Flood(const CityModel& city,Point origin,Random& random)
     return {};
 }
 
+std::optional<Point> FindRiotSite(const CityModel& city,Point origin,const DisasterStart& used)
+{
+    if (!city.xtxt) return {};
+    return Spiral(origin,128,[&](int i) {
+        const auto b=city.xbld[i];
+        if (!((b>=29 && b<=43)||(b>=63 && b<=70)||b==75||b==76||(b>=93 && b<=96)))
+            return false;
+        if ((city.xbit[i]&4) || (*city.xtxt)[i]) return false;
+        for (unsigned j=0;j<used.count;++j) if (Index(used.targets[j])==i) return false;
+        return true;
+    });
+}
+
+namespace {
 bool EntityAvailable(const CityModel& city,unsigned duplicate)
 {
     if (!city.xthg || !city.xtxt) return false;
@@ -128,6 +144,7 @@ bool RouteDisaster(CityModel& city,SimulationState& state,Random& random,Point& 
     if (!type || !state.controls.mode) return false;
     state.events.pending=0; // 0044DEC6 clears before calling the handler.
     DisasterStart start;
+    std::array<std::uint8_t,3> variants{};
     start.type=type;
     Point origin{Word(location.x),Word(location.y)};
     std::optional<Point> target=origin;
@@ -136,23 +153,16 @@ bool RouteDisaster(CityModel& city,SimulationState& state,Random& random,Point& 
         target=Fire(city,runtime.fireCentre.value_or(Point{state.viewport.centreX,state.viewport.centreY}),random);
         runtime.fireCentre.reset();
         break;
-    case Disaster::Flood: target=Flood(city,origin,random);break;
+    case Disaster::Flood: target=FindFloodSite(city,origin,random);break;
     case Disaster::AirCrash: target=Crash(city,random);break;
     case Disaster::Riot:
         if (!city.xtxt) return false;
         for (int attempt=0;attempt<3;++attempt) {
-            const auto road=Spiral(origin,128,[&](int i) {
-                auto b=city.xbld[i];
-                if (!((b>=29 && b<=43)||(b>=63 && b<=70)||b==75||b==76||(b>=93 && b<=96)))
-                    return false;
-                if ((city.xbit[i]&4) || (*city.xtxt)[i]) return false;
-                for (unsigned j=0;j<start.count;++j) if (Index(start.targets[j])==i) return false;
-                return true;
-            });
+            const auto road=FindRiotSite(city,origin,start);
             if (!road) break;
             origin=*road;
             start.targets[start.count++]=origin;
-            random.Crt(); // marker variant
+            variants[start.count-1]=std::uint8_t(253+(random.Crt()&1));
         }
         if (!start.count) return false;
         target=origin;
@@ -177,6 +187,7 @@ bool RouteDisaster(CityModel& city,SimulationState& state,Random& random,Point& 
         InitializeDispatch(city,state,runtime);
         state.controls.mode=2;
     }
+    runtime.riotMarkers=variants;
     runtime.start=start;
     return true;
 }
@@ -216,6 +227,11 @@ void RestoreDispatch(const CityModel& city,const SimulationState& state,Disaster
 void InitializeDispatch(CityModel& city,const SimulationState& state,DisasterRuntime& runtime)
 {
     ConfigureDispatch(state,runtime);
+    ClearDispatch(city);
+}
+
+void ClearDispatch(CityModel& city)
+{
     if (!city.xtxt || !city.xthg) return;
     for (auto& tag:*city.xtxt) {
         if (tag<201 || tag>240) continue;

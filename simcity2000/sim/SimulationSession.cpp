@@ -1,6 +1,9 @@
 #include "sim/SimulationSession.h"
 #include "sim/SimulationSchedule.h"
 #include "sim/UtilityInitialization.h"
+#include "sim/DisasterEffects.h"
+#include "sim/Power.h"
+#include "sim/Water.h"
 #include "sim/OriginalTables.h"
 #include "sim/BuildingCatalog.h"
 #include "sim/BuildingEdits.h"
@@ -146,6 +149,8 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
     auto lifetime=std::make_shared<const char>(0);
     committed_=std::move(candidate);lifetime_=std::move(lifetime);
     neighbourNames_=names;
+    heartbeat_.appMode=committed_->state.controls.mode;
+    heartbeat_.trialParity=0;
     clock_.CommitLoad(*validatedClock); // Only successful load publishes validated time/pacing.
     calendar_=CalendarOf(clock_);failed_=false;failure_={};pending_.reset();stopped_=false;stopCode_.reset();
     effects=output;
@@ -200,11 +205,67 @@ const DisasterRuntime& SimulationSession::Disasters() const
     return committed_->disasters;
 }
 
-bool SimulationSession::RoutePendingDisaster()
+SimulationSession::EmergencyStep SimulationSession::AdvanceEmergency(
+    std::uint32_t milliseconds,bool afterTick,std::string& error)
 {
-    if (EditRefusal() || !committed_->phase24) return false;
-    auto& live=*committed_;
-    return RouteDisaster(live.city,live.state,live.random,*live.phase24,live.disasters);
+    if (EditRefusal() || !committed_->phase24 || CurrentSpeed()==Speed::Pause)
+        return EmergencyStep::Idle;
+    const bool active=State().controls.mode==2;
+    if (!active && (!afterTick || !State().events.pending)) return EmergencyStep::Idle;
+    const bool scan=afterTick || heartbeat_.pending!=0;
+    auto schedule=committed_->disasters;
+    const bool motion=active && HasDisasterMotion(City()) && DisasterMotionDue(schedule,milliseconds);
+    if (!scan && !motion) return EmergencyStep::Idle;
+
+    auto next=std::make_unique<Snapshot>(*committed_);
+    auto& state=next->state;
+    auto& runtime=next->disasters;
+    runtime.nextMotion=schedule.nextMotion;
+    auto& location=*next->phase24;
+    const bool launch=scan && state.events.pending &&
+        RouteDisaster(next->city,state,next->random,location,runtime);
+    if (!active && !launch) {
+        committed_=std::move(next); // A failed search still consumes the request and random draws.
+        return EmergencyStep::Idle;
+    }
+    const auto raise=[&](int x,int y) {
+        // A declined terrain operation must leave no partial smoothing.
+        auto edit=std::make_unique<Snapshot>(*next);
+        const std::vector<MarkerSpriteMetrics> empty;
+        const auto result=ApplyTerrainEdit(edit->city,edit->state,edit->random,edit->redraw,
+            neighbourNames_,edit->phase23 ? edit->phase23->metrics : empty,{EditTool::Raise,x,y});
+        if (result.status!=EditStatus::Committed) return false;
+        next->city=std::move(edit->city);
+        state=std::move(edit->state);
+        next->random=edit->random;
+        next->redraw=std::move(edit->redraw);
+        return true;
+    };
+    if (!UpdateDisasterEffects(next->city,state,next->random,location,runtime,
+            launch,motion,scan,error,raise)) return EmergencyStep::Failed;
+
+    const bool finished=state.controls.mode==1;
+    if (finished) {
+        // Only refresh the networks. Opening a city would reset unrelated counters.
+        const auto power=RebuildPower(next->city,state,next->random,error);
+        if (!power) return EmergencyStep::Failed;
+        const auto water=RebuildWater(next->city,state);
+        state.utilities->powerCapacity=power->unboostedCapacity;
+        state.utilities->powerMetric=power->loadMetricPercent;
+        state.utilities->waterSupply=water.rawSupply;
+        state.utilities->waterMetric=water.nativeMetric;
+        state.feedback.waterCapacityPredicate=water.capacityPredicate;
+        constexpr std::int16_t notices[]={0,22,23,35,32,24,27,26,28,29,30,31,22,35,23,33,34,25,24};
+        const auto type=state.events.last;
+        if (type && type<19 && !InsertNotice(state.messages,{OriginalNoticePriorities(),0,0},
+                notices[type],0,error)) return EmergencyStep::Failed;
+    }
+    heartbeat_.appMode=state.controls.mode;
+    if (launch && !active && !finished) runtime.nextMotion=milliseconds+30;
+    if (launch && CurrentSpeed()==Speed::Swallow) clock_.SetSpeed(Speed::Cheetah);
+    if (scan) heartbeat_.pending=0;
+    committed_=std::move(next);
+    return finished ? EmergencyStep::Finished : EmergencyStep::Advanced;
 }
 
 DispatchStatus SimulationSession::Dispatch(unsigned service,int x,int y)

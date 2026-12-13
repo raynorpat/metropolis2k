@@ -183,10 +183,25 @@ void CSimcityView::DrawDisaster(CDC& dc)
         dc.TextOut(int(p.x)+4*scale,int(p.y)-2*scale-8,text);
     };
     const auto& start=response.start;
-    for (unsigned i=0;i<start.count;++i)
-        mark(start.targets[i].x,start.targets[i].y," ! ",RGB(160,0,0));
+    if (city.xtxt) {
+        const COLORREF colors[]={RGB(128,160,30),RGB(12,102,200),RGB(125,35,110),
+            RGB(150,35,110),RGB(240,65,0)};
+        for (int i=0;i<128*128;++i) {
+            const auto tag=(*city.xtxt)[i];
+            if (tag<251) continue;
+            const auto p=sc2k::render::MapRenderer::Project(i/128,i%128,city.altm[i],city.xter[i],view);
+            const int x=int(p.x)+4*scale,y=int(p.y)-2*scale;
+            if (x<0 || y<0 || x>=dib_.Width() || y>=dib_.Height()) continue;
+            dc.FillSolidRect(x-2*scale,y-scale,4*scale,2*scale,colors[tag-251]);
+            if (tag==255) dc.FillSolidRect(x-scale,y-2*scale,2*scale,2*scale,RGB(255,208,40));
+        }
+    }
     if (city.xthg) for (int slot=1;slot<40;++slot) {
         const auto* unit=city.xthg->data()+slot*12;
+        if (unit[0]==1 && unit[2]==7) mark(unit[3],unit[4]," Air ",RGB(70,70,70));
+        if (unit[0]==6) mark(unit[3],unit[4]," ! ",RGB(190,40,0));
+        if (unit[0]==5) mark(unit[3],unit[4]," Monster ",RGB(20,85,30));
+        if (unit[0]==15) mark(unit[3],unit[4]," Tornado ",RGB(60,65,80));
         if (unit[0]==7) mark(unit[3],unit[4]," P ",RGB(0,45,140));
         if (unit[0]==8) mark(unit[3],unit[4]," F ",RGB(185,45,0));
         if (unit[0]==14) mark(unit[3],unit[4]," M ",RGB(40,85,25));
@@ -196,7 +211,15 @@ void CSimcityView::DrawDisaster(CDC& dc)
     case 1: label="Fire"; break;
     case 2: label="Flood"; break;
     case 3: label="Rioters"; break;
+    case 4: label="Pollution"; break;
     case 6: label="Earthquake"; break;
+    case 9: label="Meltdown"; break;
+    case 10: label="Microwave accident"; break;
+    case 11: label="Volcano"; break;
+    case 12: label="Fire storm"; break;
+    case 13: label="Mass riots"; break;
+    case 14: label="Major flood"; break;
+    case 15: label="Contamination"; break;
     case 7: label="Tornado"; break;
     case 8: label="Monster"; break;
     case 16: label="Hurricane"; break;

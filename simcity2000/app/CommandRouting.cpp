@@ -214,8 +214,8 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     if (!Enabled(frame,32782,true,suppressed)) return fail("Suppression state");
     frame.SendMessage(WM_COMMAND,32782);
     if (!Enabled(frame,32782,true,!suppressed)) return fail("Suppression toggle");
-    const unsigned commands[]={32776,32777,32778,32779,32781,32919,32920,32780};
-    const unsigned types[]={1,2,18,7,8,16,3,6};
+    const unsigned commands[]={32776,32777,32778,32780,32781,32919,32920,32779};
+    const unsigned types[]={1,2,18,6,8,16,3,7};
     for (int i=0;i<8;++i) {
         if (!Enabled(frame,commands[i],true)) return fail("Disaster menu unavailable");
         frame.SendMessage(WM_COMMAND,commands[i]);
@@ -227,8 +227,19 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     frame.SendMessage(WM_TIMER,1);
     if (!city->AdvanceSimulation() || city->Session().Calendar().steps==before)
         return fail("Modeless tick");
-    if (city->Session().State().events.pending || city->Session().Disasters().start.type!=6 ||
+    if (city->Session().State().events.pending || city->Session().Disasters().start.type!=7 ||
         !city->Session().Disasters().Mask()) return fail("Disaster routing after tick");
+    const auto emergencyDate=city->Session().Calendar().steps;
+    const auto scans=city->Session().Disasters().scans;
+    frame.SendMessage(WM_COMMAND,ID_SPEED_PAUSE);
+    frame.SendMessage(WM_TIMER,1);
+    city->AdvanceSimulation();
+    if (city->Session().Disasters().scans!=scans) return fail("Paused disaster advanced");
+    frame.SendMessage(WM_COMMAND,ID_SPEED_CHEETAH);
+    frame.SendMessage(WM_TIMER,1);
+    city->AdvanceSimulation();
+    if (city->Session().Calendar().steps!=emergencyDate || city->Session().Disasters().scans!=scans+1)
+        return fail("Emergency scan advanced the calendar or missed a heartbeat");
     for (auto window:windows) {
         if (!::GetUpdateRect(window,nullptr,FALSE)) return fail("Missing redraw");
         ::UpdateWindow(window);

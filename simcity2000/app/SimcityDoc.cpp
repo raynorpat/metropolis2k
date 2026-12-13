@@ -210,6 +210,21 @@ bool CSimcityDoc::AdvanceSimulation()
     live.advancing = true;
     struct Guard { bool& flag; ~Guard() { flag = false; } } guard{live.advancing};
     std::string error;
+    using Step=SimulationSession::EmergencyStep;
+    if (Session().State().controls.mode==2) {
+        const auto step=live.session.AdvanceEmergency(GetTickCount(),false,error);
+        if (step==Step::Failed) {
+            live.stopped=true;
+            theApp.ReportFailure(error.c_str());
+            return false;
+        }
+        if (step==Step::Idle) return false;
+        if (step==Step::Finished) UpdateAllViews(nullptr,ToolsChanged);
+        UpdateAllViews(nullptr,MapChanged);
+        RefreshInformation();
+        RefreshCityStatus();
+        return false;
+    }
     for (;;) {
         const auto previousMasks = Session().State().availability.masks;
         const auto result = live.driver.Advance();
@@ -217,7 +232,9 @@ bool CSimcityDoc::AdvanceSimulation()
         if (result->completed) {
             // 004763A6 consumes the pending word after the simulation call.
             // The numeric runner retains its selection-only contract.
-            const bool launched=live.session.State().events.pending && live.session.RoutePendingDisaster();
+            const auto step=live.session.AdvanceEmergency(GetTickCount(),true,error);
+            if (step==Step::Failed) break;
+            const bool launched=step!=Step::Idle;
             if (result->calendarChanged) UpdateDateTitle();
             RefreshInformation();
             RefreshCityStatus();
