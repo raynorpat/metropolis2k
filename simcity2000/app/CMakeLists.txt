@@ -119,6 +119,7 @@ set(_sc2k_runtime_assets
     TEXT_USA.DAT
     TEXT_USA.IDX
     PAL_MSTR.BMP
+    TITLESCR.BMP
     ABOUT.BMP
     VERSION.INF
     SC2USA.HLP

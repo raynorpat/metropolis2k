@@ -1,5 +1,6 @@
 #include "data/CityFile.h"
 #include "render/MapRenderer.h"
+#include "render/PaletteCycle.h"
 
 #include <algorithm>
 #include <array>
@@ -8,6 +9,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <vector>
 
 namespace {
@@ -78,6 +80,33 @@ bool Projection()
     p = MapRenderer::Project(127, 0, 31, 0, v);
     CHECK(p.x == std::int64_t(INT_MAX) + 2032);
     CHECK(p.y == std::int64_t(INT_MIN) + 644);
+    return true;
+}
+
+bool TrafficThresholds()
+{
+    auto city=std::make_unique<sim::CityModel>();
+    city->xtrf.emplace();
+    auto bank=Bank(1000);
+    for (int road:{29,73,74}) {
+        auto surface=Solid(1000+road,2,1,161);
+        surface.pixels[1]=124; // Adjacent curb must survive the traffic pass.
+        bank.sprites.push_back(surface);
+    }
+    for (int overlay:{1,11,12,28,38,39})
+        bank.sprites.push_back(Solid(1399+overlay,2,1,static_cast<unsigned char>(overlay)));
+    Dib d;
+    CHECK(d.Create(48,48,TestPalette()));
+    const Viewport view{Zoom::Large,20,4};
+    const auto check=[&](int road,int density,int expected) {
+        city->xbld[Tile(2,2)]=static_cast<unsigned char>(road);
+        (*city->xtrf)[65]=static_cast<unsigned char>(density);
+        return MapRenderer::Render(*city,d,bank,{},view) &&
+               Pixel(d,20,35)==expected && Pixel(d,21,35)==124;
+    };
+    CHECK(check(29,85,161) && check(29,86,1) && check(29,170,1) && check(29,171,28));
+    CHECK(check(73,28,161) && check(73,29,11) && check(73,56,11) && check(73,57,38));
+    CHECK(check(74,29,12) && check(74,57,39));
     return true;
 }
 
@@ -306,6 +335,29 @@ bool DemoCity()
         }
         // Panning must be a translation of the same city, including clipping.
         std::vector<unsigned char> pixels(d.Pixels(), d.Pixels() + d.Stride() * d.Height());
+        // The blue car is a moving color band on indexed road overlays.
+        auto quiet=std::make_unique<sim::CityModel>(city.city);
+        CHECK(quiet->xtrf);
+        quiet->xtrf->fill(0);
+        CHECK(MapRenderer::Render(*quiet,d,large,smallmed,v,special));
+        auto cycled=palette;
+        render::CyclePalette(cycled,false);
+        render::CyclePalette(cycled,false); // Reduced sprites sample alternating indices.
+        unsigned appeared=0,departed=0,blueCars=0;
+        for (std::size_t i=0;i<pixels.size();++i) {
+            const auto index=pixels[i];
+            if (index==d.Pixels()[i]) continue;
+            CHECK(d.Pixels()[i]==0xa1);
+            if (index<171 || index>194) continue;
+            const bool car=palette.colors[index].r==0;
+            const bool next=cycled.colors[index].r==0;
+            appeared+=!car && next;
+            departed+=car && !next;
+            blueCars+=car && palette.colors[index].b>0;
+        }
+        std::printf("Traffic zoom %d: %u pixels entered, %u left, %u blue\n",int(zoom),appeared,departed,blueCars);
+        CHECK(appeared && departed);
+        if (zoom==Zoom::Large) CHECK(blueCars);
         for (int mode = 1; mode <= static_cast<int>(render::DataLayer::GrowthTrend); ++mode) {
             auto data = v;
             data.dataLayer = static_cast<render::DataLayer>(mode);
@@ -351,7 +403,7 @@ int RunMapRendererTests()
     struct Test { const char* name; bool (*run)(); };
     const Test tests[] = {{"projection", Projection}, {"terrain and zoom", TerrainAndZoom},
         {"buildings and painter order", BuildingsAndOrder}, {"transport footprint", TransportFootprint},
-        {"boundary and pan", BoundaryAndPan},
+        {"boundary and pan", BoundaryAndPan}, {"road traffic", TrafficThresholds},
         {"errors", Errors}, {"demo city", DemoCity}};
     int failures = 0;
     for (const auto& t : tests) {

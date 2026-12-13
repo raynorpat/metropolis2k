@@ -46,6 +46,14 @@ session and all 9,000 timer beats while paused. It checks the 15 event
 draws, notices, idle close, reset and first month of both new-map routes.
 CommandRouting checks File menu states and save restrictions.
 
+State 7 at 004763A6 loads TITLESCR.BMP through 00406632 before
+00406934 opens dialog 103. The MDI workspace displays that supplied
+bitmap behind the buttons, centered and scaled with black margins to
+preserve its aspect ratio. Closing the dialog removes the background
+before the selected action runs. DemoLifecycle checks the workspace
+paint for red and blue pixels. The live walkthrough confirmed the
+title and buttons appeared together and the city replaced the title.
+
 The reconstructed opening skips the timed splash sequence. Countdown
 text uses the document title. Terminal notices use message boxes and omit
 the original sound and illustrated dialogs. New maps use a flat plain,

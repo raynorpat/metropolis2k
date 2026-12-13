@@ -399,7 +399,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** Demo city evolves over simulated months/years with plausible values verified by automated tick tests and live rendering.
 
 ### M2: Tools and UI
-- **In progress.** See the [M2 task plan](2026-12-12-m2-tools-ui.md) and [command inventory](../../../reports/m2/commands.md).
+- **Verification complete, awaiting user review before M3.** See the [acceptance report](../../../reports/m2/acceptance.md), [M2 task plan](2026-12-12-m2-tools-ui.md) and [command inventory](../../../reports/m2/commands.md).
 - **Goal:** Full interactive demo UIâ€”tool palette, status bar, dialogs (budget, disasters, newspaper, query/graphs), map controls (rotation, underground, overlays), and scenario behavior.
 - **Entry gate:** M1 Exit Gate passed.
 - **Ghidra attribution targets:** Tool palette window & hit-testing, tile editing (bulldoze, zone, road/rail/power/water placement, cost checks), dialog classes (`CDialog` subclasses and `DoDataExchange`/message maps), newspaper generator, underground/overlay renderers, scenario/demo triggers.

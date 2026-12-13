@@ -146,7 +146,7 @@ public:
         if (TerrainId(terrain) < 0)
             return Fail("invalid terrain " + std::to_string(terrain) +
                         " at tile " + std::to_string(x) + "," + std::to_string(y));
-        const auto p = ProjectDisplay(x, y, city_.altm[i], terrain, viewport_);
+        auto p = ProjectDisplay(x, y, city_.altm[i], terrain, viewport_);
         if (viewport_.dataLayer != DataLayer::Off) {
             // 0042F86C aligns the overlay to the original terrain sprite's top.
             const int ground = TerrainId(terrain);
@@ -204,11 +204,12 @@ public:
                     !Terrain(x, y - 1, p.x + 4 * scale_, p.y - 2 * scale_) ||
                     !Terrain(x + 1, y - 1, p.x + 8 * scale_, p.y) ||
                     !Terrain(x + 1, y, p.x + 4 * scale_, p.y + 2 * scale_))) return false;
-                return Bottom(base_ + building, p.x, p.y + 2 * scale_, mirror);
+                p.y+=2*scale_;
+                return Bottom(base_+building,p.x,p.y,mirror) && Traffic(i,x,y,building,p,false);
             }
             if ((scale_ != 1 || terrain == 13) && !Terrain(x, y, p.x, p.y)) return false;
-            return Bottom(base_ + building, p.x,
-                          p.y - (terrain == 13 ? 3 * scale_ : 0), mirror);
+            if (terrain==13) p.y-=3*scale_;
+            return Bottom(base_+building,p.x,p.y,mirror) && Traffic(i,x,y,building,p,mirror);
         }
         if (!anchor) return true;
         if (orientation_ & 1) mirror = !mirror;
@@ -220,6 +221,39 @@ public:
     }
 
 private:
+    // Surface painters 00431EC7, 00431120 and 004303B7. The indexed
+    // overlays animate with the document palette, independently of XTHG.
+    bool Traffic(std::size_t i,int x,int y,int building,ScreenPoint p,bool mirror)
+    {
+        if (!city_.xtrf || building>105) return true;
+        const int density=(*city_.xtrf)[(i/256)*64+(i%128)/2];
+        const bool highway=(building>=73 && building<=80) || building>=97;
+        if (density<=(highway?28:85)) return true;
+
+        // 004CF5B3, indexed by the rotated transport tile ID starting at 29.
+        constexpr int overlays[]={
+            1,2,3,4,5,6,7,8,9,10,2,1,2,1,2, // 29..43
+            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // 44..62
+            2,1,0,0,1,2,1,2,0,0, // 63..72
+            11,12,11,12,11,12,11,12, // 73..80
+            13,13,13,13,13,13,13,13,0,0,0,0, // 81..92
+            15,16,17,18,19,20,21,22,23,24,25,26,27 // 93..105
+        };
+        int overlay=overlays[building-29];
+        if (!overlay) return true;
+        if (overlay==11) overlay+=x&1;
+        else if (overlay==12) { mirror=true; overlay-=y&1; }
+        // 004CF620. The small bank only contains the light variants.
+        if (scale_!=1 && density>(highway?56:170)) {
+            if (overlay<=14) overlay+=27;
+            else if (overlay>=19) overlay+=23;
+        }
+        // 00471CFE dispatches the road-only blitter at 0047254E.
+        const int id=base_+399+overlay;
+        const auto* sprite=Find(id);
+        return sprite && Draw(id,p.x,p.y-sprite->height,mirror,true);
+    }
+
     bool Underground(std::size_t i, ScreenPoint p, int terrain, int building, bool mirror, bool anchor)
     {
         // 0042EE48 uses the soil sprite's top for every XUND layer, even
@@ -275,7 +309,7 @@ private:
         Fail("missing sprite " + std::to_string(id));
         return nullptr;
     }
-    bool Draw(int id, std::int64_t x, std::int64_t top, bool mirror = false)
+    bool Draw(int id, std::int64_t x, std::int64_t top, bool mirror = false, bool roadOnly = false)
     {
         const auto* s = Find(id);
         if (!s) return false;
@@ -283,7 +317,7 @@ private:
             x + s->width <= 0 || top + s->height <= 0) return true;
         // Intersection with an int-sized DIB guarantees these coordinates fit
         // int even when the original projection/origin addition did not.
-        if (!BlitSprite(target_, *s, static_cast<int>(x), static_cast<int>(top), mirror))
+        if (!BlitSprite(target_, *s, static_cast<int>(x), static_cast<int>(top), mirror, roadOnly))
             return Fail("cannot blit sprite " + std::to_string(id));
         ++result_.spritesDrawn;
         return true;

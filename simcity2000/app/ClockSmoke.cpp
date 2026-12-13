@@ -701,6 +701,12 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     first->SendMessage(WM_KEYDOWN, VK_SUBTRACT);
     first->SendMessage(WM_KEYDOWN, VK_HOME);
     if (PaintMap(*first) != initial) return fail("Reset failed to restore the original viewport.");
+    {
+        const auto a = first->MapUpdates(), b = second->MapUpdates();
+        city->UpdateAllViews(nullptr, CSimcityDoc::StatisticsChanged);
+        if (first->MapUpdates() != a + 1 || second->MapUpdates() != b + 1)
+            return fail("Surface roads did not refresh after a traffic change.");
+    }
     bool changed = false, quiet = false, statisticsOnly = false;
     first->SendMessage(WM_KEYDOWN, 'U');
     const auto below = PaintMap(*first);

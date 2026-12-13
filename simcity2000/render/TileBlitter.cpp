@@ -3,7 +3,7 @@
 #include <cstdint>
 
 namespace sc2k::render {
-bool BlitSprite(Dib& target, const data::Sprite& sprite, int x, int y, bool mirror)
+bool BlitSprite(Dib& target, const data::Sprite& sprite, int x, int y, bool mirror, bool roadOnly)
 {
     if (!target.Pixels() || sprite.width <= 0 || sprite.height <= 0) return false;
     const auto size = static_cast<std::uint64_t>(sprite.width) * sprite.height;
@@ -22,7 +22,7 @@ bool BlitSprite(Dib& target, const data::Sprite& sprite, int x, int y, bool mirr
             const Wide sx = mirror ? sprite.width - 1 - (dx - x) : dx - x;
             const auto i = static_cast<std::size_t>(dy - y) * sprite.width +
                            static_cast<std::size_t>(sx);
-            if (sprite.mask[i]) row[dx] = sprite.pixels[i];
+            if (sprite.mask[i] && (!roadOnly || row[dx]==0xa1)) row[dx] = sprite.pixels[i];
         }
     }
     return true;

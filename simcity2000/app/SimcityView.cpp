@@ -126,8 +126,8 @@ void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject* object)
         Invalidate(FALSE);
         return;
     }
-    if (hint == CSimcityDoc::StatisticsChanged &&
-        navigation_.Viewport().dataLayer == sc2k::render::DataLayer::Off) return;
+    // Surface roads consume XTRF even with the data overlay switched off.
+    if (hint == CSimcityDoc::StatisticsChanged && navigation_.Viewport().BelowGround()) return;
     if (hint == CSimcityDoc::MapChanged || hint == CSimcityDoc::StatisticsChanged) ++mapUpdates_;
     if (hint == CSimcityDoc::UndergroundChanged) {
         navigation_.SetUnderground(static_cast<CSimcityDoc*>(GetDocument())->Underground());

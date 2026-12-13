@@ -3,8 +3,86 @@
 #include "SimcityDoc.h"
 #include "resource.h"
 #include <cstdio>
+#include <commctrl.h>
+#include <algorithm>
 
 namespace {
+// 004763A6, state 7. Paint the MDI workspace only for the lifetime of
+// dialog 103. Keep the original title bitmap out of the resource script.
+class WelcomeBackground {
+public:
+    explicit WelcomeBackground(HWND client):client_(client) {
+        const auto path=theApp.DataDirectory()/"TITLESCR.BMP";
+        auto bitmap=static_cast<HBITMAP>(::LoadImageW(nullptr,path.c_str(),IMAGE_BITMAP,
+                                                     0,0,LR_LOADFROMFILE|LR_CREATEDIBSECTION));
+        if (!bitmap) return;
+        image_.Attach(bitmap);
+        if (!image_.GetBitmap(&size_) || !::SetWindowSubclass(client_,Paint,1,
+                reinterpret_cast<DWORD_PTR>(this))) return;
+        installed_=true;
+        ::RedrawWindow(client_,nullptr,nullptr,RDW_INVALIDATE|RDW_ERASE|RDW_UPDATENOW);
+    }
+    ~WelcomeBackground() {
+        if (!installed_ || !::IsWindow(client_)) return;
+        ::RemoveWindowSubclass(client_,Paint,1);
+        ::InvalidateRect(client_,nullptr,TRUE);
+    }
+    bool Check() const {
+        if (!installed_) return false;
+        CRect area;
+        ::GetClientRect(client_,&area);
+        CClientDC screen(nullptr);
+        CDC output;
+        CBitmap buffer;
+        if (!output.CreateCompatibleDC(&screen) ||
+            !buffer.CreateCompatibleBitmap(&screen,area.Width(),area.Height())) return false;
+        auto* old=output.SelectObject(&buffer);
+        const auto painted=::SendMessage(client_,WM_ERASEBKGND,
+            reinterpret_cast<WPARAM>(output.GetSafeHdc()),0);
+        unsigned colors=0;
+        for (int x=0;x<area.Width();x+=13)
+            for (int y=0;y<area.Height();y+=13) {
+                auto c=output.GetPixel(x,y);
+                if (GetRValue(c)>150 && GetBValue(c)<100) colors|=1;
+                if (GetBValue(c)>80 && GetRValue(c)<60) colors|=2;
+            }
+        output.SelectObject(old);
+        return painted && colors==3;
+    }
+private:
+    static LRESULT CALLBACK Paint(HWND window,UINT message,WPARAM w,LPARAM l,
+                                  UINT_PTR id,DWORD_PTR data) {
+        if (message==WM_NCDESTROY) ::RemoveWindowSubclass(window,Paint,id);
+        if (message==WM_SIZE) ::InvalidateRect(window,nullptr,TRUE);
+        if (message==WM_ERASEBKGND && w) {
+            auto& self=*reinterpret_cast<WelcomeBackground*>(data);
+            CRect area;
+            ::GetClientRect(window,&area);
+            auto target=reinterpret_cast<HDC>(w);
+            CDC source;
+            if (!area.IsRectEmpty() && source.CreateCompatibleDC(nullptr)) {
+                auto* old=source.SelectObject(&self.image_);
+                const auto& b=self.size_;
+                const double scale=(std::min)(double(area.Width())/b.bmWidth,double(area.Height())/b.bmHeight);
+                const int width=int(b.bmWidth*scale),height=int(b.bmHeight*scale);
+                const int saved=::SaveDC(target);
+                ::FillRect(target,&area,static_cast<HBRUSH>(::GetStockObject(BLACK_BRUSH)));
+                ::SetStretchBltMode(target,COLORONCOLOR);
+                const BOOL drawn=::StretchBlt(target,(area.Width()-width)/2,(area.Height()-height)/2,
+                    width,height,source.GetSafeHdc(),0,0,b.bmWidth,b.bmHeight,SRCCOPY);
+                ::RestoreDC(target,saved);
+                source.SelectObject(old);
+                if (drawn) return TRUE;
+            }
+        }
+        return ::DefSubclassProc(window,message,w,l);
+    }
+    HWND client_;
+    CBitmap image_;
+    BITMAP size_{};
+    bool installed_=false;
+};
+
 class WelcomeDialog final : public CDialog {
 public:
     WelcomeDialog(CWnd* owner,UINT choice):CDialog(103,owner),choice_(choice) {}
@@ -113,8 +191,17 @@ void CSimcityApp::OnNewMap(UINT id)
 bool CSimcityApp::Welcome(UINT choice)
 {
     auto* frame=static_cast<CMainFrame*>(m_pMainWnd);
-    WelcomeDialog dialog(frame,choice);
-    switch (dialog.DoModal()) {
+    INT_PTR selection;
+    {
+        WelcomeBackground background(frame->m_hWndMDIClient);
+        if (choice && !background.Check()) {
+            std::fprintf(stderr,"Welcome background unavailable or empty.\n");
+            return false;
+        }
+        WelcomeDialog dialog(frame,choice);
+        selection=dialog.DoModal();
+    }
+    switch (selection) {
     case 111:
 #ifndef SIMCITY2K_DEMO
         if (!smokeTest_) {
