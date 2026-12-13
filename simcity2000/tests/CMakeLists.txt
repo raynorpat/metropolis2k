@@ -477,6 +477,9 @@ add_test(NAME MapNavigation COMMAND simcity2000_tests navigation)
 # Real MFC startup against the executable-relative runtime copy. The launcher
 # bounds each child process and isolates negative fixtures from that copy.
 if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
+    add_test(NAME DialogTemplates COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/check_dialog_templates.py"
+        "${_sc2k_test_demo_dir}/simdemo.exe" "$<TARGET_FILE:simcity2000>")
     add_test(NAME Reachability COMMAND simcity2000 --reachability)
     set_tests_properties(Reachability PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME DemoLifecycle COMMAND simcity2000 --demo-lifecycle)

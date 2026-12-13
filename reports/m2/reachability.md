@@ -47,6 +47,56 @@ check establishes the binding. Actual command exercises are listed below.
 | 32908–32911, 32922–32928, 32931 | 00408561 case 5 inserts menu 223 after the PRISCILLA key sequence. Reachability enters it twice, verifies a single menu and dispatches the IDs. Ctrl+Alt+T/U read VERSION.INF. More Money adds 500,000. Gifts also unlocks years and refreshes masks. Add All Inventions calls Help at 0040D9DE. The seven disaster commands queue types 13, 11, 4, 12, 9, 10 and 14. Graph Kludge limits the 52 samples using the first 12 at 0040E2EB. |
 | 32938–32940 | View shortcut 243. Center pans to the selected point, Query uses the current pick and Bulldoze submits Clear with the current underground and protection flags. Data layers disable Bulldoze. LaunchSmoke exercises picking, panning, query and edit paths. |
 
+## Linked executable comparison
+
+DialogTemplates compares the supplied simdemo.exe to the linked
+simcity2000.exe, independently of the hidden-window creation test.
+The reference SHA-256 is
+`4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0`.
+All 35 original templates and 405 controls matched in Debug and Release
+with demo limits enabled, and in Release with limits disabled. That includes
+all 19 rows marked **probe** below and their 150 controls. The three added
+dialogs 4100, 4200 and 4300 are outside the original set.
+
+Run `ctest --test-dir build -C Release -R "^(DialogTemplates|Reachability)$" -V`
+and repeat with Debug. The comparison uses the project's PE reader on
+both files. It checks resource IDs and language, geometry, styles, title,
+menu, font, classes, control order, IDs, text and creation data. It
+accounts for conversion from DLGTEMPLATE to DIALOGEX and the wider
+IDC_STATIC value. This checks the stored layout before any runtime
+initialization, owner drawing or message handling.
+
+### Static checks of the probe routes
+
+The following addresses are in the supplied Win95 executable. For each
+pair the instruction pushes the template number before calling the dialog
+constructor at 004709A0 through its thunk.
+
+| Templates | ID loads in the same order |
+| --- | --- |
+| 104, 106 | 0041038B, 004100A0 |
+| 120, 121, 125, 126, 127 | 0041449A, 00415573, 00415B02, 004163BD, 00414E25 |
+| 142, 153, 154, 162 | 004205A1, 0041EF06, 0041FBBE, 00421F6C |
+| 183, 184, 190, 221 | 00418436, 00418CEE, 0046C6DC, 00471360 |
+
+* Query dispatch at 0043FA44 delegates a zero type to 004621F2
+  (142). Otherwise it stores the type at offset 0x48 in dialog 154.
+  Its Analyze button is command 120. The entry at 004C1128 routes
+  through 00402D2E to 004204E3. Type 0xD0 opens 221 through
+  0046227A and the modal call at 004622AF. Type 0xF5 takes a
+  separate path with IDs 3000 through 3003.
+* Frame creation at 00405E63 sets up a bar at frame offset 0xF4.
+  The wrapper at 00475AFE supplies template 255, style 0x8200 and
+  bar ID 111. The call at 0049E905 passes the parent window to
+  CreateDialogParamA. The caller then hides the bar at 00405E83.
+* The framework checks the document-template count at 0049ED9F.
+  A single entry bypasses the chooser. Multiple entries construct
+  30721 at 0049EDAF and run it modally at 0049EDE6.
+* No direct constructor was confirmed for 145 or 232. The disabled
+  scenario action and the purchase notice do not demonstrate either
+  dialog opening. An immediate 232 at 0042A733 goes to 0042C393,
+  outside the identified dialog constructor path.
+
 ## Dialog inventory
 
 Reachability creates and destroys hidden copies of all 35 Windows
@@ -87,11 +137,11 @@ call site, especially for dialogs with multiple launchers.
 | 187 | 00467A56 newspaper | Document, WindowLifecycle and Reachability |
 | 190 | 0043391C stadium registration | Placement covers building, team naming **probe** |
 | 219 | 00425E22 text display | Version uses a message box, article uses 4300 |
-| 221 | 0046229D secondary display | **probe**, launch condition unresolved |
+| 221 | 004204E3 query Analyze when the query type is 208 | **probe**, secondary modal |
 | 232 | 00408561 case 7 displays purchase notice | **probe**, no demo joke dialog launch found |
 | 246 | 00473129 map | Document, WindowLifecycle |
-| 255 | GoTo child | **probe**, exact parent creation unresolved |
-| 30721 | Framework New | **probe**, File routes directly to the city template |
+| 255 | 00405E76 frame creates GoTo child bar 111, initially hidden | **probe** |
+| 30721 | 0049ED9F framework New when multiple document templates exist | **probe**, File routes directly to the city template |
 | IDD_MAPGRAPH1 | Map display anchors | CommandRouting checks ten positions and disabled hits |
 
 Additional UI includes tile query 4100, consolidated budget 4200 and
