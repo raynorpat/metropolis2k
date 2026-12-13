@@ -412,7 +412,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** All demo menus, tools, and dialogs are reachable and functional without crashes.
 
 ### M3: Audio
-- **In progress.** [MIDI playback](../../../reports/m3/music.md) uses WinMM with an optional DBOPL fallback. [WAV effects](../../../reports/m3/sound-effects.md) use the six supplied files. Music follows the demo's event requests. Live listening checks remain open.
+- **Complete.** [MIDI playback](../../../reports/m3/music.md) uses WinMM with an optional DBOPL fallback. [WAV effects](../../../reports/m3/sound-effects.md) use the six supplied files. Music follows the demo's event requests. The user confirmed audible music and effects and signed off on M3.
 - **Goal:** `WINMM` MIDI music and WAV sound effects playback matching the demo's audio triggers.
 - **Entry gate:** M2 Exit Gate passed.
 - **Ghidra attribution targets:** `WINMM` (`mciSendString`/`mciSendCommand`/`waveOut*`/`PlaySound`/`midiOut*`) call sites in `simdemo.exe`, sound effect ID table, music playlist/toggle state.
@@ -423,6 +423,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** Demo MIDI music and WAV sound effects play reliably on Windows and respect mute/menu toggles.
 
 ### M4: Parity Polish
+- **In progress.** [First visual pass](../../../reports/m4/visual-parity.md) covers disaster sprites, City Map layout, toolbox demand and newspaper dialogs.
 - **Goal:** Demo time/feature limits, frame/tick timing fidelity, input edge cases, and side-by-side parity verification against `simdemo.exe`.
 - **Entry gate:** M3 Exit Gate passed.
 - **Ghidra attribution targets:** Demo timer/expiration checks, disabled menu/command guards, scroll/zoom/hit-test edge cases, remaining high-impact unattributed functions in `reports/win32_functions.tsv`.

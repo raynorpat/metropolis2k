@@ -190,6 +190,25 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     ::SendDlgItemMessage(windows[3],281,BM_CLICK,0,0);
     if (!checkData(12)) return fail("Ten-year data");
     auto list=::GetDlgItem(windows[0],449);
+    const auto tabs=::GetDlgItem(windows[0],448);
+    CRect page,map,layers,check;
+    ::GetClientRect(tabs,page);
+    ::SendMessage(tabs,TCM_ADJUSTRECT,FALSE,reinterpret_cast<LPARAM>(&page));
+    ::MapWindowPoints(tabs,nullptr,reinterpret_cast<LPPOINT>(&page),2);
+    ::GetWindowRect(::GetDlgItem(windows[0],445),map);
+    ::GetWindowRect(list,layers);
+    ::GetWindowRect(::GetDlgItem(windows[0],457),check);
+    if (map.Width()!=map.Height() || map.Width()<128 || map.top<page.top ||
+        map.left<page.left || map.right>page.right || map.bottom>=layers.top ||
+        layers.bottom>page.bottom || page.bottom>=check.top) return fail("City Map layout");
+    constexpr int counts[]={3,3,4,2};
+    NMHDR notify{tabs,448,TCN_SELCHANGE};
+    for (int tab:{1,2,3,0}) {
+        ::SendMessage(tabs,TCM_SETCURSEL,tab,0);
+        ::SendMessage(windows[0],WM_NOTIFY,448,reinterpret_cast<LPARAM>(&notify));
+        if (::SendMessage(list,LB_GETCOUNT,0,0)!=counts[tab] ||
+            ::SendMessage(list,LB_GETCURSEL,0,0)!=0) return fail("City Map tab layers");
+    }
     ::SendMessage(list,LB_SETCURSEL,1,0);
     ::SendMessage(windows[0],WM_COMMAND,MAKEWPARAM(449,LBN_SELCHANGE),reinterpret_cast<LPARAM>(list));
     ::SendDlgItemMessage(windows[0],457,BM_CLICK,0,0);

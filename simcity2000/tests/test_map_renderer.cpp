@@ -249,6 +249,40 @@ bool BoundaryAndPan()
     return true;
 }
 
+bool DisasterTiles()
+{
+    sim::CityModel city;
+    city.xtxt.emplace();
+    Dib d;
+    CHECK(d.Create(96,96,TestPalette()));
+    for (auto zoom:{Zoom::Small,Zoom::Medium,Zoom::Large}) {
+        const int base=int(zoom)*500,scale=1<<int(zoom);
+        auto bank=Bank(base);
+        for (int id:{396,397,398,399,492,493,494,496}) {
+            auto sprite=Solid(base+id,4,3,static_cast<unsigned char>(id-300));
+            sprite.mask[0]=0;
+            bank.sprites.push_back(sprite);
+        }
+        Viewport v{zoom,48-4*scale,48};
+        auto draw=[&](unsigned char tag) {
+            (*city.xtxt)[0]=tag;
+            return MapRenderer::Render(city,d,bank,bank,v).ok;
+        };
+        for (unsigned frame=0;frame<4;++frame) {
+            v.markerFrame=frame;
+            CHECK(draw(255) && Pixel(d,48,46)==96+frame && Pixel(d,46,45)==0);
+            CHECK(draw(252) && Pixel(d,48,46)==192);
+        }
+        city.xbit[0]=4;
+        city.altm[0]=32;
+        CHECK(draw(252) && Pixel(d,48,46-3*scale)==192);
+        CHECK(draw(255) && Pixel(d,48,46-3*scale)!=99);
+        city.xbit[0]=0;
+        city.altm[0]=0;
+    }
+    return true;
+}
+
 bool Errors()
 {
     sim::CityModel city;
@@ -300,6 +334,24 @@ bool DemoCity()
     CHECK(d.Create(1024, 768, palette));
     for (Zoom zoom : {Zoom::Small, Zoom::Medium, Zoom::Large}) {
         const int scale = zoom == Zoom::Large ? 4 : zoom == Zoom::Medium ? 2 : 1;
+        // Compare every masked pixel with the supplied tile bank at this zoom.
+        auto incident=std::make_unique<sim::CityModel>();
+        incident->xtxt.emplace();
+        Viewport tile{zoom,512-4*scale,384};
+        CHECK(MapRenderer::Render(*incident,d,large,smallmed,tile,special));
+        const std::vector<unsigned char> terrain(d.Pixels(),d.Pixels()+d.Stride()*d.Height());
+        for (int offset:{396,397,398,399,492}) {
+            const auto* sprite=(zoom==Zoom::Large ? large : smallmed).Find(500*int(zoom)+offset);
+            CHECK(sprite && sprite->width<=1024 && sprite->height<=384);
+            (*incident->xtxt)[0]=offset==492 ? 252 : 255;
+            tile.markerFrame=offset==492 ? 0 : offset-396;
+            CHECK(MapRenderer::Render(*incident,d,large,smallmed,tile,special));
+            for (int y=0;y<sprite->height;++y) for (int x=0;x<sprite->width;++x) {
+                const int px=512-sprite->width/2+x,py=384-sprite->height+y;
+                const auto expected=sprite->Opaque(x,y) ? sprite->Pixel(x,y) : terrain[py*d.Stride()+px];
+                CHECK(Pixel(d,px,py)==expected);
+            }
+        }
         const Viewport v{zoom, 512 - 4 * scale, 384 - 128 * scale, 0};
         auto r = MapRenderer::Render(city.city, d, large, smallmed, v, special);
         if (!r) std::fprintf(stderr, "demo render: %s\n", r.error.c_str());
@@ -404,7 +456,7 @@ int RunMapRendererTests()
     const Test tests[] = {{"projection", Projection}, {"terrain and zoom", TerrainAndZoom},
         {"buildings and painter order", BuildingsAndOrder}, {"transport footprint", TransportFootprint},
         {"boundary and pan", BoundaryAndPan}, {"road traffic", TrafficThresholds},
-        {"errors", Errors}, {"demo city", DemoCity}};
+        {"disaster tiles", DisasterTiles}, {"errors", Errors}, {"demo city", DemoCity}};
     int failures = 0;
     for (const auto& t : tests) {
         if (!t.run()) { std::fprintf(stderr, "MapRenderer FAILED: %s\n", t.name); ++failures; }

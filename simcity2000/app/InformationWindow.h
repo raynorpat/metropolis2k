@@ -34,7 +34,7 @@ private:
     DECLARE_MESSAGE_MAP()
     void FillLayers();
     void ApplyLayer();
-    void DrawMap(CDC&);
+    afx_msg void OnDrawItem(int,LPDRAWITEMSTRUCT);
     void DrawGraphs(CDC&);
     void DrawPopulation(CDC&);
     void DrawIndustry(CDC&);

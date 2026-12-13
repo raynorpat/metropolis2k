@@ -5,6 +5,11 @@
 #include <vector>
 namespace sc2k::sim {
 struct CityModel;
+// 00451974, relative to the selected 500-sprite zoom bank.
+constexpr unsigned MarkerOffset(unsigned tag,unsigned frame)
+{
+    return tag==251 ? 496 : tag==252 ? 492 : tag==255 ? 396+(frame&3) : 493+(frame&1);
+}
 class Random;
 struct MarkerSpriteMetrics
 {

@@ -50,7 +50,8 @@ siren loops. No system beep or replacement recording is used.
   volcano, microwave and the first aircraft explosion frame alongside
   the existing deterministic state and random stream assertions.
 
-For listening verification, enable Sound Effects, place a road and a
+The user confirmed audible effects and music and signed off on M3.
+For a repeatable listening check, enable Sound Effects, place a road and a
 power line, then hold the terrain tool and release it. Check that the
 loop stops on release, and that turning off effects leaves MIDI playing.
 The automated checks do not establish audible output on a real device.

@@ -30,11 +30,7 @@ bool UpdateMarkerSprite(const CityModel& city,Random& random,int x,int y,std::ui
     const int height=water?(city.altm[index]&0x3e0)>>5:city.altm[index]&31;
     const auto baseX=Word((x-y)*stepX+environment.originX);
     const auto baseY=Word((x+y)*stepY-height*(3<<zoom)+environment.originY);
-    unsigned sprite=environment.zoom*500;
-    if(marker==0xfb)sprite+=0x1f0;
-    else if(marker==0xfc)sprite+=0x1ec;
-    else if(marker<0xff)sprite+=0x1ed+(draw()&1);
-    else sprite+=0x18c+(draw()&3);
+    const unsigned sprite=environment.zoom*500+MarkerOffset(marker,marker>252 ? draw() : 0);
     if(sprite>=metrics.size()||!metrics[sprite].present){error="Marker sprite dimensions are unavailable";return false;}
     const auto& dimensions=metrics[sprite];const auto pixelX=Word(baseX-(dimensions.width>>1)+stepX),pixelY=Word(baseY-dimensions.height);
     output.draw=MarkerSpriteRequest{static_cast<std::uint16_t>(sprite),pixelX,pixelY,(draw()&1)!=0};

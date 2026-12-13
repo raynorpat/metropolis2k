@@ -177,6 +177,20 @@ Newspaper NewspaperBank::Issue(const sim::SimulationState& state,const std::stri
         Expansion expansion{*this,state,city,record,{},sim::Random{}};
         issue.stories.push_back(expansion.Generate(salt+steps/25+publication*500+slot*7));
     }
+    // 0046875E indexes 004D22B8 with the lead notice. Zero draws from
+    // all twelve illustrations using a private presentation seed.
+    constexpr unsigned pictures[]={
+        0,0,404,404,405,402,406,0,0,0,0,404,406,408,0,0,
+        410,401,411,0,0,0,408,0,408,409,400,406,408,408,408,411,
+        411,409,403,411,410,404,402,403,407,0,0,0,0,411,403,410,
+        408,403,403,403,411,411,403,403,403,403,411,410,401,411,404,407,407
+    };
+    const unsigned notice=issue.stories.front().notice;
+    if (notice<std::size(pictures)) issue.illustration=pictures[notice];
+    if (!issue.illustration) {
+        sim::Random rng({1,salt+steps/25+publication*500+21,1});
+        issue.illustration=400+rng.Crt()%12;
+    }
     return issue;
 }
 }

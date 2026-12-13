@@ -36,6 +36,7 @@ int main()
     state.messages.articles[1]={3,0,0,1,2};
     auto issue=bank.Issue(state,"Demo",75,1);
     CHECK(issue.title==3 && issue.stories.size()==7 && issue.stories[6].notice==43);
+    CHECK(issue.illustration==403);
     const auto& lead=issue.stories.front();
     Random rng({1,532,1});
     CHECK(lead.entry==303+rng.Crt()%3);
@@ -47,6 +48,7 @@ int main()
     }
     state.messages.articles[1][1]=2;
     auto extra=bank.Issue(state,"Demo",75,1,AnnualMicroNotice{36,1});
+    CHECK(extra.illustration==410);
     CHECK(extra.extra && extra.stories.size()==5 && extra.stories[0].notice==36);
     CHECK(!extra.stories[0].body.empty() && bank.Issue(state,"Demo",75,6).stories.empty());
     state.controls.milestoneIndex=0xffff;

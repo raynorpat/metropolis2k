@@ -12,6 +12,7 @@ struct Newspaper {
     unsigned title=0, publication=0, steps=0, weather=0, editorial=0;
     bool extra=false;
     std::vector<Story> stories;
+    unsigned illustration=0;
 };
 class NewspaperBank {
 public:

@@ -81,6 +81,7 @@ BEGIN_MESSAGE_MAP(CInformationWindow,CDialog)
     ON_WM_PAINT()
     ON_WM_ERASEBKGND()
     ON_WM_LBUTTONDOWN()
+    ON_WM_DRAWITEM()
     ON_NOTIFY(TCN_SELCHANGE,448,&CInformationWindow::OnTab)
 END_MESSAGE_MAP()
 
@@ -135,15 +136,39 @@ BOOL CInformationWindow::OnInitDialog()
         CheckRadioButton(280,282,280);
         CheckDlgButton(264,BST_CHECKED);
     } else if (command_==ID_CITY_MAP) {
-        chart_=area(445);
+        auto* map=GetDlgItem(445);
+        auto* list=GetDlgItem(449);
+        auto* check=GetDlgItem(457);
         tabs_.SubclassDlgItem(448,this);
-        CRect r(5,3,155,53);
-        MapDialogRect(r);
-        tabs_.MoveWindow(r);
-        tabs_.ModifyStyle(0,TCS_MULTILINE);
+        tabs_.ModifyStyle(0,TCS_MULTILINE|WS_CLIPSIBLINGS);
         int index=0;
         for (auto name:{"City","People","Services","Environment"}) tabs_.InsertItem(index++,name);
         tabs_.SetCurSel(0);
+        // Use the actual tab header metrics, including wrapped rows at high DPI.
+        CRect client,outer,box,checkBox,units(0,0,4,4);
+        GetClientRect(client);
+        GetWindowRect(outer);
+        list->GetWindowRect(box);
+        check->GetWindowRect(checkBox);
+        MapDialogRect(units);
+        const int gap=units.Width(),width=client.Width()-2*gap;
+        tabs_.SetWindowPos(&wndBottom,gap,gap,width,client.Height(),SWP_NOACTIVATE);
+        CRect page;
+        tabs_.GetClientRect(page);
+        tabs_.AdjustRect(FALSE,page);
+        const int side=page.Width()-2*gap;
+        const int top=gap+page.top+gap;
+        const int listTop=top+side+gap;
+        const int listHeight=std::max<int>(box.Height(),4*list->SendMessage(LB_GETITEMHEIGHT)+4);
+        map->ModifyStyle(SS_TYPEMASK,SS_OWNERDRAW|WS_CLIPSIBLINGS);
+        map->SetWindowPos(&wndTop,(client.Width()-side)/2,top,side,side,SWP_NOACTIVATE);
+        list->ModifyStyle(0,WS_CLIPSIBLINGS|LBS_NOINTEGRALHEIGHT);
+        list->SetWindowPos(&wndTop,(client.Width()-box.Width())/2,listTop,box.Width(),listHeight,SWP_NOACTIVATE);
+        const int bottom=listTop+listHeight+2*gap;
+        tabs_.MoveWindow(gap,gap,width,bottom-gap);
+        check->MoveWindow(2*gap,bottom+gap,width-gap,checkBox.Height());
+        SetWindowPos(nullptr,0,0,outer.Width(),outer.Height()-client.Height()+bottom+2*gap+checkBox.Height(),
+                     SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);
         FillLayers();
     } else {
         // Template 157 supplies the caption. Size the client for all four cities.
@@ -197,7 +222,7 @@ void CInformationWindow::OnPaint()
     case ID_INDUSTRY: DrawIndustry(dc); break;
     case ID_NEIGHBORS: DrawNeighbors(dc); break;
     case ID_GRAPHS: DrawGraphs(dc); break;
-    case ID_CITY_MAP: DrawMap(dc); break;
+    case ID_CITY_MAP: GetDlgItem(445)->Invalidate(FALSE); break;
     }
     target.BitBlt(0,0,r.Width(),r.Height(),&dc,0,0,SRCCOPY);
     dc.SelectObject(oldFont);
@@ -394,8 +419,13 @@ void CInformationWindow::ApplyLayer()
         view->ShowDataLayer(IsDlgButtonChecked(457) ? layer_ : DataLayer::Off);
 }
 
-void CInformationWindow::DrawMap(CDC& dc)
+void CInformationWindow::OnDrawItem(int id,LPDRAWITEMSTRUCT item)
 {
+    if (command_!=ID_CITY_MAP || id!=445) {
+        CDialog::OnDrawItem(id,item);
+        return;
+    }
+    const CRect bounds(item->rcItem);
     const auto& city=city_.City();
     const auto legend=sc2k::render::Legend(layer_);
     constexpr DWORD colors[]={0xe3e5cf,0xc3daa0,0x8bb678,0x499c77,0x35809a,0x515ea3,0x963f79,0xc23932,0xf59e22};
@@ -424,6 +454,6 @@ void CInformationWindow::DrawMap(CDC& dc)
     h.biHeight=-128;
     h.biPlanes=1;
     h.biBitCount=32;
-    ::StretchDIBits(dc.m_hDC,chart_.left,chart_.top,chart_.Width(),chart_.Height(),
+    ::StretchDIBits(item->hDC,bounds.left,bounds.top,bounds.Width(),bounds.Height(),
                     0,0,128,128,pixels.data(),&info,DIB_RGB_COLORS,SRCCOPY);
 }

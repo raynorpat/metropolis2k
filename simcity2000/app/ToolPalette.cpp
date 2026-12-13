@@ -1,5 +1,6 @@
 #include "ToolPalette.h"
 #include "SimcityApp.h"
+#include "ui/StatusSnapshot.h"
 #include "InformationWindow.h"
 #include "SimcityView.h"
 #include "SimcityDoc.h"
@@ -120,6 +121,24 @@ void CToolPalette::OnPaint()
             for (int n=1; n<=4; ++n) dc.FillSolidRect(r.right-2-n,r.bottom-6+n,n,1,shadow);
     }
     src.SelectObject(old);
+    if (doc && doc->Ready()) {
+        // 0041CCB1 reserves (66,256)-(92,320) beside palette slots 22..27.
+        const auto status=sc2k::ui::StatusSnapshot::Read(&doc->Session());
+        constexpr COLORREF colors[]={RGB(0,255,0),RGB(0,0,255),RGB(233,233,74)};
+        constexpr int centers[]={72,79,86};
+        for (int i=0;i<3;++i) {
+            const int height=status.BarHeight(i,24);
+            if (height) dc.FillSolidRect(centers[i]-2,height>0 ? 280-height : 297,
+                                         4,abs(height),colors[i]);
+        }
+        CRect label(66,281,92,297);
+        dc.Draw3dRect(label,shadow,light);
+        auto* font=dc.SelectStockObject(DEFAULT_GUI_FONT);
+        dc.SetBkMode(TRANSPARENT);
+        dc.SetTextColor(RGB(0,0,0));
+        dc.DrawText("RCI",label,DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+        dc.SelectObject(font);
+    }
 }
 
 void CToolPalette::Fit(int width, int height)

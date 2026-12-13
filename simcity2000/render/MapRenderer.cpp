@@ -1,6 +1,7 @@
 #include "render/MapRenderer.h"
 #include "render/TileBlitter.h"
 #include "sim/ViewportTraversal.h"
+#include "sim/MarkerSprite.h"
 #include <algorithm>
 #include <vector>
 
@@ -134,6 +135,31 @@ public:
             if (size == 0 || s.pixels.size() != size || s.mask.size() != size)
                 return Fail("malformed sprite " + std::to_string(s.id));
             sprites_[s.id] = &s;
+        }
+        return true;
+    }
+
+    bool Markers()
+    {
+        if (!city_.xtxt || viewport_.underground || viewport_.dataLayer!=DataLayer::Off) return true;
+        // Surface overlay pass, back to front. Keep repainting independent
+        // of the simulation's random streams and of the viewport origin.
+        for (int sum=0;sum<=254;++sum) {
+            for (int x=std::max(0,sum-127);x<=std::min(127,sum);++x) {
+                const int y=sum-x;
+                const auto i=Index(x,y,turns_);
+                const unsigned tag=(*city_.xtxt)[i];
+                const bool wet=(city_.xbit[i]&4)!=0;
+                if (tag<251 || (wet && tag>252)) continue;
+                const unsigned phase=viewport_.markerFrame+unsigned(i)*37+unsigned(i/128)*13;
+                const int id=base_+sim::MarkerOffset(tag,phase);
+                const auto* sprite=Find(id);
+                if (!sprite) return false;
+                const int elevation=(city_.altm[i]>>(wet ? 5 : 0))&31;
+                const auto left=std::int64_t(viewport_.originX)+(x-y+1)*4*scale_-sprite->width/2;
+                const auto bottom=std::int64_t(viewport_.originY)+(sum*2-elevation*3)*scale_;
+                if (!Bottom(id,left,bottom,(phase&4)!=0)) return false;
+            }
         }
         return true;
     }
@@ -426,6 +452,7 @@ MapRenderResult MapRenderer::Render(const sim::CityModel& city, Dib& target,
             if (!frame.Tile(x, sum - x)) return result;
         }
     }
+    if (!frame.Markers()) return result;
     result.ok = true;
     return result;
 }

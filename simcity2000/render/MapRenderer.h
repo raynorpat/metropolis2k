@@ -23,6 +23,7 @@ struct Viewport
     int turns = 0; // Counterclockwise quarter turns relative to the loaded planes.
     bool underground = false;
     DataLayer dataLayer = DataLayer::Off;
+    unsigned markerFrame=0;
     bool BelowGround() const { return underground && dataLayer == DataLayer::Off; }
 };
 

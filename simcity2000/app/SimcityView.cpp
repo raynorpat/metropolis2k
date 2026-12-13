@@ -89,6 +89,7 @@ void CSimcityView::RedrawTree(int x, int y)
     if (p.x >= dib_.Width() || p.y <= 0 || p.x+width <= 0 || p.y-height-12 >= dib_.Height()) return;
     CRect rect(int(p.x),int(p.y)-height-12,int(p.x)+width,int(p.y));
     rect.IntersectRect(rect,CRect(0,0,dib_.Width(),dib_.Height()));
+    viewport.markerFrame=doc->Session().HeartbeatTicks();
     viewport.originX -= rect.left;
     viewport.originY -= rect.top;
     sc2k::render::Dib patch;
@@ -127,6 +128,9 @@ void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject* object)
         Invalidate(FALSE);
         return;
     }
+    if (hint==CSimcityDoc::MapChanged || hint==CSimcityDoc::StatisticsChanged) {
+        if (palette_.GetSafeHwnd()) palette_.InvalidateRect(CRect(66,256,92,321),FALSE);
+    }
     // Surface roads consume XTRF even with the data overlay switched off.
     if (hint == CSimcityDoc::StatisticsChanged && navigation_.Viewport().BelowGround()) return;
     if (hint == CSimcityDoc::MapChanged || hint == CSimcityDoc::StatisticsChanged) ++mapUpdates_;
@@ -154,8 +158,10 @@ void CSimcityView::OnDraw(CDC* dc)
         dirty_ = true;
     }
     if (renderError_.IsEmpty() && dirty_) {
+        auto viewport=navigation_.Viewport();
+        viewport.markerFrame=doc->Session().HeartbeatTicks();
         const auto result = sc2k::render::MapRenderer::Render(doc->City(), dib_, theApp.large,
-            theApp.smallmed, navigation_.Viewport(), theApp.special);
+            theApp.smallmed, viewport, theApp.special);
         if (!result) renderError_ = CString(result.error.c_str());
         dirty_ = false;
     }
@@ -207,19 +213,6 @@ void CSimcityView::DrawDisaster(CDC& dc)
     }
     if (!response.Mask()) { dc.RestoreDC(saved); return; }
     const auto& start=response.start;
-    if (city.xtxt) {
-        const COLORREF colors[]={RGB(128,160,30),RGB(12,102,200),RGB(125,35,110),
-            RGB(150,35,110),RGB(240,65,0)};
-        for (int i=0;i<128*128;++i) {
-            const auto tag=(*city.xtxt)[i];
-            if (tag<251) continue;
-            const auto p=sc2k::render::MapRenderer::Project(i/128,i%128,city.altm[i],city.xter[i],view);
-            const int x=int(p.x)+4*scale,y=int(p.y)-2*scale;
-            if (x<0 || y<0 || x>=dib_.Width() || y>=dib_.Height()) continue;
-            dc.FillSolidRect(x-2*scale,y-scale,4*scale,2*scale,colors[tag-251]);
-            if (tag==255) dc.FillSolidRect(x-scale,y-2*scale,2*scale,2*scale,RGB(255,208,40));
-        }
-    }
     if (city.xthg) for (int slot=1;slot<40;++slot) {
         const auto* unit=city.xthg->data()+slot*12;
         if (unit[0]==1 && unit[2]==7) mark(unit[3],unit[4]," Air ",RGB(70,70,70));
