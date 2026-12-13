@@ -477,6 +477,8 @@ add_test(NAME MapNavigation COMMAND simcity2000_tests navigation)
 # Real MFC startup against the executable-relative runtime copy. The launcher
 # bounds each child process and isolates negative fixtures from that copy.
 if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
+    add_test(NAME DemoLifecycle COMMAND simcity2000 --demo-lifecycle)
+    set_tests_properties(DemoLifecycle PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME WindowLifecycle COMMAND simcity2000 --window-lifecycle)
     set_tests_properties(WindowLifecycle PROPERTIES TIMEOUT 45)
     foreach(_case IN ITEMS success missing-city corrupt-city clock-invalid clock-limit tick-failure routing)

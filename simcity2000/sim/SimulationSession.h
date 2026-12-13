@@ -224,6 +224,7 @@ public:
     EditResult CommitEdit(EditRequest request);
     bool ToggleOption(CityOption);
     bool SelectPublication(unsigned index);
+    bool QueueDemoEvent(std::string& error);
     bool RequestDisaster(Disaster kind,EventSelectionRuntime centre);
     bool ToggleDisasters();
     // The live host calls this after a calendar commit and on emergency idle.

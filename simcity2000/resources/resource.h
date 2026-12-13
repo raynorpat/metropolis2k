@@ -22,6 +22,10 @@
 
 #define IDR_SCENARIO       77
 #define ID_CITY_LOAD       32801
+#define ID_CITY_NEW        32802
+#define ID_EDIT_MAP        32803
+#define ID_LOAD_SCENARIO   32804
+#define ID_LOAD_TILE_SET   32917
 #define ID_CITY_SAVE       32805
 #define ID_CITY_SAVE_AS    32806
 #define IDS_DEMO_SAVE      83

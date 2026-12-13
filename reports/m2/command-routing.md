@@ -11,12 +11,12 @@ possible routes only. Their order at runtime depends on MFC dispatch.
 ## Original receivers
 
 The frame (004BB000), view (004BC210) and application (004C6590) chains
-cover 38 of 39 [menu 3 IDs](commands.md). Tile set 32917 remains unresolved.
+cover 38 of 39 [menu 3 IDs](commands.md). [M2-23](demo-lifecycle.md) keeps tile set 32917 disabled.
 The matching constant at 004077C5 is a timer ID.
 
 | IDs | Static evidence and scope |
 | --- | --- |
-| 32801–32804 | Application targets 00426A53, 00426485, 00426589 and 0042704F respectively. Load City has its own path. Keep the existing file dialog despite the loading reference in the save notice. |
+| 32801–32804 | Application targets 00426A53, 00426485, 00426589 and 0042704F respectively. Welcome loads DEMOCITY.SC2. File retains the existing city picker. New City and Edit New Map are active. Load Scenario displays 83. |
 | 32805–32806 | Application 00427150 and 004271E7 load string 83 via 0048FCB0, display it via 0049BD49 and clear app+F8. Neither writes a city. No dedicated update entry found. |
 | 32768–32771, 32934 | View updates 0040BD68, 0040BD88, 0040BD48, 0040BD28 and 0040BD08 check speed word 004B6D74 against 1–5 respectively. These set check marks only. |
 | 32772–32775 | View updates 0040BB52 and 0040BBCA disable and clear automatic budget and goto when word 004B302C is zero. Otherwise they enable and check 004B50B0 and 004B31D8. Sound and music updates are 0040BCA5 and 0040BC42. |

@@ -183,6 +183,20 @@ bool SimulationSession::ToggleOption(CityOption option)
     return true;
 }
 
+bool SimulationSession::QueueDemoEvent(std::string& error)
+{
+    if (EditRefusal() || !committed_->phase24) {
+        error="Demo event requires an idle city with an event location.";
+        return false;
+    }
+    auto& live=*committed_;
+    EventSelectionEffects effects;
+    if (!GenerateDemoEvent(live.city,live.state,live.random,*live.phase24,effects,error))
+        return false;
+    live.disasters.fireCentre.reset();
+    return true;
+}
+
 bool SimulationSession::RequestDisaster(Disaster kind,EventSelectionRuntime centre)
 {
     if (EditRefusal() || !committed_->phase24) return false;

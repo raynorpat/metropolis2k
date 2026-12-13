@@ -14,6 +14,7 @@ add_executable(simcity2000 WIN32
     SimcityDoc.cpp
     SimcityView.cpp
     ClockSmoke.cpp
+    DemoLifecycle.cpp
     CommandRouting.cpp
     InformationWindow.cpp
     ToolPalette.cpp

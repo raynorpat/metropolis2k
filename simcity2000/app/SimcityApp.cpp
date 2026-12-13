@@ -16,6 +16,9 @@ CSimcityApp theApp;
 BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
     ON_COMMAND_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnAudio)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnUpdateAudio)
+    ON_COMMAND_RANGE(ID_CITY_NEW, ID_EDIT_MAP, &CSimcityApp::OnNewMap)
+    ON_COMMAND(ID_LOAD_SCENARIO, &CSimcityApp::OnScenario)
+    ON_UPDATE_COMMAND_UI(ID_LOAD_TILE_SET, &CSimcityApp::DisableTileSet)
     ON_COMMAND(ID_CITY_LOAD, &CSimcityApp::OnLoadCity)
     ON_COMMAND(ID_CITY_SAVE, &CSimcityApp::OnDemoSave)
     ON_COMMAND(ID_CITY_SAVE_AS, &CSimcityApp::OnDemoSave)
@@ -41,6 +44,13 @@ int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
     // creation. Self-checks must never leave CTest waiting for a modal UI.
     if (smokeTest_) {
         CString notice;
+        if (demoTest_) {
+            for (UINT id : {81u,82u,83u,285u,286u,287u})
+                if (notice.LoadString(id) && notice==prompt) {
+                    ++demoNotices_[id];
+                    return IDOK;
+                }
+        }
         if (routingTest_ && notice.LoadString(IDS_DEMO_SAVE) && notice == prompt) {
             std::puts("SC2K demo notice 83");
             return IDOK;
@@ -76,6 +86,15 @@ BOOL CSimcityApp::OnIdle(LONG count)
     if (RemovalInProgress()) return FALSE;
     auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
     auto* city = frame ? frame->ActiveCity() : nullptr;
+    if (city && city->DemoEnded()) {
+        city->OnCloseDocument();
+        welcomePending_=true;
+        return TRUE;
+    }
+    if (welcomePending_) {
+        welcomePending_=false;
+        return Welcome();
+    }
     return city && city->AdvanceSimulation();
 }
 
@@ -114,7 +133,8 @@ BOOL CSimcityApp::InitInstance()
     arguments.Trim();
     routingTest_ = arguments.CompareNoCase("--command-routing") == 0;
     const bool windowsTest=arguments.CompareNoCase("--window-lifecycle")==0;
-    smokeTest_ = windowsTest || routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
+    demoTest_=arguments.CompareNoCase("--demo-lifecycle")==0;
+    smokeTest_ = demoTest_ || windowsTest || routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
     if (!CWinApp::InitInstance()) return FALSE;
     std::vector<wchar_t> path(32768);
     const DWORD length = ::GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
@@ -137,7 +157,7 @@ BOOL CSimcityApp::InitInstance()
     cityTemplate_ = new CMultiDocTemplate(IDR_MAINFRAME, RUNTIME_CLASS(CSimcityDoc),
         RUNTIME_CLASS(CMyMDIChildWnd), RUNTIME_CLASS(CSimcityView));
     AddDocTemplate(cityTemplate_);
-    // Preserve the original scenario type; its editing/UI belongs to M2.
+    // Preserve the document type. Demo action 0042704F only displays notice 83.
     AddDocTemplate(new CMultiDocTemplate(IDR_SCENARIO, RUNTIME_CLASS(CSimcityDoc),
         RUNTIME_CLASS(CMyMDIChildWnd), RUNTIME_CLASS(CSimcityView)));
 
@@ -159,27 +179,31 @@ BOOL CSimcityApp::InitInstance()
         frame->DestroyWindow();
         return FALSE;
     }
+    if (!smokeTest_) {
+        welcomePending_=true;
+        frame->UpdateWindow();
+        return TRUE;
+    }
     const CString demoPath((dataDirectory_ / "DEMOCITY.SC2").c_str());
-    auto* document = cityTemplate_->OpenDocumentFile(demoPath, !smokeTest_);
+    auto* document = cityTemplate_->OpenDocumentFile(demoPath, FALSE);
     if (!document) {
         if (!exitCode_) ReportFailure("Unable to create the demo city document/view.");
         frame->DestroyWindow();
         return FALSE;
     }
-    if (smokeTest_) {
-        if (windowsTest) {
-            if (!CheckWindows(static_cast<CSimcityDoc*>(document))) exitCode_=2;
-        }
-        else if (routingTest_) {
-            if (!CheckCommandRouting(static_cast<CSimcityDoc*>(document))) exitCode_ = 2;
-        }
-        else CheckStartup(document);
-        frame->DestroyWindow();
-        return FALSE; // ExitInstance returns the self-check's status.
+    auto* city=static_cast<CSimcityDoc*>(document);
+    if (demoTest_) {
+        if (!CheckDemoLifecycle(city)) exitCode_=2;
     }
-    if (auto* child = frame->MDIGetActive()) frame->MDIMaximize(child);
-    frame->UpdateWindow();
-    return TRUE;
+    else if (windowsTest) {
+        if (!CheckWindows(city)) exitCode_=2;
+    }
+    else if (routingTest_) {
+        if (!CheckCommandRouting(city)) exitCode_=2;
+    }
+    else CheckStartup(document);
+    frame->DestroyWindow();
+    return FALSE; // ExitInstance returns the self-check's status.
 }
 
 bool CSimcityApp::CheckStartup(CDocument* document)
@@ -236,5 +260,10 @@ void CSimcityApp::OnLoadCity()
 {
     CFileDialog dialog(TRUE, "sc2", nullptr, OFN_FILEMUSTEXIST | OFN_HIDEREADONLY,
                        "SimCity 2000 Cities (*.sc2)|*.sc2||");
-    if (dialog.DoModal() == IDOK) cityTemplate_->OpenDocumentFile(dialog.GetPathName());
+    if (dialog.DoModal()!=IDOK) return;
+    if (dialog.GetFileExt().CompareNoCase("scn")==0) {
+        OnScenario();
+        return;
+    }
+    cityTemplate_->OpenDocumentFile(dialog.GetPathName());
 }

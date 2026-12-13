@@ -29,6 +29,8 @@ struct CSimcityDoc::LiveSimulation {
     sc2k::sim::SimulationSession session;
     sc2k::ui::BudgetHost host;
     sc2k::sim::Phase0CallbackDriver driver;
+    unsigned remaining=9000;
+    bool editor=false, ended=false, demoPulse=false;
     bool stopped = false;
     bool advancing = false;
     explicit LiveSimulation(const sc2k::tools::HeadlessNumericProfile& profile)
@@ -71,6 +73,12 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
         theApp.ReportFailure(message);
         return FALSE;
     }
+    return StartCity(loaded.city,path);
+}
+
+BOOL CSimcityDoc::StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
+                            const sc2k::sim::ScenarioProgression* scenario)
+{
     std::string error;
     std::vector<sc2k::sim::MarkerSpriteMetrics> metrics;
     if (!sc2k::sim::BuildSpriteMetrics(theApp.special, theApp.large, theApp.smallmed, metrics, error)) {
@@ -81,15 +89,21 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
     auto profile = std::make_unique<sc2k::tools::HeadlessNumericProfile>(
         sc2k::sim::RandomState{1,1,1}, std::move(metrics), std::uint8_t{0});
     auto next = std::make_unique<LiveSimulation>(*profile);
-    if (!next->session.Load(loaded.city, profile->Inputs(), error)) {
+    auto inputs=profile->Inputs();
+    if (scenario) {
+        inputs.phase22->terminal.scenarioActive=1;
+        inputs.phase22->scenario=*scenario;
+    }
+    if (!next->session.Load(city, inputs, error)) {
         CString message;
         message.Format("Unable to load %s\n\n%s", path, error.c_str());
         theApp.ReportFailure(message);
         return FALSE;
     }
-    cityLabel_ = loaded.city.name.empty()
-        ? CString(std::filesystem::path(path).stem().c_str()) : CString(loaded.city.name.c_str());
+    cityLabel_ = city.name.empty()
+        ? CString(std::filesystem::path(path).stem().c_str()) : CString(city.name.c_str());
     for (auto& window:information_) window.reset();
+    next->editor=theApp.StartingEditor();
     simulation_ = std::move(next);
     mapPalette_ = theApp.palette;
     turns_ = 0;
@@ -194,9 +208,20 @@ void CSimcityDoc::Dispatch(unsigned service,int x,int y)
     if (status==DispatchStatus::InvalidTarget) AfxMessageBox(121+2*service);
 }
 
+bool CSimcityDoc::DemoEnded() const { return Ready() && simulation_->ended; }
+unsigned CSimcityDoc::DemoRemaining() const { return Ready() ? simulation_->remaining : 0; }
+
 void CSimcityDoc::Heartbeat()
 {
     if (!Ready() || simulation_->stopped) return;
+    // 00407ADC counts wall-clock beats even at Pause. Dispatch from idle
+    // so a nested modal loop cannot modify an in-flight simulation tick.
+    auto& live=*simulation_;
+    if (!live.editor && !live.demoPulse && !live.advancing && live.remaining) {
+        --live.remaining;
+        live.demoPulse=live.remaining<=1500 && live.remaining%100==0;
+        if (live.remaining%5==0 && !theApp.SmokeTest()) UpdateDateTitle();
+    }
     simulation_->session.Heartbeat();
     sc2k::render::CyclePalette(mapPalette_, Session().HeartbeatTicks() == 0);
     UpdateAllViews(nullptr, PaletteChanged);
@@ -210,6 +235,23 @@ bool CSimcityDoc::AdvanceSimulation()
     live.advancing = true;
     struct Guard { bool& flag; ~Guard() { flag = false; } } guard{live.advancing};
     std::string error;
+    if (live.demoPulse) {
+        live.demoPulse=false;
+        if (!live.remaining) {
+            live.stopped=live.ended=true;
+            AfxMessageBox(82);
+            return true;
+        }
+        if (live.remaining==1500) {
+            AfxMessageBox(81);
+            if (Session().State().settings.newspaperExtra) live.session.ToggleOption(CityOption::Extra);
+        }
+        if (!live.session.QueueDemoEvent(error)) {
+            live.stopped=true;
+            theApp.ReportFailure(error.c_str());
+            return false;
+        }
+    }
     using Step=SimulationSession::EmergencyStep;
     if (Session().State().controls.mode==2) {
         const auto step=live.session.AdvanceEmergency(GetTickCount(),false,error);
@@ -243,10 +285,15 @@ bool CSimcityDoc::AdvanceSimulation()
             if (launched || result->mapChanged) UpdateAllViews(nullptr, MapChanged);
             else if (result->statisticsChanged) UpdateAllViews(nullptr, StatisticsChanged);
             if (!live.host.ConsumeCommitted(*result, error)) break;
-            if (result->status != AdvanceStatus::Stopped) return true;
-            live.stopped = true;
-            AfxMessageBox("City simulation has ended.", MB_OK);
-            return false;
+            const auto& tail=result->phase22Effects.terminal;
+            for (unsigned i=0;i<tail.count;++i) {
+                const auto& effects=tail.invocations[i].effects;
+                for (unsigned j=0;j<effects.count;++j)
+                    if (effects.events[j].kind==TerminalEffectKind::Dialog)
+                        AfxMessageBox(effects.events[j].messageResource);
+            }
+            if (result->status==AdvanceStatus::Stopped) live.stopped=live.ended=true;
+            return true;
         }
         if (result->status == AdvanceStatus::NeedsCallback) {
             if (live.driver.DispatchPending(error) == Phase0DispatchStatus::Handled) continue;
@@ -275,6 +322,12 @@ void CSimcityDoc::UpdateDateTitle()
     CString title;
     const auto date = sc2k::ui::StatusSnapshot::Read(&Session()).Date();
     title.Format("%s - %s", cityLabel_.GetString(), date.c_str());
+    if (simulation_->editor) title+="  [Editing terrain - select a speed to start]";
+    else if (!theApp.SmokeTest()) {
+        CString timer;
+        timer.Format("  [%02u:%02u]",DemoRemaining()/300,DemoRemaining()/5%60);
+        title+=timer;
+    }
     SetTitle(title);
 }
 
@@ -358,6 +411,10 @@ void CSimcityDoc::OnSpeed(UINT command)
     if (!Ready() || simulation_->stopped) return;
     const auto speed = command == ID_SPEED_SWALLOW ? sc2k::sim::Speed::Swallow
         : static_cast<sc2k::sim::Speed>(command - ID_SPEED_PAUSE + 1);
+    if (simulation_->editor && speed!=sc2k::sim::Speed::Pause) {
+        simulation_->editor=false;
+        UpdateDateTitle();
+    }
     simulation_->session.SetSpeed(speed);
     RefreshCityStatus();
 }

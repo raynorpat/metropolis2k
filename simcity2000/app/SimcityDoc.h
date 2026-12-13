@@ -16,6 +16,9 @@ class CSimcityDoc : public CDocument
 public:
     CSimcityDoc();
     ~CSimcityDoc() override;
+    BOOL OnNewDocument() override;
+    bool DemoEnded() const;
+    unsigned DemoRemaining() const;
     BOOL OnOpenDocument(LPCTSTR path) override;
     void DeleteContents() override;
     const sc2k::sim::CityModel& City() const { return Session().City(); }
@@ -59,6 +62,9 @@ protected:
     afx_msg void OnUpdateSpeed(CCmdUI* command);
     DECLARE_MESSAGE_MAP()
 private:
+    friend class CSimcityApp;
+    BOOL StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
+                   const sc2k::sim::ScenarioProgression* scenario=nullptr);
     void RefreshInformation();
     std::array<std::unique_ptr<CInformationWindow>,5> information_;
     struct LiveSimulation;

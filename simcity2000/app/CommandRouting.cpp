@@ -292,6 +292,8 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
         return Enabled(frame, ID_BUDGET, running) && Enabled(frame, ID_ORDINANCES, running) &&
             Enabled(frame, ID_AUTO_BUDGET, running, false) && Enabled(frame, ID_AUTO_GOTO, running, present) &&
             Enabled(frame, ID_MUSIC, true, true) && Enabled(frame, ID_SOUND_EFFECTS, true, true) &&
+            Enabled(frame, ID_CITY_NEW, true) && Enabled(frame, ID_EDIT_MAP, true) &&
+            Enabled(frame, ID_LOAD_SCENARIO, true) && Enabled(frame, ID_LOAD_TILE_SET, false) &&
             Enabled(frame, ID_CITY_MAP, present) && Enabled(frame, ID_CITY_LOAD, true) &&
             Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, present) && Enabled(frame, ID_CITY_SAVE_AS, present);
     };
