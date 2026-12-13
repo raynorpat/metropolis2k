@@ -7,7 +7,7 @@ namespace sc2k::tools {
 // The host must outlive that driver and must never be shared between Sessions.
 // Environment inputs are explicit owned values; this is not a desktop default.
 // Logical intent consumption never establishes desktop paint or timer parity.
-class HeadlessSimulationHost final : public sim::Phase0CallbackHost {
+class HeadlessSimulationHost : public sim::Phase0CallbackHost {
 public:
     explicit HeadlessSimulationHost(sim::SimulationEnvironment environment,std::size_t traceLimit=1024);
     const HeadlessRemovalConsumer& RemovalEffects()const{return removal_;}

@@ -40,6 +40,10 @@ public:
     void UpdateDateTitle();
 
 protected:
+    afx_msg void OnCityOption(UINT);
+    afx_msg void OnUpdateCityOption(CCmdUI*);
+    afx_msg void OnBudget(UINT);
+    afx_msg void OnUpdateBudget(CCmdUI*);
     afx_msg void OnSpeed(UINT command);
     afx_msg void OnUpdateSpeed(CCmdUI* command);
     DECLARE_MESSAGE_MAP()

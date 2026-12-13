@@ -197,6 +197,8 @@ struct EditResult
     int charge = 0;
 };
 
+enum class CityOption { AutoBudget, AutoGoto };
+class BudgetDraft;
 class SimulationSession
 {
 public:
@@ -214,6 +216,8 @@ public:
     bool Ready() const { return committed_!=nullptr; } // Loaded, not full phase coverage.
     // One synchronous tool sample. Accepted samples survive later drag cancellation.
     EditResult CommitEdit(EditRequest request);
+    bool ToggleOption(CityOption);
+    bool CommitBudget(const BudgetDraft&);
     EditResult CommitFacility(FacilitySite);
     EditResult CommitTransport(TransportDrag);
     EditResult CommitZone(ZoneDrag drag);

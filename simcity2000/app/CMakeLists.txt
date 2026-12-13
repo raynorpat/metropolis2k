@@ -18,6 +18,8 @@ add_executable(simcity2000 WIN32
     ToolPalette.cpp
     TileQuery.cpp
     TileQuery.rc
+    BudgetDialog.cpp
+    BudgetDialog.rc
 )
 target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"

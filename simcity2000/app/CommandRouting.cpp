@@ -1,4 +1,5 @@
 #include "SimcityApp.h"
+#include "BudgetDialog.h"
 #include "MainFrame.h"
 #include "SimcityDoc.h"
 #include "ToolPalette.h"
@@ -98,7 +99,7 @@ bool CheckPalette(CToolPalette& palette, CSimcityView& view)
     return ::GetCapture() == palette.m_hWnd;
 }
 
-bool Enabled(CMainFrame& frame, UINT id, bool expected)
+bool Enabled(CMainFrame& frame, UINT id, bool expected, int checked=-1)
 {
     const auto bar = frame.GetMenu()->GetSafeHmenu();
     for (int i = 0; i < ::GetMenuItemCount(bar); ++i) {
@@ -106,7 +107,8 @@ bool Enabled(CMainFrame& frame, UINT id, bool expected)
         if (!menu || ::GetMenuState(menu, id, MF_BYCOMMAND) == UINT(-1)) continue;
         frame.SendMessage(WM_INITMENUPOPUP, reinterpret_cast<WPARAM>(menu), MAKELPARAM(i, FALSE));
         const auto state = ::GetMenuState(menu, id, MF_BYCOMMAND);
-        if (state != UINT(-1) && bool(state & (MF_DISABLED | MF_GRAYED)) != expected) return true;
+        if (state != UINT(-1) && bool(state & (MF_DISABLED | MF_GRAYED)) != expected &&
+            (checked<0 || bool(state & MF_CHECKED)==bool(checked))) return true;
         std::fprintf(stderr, "Command %u expected enabled=%d, flags=%x\n", id, expected, state);
         return false;
     }
@@ -139,10 +141,20 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
     const auto check = [&](bool present, bool running) {
         for (UINT id : {ID_SPEED_PAUSE, ID_SPEED_TURTLE, ID_SPEED_LLAMA, ID_SPEED_CHEETAH, ID_SPEED_SWALLOW})
             if (!Enabled(frame, id, running)) return false;
-        return Enabled(frame, ID_CITY_MAP, present) && Enabled(frame, ID_CITY_LOAD, true) &&
+        return Enabled(frame, ID_BUDGET, running) && Enabled(frame, ID_ORDINANCES, running) &&
+            Enabled(frame, ID_AUTO_BUDGET, running, false) && Enabled(frame, ID_AUTO_GOTO, running, present) &&
+            Enabled(frame, ID_MUSIC, true, true) && Enabled(frame, ID_SOUND_EFFECTS, true, true) &&
+            Enabled(frame, ID_CITY_MAP, present) && Enabled(frame, ID_CITY_LOAD, true) &&
             Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, present) && Enabled(frame, ID_CITY_SAVE_AS, present);
     };
     if (frame.ActiveCity() != city || !check(true, true)) return fail("Active command state mismatch");
+    for (UINT id : {ID_AUTO_BUDGET, ID_AUTO_GOTO, ID_MUSIC, ID_SOUND_EFFECTS}) {
+        frame.SendMessage(WM_COMMAND,id);
+        if (!Enabled(frame,id,true,id==ID_AUTO_BUDGET)) return fail("Option check did not toggle");
+        frame.SendMessage(WM_COMMAND,id);
+    }
+    if (!check(true,true) || !CheckBudgetControls(city->Session().State()))
+        return fail("Budget or ordinance controls failed");
     const UINT keys[] = {'P', '1', '2', '3', '4'};
     for (unsigned i = 0; i < 5; ++i)
         if (!ControlKey(frame, keys[i]) || unsigned(city->Session().CurrentSpeed()) != i + 1)

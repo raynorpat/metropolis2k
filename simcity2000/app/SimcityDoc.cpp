@@ -6,7 +6,8 @@
 #include "resource.h"
 #include "sim/SpriteMetrics.h"
 #include "tools/HeadlessNumericProfile.h"
-#include "tools/HeadlessSimulationHost.h"
+#include "ui/BudgetHost.h"
+#include "BudgetDialog.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -24,18 +25,28 @@ void RefreshCityStatus()
 
 struct CSimcityDoc::LiveSimulation {
     sc2k::sim::SimulationSession session;
-    sc2k::tools::HeadlessSimulationHost host;
+    sc2k::ui::BudgetHost host;
     sc2k::sim::Phase0CallbackDriver driver;
     bool stopped = false;
     bool advancing = false;
     explicit LiveSimulation(const sc2k::tools::HeadlessNumericProfile& profile)
-        : host(profile.Environment(), 0), driver(session, host) {}
+        : host(profile.Environment(), 0), driver(session, host)
+    {
+        host.minimized=[] { return theApp.m_pMainWnd && theApp.m_pMainWnd->IsIconic(); };
+        host.show=[](sc2k::sim::BudgetDraft& draft,unsigned month) {
+            return ShowBudget(draft,month,false);
+        };
+    }
 };
 CSimcityDoc::CSimcityDoc() = default;
 CSimcityDoc::~CSimcityDoc() = default;
 const sc2k::sim::SimulationSession& CSimcityDoc::Session() const { return simulation_->session; }
 
 BEGIN_MESSAGE_MAP(CSimcityDoc, CDocument)
+    ON_COMMAND_RANGE(ID_AUTO_BUDGET, ID_AUTO_GOTO, &CSimcityDoc::OnCityOption)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_AUTO_BUDGET, ID_AUTO_GOTO, &CSimcityDoc::OnUpdateCityOption)
+    ON_COMMAND_RANGE(ID_BUDGET, ID_ORDINANCES, &CSimcityDoc::OnBudget)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_BUDGET, ID_ORDINANCES, &CSimcityDoc::OnUpdateBudget)
     ON_COMMAND_RANGE(ID_SPEED_PAUSE, ID_SPEED_CHEETAH, &CSimcityDoc::OnSpeed)
     ON_COMMAND_RANGE(ID_SPEED_SWALLOW, ID_SPEED_SWALLOW, &CSimcityDoc::OnSpeed)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SPEED_PAUSE, ID_SPEED_CHEETAH, &CSimcityDoc::OnUpdateSpeed)
@@ -203,6 +214,42 @@ void CSimcityDoc::UpdateDateTitle()
     const auto date = sc2k::ui::StatusSnapshot::Read(&Session()).Date();
     title.Format("%s - %s", cityLabel_.GetString(), date.c_str());
     SetTitle(title);
+}
+
+void CSimcityDoc::OnCityOption(UINT id)
+{
+    using sc2k::sim::CityOption;
+    if (Ready() && !simulation_->stopped && !simulation_->advancing)
+        simulation_->session.ToggleOption(id==ID_AUTO_BUDGET ? CityOption::AutoBudget : CityOption::AutoGoto);
+}
+
+void CSimcityDoc::OnUpdateCityOption(CCmdUI* ui)
+{
+    const bool active=Ready() && Session().State().controls.mode;
+    ui->Enable(active && !simulation_->stopped && !simulation_->advancing);
+    ui->SetCheck(active && (ui->m_nID==ID_AUTO_BUDGET ? Session().State().settings.automaticBudget :
+        Session().State().settings.autoGoto));
+}
+
+void CSimcityDoc::OnUpdateBudget(CCmdUI* ui)
+{
+    ui->Enable(Ready() && !simulation_->stopped && !simulation_->advancing);
+}
+
+void CSimcityDoc::OnBudget(UINT id)
+{
+    if (!Ready() || simulation_->stopped || simulation_->advancing) return;
+    auto& live=*simulation_;
+    live.advancing=true;
+    struct Guard { bool& flag; ~Guard(){flag=false;} } guard{live.advancing};
+    sc2k::sim::BudgetDraft draft(Session().State());
+    if (!ShowBudget(draft,Session().Calendar().month,id==ID_ORDINANCES)) return;
+    if (!live.session.CommitBudget(draft)) {
+        theApp.ReportFailure("Unable to apply budget changes.");
+        return;
+    }
+    UpdateAllViews(nullptr,ToolsChanged);
+    RefreshCityStatus();
 }
 
 void CSimcityDoc::OnSpeed(UINT command)

@@ -47,6 +47,22 @@
 #define IDC_QUERY_FIRE     4113
 #define IDC_QUERY_DENSITY  4114
 
+#define ID_AUTO_BUDGET     32772
+#define ID_AUTO_GOTO       32773
+#define ID_SOUND_EFFECTS   32774
+#define ID_MUSIC           32775
+#define ID_BUDGET          32784
+#define ID_ORDINANCES      32785
+#define IDD_ORDINANCES     119
+#define IDD_CITY_BUDGET    4200
+#define IDC_RATE_BASE      4210
+#define IDC_BUDGET_TOTALS  4230
+#define IDC_BONDS          4231
+#define IDC_ISSUE          4232
+#define IDC_REPAY          4233
+#define IDC_POLICIES       4234
+#define IDC_BOND_LIST      4235
+
 #define ID_SPEED_PAUSE     32768
 #define ID_SPEED_TURTLE    32769
 #define ID_SPEED_LLAMA     32770

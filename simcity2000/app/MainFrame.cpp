@@ -58,6 +58,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_WM_CREATE()
     ON_WM_DESTROY()
     ON_WM_TIMER()
+    ON_UPDATE_COMMAND_UI_RANGE(ID_AUTO_BUDGET, ID_AUTO_GOTO, &CMainFrame::OnUpdateEmptyOption)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_BUDGET, ID_ORDINANCES, &CMainFrame::OnUpdateEmptyOption)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SPEED_PAUSE, ID_SPEED_CHEETAH, &CMainFrame::OnUpdateSpeed)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SPEED_SWALLOW, ID_SPEED_SWALLOW, &CMainFrame::OnUpdateSpeed)
     ON_COMMAND(ID_CITY_MAP, &CMainFrame::OnCityMap)
@@ -104,6 +106,12 @@ void CMainFrame::OnTimer(UINT_PTR timer)
         if (auto* city = ActiveCity()) city->Heartbeat();
     }
     CMDIFrameWnd::OnTimer(timer);
+}
+
+void CMainFrame::OnUpdateEmptyOption(CCmdUI* command)
+{
+    command->Enable(FALSE);
+    command->SetCheck(FALSE);
 }
 
 void CMainFrame::OnUpdateSpeed(CCmdUI* command)

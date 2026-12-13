@@ -5,6 +5,7 @@
 #include "sim/BuildingCatalog.h"
 #include "sim/BuildingEdits.h"
 #include "sim/EntityTransport.h"
+#include "sim/Budget.h"
 #include "sim/TerrainEdits.h"
 #include "sim/Phase0CallbackDriver.h"
 
@@ -159,6 +160,20 @@ std::optional<EditStatus> SimulationSession::EditRefusal() const
     if (pending_ || (callbackDriver_ && callbackDriver_->Busy())) return EditStatus::Busy;
     if (failed_ || stopped_) return EditStatus::Stopped;
     return std::nullopt;
+}
+
+bool SimulationSession::ToggleOption(CityOption option)
+{
+    if (EditRefusal() || !State().controls.mode) return false;
+    auto& settings=committed_->state.settings;
+    auto& flag=option==CityOption::AutoBudget ? settings.automaticBudget : settings.autoGoto;
+    flag=!flag;
+    return true;
+}
+
+bool SimulationSession::CommitBudget(const BudgetDraft& budget)
+{
+    return !EditRefusal() && budget.Apply(committed_->state);
 }
 
 EditResult SimulationSession::CommitFacility(FacilitySite site)

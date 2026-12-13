@@ -29,7 +29,7 @@ match. Preserve both for routing research.
 | --- | --- | --- |
 | File | 32801–32806, 32917, 57665 | SimcityApp handles 32801 through the file dialog. Verify framework exit separately. Keep save paths 32805/32806 unavailable. |
 | Speed | 32768–32771, 32934 | SimcityDoc handles all five. MainFrame disables them without a document. |
-| Options | 32772–32775 | None. Recover per-city versus application ownership. |
+| Options | 32772–32775 | [M2-18 options and budget](budget.md) records ownership and the new Windows routes 32784 and 32785. |
 | Disasters | 32776–32782, 32919–32920 | None. Separate suppression from trigger selection. |
 | Windows | 32783–32789 | MainFrame handles 32783 by opening a shared view. |
 | Newspaper | 32791–32792 | None. Check dynamic additions at runtime. |

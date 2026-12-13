@@ -14,12 +14,26 @@
 CSimcityApp theApp;
 
 BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
+    ON_COMMAND_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnAudio)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnUpdateAudio)
     ON_COMMAND(ID_CITY_LOAD, &CSimcityApp::OnLoadCity)
     ON_COMMAND(ID_CITY_SAVE, &CSimcityApp::OnDemoSave)
     ON_COMMAND(ID_CITY_SAVE_AS, &CSimcityApp::OnDemoSave)
     ON_UPDATE_COMMAND_UI(ID_CITY_SAVE, &CSimcityApp::OnUpdateDemoSave)
     ON_UPDATE_COMMAND_UI(ID_CITY_SAVE_AS, &CSimcityApp::OnUpdateDemoSave)
 END_MESSAGE_MAP()
+
+void CSimcityApp::OnAudio(UINT id)
+{
+    auto& enabled=id==ID_MUSIC ? music_ : sound_;
+    enabled=!enabled;
+}
+
+void CSimcityApp::OnUpdateAudio(CCmdUI* ui)
+{
+    ui->Enable(TRUE);
+    ui->SetCheck(ui->m_nID==ID_MUSIC ? music_ : sound_);
+}
 
 int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
 {

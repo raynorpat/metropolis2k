@@ -374,6 +374,13 @@ END_MESSAGE_MAP()
 
 // Extend the existing bounded startup check through real MFC routing. No
 // private clock mutation or alternate scheduling path is used by the check.
+bool CSimcityApp::CancelAnnualBudgetForSmoke()
+{
+    if (!smokeTest_) return false;
+    ++smokeBudgets_;
+    return true;
+}
+
 bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
 {
     const auto master = palette.colors;
@@ -731,6 +738,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         }
         if (!updates && city->Session().Calendar().phase == 0) quiet = true;
     }
+    if (smokeBudgets_!=1) return fail("Expected exactly one annual budget.");
     if (!changed || !quiet) return fail("Live year lacked changed or unchanged map steps.");
     if (!statisticsOnly) return fail("Live year lacked a statistics-only update.");
     if (PaintMap(*first) == trafficBefore) return fail("Live traffic did not refresh.");

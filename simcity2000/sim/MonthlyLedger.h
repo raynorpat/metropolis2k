@@ -4,6 +4,7 @@
 namespace sc2k::sim {
 class SimulationState;
 class Random;
+std::int32_t OrdinanceAmount(const SimulationState&,unsigned id);
 struct MonthlyLedgerEffects
 {
     std::uint8_t crtDraws=0;

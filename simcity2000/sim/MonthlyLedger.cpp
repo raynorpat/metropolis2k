@@ -33,6 +33,10 @@ std::int32_t Policy(unsigned id,const std::array<AccountingRecord,16>& a,std::ui
     }
 }
 }
+std::int32_t OrdinanceAmount(const SimulationState& state,unsigned id)
+{
+    return Policy(id,state.accounts,state.census.population,state.feedback.native004B20C4);
+}
 bool UpdateMonthlyLedger(SimulationState& state,Random& random,unsigned month,
     const NoticeInsertionInputs& notices,MonthlyLedgerEffects& effects,std::string& error)
 {

@@ -22,6 +22,7 @@ public:
     sc2k::data::PaletteResult palette;
     sc2k::data::SpriteBankResult large, smallmed, special;
     sc2k::data::TextBankResult text;
+    bool CancelAnnualBudgetForSmoke();
     void ReportFailure(const CString& message);
     void WaitForRemovalAnimation(std::int32_t milliseconds);
     bool RemovalInProgress() const{return removalBusy_!=0;}
@@ -31,12 +32,16 @@ private:
     bool CheckStartup(CDocument* document);
     bool CheckLiveClock(CSimcityDoc* city);
     bool CheckCommandRouting(CSimcityDoc* city);
+    bool music_=true, sound_=true;
+    afx_msg void OnAudio(UINT);
+    afx_msg void OnUpdateAudio(CCmdUI*);
     afx_msg void OnLoadCity();
     afx_msg void OnDemoSave();
     afx_msg void OnUpdateDemoSave(CCmdUI* command);
     CMultiDocTemplate* cityTemplate_ = nullptr; // owned by MFC's document manager
     std::filesystem::path dataDirectory_;
     int exitCode_ = 0;
+    unsigned smokeBudgets_=0;
     bool smokeTest_ = false;
     bool routingTest_ = false;
     std::uint32_t removalBusy_=0; // Native004B6B64, application-lifetime raw busy word.

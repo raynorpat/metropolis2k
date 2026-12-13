@@ -82,6 +82,7 @@ add_library(sc2k_core STATIC
     sim/EventSelection.cpp
     sim/Phase24.cpp
     sim/MonthlyLedger.cpp
+    sim/Budget.cpp
     sim/MonthlyFinance.cpp
     sim/Phase0.cpp
     sim/Phase0CallbackDriver.cpp
