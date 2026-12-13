@@ -3,7 +3,7 @@
 #include "sim/CityModel.h"
 #include "sim/Zoning.h"
 #include "sim/TransportEdits.h"
-#include "sim/UtilityEdits.h"
+#include "sim/FacilityEdits.h"
 #include "sim/SimulationState.h"
 #include "sim/SimulationClock.h"
 #include "sim/MapLayers.h"
@@ -214,7 +214,7 @@ public:
     bool Ready() const { return committed_!=nullptr; } // Loaded, not full phase coverage.
     // One synchronous tool sample. Accepted samples survive later drag cancellation.
     EditResult CommitEdit(EditRequest request);
-    EditResult CommitUtility(UtilitySite);
+    EditResult CommitFacility(FacilitySite);
     EditResult CommitTransport(TransportDrag);
     EditResult CommitZone(ZoneDrag drag);
     // Views require Ready and last until successful load, step, edit or Reset.

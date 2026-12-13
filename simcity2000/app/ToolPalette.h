@@ -3,7 +3,7 @@
 #include <afxwin.h>
 #include <afxcmn.h>
 #include "ui/PaletteRouting.h"
-#include "sim/UtilityEdits.h"
+#include "sim/FacilityEdits.h"
 #include <optional>
 
 class CSimcityView;
@@ -24,7 +24,7 @@ public:
     void Fit(int width, int height);
     bool Scroll(short delta);
     bool Choose(int slot, int command = 0);
-    sc2k::sim::UtilityKind Plant() const { return plant_; }
+    std::optional<sc2k::sim::FacilityKind> SelectedFacility() const;
     bool BuildFlyout(int slot, CMenu& menu) const;
     BOOL PreTranslateMessage(MSG* message) override;
 
@@ -45,7 +45,8 @@ private:
     void UpdateTips();
     CSimcityView* view_ = nullptr;
     sc2k::ui::PaletteRouting tools_;
-    sc2k::sim::UtilityKind plant_=sc2k::sim::UtilityKind::Coal;
+    sc2k::sim::FacilityKind arcology_=sc2k::sim::FacilityKind::Plymouth;
+    sc2k::sim::FacilityKind plant_=sc2k::sim::FacilityKind::Coal;
     CBitmap icons_;
     CMenu choices_;
     CToolTipCtrl tips_;

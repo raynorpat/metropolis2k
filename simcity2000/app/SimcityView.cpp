@@ -173,11 +173,11 @@ void CSimcityView::DrawPreview(CDC& dc)
         for (int x=(std::min)(zone->x,zone->endX);x<=(std::max)(zone->x,zone->endX);++x)
             for (int y=(std::min)(zone->y,zone->endY);y<=(std::max)(zone->y,zone->endY);++y)
                 if ((x==zone->x && y==zone->y) || sim::ZoneEligible(city,x,y)) tiles.push_back(x*128+y);
-    } else if (const auto* site=std::get_if<sim::UtilitySite>(&*preview_)) {
+    } else if (const auto* site=std::get_if<sim::FacilitySite>(&*preview_)) {
         const auto& state=doc->Session().State();
-        auto footprint=sim::UtilityFootprint(city,state,*site);
+        auto footprint=sim::FacilityFootprint(city,state,*site);
         if (!footprint) return;
-        price=sim::UtilityOption(state,site->kind)->cost;
+        price=sim::FacilityOption(state,site->kind)->cost;
         tiles=std::move(*footprint);
     } else {
         auto route=sim::PlanTransport(city,doc->Session().State(),std::get<sim::TransportDrag>(*preview_));
@@ -425,15 +425,13 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     using sc2k::sim::EditTool;
     std::optional<EditTool> tool;
     const int command=(flags & MK_CONTROL) ? 32831 : palette_.SelectedCommand();
-    switch (command) {
-    case 32839: case 32841: case 32842: case 32843: case 32844: {
+    if (const auto kind=(flags & MK_CONTROL) ? std::nullopt : palette_.SelectedFacility()) {
         using namespace sc2k::sim;
         const auto& view=navigation_.Viewport();
-        if (view.dataLayer!=sc2k::render::DataLayer::Off || (view.underground && command!=32841)) return;
-        const auto kind=command==32839 ? palette_.Plant() : UtilityKind(int(UtilityKind::Pump)+command-32841);
-        const UtilitySite site{kind,lastPick_->x,lastPick_->y};
+        if (view.dataLayer!=sc2k::render::DataLayer::Off || (view.underground && command!=32841 && command!=32861)) return;
+        const FacilitySite site{*kind,lastPick_->x,lastPick_->y};
         const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
-        if (!UtilityFootprint(doc->City(),doc->Session().State(),site)) return;
+        if (!FacilityFootprint(doc->City(),doc->Session().State(),site)) return;
         SetCapture();
         if (GetCapture()==this) {
             preview_=site;
@@ -441,6 +439,7 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         }
         return;
     }
+    switch (command) {
     case 32838: case 32840:
     case 32853: case 32855: case 32858: case 32859: case 32862: {
         using namespace sc2k::sim;
@@ -518,7 +517,7 @@ void CSimcityView::UpdateDragEnd(CPoint point)
 {
     SelectTile(point);
     if (!lastPick_) return;
-    if (auto* site=std::get_if<sc2k::sim::UtilitySite>(&*preview_)) {
+    if (auto* site=std::get_if<sc2k::sim::FacilitySite>(&*preview_)) {
         site->x=lastPick_->x;
         site->y=lastPick_->y;
     } else if (auto* zone=std::get_if<sc2k::sim::ZoneDrag>(&*preview_)) {

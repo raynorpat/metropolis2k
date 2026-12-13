@@ -103,6 +103,33 @@ BEGIN_MESSAGE_MAP(ModalClockCheck, CDialog)
     ON_WM_TIMER()
 END_MESSAGE_MAP()
 
+bool CheckFacility(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
+{
+    const auto place=[&](int id,int price) {
+        const auto before=PaintMap(first);
+        const auto funds=city.Session().State().treasury;
+        if (before.empty() || before!=PaintMap(second)) return false;
+        for (int py=180;py<440;py+=5) for (int px=160;px<680;px+=9) {
+            const auto point=MAKELPARAM(px,py);
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            if (::GetCapture()!=first.m_hWnd) continue;
+            const auto pick=first.LastPick();
+            if (!pick || PaintMap(first)==before || PaintMap(second)!=before ||
+                city.Session().State().treasury!=funds) return false;
+            first.SendMessage(WM_LBUTTONUP,0,point);
+            const auto after=PaintMap(first);
+            return !::GetCapture() && city.City().xbld[pick->x*128+pick->y]==id &&
+                city.Session().State().treasury==funds-price && after!=before && after==PaintMap(second);
+        }
+        return false;
+    };
+    if (!first.Palette().Choose(14,32879) || city.Underground() || !place(13,20)) return false;
+    if (!first.Palette().Choose(5,32847) || !second.Palette().Choose(5,32847) || !place(219,0))
+        return false;
+    return first.Palette().Selected()==21 && second.Palette().Selected()==21 &&
+        !first.Palette().Choose(5,32847) && !second.Palette().Choose(5,32847);
+}
+
 bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
 {
     using namespace sc2k::sim;
@@ -243,7 +270,7 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
                 auto* plants=power.GetSubMenu(1);
                 if (!plants || plants->GetMenuItemCount()<3 ||
                     !first.Palette().Choose(3,plants->GetMenuItemID(1)) ||
-                    first.Palette().Plant()!=UtilityKind::Hydro ||
+                    first.Palette().SelectedFacility()!=FacilityKind::Hydro ||
                     !first.Palette().Choose(3,32838) || city.Underground()) return false;
                 const auto cash=city.Session().State().treasury;
                 first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
@@ -723,6 +750,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     if (!hash) return fail(error.c_str());
     std::printf("SC2K live year %s\n", hash->c_str());
     if (!CheckEdit(*city,*first,*second)) return fail("Shared edit redraw mismatch.");
+    if (!CheckFacility(*city,*first,*second)) return fail("Facility preview or placement mismatch.");
     city->OnCloseDocument(); // deletes the document and both map frames
     if (!status->GetPaneText(0).IsEmpty()) return fail("Closed city left stale status text.");
     if (frame->ActiveCity() || !menuState(0, false))

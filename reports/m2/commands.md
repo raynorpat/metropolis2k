@@ -44,6 +44,7 @@ predicate and receiver before implementing or excluding a command.
 ## Positional controls and dialog templates
 
 Count top-level popup entries as one position each, starting at zero.
+See the [facility inventory](facilities.md) for menu 136 placement commands.
 Menu 136 positions 15, 16 and 17 select zoom out, zoom in and center.
 Menu 185 positions 2, 3, 6, 7 and 9 select power, water, pollution, land
 value and overlay respectively. All eight records use ID 65535.

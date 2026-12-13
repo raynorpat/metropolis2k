@@ -21,7 +21,7 @@ both map views and the treasury together.
 * `00432A85` and `00436218` route the palette to `0043C4B8`.
   The group and choice select a zone and a price from `004C3B78`.
   Airport zoning requires the airport unlock. Port zoning sets aside land.
-  Individual facility placement remains in M2-17.
+  Simulation growth places port structures. See the [facility inventory](facilities.md).
 * `0043B088`, `0043BB6C` and `0043BA71` reject a water anchor,
   building ID 5 or military land. An admitted click costs one unit even
   if the zone already matches or the tile cannot be written. Terrain

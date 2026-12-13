@@ -8,6 +8,8 @@ namespace sc2k::sim {
 struct CityModel;
 class SimulationState;
 class Random;
+// Native 00441DC9, shared by construction and the annual metadata pass.
+unsigned FacilityPopulationCap(const SimulationState&,int argument,int divisor);
 struct AnnualMicroRuntime
 {
     std::uint16_t native004D1794; // Separate query-produced input, not derived here.

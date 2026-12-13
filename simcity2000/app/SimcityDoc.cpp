@@ -128,13 +128,15 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
     if (simulation_->advancing) return {EditStatus::Busy};
     if (simulation_->stopped) return {EditStatus::Stopped};
     const auto* zone=std::get_if<ZoneDrag>(&drag);
-    const auto* site=std::get_if<UtilitySite>(&drag);
+    const auto* site=std::get_if<FacilitySite>(&drag);
     auto& session=simulation_->session;
+    const auto prior=session.State().availability.masks;
     const auto result=zone ? session.CommitZone(*zone) :
-                      site ? session.CommitUtility(*site) :
+                      site ? session.CommitFacility(*site) :
                              session.CommitTransport(std::get<TransportDrag>(drag));
     if (result.status==EditStatus::Committed) {
         UpdateAllViews(nullptr,MapChanged);
+        if (prior!=session.State().availability.masks) UpdateAllViews(nullptr,ToolsChanged);
         RefreshCityStatus();
     }
     return result;

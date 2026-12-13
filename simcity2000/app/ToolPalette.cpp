@@ -5,9 +5,12 @@
 
 using sc2k::ui::ToolLayout;
 namespace {
-// Private to the TPM_RETURNCMD plant submenu.
+// Private to the TPM_RETURNCMD facility submenus.
+using Kind=sc2k::sim::FacilityKind;
+constexpr int arcologyBase=50100;
+constexpr int arcologies=int(Kind::Launch)-int(Kind::Plymouth)+1;
 constexpr int plantBase=50000;
-constexpr int plants=int(sc2k::sim::UtilityKind::Pump);
+constexpr int plants=int(sc2k::sim::FacilityKind::Pump);
 }
 
 BEGIN_MESSAGE_MAP(CToolPalette, CWnd)
@@ -50,6 +53,7 @@ void CToolPalette::Refresh()
     const auto& availability = doc->Session().State().availability;
     const int previous = Selected();
     if (availability.initialized) tools_.SetMasks(availability.masks);
+    if (previous==5 && Selected()<0) tools_.Select(21); // 004353DD consumes a reward.
     if (previous != Selected()) view_->RefreshToolCursor();
     const auto zoom = view_->MapZoom();
     tools_.ZoomLimits(zoom != sc2k::render::Zoom::Small, zoom != sc2k::render::Zoom::Large);
@@ -197,15 +201,25 @@ BOOL CToolPalette::PreTranslateMessage(MSG* message)
     return CWnd::PreTranslateMessage(message);
 }
 
+std::optional<Kind> CToolPalette::SelectedFacility() const
+{
+    const int command=SelectedCommand();
+    if (command==32839) return plant_;
+    if (command==32849) return arcology_;
+    if (!command) return {};
+    return sc2k::sim::FacilityChoice(Selected(),command-tools_.CommandAt(Selected(),0));
+}
+
 bool CToolPalette::Choose(int slot, int command)
 {
     if (!m_hWnd) return false;
-    if (slot==3 && command>=plantBase && command<plantBase+plants) {
-        const auto kind=sc2k::sim::UtilityKind(command-plantBase);
+    const bool arc=slot==5 && command>=arcologyBase && command<arcologyBase+arcologies;
+    if (arc || (slot==3 && command>=plantBase && command<plantBase+plants)) {
+        const auto kind=arc ? Kind(int(Kind::Plymouth)+command-arcologyBase) : Kind(command-plantBase);
         const auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
-        if (!doc || !doc->Ready() || !UtilityOption(doc->Session().State(),kind) ||
-            !tools_.Select(slot,32839)) return false;
-        plant_=kind;
+        if (!doc || !doc->Ready() || !FacilityOption(doc->Session().State(),kind) ||
+            !tools_.Select(slot,arc ? 32849 : 32839)) return false;
+        (arc ? arcology_ : plant_)=kind;
     } else if (!tools_.Select(slot,command)) return false;
     view_->ApplyTool(slot,tools_.Underground());
     UpdateTips();
@@ -225,18 +239,21 @@ bool CToolPalette::BuildFlyout(int slot, CMenu& menu) const
         if (id != UINT(tools_.CommandAt(slot,i)) || !source->GetMenuString(i,label,MF_BYPOSITION))
             return false;
         const UINT flags = id == UINT(tools_.Command(slot)) ? MF_CHECKED : MF_UNCHECKED;
-        if (id==32839) {
+        if (id==32839 || id==32849) {
+            const bool arc=id==32849;
+            const int base=arc ? arcologyBase : plantBase;
             const auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
             CMenu types;
             if (!doc || !doc->Ready() || !types.CreatePopupMenu()) return false;
-            for (int j=0;j<plants;++j) {
-                const auto kind=sc2k::sim::UtilityKind(j);
-                const auto* option=UtilityOption(doc->Session().State(),kind);
+            for (int j=0;j<(arc ? arcologies : plants);++j) {
+                const auto kind=Kind((arc ? int(Kind::Plymouth) : 0)+j);
+                const auto* option=FacilityOption(doc->Session().State(),kind);
                 if (!option) continue;
                 CString text;
                 text.Format("%s  $%d",option->name,option->cost);
-                if (!types.AppendMenu(plant_==kind ? MF_CHECKED : MF_STRING,plantBase+j,text)) return false;
+                if (!types.AppendMenu((arc ? arcology_ : plant_)==kind ? MF_CHECKED : MF_STRING,base+j,text)) return false;
             }
+            if (!types.GetMenuItemCount()) continue;
             if (!menu.AppendMenu(flags|MF_POPUP,reinterpret_cast<UINT_PTR>(types.GetSafeHmenu()),label)) return false;
             types.Detach(); // The parent menu now owns the submenu.
         } else if (!menu.AppendMenu(flags,id,label)) return false;

@@ -27,6 +27,18 @@ struct Record
     void Age(int v){p[1]=static_cast<std::uint8_t>(v);}
 };
 }
+unsigned FacilityPopulationCap(const SimulationState& state,int argument,int divisor)
+{
+    const auto count=[&](unsigned id){return int(state.buildingTileCounts[id]);};
+    const int bound=W(argument);int d=W(divisor);if(d==0)d=100;
+    const auto liveRegional=(count(0xfe)+count(0xfb)+count(0xfc)+count(0xfd))/16;
+    const auto adjustment=static_cast<std::uint32_t>(liveRegional)>140u?
+        static_cast<std::uint32_t>(liveRegional)*20000u-2800000u:0u;
+    const auto q=(state.feedback.native004B20C4+adjustment+state.census.population)/static_cast<std::uint32_t>(d);
+    const auto low=static_cast<std::uint16_t>(q);
+    return static_cast<unsigned>(static_cast<std::uint16_t>(bound<=int(low)?bound:int(low)));
+}
+
 struct AnnualMicroOperation::Impl
 {
     CityModel city;SimulationState state;Random random;AnnualMicroRuntime context{0,""};DirtyRedrawRuntime redraw;
@@ -88,15 +100,7 @@ bool AnnualMicroOperation::Impl::Run(const std::optional<PlantRenewalCosts>& cos
     auto& modifier=state.policeStrengthModifier;
     const auto count=[&](unsigned id){return int(state.buildingTileCounts[id]);};
     const auto rate=[&](unsigned id){return state.accounts[id].rate;};
-    const auto cap=[&](int argument,int divisor){
-        const int bound=W(argument);int d=W(divisor);if(d==0)d=100;
-        const auto liveRegional=(count(0xfe)+count(0xfb)+count(0xfc)+count(0xfd))/16;
-        const auto adjustment=static_cast<std::uint32_t>(liveRegional)>140u?
-            static_cast<std::uint32_t>(liveRegional)*20000u-2800000u:0u;
-        const auto q=(state.feedback.native004B20C4+adjustment+state.census.population)/static_cast<std::uint32_t>(d);
-        const auto low=static_cast<std::uint16_t>(q);
-        return static_cast<unsigned>(static_cast<std::uint16_t>(bound<=int(low)?bound:int(low)));
-    };
+    const auto cap=[&](int argument,int divisor){return FacilityPopulationCap(state,argument,divisor);};
     const auto crt=[&](){++output.draws[1];return int(next.Crt());};
     const auto game=[&](){++output.draws[0];return int(next.Game(100));};
     const auto lfsr=[&](unsigned bound){++output.draws[2];return int(next.Feedback(bound));};

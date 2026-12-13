@@ -4,6 +4,7 @@
 #include "sim/OriginalTables.h"
 #include "sim/BuildingCatalog.h"
 #include "sim/BuildingEdits.h"
+#include "sim/EntityTransport.h"
 #include "sim/TerrainEdits.h"
 #include "sim/Phase0CallbackDriver.h"
 
@@ -160,27 +161,36 @@ std::optional<EditStatus> SimulationSession::EditRefusal() const
     return std::nullopt;
 }
 
-EditResult SimulationSession::CommitUtility(UtilitySite site)
+EditResult SimulationSession::CommitFacility(FacilitySite site)
 {
     if (const auto refusal=EditRefusal()) return {*refusal};
     if (!TileIndex(site.x,site.y)) return {EditStatus::InvalidTile};
-    const auto* spec=UtilityOption(State(),site.kind);
+    const auto* spec=FacilityOption(State(),site.kind);
     if (!spec) return {EditStatus::Blocked};
     if (spec->cost>State().treasury) return {EditStatus::InsufficientFunds};
     auto next=std::make_unique<Snapshot>(*committed_);
-    const auto placement=PlaceUtility(next->city,next->state,next->random,site);
-    if (placement!=UtilityPlacement::Placed) {
+    const auto placement=PlaceFacility(next->city,next->state,next->random,site,calendar_.year,
+        next->phase0 && next->phase0->locale=="aus");
+    if (placement!=FacilityPlacement::Placed) {
         // 0043391C consumes the feedback draw even on a neighborhood veto.
-        if (placement==UtilityPlacement::Opposed) committed_->random=next->random;
+        if (placement==FacilityPlacement::Opposed) committed_->random=next->random;
         return {EditStatus::Blocked};
     }
     next->state.treasury-=spec->cost;
+    std::string error;
     if (next->state.census.population<50000) {
-        std::string error;
-        if (!ExecuteSimulationPhase(1,next->city,next->state,next->scratch,next->random,error) ||
-            (site.kind!=UtilityKind::Hydro &&
+        const auto flags=next->city.xbit[site.x*128+site.y];
+        if (((flags&0x80) && !ExecuteSimulationPhase(1,next->city,next->state,next->scratch,next->random,error)) ||
+            (site.kind!=FacilityKind::Hydro && (flags&0x20) &&
              !ExecuteSimulationPhase(20,next->city,next->state,next->scratch,next->random,error)))
             return {EditStatus::Blocked};
+    }
+    if (spec->group==5 && spec->choice<4)
+        SetAvailabilityFeature(next->state,short(spec->choice),0);
+    if (site.kind==FacilityKind::RailDepot && next->growth) {
+        const auto tables=OriginalEntityTransportTables();
+        if (!CreateTrainNear(next->city,*next->growth,next->random,short(site.x),short(site.y),
+                tables ? &*tables : nullptr,error)) return {EditStatus::Blocked};
     }
     committed_=std::move(next);
     return {EditStatus::Committed,spec->cost};
