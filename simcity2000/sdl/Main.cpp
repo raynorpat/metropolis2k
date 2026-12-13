@@ -42,11 +42,12 @@ struct Platform {
 int main(int argc,char** argv)
 {
     try {
-        bool smoke=false,lifecycle=false;
+        bool smoke=false,lifecycle=false,dialogs=false;
         std::filesystem::path assets=SC2K_ASSETS, city;
         for (int i=1;i<argc;++i) {
             std::string option=argv[i];
-            if (option=="--smoke") smoke=true;
+            if (option=="--dialogs") dialogs=true;
+            else if (option=="--smoke") smoke=true;
             else if (option=="--demo-lifecycle") lifecycle=true;
             else if (option=="--assets" && i+1<argc) assets=argv[++i];
 #ifndef SIMCITY2K_DEMO
@@ -80,6 +81,7 @@ int main(int argc,char** argv)
             ImGui::Render();
             ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(),platform.renderer);
         };
+        if (dialogs) return app->CheckDialogs(draw)?0:1;
         if (!smoke) app->SetModalFrame([&] {
             poll();
             app->PumpAudio();

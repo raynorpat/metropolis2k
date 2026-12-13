@@ -63,6 +63,7 @@ inline std::vector<ImU32> Overview(const sim::CityModel& city,int turns,int mapM
 
 struct Information {
     Surface terrain{nullptr,SDL_DestroySurface};
+    Surface sectors=ControlBitmap("178.bmp");
     Surface tabs=Bitmap(SC2K_TABS);
     bool open[5]{};
     int mode=0,group=0,range=0,demographic=0,industry=0;
@@ -231,7 +232,12 @@ struct Information {
         for (int i=0;i<11;++i) {
             auto& v=s.industries[i];
             ImGui::PushID(i);
-            ImGui::TextUnformatted(String(422+i)); ImGui::SameLine(130);
+            if (sectors) {
+                Blit(sectors.get(),ImGui::GetCursorScreenPos(),0,14,14,false,14*i);
+                ImGui::Dummy({14,14});
+                ImGui::SameLine();
+            }
+            ImGui::TextUnformatted(String(422+i)); ImGui::SameLine(140);
             if (industry==1) {
                 int tax=v.taxRatePercent;
                 ImGui::SetNextItemWidth(230);

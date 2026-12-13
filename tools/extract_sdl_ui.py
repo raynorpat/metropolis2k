@@ -1,5 +1,6 @@
 """Prepare the SDL desktop from the same local Win95 resources as MFC."""
 import json
+from extract_sdl_help import generate_help
 from pathlib import Path
 import sys
 from extract_win32_rsrc import PEImage, bitmap_to_bmp_file, parse_dialog, parse_menu, parse_string_table
@@ -7,9 +8,13 @@ from extract_win32_rsrc import PEImage, bitmap_to_bmp_file, parse_dialog, parse_
 
 def generate(exe, out):
     out.mkdir(parents=True, exist_ok=True)
+    generate_help(exe.parent / "SC2USA.HLP", out)
     strings, commands, graphs = {}, {}, {}
     for r in PEImage(exe.read_bytes()).resources():
-        if r.rtype == 2 and r.name in (2, 247):
+        if r.rtype == 2 and (r.name in range(197, 205) or r.name == 178 or
+                             r.name in {"BOOKU", "BOOKD", "BOOKF", "ADVICEU", "ADVICED", "ADVICEF"}):
+            (out / f"{r.name}.bmp").write_bytes(bitmap_to_bmp_file(r.data, print))
+        elif r.rtype == 2 and r.name in (2, 247):
             filename = "tools.bmp" if r.name == 2 else "tabs.bmp"
             (out / filename).write_bytes(bitmap_to_bmp_file(r.data, print))
         elif r.rtype == 6:

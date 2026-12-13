@@ -53,6 +53,11 @@ inline Surface Bitmap(const std::filesystem::path& path)
     return Surface(SDL_ConvertSurface(source.get(),SDL_PIXELFORMAT_RGBA32),SDL_DestroySurface);
 }
 
+inline Surface ControlBitmap(const char* name)
+{
+    return Bitmap(std::filesystem::path(SC2K_TOOL_BITMAP).parent_path()/name);
+}
+
 // Draw horizontal color runs for small paletted controls. These participate in
 // ImGui clipping and popup ordering even with the SDL software backend.
 inline void Blit(SDL_Surface* image,ImVec2 p,int src,int w,int h,bool disabled=false,int row=0,float scale=1)

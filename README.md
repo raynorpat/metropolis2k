@@ -50,17 +50,28 @@ build/sdl/bin/simcity2000_sdl
 ```
 
 The desktop opens the welcome screen. Choose Load City to open the supplied
-DEMOCITY.SC2 or enter another path. In full builds, `--city FILE` skips the
+DEMOCITY.SC2 or browse to another file. In full builds, `--city FILE` skips the
 welcome screen. Use `--assets DIR` to relocate the city, graphics and audio
-files. The build extracts toolbar icons, map tabs and UI strings from the
+files. The build extracts toolbar icons, advisor portraits and UI strings from the
 supplied demo executable. Keep the generated bitmaps in the build tree.
 
-Right-click or hold a toolbox button for choices. Left-drag to zone or lay
+Drag the ridged strip at the top of the floating toolbox to move it. Choose
+Windows > Reset Toolbox Position to put it back. Right-click or hold a
+toolbox button for choices. Left-drag to zone or lay
 connections, right-drag the map to pan and scroll to zoom. Use Ctrl+P to
 pause, Ctrl+1 through Ctrl+4 for speed, Ctrl+B for Budget and Ctrl+O for
 Ordinances. The Windows menu opens City Map, Population, SimNation, Graphs
 and Industry. The Newspaper menu controls subscriptions and opens issues.
-The Linux dialogs use ImGui, including path fields for loading and saving.
+Click the book beside a budget row to review its accounts or the speech
+bubble for advice. Press F1 to search the text extracted at build time from
+`SC2USA.HLP`. The viewer supports topics and Back navigation. WinHelp
+illustrations, embedded links and macros are omitted.
+
+The file dialogs support folder navigation, filters and typed paths. Save
+City As adds `.sc2` when no extension is given and asks before replacing a
+file. Select a scenario to preview its briefing and picture when available.
+The SDLDialogs test exercises the help viewer and all eight advisors in
+both builds, plus file selection in full builds.
 
 With `SIMCITY2K_DEMO=ON`, Load Demo City starts the supplied city. New City
 and Edit New Map remain available. Loading other cities or scenarios and

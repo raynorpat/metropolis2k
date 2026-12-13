@@ -22,15 +22,24 @@ target_compile_definitions(simcity2000_sdl PRIVATE
 
 add_test(NAME SDLDesktop COMMAND simcity2000_sdl --smoke)
 add_test(NAME SDLCountdown COMMAND simcity2000_sdl --demo-lifecycle)
-set_tests_properties(SDLDesktop SDLCountdown PROPERTIES TIMEOUT 30
+add_test(NAME SDLDialogs COMMAND simcity2000_sdl --dialogs)
+set_tests_properties(SDLDesktop SDLCountdown SDLDialogs PROPERTIES TIMEOUT 30
     ENVIRONMENT "SDL_VIDEO_DRIVER=dummy;SDL_RENDER_DRIVER=software;SDL_AUDIO_DRIVER=dummy")
 
 set(ui_dir "${CMAKE_CURRENT_BINARY_DIR}/resources")
-add_custom_command(OUTPUT "${ui_dir}/CityStrings.h" "${ui_dir}/tools.bmp" "${ui_dir}/tabs.bmp"
+set(ui_resources "${ui_dir}/CityStrings.h" "${ui_dir}/tools.bmp" "${ui_dir}/tabs.bmp" "${ui_dir}/HelpTopics.h")
+foreach(id IN ITEMS 178 197 198 199 200 201 202 203 204 BOOKU BOOKD BOOKF ADVICEU ADVICED ADVICEF)
+    list(APPEND ui_resources "${ui_dir}/${id}.bmp")
+endforeach()
+if(EXISTS "${_sc2k_tables_demo}/SC2USA.HLP")
+    set(ui_manual "${_sc2k_tables_demo}/SC2USA.HLP")
+endif()
+add_custom_command(OUTPUT ${ui_resources}
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/../tools/extract_sdl_ui.py"
             "${_sc2k_tables_demo}/simdemo.exe" "${ui_dir}"
-    DEPENDS "${PROJECT_SOURCE_DIR}/../tools/extract_sdl_ui.py" "${SC2K_RSC_EXTRACTOR}"
+    DEPENDS "${PROJECT_SOURCE_DIR}/../tools/extract_sdl_help.py" ${ui_manual}
+            "${PROJECT_SOURCE_DIR}/../tools/extract_sdl_ui.py" "${SC2K_RSC_EXTRACTOR}"
             "${_sc2k_tables_demo}/simdemo.exe" VERBATIM)
-target_sources(simcity2000_sdl PRIVATE "${ui_dir}/CityStrings.h" "${ui_dir}/tools.bmp" "${ui_dir}/tabs.bmp")
+target_sources(simcity2000_sdl PRIVATE ${ui_resources})
 target_include_directories(simcity2000_sdl PRIVATE "${ui_dir}")
 target_compile_definitions(simcity2000_sdl PRIVATE SC2K_TOOL_BITMAP="${ui_dir}/tools.bmp" SC2K_TABS="${ui_dir}/tabs.bmp")

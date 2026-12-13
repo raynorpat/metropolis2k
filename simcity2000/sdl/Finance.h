@@ -7,11 +7,35 @@
 namespace sc2k::sdl {
 struct Finance {
     std::unique_ptr<sim::BudgetDraft> draft;
+    Surface buttons[2][3]={
+        {ControlBitmap("BOOKU.bmp"),ControlBitmap("BOOKD.bmp"),ControlBitmap("BOOKF.bmp")},
+        {ControlBitmap("ADVICEU.bmp"),ControlBitmap("ADVICED.bmp"),ControlBitmap("ADVICEF.bmp")}
+    };
+
+    bool Review(int kind)
+    {
+        const char* label=kind?"Advice":"Book";
+        auto p=ImGui::GetCursorScreenPos();
+        bool hit=ImGui::InvisibleButton(label,{32,25},ImGuiButtonFlags_EnableNav);
+        auto& image=buttons[kind][ImGui::IsItemActive()?1:ImGui::IsItemFocused()?2:0];
+        if (image) Blit(image.get(),p,0,image->w,image->h);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",label);
+        return hit;
+    }
+
+    Surface portrait{nullptr,SDL_DestroySurface};
     int book=-1,adviser=-1,callbackMonth=-1;
     bool standalone=false;
     static constexpr const char* names[]={"Property Taxes","City Ordinances","Bond Payments",
         "Police Department","Fire Department","Health & Welfare","Education","Transit Authority"};
     static constexpr int start[]={0,3,4,5,6,7,8,10,16};
+
+    void Advise(int row)
+    {
+        adviser=row==0?0:row==1?7:row-1;
+        constexpr int portraits[]={197,199,200,201,202,203,204,198};
+        portrait=ControlBitmap((std::to_string(portraits[adviser])+".bmp").c_str());
+    }
 
     void Open(City& city,bool ordinances)
     {
@@ -172,7 +196,7 @@ struct Finance {
             ImGui::TableSetupColumn("Rate",ImGuiTableColumnFlags_WidthFixed,130);
             ImGui::TableSetupColumn("To Date");
             ImGui::TableSetupColumn("Year End");
-            ImGui::TableSetupColumn("Review",ImGuiTableColumnFlags_WidthFixed,120);
+            ImGui::TableSetupColumn("Review",ImGuiTableColumnFlags_WidthFixed,78);
             ImGui::TableHeadersRow();
             for (int row=0;row<8;++row) {
                 ImGui::PushID(row);
@@ -200,15 +224,56 @@ struct Finance {
                 ImGui::TableNextColumn(); ImGui::Text("$%lld",accrued/12);
                 ImGui::TableNextColumn(); ImGui::Text("$%lld",projected/12);
                 ImGui::TableNextColumn();
-                if (ImGui::Button("Book")) book=row;
+                if (Review(0)) book=row;
                 ImGui::SameLine();
-                if (ImGui::Button("Advice")) adviser=row==0?0:row==1?7:row-1;
+                if (Review(1)) Advise(row);
                 ImGui::PopID();
             }
             ImGui::EndTable();
         }
-        if (adviser>=0) ImGui::TextWrapped("%s",Advice(adviser));
-        ImGui::Text("End of Year Funds    $%lld",static_cast<long long>(s.treasury)+draft->Forecast(date.month).projected);
+        if (adviser>=0) {
+            if (!ImGui::IsPopupOpen("##advisor")) ImGui::OpenPopup("##advisor");
+            ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+            ImGui::SetNextWindowSize({310,0});
+            if (ImGui::BeginPopupModal("##advisor",nullptr,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_AlwaysAutoResize)) {
+                const char* message=Advice(adviser);
+                ImGui::BeginGroup();
+                if (portrait) {
+                    Blit(portrait.get(),ImGui::GetCursorScreenPos(),0,portrait->w,portrait->h);
+                    ImGui::Dummy({float(portrait->w),float(portrait->h)});
+                }
+                if (ImGui::Button("OK",{90,24}) || ImGui::IsKeyPressed(ImGuiKey_Enter) ||
+                    ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+                    adviser=-1;
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::EndGroup();
+                ImGui::SameLine();
+                ImGui::TextWrapped("%s",message);
+                ImGui::EndPopup();
+            }
+        }
+        auto estimate=draft->Forecast(date.month);
+        auto money=[](long long value) {
+            auto text=std::to_string(value);
+            for (int i=int(text.size())-3;i>(value<0);i-=3) text.insert(i,",");
+            return "$"+text;
+        };
+        long long funds=s.treasury;
+        const long long values[]={estimate.accrued,estimate.projected,funds,funds+estimate.projected};
+        const char* labels[]={"To Date","Year End Estimate","Current Funds","End of Year Funds"};
+        auto origin=ImGui::GetCursorScreenPos();
+        auto* draw=ImGui::GetWindowDrawList();
+        draw->AddRectFilled(origin,{origin.x+635,origin.y+42},white);
+        Edge(origin,635,42,true);
+        for (int i=0;i<4;++i) {
+            float x=origin.x+6+(i/2)*316,y=origin.y+5+(i%2)*18;
+            auto amount=money(values[i]);
+            draw->AddText({x,y},ink,labels[i]);
+            draw->AddText({x+300-ImGui::CalcTextSize(amount.c_str()).x,y},
+                          i==0?navy:i==1?IM_COL32(210,0,0,255):ink,amount.c_str());
+        }
+        ImGui::Dummy({635,42});
     }
 };
 }
