@@ -24,6 +24,7 @@ struct Viewport
     bool underground = false;
     DataLayer dataLayer = DataLayer::Off;
     unsigned markerFrame=0;
+    bool showBuildings=true,showInfrastructure=true,showZones=true;
     bool BelowGround() const { return underground && dataLayer == DataLayer::Off; }
 };
 

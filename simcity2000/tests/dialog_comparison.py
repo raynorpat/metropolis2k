@@ -7,18 +7,20 @@ from check_dialog_templates import templates
 
 
 NOTES = {
-    102: "Budget opens 4200. Compare the active layout below.",
+    102: "Budget uses the original eight rows. Ledger and advisor buttons are drawn at runtime.",
+    113: "Available plants use owner-drawn selection buttons.",
+    151: "Arcologies use owner-drawn buttons and unlock with the city.",
     128: "Population paints its own chart in control 289.",
     142: "Tile analysis uses dynamic text. See also the additional query resource 4100.",
     145: "Scenario selection is disabled in the demo.",
     152: "Graphs replaces the chart and key areas at runtime.",
-    153: "The bridge chooser uses text and prices. Illustrated previews are missing.",
+    153: "The bridge chooser positions available designs, tile previews and prices at runtime.",
     157: "SimNation expands the client area to 252 × 122 dialog units at runtime.",
     160: "Industry replaces the plot and legend areas at runtime.",
-    163: "The rebuild displays result messages separately.",
+    163: "The scenario result uses the supplied bitmap and localized message.",
     187: "The newspaper adds a photograph, columns and story buttons at runtime.",
-    219: "The rebuild uses a separate article reader, 4300. Version uses a message box.",
-    221: "City Hall fills a subset of the original statistics.",
+    219: "The rebuild uses a separate article reader, 4300. Version uses this template.",
+    221: "City Hall draws the 11 land use categories from the building census.",
     232: "The demo route shows a purchase notice.",
     246: "City Map measures the tabs and resizes the map and list at runtime.",
     255: "The incident bar starts hidden.",
@@ -65,7 +67,7 @@ def main():
         row = f'<details open><summary>{number} · {title} · {status}</summary><p>{note}</p>'
         row += '<div class="pair">' + panel("Demo", number, demo)
         row += panel("Linked", number, other) + '</div>'
-        for extra in {102: [4200], 142: [4100], 219: [4300]}.get(number, []):
+        for extra in {142: [4100], 219: [4300]}.get(number, []):
             row += '<div class="pair">' + panel("Demo", number, demo)
             row += panel("Additional layout", extra, linked[extra, language]) + '</div>'
         rows.append(row + '</details>')

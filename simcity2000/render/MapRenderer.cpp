@@ -210,7 +210,9 @@ public:
             }
         }
 
-        const int zone = city_.xzon[i] & 15;
+        if ((!viewport_.showBuildings && building>=112) ||
+            (!viewport_.showInfrastructure && building>=14 && building<112)) building=0;
+        const int zone = viewport_.showZones ? city_.xzon[i] & 15 : 0;
         if (building == 0 || building < 29) {
             // Bare zoned land and rubble/trees use the zone diamond on flats.
             const int id = terrain == 0 && zone ? base_ + 290 + zone :

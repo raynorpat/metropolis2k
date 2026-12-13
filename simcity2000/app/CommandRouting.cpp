@@ -51,6 +51,10 @@ bool CheckPalette(CToolPalette& palette, CSimcityView& view)
 {
     const HWND focus = ::GetFocus();
     if (!palette.Place(view, false, {0,0})) return false;
+    for (int slot=28;slot<=31;++slot) {
+        if (!view.LayerVisible(slot) || !palette.Choose(slot) || view.LayerVisible(slot) ||
+            !palette.Choose(slot) || !view.LayerVisible(slot)) return false;
+    }
     palette.ShowWindow(SW_SHOWNOACTIVATE);
     CMenu choices, checked;
     if (!palette.BuildFlyout(1,choices) || choices.GetMenuItemCount() != 2 ||

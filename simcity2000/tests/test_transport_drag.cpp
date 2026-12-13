@@ -1,4 +1,5 @@
 #include "data/CityFile.h"
+#include "sim/BridgeSegment.h"
 #include "data/SpriteBank.h"
 #include "sim/SpriteMetrics.h"
 #include "tools/HeadlessNumericProfile.h"
@@ -124,6 +125,49 @@ int main()
     CHECK(s.CommitTransport({T::Highway,53,53,46,53}).charge==200);
     CHECK(s.City().xbld[at(50,52)]==74 && !s.City().xbld[at(48,52)]);
     CHECK(s.City().xbld[at(49,53)]==120 && s.State().treasury==100);
+    CHECK(load(1000));
+    CHECK(s.CommitTransport({T::Highway,60,60,64,62}).charge==400);
+    CHECK(s.City().xbld[at(64,60)]==103 && s.City().xbld[at(65,61)]==103);
+    CHECK(QueryBridgeSegment(s.City(),64,60)==10);
+    for (int k=0;k<4;++k) {
+        constexpr int offset[]={0,128,129,1};
+        CHECK(s.City().xzon[at(64,60)+offset[k]]==(16<<((s.City().misc[11]+k)&3)));
+    }
+    CHECK(s.City().xbld[at(64,62)]==73 && s.City().xbld[at(62,60)]==74);
+    CHECK(s.CommitTransport({T::Highway,64,60,66,60}).charge==100);
+    CHECK(s.City().xbld[at(64,60)]==105);
+    CHECK(s.CommitTransport({T::Ramp,62,62,62,62}).status==EditStatus::Blocked);
+    CHECK(s.CommitTransport({T::Road,61,62,61,62}).charge==10);
+    CHECK(s.CommitTransport({T::Ramp,62,62,62,62}).charge==25);
+    CHECK(s.City().xbld[at(62,62)]==94 && !(s.City().xbit[at(62,62)]&2));
+
+    fixture->xbld[at(70,70)]=29;
+    fixture->xbld[at(70,71)]=29;
+    CHECK(load(300));
+    CHECK(s.CommitTransport({T::Highway,68,70,72,70}).charge==300);
+    CHECK(s.City().xbld[at(70,70)]==76 && s.City().xbld[at(71,71)]==74);
+    CHECK(load(300));
+    CHECK(s.CommitTransport({T::Highway,70,70,70,72}).status==EditStatus::Blocked);
+    for (int x=81;x<=86;++x) for (int y:{80,81}) {
+        fixture->xter[at(x,y)]=(x==81 || x==86)?33:16;
+        fixture->xbit[at(x,y)]=4;
+    }
+    CHECK(load(1200));
+    CHECK(s.CommitTransport({T::Highway,81,81,81,81}).charge==800);
+    CHECK(s.City().xbld[at(82,81)]==74 && s.City().xter[at(82,81)]==16);
+    CHECK(load(1199));
+    CHECK(s.CommitTransport({T::Highway,80,80,88,80,6}).status==EditStatus::InsufficientFunds);
+    CHECK(!s.City().xbld[at(78,80)] && s.State().treasury==1199);
+    CHECK(load(1200));
+    CHECK(s.CommitTransport({T::Highway,80,80,88,80,6}).charge==1200);
+    CHECK(s.City().xbld[at(80,80)]==107 && s.City().xbld[at(82,80)]==106);
+    CHECK(s.City().xbld[at(78,80)]==99 && s.City().xbld[at(88,80)]==97);
+    CHECK(s.City().xbit[at(80,81)]&2);
+    CHECK(QueryBridgeSegment(s.City(),80,80)==16);
+    fixture->xbld[at(78,80)]=120;
+    CHECK(load(1200));
+    CHECK(s.CommitTransport({T::Highway,80,80,88,80,6}).status==EditStatus::Blocked);
+    CHECK(s.State().treasury==1200);
     fixture->misc[471*4+3]=1;
     CHECK(load(1000) && !(s.State().availability.masks[7]&2));
     CHECK(s.CommitTransport({T::Subway,0,0,1,0}).status==EditStatus::Blocked);

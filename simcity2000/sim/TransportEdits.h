@@ -5,7 +5,7 @@
 
 namespace sc2k::sim {
 class SimulationState;
-enum class TransportTool { Road, Rail, Subway, Tunnel, Link, PowerLine, Pipe, Highway };
+enum class TransportTool { Road, Rail, Subway, Tunnel, Link, PowerLine, Pipe, Highway, Ramp };
 struct TransportDrag {
     TransportTool tool;
     int x,y,endX,endY;
@@ -17,6 +17,7 @@ struct TransportRoute {
     int direction=0;
     bool bridge=false;
     int bridgeType=-1;
+    bool reinforced=false;
 };
 // Shared by the active-view preview and the session's release-time quote.
 std::optional<TransportRoute> PlanTransport(const CityModel&,const SimulationState&,TransportDrag);

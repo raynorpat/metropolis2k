@@ -1,5 +1,6 @@
 #include "SimcityDoc.h"
 #include "CityDialogs.h"
+#include "ChoiceArt.h"
 #include "SimcityApp.h"
 #include <algorithm>
 
@@ -73,13 +74,59 @@ private:
     }
 };
 
+class ResultDialog final : public CDialog {
+    unsigned image_,message_;
+    CBitmap bitmap_;
+    BOOL OnInitDialog() override {
+        CDialog::OnInitDialog();
+        const auto path=theApp.DataDirectory()/(std::to_string(image_)+".BMP");
+        if (auto handle=::LoadImageW(nullptr,path.c_str(),IMAGE_BITMAP,0,0,LR_LOADFROMFILE))
+            bitmap_.Attach(handle);
+        GetDlgItem(328)->ModifyStyle(SS_TYPEMASK,SS_OWNERDRAW);
+        auto* label=GetDlgItem(152);
+        label->ModifyStyle(SS_TYPEMASK,SS_LEFT|SS_NOPREFIX);
+        CString text;
+        text.LoadString(message_);
+        text.Replace("\r\n"," ");
+        label->SetWindowText(text);
+        CenterWindow();
+        return TRUE;
+    }
+    afx_msg void OnDrawItem(int id,LPDRAWITEMSTRUCT item) {
+        if (id!=328) { CDialog::OnDrawItem(id,item); return; }
+        CDC src;
+        auto* dc=CDC::FromHandle(item->hDC);
+        BITMAP bm{};
+        if (!Loaded() || !bitmap_.GetBitmap(&bm) || !src.CreateCompatibleDC(dc)) return;
+        auto* old=src.SelectObject(&bitmap_);
+        CRect r(item->rcItem);
+        dc->StretchBlt(0,0,r.Width(),r.Height(),&src,0,0,bm.bmWidth,bm.bmHeight,SRCCOPY);
+        src.SelectObject(old);
+    }
+    DECLARE_MESSAGE_MAP()
+public:
+    ResultDialog(unsigned image,unsigned message):CDialog(163),image_(image),message_(message) {}
+    bool Loaded() const { return bitmap_.GetSafeHandle()!=nullptr; }
+};
+BEGIN_MESSAGE_MAP(ResultDialog,CDialog)
+    ON_WM_DRAWITEM()
+END_MESSAGE_MAP()
+
 class BridgeDialog final : public CDialog {
     static constexpr int info[]={120,126,128,121,130,132,134};
     static constexpr int buy[]={123,127,129,124,131,133,135};
     int prices_[7]{};
     int length_=0;
+    CRect pictures_[7]{};
+    afx_msg void OnPaint() {
+        CPaintDC dc(this);
+        constexpr int tiles[]={92,90,87,86,83,74,107};
+        for (int i=0;i<7;++i) if (prices_[i]) DrawChoiceTile(dc,pictures_[i],tiles[i]);
+    }
+    DECLARE_MESSAGE_MAP()
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
+        int count=0;
         for (int i=0;i<7;++i) {
             CString name,price;
             name.LoadString(247+i);
@@ -88,7 +135,24 @@ class BridgeDialog final : public CDialog {
             SetDlgItemText(buy[i],prices_[i]?price.GetString():"--");
             GetDlgItem(buy[i])->EnableWindow(prices_[i]!=0);
             GetDlgItem(info[i])->EnableWindow(prices_[i]!=0);
+            if (!prices_[i]) continue;
+            const int left=3+77*count++;
+            auto place=[&](int id,int x,int y,int w,int h) {
+                CRect rect(left+x,y,left+x+w,y+h);
+                MapDialogRect(rect);
+                GetDlgItem(id)->MoveWindow(rect);
+                GetDlgItem(id)->ShowWindow(SW_SHOW);
+            };
+            place(285+i,0,16,74,86);
+            place(info[i],24,26,26,14);
+            place(buy[i],10,87,54,12);
+            pictures_[i].SetRect(left+2,41,left+72,86);
+            MapDialogRect(pictures_[i]);
         }
+        CRect bounds(0,0,77*count+4,105);
+        MapDialogRect(bounds);
+        CalcWindowRect(&bounds);
+        SetWindowPos(nullptr,0,0,bounds.Width(),bounds.Height(),SWP_NOZORDER|SWP_NOMOVE);
         CenterWindow();
         return TRUE;
     }
@@ -98,7 +162,7 @@ class BridgeDialog final : public CDialog {
             if (LOWORD(w)==info[i]) {
                 CString title,details;
                 title.LoadString(247+i);
-                details.Format("%d tiles at $%d per tile\nTotal $%d",length_,prices_[i]/length_,prices_[i]);
+                details.Format(i>=5?"%d sections at $%d per section\nTotal $%d":"%d tiles at $%d per tile\nTotal $%d",length_,prices_[i]/length_,prices_[i]);
                 MessageBox(details,title);
                 return TRUE;
             }
@@ -108,13 +172,29 @@ class BridgeDialog final : public CDialog {
     void OnOK() override {}
 public:
     int choice=-1;
-    BridgeDialog(int length,int type):CDialog(153),length_(length) {
-        constexpr int cost[]={10,75,25,50,75};
+    BridgeDialog(int length,int type,bool reinforced=false):CDialog(153),length_(length) {
+        constexpr int cost[]={10,75,25,50,75,200,300};
+        if (type==5 && reinforced) prices_[6]=300*length;
         prices_[type]=cost[type]*length;
         if (type==2 && length>=5 && length<=11) prices_[3]=50*length;
         if (type==2 && length>=7) prices_[4]=75*length;
     }
 };
+BEGIN_MESSAGE_MAP(BridgeDialog,CDialog)
+    ON_WM_PAINT()
+END_MESSAGE_MAP()
+}
+
+void CSimcityApp::ShowCityResult(unsigned image,unsigned message)
+{
+    ResultDialog dialog(image,message);
+    if (demoTest_) {
+        if (!dialog.Create(163,AfxGetMainWnd())) return;
+        if (dialog.Loaded() && message>=285 && message<=287) ++demoNotices_[message];
+        dialog.DestroyWindow();
+        return;
+    }
+    if (dialog.DoModal()==-1) AfxMessageBox(message);
 }
 
 void EditSign(CSimcityDoc& doc,int x,int y)
@@ -135,7 +215,7 @@ bool ChooseBridge(CSimcityDoc& doc,sc2k::sim::TransportDrag& drag)
 {
     const auto route=PlanTransport(doc.City(),doc.Session().State(),drag);
     if (!route || !route->bridge) return true;
-    BridgeDialog dialog(int(route->tiles.size()),route->bridgeType);
+    BridgeDialog dialog(int(route->tiles.size())/(route->bridgeType>=5?4:1),route->bridgeType,route->reinforced);
     if (dialog.DoModal()!=IDOK || dialog.choice<0) return false;
     drag.bridgeType=dialog.choice;
     return true;
@@ -143,6 +223,12 @@ bool ChooseBridge(CSimcityDoc& doc,sc2k::sim::TransportDrag& drag)
 
 bool CheckCityDialogs(CSimcityDoc& doc)
 {
+    for (auto pair:{std::pair{403,286},std::pair{128,285},std::pair{406,287}}) {
+        ResultDialog result(pair.first,pair.second);
+        if (!result.Create(163,AfxGetMainWnd()) || !result.Loaded() ||
+            !result.GetDlgItem(152)->GetWindowTextLength()) return false;
+        result.DestroyWindow();
+    }
     if (!doc.City().xtxt) return false;
     const auto& tags=*doc.City().xtxt;
     const auto pos=std::find(tags.begin(),tags.end(),0);
@@ -164,5 +250,12 @@ bool CheckCityDialogs(CSimcityDoc& doc)
     if (!bridge.Create(153,AfxGetMainWnd())) return false;
     const bool ok=bridge.GetDlgItem(131)->IsWindowEnabled() && !bridge.GetDlgItem(133)->IsWindowEnabled();
     bridge.DestroyWindow();
-    return ok;
+    BridgeDialog highway(4,5,true);
+    if (!highway.Create(153,AfxGetMainWnd())) return false;
+    CString price;
+    highway.GetDlgItemText(135,price);
+    const bool shown=(highway.GetDlgItem(133)->GetStyle()&WS_VISIBLE) &&
+        (highway.GetDlgItem(135)->GetStyle()&WS_VISIBLE) && price=="$1200";
+    highway.DestroyWindow();
+    return ok && shown;
 }

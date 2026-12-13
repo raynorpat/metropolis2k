@@ -93,7 +93,7 @@ int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
     if (smokeTest_) {
         CString notice;
         if (demoTest_) {
-            for (UINT id : {81u,82u,83u,285u,286u,287u})
+            for (UINT id : {81u,82u,83u})
                 if (notice.LoadString(id) && notice==prompt) {
                     ++demoNotices_[id];
                     return IDOK;

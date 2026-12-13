@@ -377,112 +377,193 @@ bool CheckLedgerPaint(AccountBook& book)
     return actual && forecast;
 }
 
+// Template 102. Display order differs from the monthly book indices.
 class Budget final : public CDialog {
+    struct Row { int group,first,count,edit,scroll,book,advice; };
+    static constexpr Row rows[]={
+        {0,0,3,102,440,134,135},{7,3,1,0,0,139,141},{1,4,1,0,0,140,142},
+        {2,5,1,104,441,136,137},{3,6,1,105,442,138,125},{4,7,1,106,445,126,127},
+        {5,8,2,107,443,128,129},{6,10,6,108,444,130,131}
+    };
     BudgetDraft& draft_;
-    unsigned month_;
+    unsigned month_,year_;
+    CString name_;
     bool cancelOnOpen_;
-    static constexpr int accounts[]={0,1,2,5,6,7,8,9,10,11,12,13,14,15};
-
-    void Refresh()
-    {
-        const auto& s=draft_.State();
-        CString text;
-        const auto estimate=draft_.Forecast(month_);
-        text.Format("Funds  $%d\r\nTo date  $%lld\r\nEstimate  $%lld\r\nYear end  $%lld",
-            s.treasury,estimate.accrued,estimate.projected,estimate.projected+s.treasury);
-        SetDlgItemText(IDC_BUDGET_TOTALS,text);
-        text.Format("%u outstanding    Next rate %d%%",s.bondCount,draft_.NextRate());
-        SetDlgItemText(IDC_BONDS,text);
-        auto* list=GetDlgItem(IDC_BOND_LIST);
-        list->SendMessage(LB_RESETCONTENT);
-        for (unsigned i=0;i<s.bondCount;++i) {
-            text.Format("%u.   $10,000   %d%%",i+1,s.bondInterestRates[i]);
-            list->SendMessage(LB_ADDSTRING,0,reinterpret_cast<LPARAM>(text.GetString()));
-        }
-        GetDlgItem(IDC_REPAY)->EnableWindow(s.bondCount>0);
+    CBitmap buttons_[2][3];
+    static int Limit(const Row& row) { return row.group==0 ? 20 : 100; }
+    int Rate(const Row& row) const {
+        int sum=0;
+        for (int i=row.first;i<row.first+row.count;++i) sum+=draft_.State().accounts[i].rate;
+        return (sum+row.count/2)/row.count;
     }
-    bool ReadRates(bool final)
-    {
-        for (int i:accounts) {
-            const int id=IDC_RATE_BASE+i;
+    void SetRate(const Row& row,int value) {
+        // An untouched aggregate must preserve individually edited book rates.
+        if (value!=Rate(row))
+            for (int i=row.first;i<row.first+row.count;++i) draft_.SetRate(i,value);
+        SetDlgItemInt(row.edit,Rate(row));
+        static_cast<CScrollBar*>(GetDlgItem(row.scroll))->SetScrollPos(Limit(row)-Rate(row));
+    }
+    bool ReadRates(bool final) {
+        for (const auto& row:rows) if (row.edit) {
             BOOL valid=FALSE;
-            const auto rate=GetDlgItemInt(id,&valid,FALSE);
-            if (!valid || !draft_.SetRate(i,int(rate))) {
+            const auto value=GetDlgItemInt(row.edit,&valid,FALSE);
+            if (!valid || value>UINT(Limit(row))) {
                 if (final) {
-                    AfxMessageBox(i<3 ? "Enter a tax rate from 0 to 20." : "Enter funding from 0 to 100.");
-                    GetDlgItem(id)->SetFocus();
+                    AfxMessageBox(row.group ? "Enter funding from 0 to 100." : "Enter a tax rate from 0 to 20.");
+                    GetDlgItem(row.edit)->SetFocus();
                 }
                 return false;
             }
-            if (i==2 && int(rate)!=draft_.State().accounts[i].rate)
-                SetDlgItemInt(id,draft_.State().accounts[i].rate);
+            if (value!=UINT(Rate(row))) SetRate(row,int(value));
         }
         return true;
     }
-    BOOL OnInitDialog() override
-    {
+    void Refresh() {
+        const auto& s=draft_.State();
+        const auto factors=sc2k::sim::OriginalSettlementFactors();
+        if (!factors) return;
+        int n=0;
+        for (const auto& row:rows) {
+            if (row.edit) SetRate(row,Rate(row));
+            long long accrued=0,projected=0;
+            for (int i=row.first;i<row.first+row.count;++i) {
+                const auto& a=s.accounts[i];
+                const auto factor=(*factors)[i];
+                if (!factor) continue;
+                const std::uint32_t product=std::uint32_t(a.amount)*std::uint32_t(a.rate);
+                const auto annual=s.settlementLatch ? product*12 : product*(11-month_)+a.accrual;
+                accrued+=std::int64_t(a.accrual)/factor;
+                projected+=std::int64_t(std::int32_t(annual))/factor;
+            }
+            SetDlgItemInt(200+n,int(accrued/12),TRUE);
+            SetDlgItemInt(210+n,int(projected/12),TRUE);
+            ++n;
+        }
+        GetDlgItem(132)->Invalidate();
+        GetDlgItem(133)->Invalidate();
+    }
+    BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
-        for (int i:accounts) {
-            GetDlgItem(IDC_RATE_BASE+i)->SendMessage(EM_SETLIMITTEXT,3);
-            SetDlgItemInt(IDC_RATE_BASE+i,draft_.State().accounts[i].rate,TRUE);
+        constexpr const char* months[]={"January","February","March","April","May","June",
+            "July","August","September","October","November","December"};
+        CString text;
+        text.Format("%s\r\n%u Budget\r\n%s %u",name_.GetString(),year_,months[month_%12],year_);
+        SetDlgItemText(101,text);
+        text.Format("%u\nTo Date\nExpense",year_);
+        SetDlgItemText(305,text);
+        text.Format("%u\nYear End\nEstimate",year_);
+        SetDlgItemText(306,text);
+        GetDlgItem(336)->ShowWindow(SW_HIDE);
+        for (int id:{132,133}) GetDlgItem(id)->ModifyStyle(SS_TYPEMASK,SS_OWNERDRAW);
+        for (int k=0;k<2;++k) for (int state=0;state<3;++state) {
+            text.Format("%s%c",k ? "ADVICE" : "BOOK","UDF"[state]);
+            buttons_[k][state].LoadBitmap(text);
+        }
+        for (const auto& row:rows) {
+            if (row.edit) {
+                GetDlgItem(row.edit)->ModifyStyle(ES_READONLY,ES_NUMBER);
+                SendDlgItemMessage(row.edit,EM_SETREADONLY,FALSE);
+                SendDlgItemMessage(row.edit,EM_SETLIMITTEXT,3);
+                static_cast<CScrollBar*>(GetDlgItem(row.scroll))->SetScrollRange(0,Limit(row));
+            }
+            for (int id:{row.book,row.advice}) {
+                CRect size(0,0,20,15);
+                MapDialogRect(size);
+                GetDlgItem(id)->SetWindowPos(nullptr,0,0,size.Width(),size.Height(),SWP_NOMOVE|SWP_NOZORDER);
+            }
         }
         Refresh();
-        for (auto name:departments) SendDlgItemMessage(4240,CB_ADDSTRING,0,LPARAM(name));
-        SendDlgItemMessage(4240,CB_SETCURSEL,0);
-        if (cancelOnOpen_) {
-            OnCancel();
-            return FALSE;
-        }
+        if (cancelOnOpen_) { OnCancel(); return FALSE; }
         return TRUE;
+    }
+    static CString Money(long long value) {
+        CString text;
+        text.Format("%lld",value);
+        for (int i=text.GetLength()-3;i>(value<0 ? 1 : 0);i-=3) text.Insert(i,',');
+        return "$"+text;
+    }
+    afx_msg void OnDrawItem(int id,LPDRAWITEMSTRUCT item) {
+        auto* dc=CDC::FromHandle(item->hDC);
+        CRect r(item->rcItem);
+        if (id==132 || id==133) {
+            const int saved=dc->SaveDC();
+            dc->SelectObject(GetFont());
+            dc->FillSolidRect(r,RGB(255,255,255));
+            dc->Draw3dRect(r,RGB(96,96,96),RGB(170,170,170));
+            dc->SetBkMode(TRANSPARENT);
+            const auto estimate=draft_.Forecast(month_);
+            const auto funds=draft_.State().treasury;
+            const long long values[]={estimate.accrued,estimate.projected,funds,funds+estimate.projected};
+            const int h=id==132 ? r.Height() : r.Height()/3;
+            for (int i=id==132 ? 3 : 0;i<(id==132 ? 4 : 3);++i) {
+                const int y=(i%3)*h;
+                CRect cell(1,y,i==0 ? r.Width()*2/3 : r.Width()-2,y+h);
+                dc->SetTextColor(i==0 ? RGB(0,0,190) : i==1 ? RGB(210,0,0) : RGB(0,0,0));
+                dc->DrawText(Money(values[i]),cell,DT_RIGHT|DT_SINGLELINE|DT_VCENTER);
+            }
+            dc->RestoreDC(saved);
+            return;
+        }
+        for (const auto& row:rows) if (id==row.book || id==row.advice) {
+            const int state=item->itemState&ODS_SELECTED ? 1 : item->itemState&ODS_FOCUS ? 2 : 0;
+            auto& image=buttons_[id==row.advice][state];
+            BITMAP bm{};
+            CDC src;
+            if (image.GetSafeHandle() && image.GetBitmap(&bm) && src.CreateCompatibleDC(dc)) {
+                auto* old=src.SelectObject(&image);
+                dc->StretchBlt(0,0,r.Width(),r.Height(),&src,0,0,bm.bmWidth,bm.bmHeight,SRCCOPY);
+                src.SelectObject(old);
+            }
+            return;
+        }
+        CDialog::OnDrawItem(id,item);
+    }
+    afx_msg void OnVScroll(UINT code,UINT pos,CScrollBar* bar) {
+        if (!bar || code==SB_ENDSCROLL) return;
+        for (const auto& row:rows) if (row.scroll && row.scroll==bar->GetDlgCtrlID()) {
+            int value=Rate(row);
+            if (code==SB_LINEUP) ++value;
+            if (code==SB_LINEDOWN) --value;
+            if (code==SB_PAGEUP) value+=5;
+            if (code==SB_PAGEDOWN) value-=5;
+            if (code==SB_THUMBTRACK || code==SB_THUMBPOSITION) value=Limit(row)-int(pos);
+            SetRate(row,std::clamp(value,0,Limit(row)));
+            Refresh();
+            return;
+        }
     }
     void OnOK() override { if (ReadRates(true)) CDialog::OnOK(); }
-    BOOL OnCommand(WPARAM w,LPARAM l) override
-    {
-        const auto id=LOWORD(w);
-        if (HIWORD(w)==EN_KILLFOCUS && id>=IDC_RATE_BASE && id<IDC_RATE_BASE+16) {
-            if (ReadRates(false)) Refresh();
-            return TRUE;
-        }
-        if (HIWORD(w)==BN_CLICKED && (id==4241 || id==4242)) {
-            const int group=int(SendDlgItemMessage(4240,CB_GETCURSEL));
-            if (group<0 || group>=8 || !ReadRates(true)) return TRUE;
-            if (id==4242) {
-                Advisor(draft_,group,this).DoModal();
+    BOOL OnCommand(WPARAM w,LPARAM l) override {
+        const int id=LOWORD(w);
+        for (const auto& row:rows) {
+            if (row.edit && id==row.edit && HIWORD(w)==EN_KILLFOCUS) {
+                if (ReadRates(false)) Refresh();
+                return TRUE;
+            }
+            if (HIWORD(w)!=BN_CLICKED || (id!=row.book && id!=row.advice)) continue;
+            if (!ReadRates(true)) return TRUE;
+            if (id==row.advice) {
+                Advisor(draft_,row.group,this).DoModal();
                 theApp.PlayEffect(512);
-            }
-            else if (group==7) Ordinances(draft_,month_,this).DoModal();
-            else {
+            } else {
                 auto child=draft_.Fork();
-                if (AccountBook(child,group,this,month_).DoModal()==IDOK) {
-                    draft_=std::move(child);
-                    for (int i:accounts) SetDlgItemInt(IDC_RATE_BASE+i,draft_.State().accounts[i].rate);
-                    Refresh();
-                }
+                const auto result=row.group==7 ? Ordinances(child,month_,this).DoModal() :
+                    AccountBook(child,row.group,this,month_).DoModal();
+                if (result==IDOK) { draft_=std::move(child); Refresh(); }
             }
             return TRUE;
         }
-        if (HIWORD(w)!=BN_CLICKED || id<IDC_ISSUE || id>IDC_POLICIES)
-            return CDialog::OnCommand(w,l);
-        const auto& s=draft_.State();
-        if (id==IDC_POLICIES) {
-            Ordinances(draft_,month_,this).DoModal();
-        } else {
-            if (id==IDC_ISSUE && s.bondCount>=50) { AfxMessageBox(288); return TRUE; }
-            if (id==IDC_ISSUE && !draft_.CanIssue()) { AfxMessageBox(293); return TRUE; }
-            if (id==IDC_REPAY && (!s.bondCount || s.treasury<10000)) { AfxMessageBox(290); return TRUE; }
-            CString prompt;
-            prompt.Format(id==IDC_ISSUE ? 289u : 291u,id==IDC_ISSUE ? draft_.NextRate() : s.bondInterestRates[0]);
-            if (AfxMessageBox(prompt,MB_YESNO|MB_ICONQUESTION)!=IDYES) return TRUE;
-            if (id==IDC_ISSUE && !draft_.Issue()) AfxMessageBox(293);
-            if (id==IDC_REPAY) draft_.Repay();
-        }
-        Refresh();
-        return TRUE;
+        return CDialog::OnCommand(w,l);
     }
+    DECLARE_MESSAGE_MAP()
 public:
-    Budget(BudgetDraft& draft,unsigned month,bool cancelOnOpen=false)
-        :CDialog(IDD_CITY_BUDGET),draft_(draft),month_(month),cancelOnOpen_(cancelOnOpen) {}
+    Budget(BudgetDraft& draft,unsigned month,const char* name,unsigned year,bool cancel=false)
+        :CDialog(IDD_CITY_BUDGET),draft_(draft),month_(month),year_(year),name_(name),cancelOnOpen_(cancel) {}
 };
+BEGIN_MESSAGE_MAP(Budget,CDialog)
+    ON_WM_DRAWITEM()
+    ON_WM_VSCROLL()
+END_MESSAGE_MAP()
 }
 
 // Hidden dialogs exercise the resource bindings without desktop input.
@@ -507,14 +588,24 @@ bool CheckBudgetControls(const sc2k::sim::SimulationState& state)
     BondSummary bonds(draft,AfxGetMainWnd());
     if (!bonds.Create(183,AfxGetMainWnd()) || bonds.GetDlgItemInt(311)!=state.bondCount) return false;
     bonds.DestroyWindow();
-    Budget budget(draft,0);
+    Budget budget(draft,0,"DEMOCITY",1982);
     if (!budget.Create(IDD_CITY_BUDGET,AfxGetMainWnd())) return false;
-    const auto id=IDC_RATE_BASE+5;
+    CString header;
+    budget.GetDlgItemText(101,header);
+    if (header.Find("DEMOCITY")<0 || header.Find("1982")<0) return false;
+    for (int i=0;i<8;++i)
+        if (!budget.GetDlgItem(200+i)->GetWindowTextLength() ||
+            !budget.GetDlgItem(210+i)->GetWindowTextLength()) return false;
+    const auto id=104;
     bool ok=budget.GetDlgItemInt(id)==UINT(state.accounts[5].rate);
     budget.SetDlgItemInt(id,55);
     budget.SendMessage(WM_COMMAND,MAKEWPARAM(id,EN_KILLFOCUS),
                        reinterpret_cast<LPARAM>(budget.GetDlgItem(id)->m_hWnd));
     ok=ok && draft.State().accounts[5].rate==55 && state.accounts[5].rate!=55;
+    budget.SendMessage(WM_VSCROLL,MAKEWPARAM(SB_THUMBPOSITION,35),
+                       reinterpret_cast<LPARAM>(budget.GetDlgItem(441)->m_hWnd));
+    ok=ok && budget.GetDlgItemInt(id)==65 && draft.State().accounts[5].rate==65;
+    for (int i=0;i<16;++i) if (i!=5 && draft.State().accounts[i].rate!=state.accounts[i].rate) ok=false;
     budget.DestroyWindow();
     Ordinances policies(draft,0,AfxGetMainWnd());
     if (!policies.Create(IDD_ORDINANCES,AfxGetMainWnd())) return false;
@@ -525,10 +616,10 @@ bool CheckBudgetControls(const sc2k::sim::SimulationState& state)
     return ok;
 }
 
-bool ShowBudget(BudgetDraft& draft,unsigned month,bool ordinances)
+bool ShowBudget(BudgetDraft& draft,unsigned month,bool ordinances,const char* name,unsigned year)
 {
     const auto result=ordinances ? Ordinances(draft,month,AfxGetMainWnd()).DoModal() :
-        Budget(draft,month,theApp.CancelAnnualBudgetForSmoke()).DoModal();
+        Budget(draft,month,name,year,theApp.CancelAnnualBudgetForSmoke()).DoModal();
     if (result==-1) AfxMessageBox("Unable to open the city budget.");
     return result==IDOK;
 }

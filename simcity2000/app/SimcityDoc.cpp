@@ -50,8 +50,8 @@ struct CSimcityDoc::LiveSimulation {
             ShowNewspaper(issue,date.year-date.steps/300+issue.steps/300);
         };
         host.minimized=[] { return theApp.m_pMainWnd && theApp.m_pMainWnd->IsIconic(); };
-        host.show=[](sc2k::sim::BudgetDraft& draft,unsigned month) {
-            return ShowBudget(draft,month,false);
+        host.show=[this](sc2k::sim::BudgetDraft& draft,unsigned month) {
+            return ShowBudget(draft,month,false,session.City().name.c_str(),session.Calendar().year);
         };
     }
 };
@@ -406,7 +406,7 @@ bool CSimcityDoc::AdvanceSimulation()
                 const auto& effects=tail.invocations[i].effects;
                 for (unsigned j=0;j<effects.count;++j)
                     if (effects.events[j].kind==TerminalEffectKind::Dialog)
-                        AfxMessageBox(effects.events[j].messageResource);
+                        theApp.ShowCityResult(effects.events[j].resource,effects.events[j].messageResource);
             }
             if (result->status==AdvanceStatus::Stopped) live.stopped=live.ended=true;
             return true;
@@ -417,7 +417,7 @@ bool CSimcityDoc::AdvanceSimulation()
         }
         if (result->status == AdvanceStatus::NeedsDecision && result->decision &&
             result->decision->kind == DecisionKind::SpecialAreaOffer) {
-            const int answer = AfxMessageBox("Reserve land for a military base?", MB_YESNO | MB_ICONQUESTION);
+            const int answer = AfxMessageBox(240, MB_YESNO | MB_ICONQUESTION);
             if ((answer == IDYES || answer == IDNO) &&
                 live.session.ResolveDecision(result->decision->id, answer, error)) continue;
             break;
@@ -516,7 +516,7 @@ void CSimcityDoc::OnBudget(UINT id)
     sc2k::sim::BudgetDraft draft(Session().State());
     if (id==ID_BUDGET && !theApp.m_pMainWnd->IsIconic())
         theApp.CueMusic(sc2k::audio::MusicEvent::Budget,live.session.SelectBudgetMusic());
-    if (!ShowBudget(draft,Session().Calendar().month,id==ID_ORDINANCES)) return;
+    if (!ShowBudget(draft,Session().Calendar().month,id==ID_ORDINANCES,City().name.c_str(),Session().Calendar().year)) return;
     if (!live.session.CommitBudget(draft)) {
         theApp.ReportFailure("Unable to apply budget changes.");
         return;

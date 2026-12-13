@@ -69,14 +69,7 @@
 #define ID_BUDGET          32784
 #define ID_ORDINANCES      32785
 #define IDD_ORDINANCES     119
-#define IDD_CITY_BUDGET    4200
-#define IDC_RATE_BASE      4210
-#define IDC_BUDGET_TOTALS  4230
-#define IDC_BONDS          4231
-#define IDC_ISSUE          4232
-#define IDC_REPAY          4233
-#define IDC_POLICIES       4234
-#define IDC_BOND_LIST      4235
+#define IDD_CITY_BUDGET    102
 
 #define ID_SPEED_PAUSE     32768
 #define ID_SPEED_TURTLE    32769

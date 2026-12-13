@@ -53,10 +53,10 @@ and construction followed by demolition of both bridge types and a tunnel.
 `LaunchSmoke` drives a road drag in two Windows views after zoning, checks
 cancellation, then verifies the charge, rendered changes and update counts.
 
-The bridge path uses the standard road deck and rail span. The preview
-and release replace the native choice and confirmation dialogs. Start
-a bridge separately at the shore after a land drag. Alternate bridge
-designs, highway and ramp construction, and paid neighboring-city
-connections remain open for the M2 reachability audit. Stations belong
-to facility placement. The tests cover selected routes and terrain shapes,
-not exhaustive native path equivalence.
+## M4 highway and bridge update
+
+Highways snap to even map coordinates. Flat sections cost $100 per 2 by 2 block. A two-axis drag follows the longer axis first, then turns to the other axis. Extending an existing section charges only for new sections. Neighbor masks select straights, bends and junctions using the table at 004D07E0. Perpendicular road, rail and power crossings retain both networks.
+
+Ramps cost $25 and require a compatible pair of road and highway neighbors (00434D9F). Start a bridge separately at the bank. The chooser offers the standard highway deck for $200 per section and a reinforced design for $300 per section when the span exceeds two sections and both approaches are clear. Each approach occupies another 2 by 2 block for reinforced spans.
+
+TransportDrag checks a bend, junction, extension, ramp, road crossing, deck orientation, obstruction and insufficient funds. Native equivalence for slopes, irregular banks, adjacent parallel routes and paid neighboring-city connections remains open.

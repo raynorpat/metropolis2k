@@ -65,7 +65,7 @@ void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 
 void CSimcityView::RedrawTree(int x, int y)
 {
-    auto viewport = navigation_.Viewport();
+    auto viewport = RenderViewport();
     if (viewport.underground || viewport.dataLayer != sc2k::render::DataLayer::Off) return;
     ++mapUpdates_;
     if (dirty_ || !dib_.Pixels()) { Changed(); return; }
@@ -146,6 +146,48 @@ void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject* object)
     Changed();
 }
 
+sc2k::render::Viewport CSimcityView::RenderViewport() const
+{
+    auto v=navigation_.Viewport();
+    v.showBuildings=LayerVisible(28);
+    v.showInfrastructure=LayerVisible(30);
+    v.showZones=LayerVisible(31);
+    return v;
+}
+
+void CSimcityView::DrawSigns(CDC& dc) const
+{
+    const auto& v=navigation_.Viewport();
+    if (!LayerVisible(29) || v.underground || v.dataLayer!=sc2k::render::DataLayer::Off) return;
+    const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
+    const auto& city=doc->City();
+    if (!city.xtxt) return;
+    const int saved=dc.SaveDC();
+    dc.SelectStockObject(DEFAULT_GUI_FONT);
+    dc.SelectStockObject(BLACK_PEN);
+    dc.SetBkMode(TRANSPARENT);
+    dc.SetTextColor(RGB(255,255,255));
+    for (int i=0;i<128*128;++i) {
+        int tag=(*city.xtxt)[i];
+        if (!tag || tag>50) continue;
+        const auto& bytes=doc->Session().State().labels[tag];
+        CString label(reinterpret_cast<const char*>(bytes.data()),
+                      int(std::find(bytes.begin(),bytes.end(),0)-bytes.begin()));
+        if (label.IsEmpty()) continue;
+        auto p=sc2k::render::MapRenderer::Project(i/128,i%128,city.altm[i],city.xter[i],v);
+        int scale=v.zoom==sc2k::render::Zoom::Large?4:v.zoom==sc2k::render::Zoom::Medium?2:1;
+        int x=int(p.x)+4*scale,y=int(p.y)-2*scale;
+        auto size=dc.GetTextExtent(label);
+        CRect box(x-size.cx/2-4,y-size.cy-22,x+(size.cx+1)/2+4,y-16);
+        dc.MoveTo(x,y);
+        dc.LineTo(x,box.bottom);
+        dc.FillSolidRect(box,RGB(175,0,0));
+        dc.Draw3dRect(box,RGB(255,220,180),RGB(55,0,0));
+        dc.DrawText(label,box,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
+    }
+    dc.RestoreDC(saved);
+}
+
 void CSimcityView::OnDraw(CDC* dc)
 {
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
@@ -158,7 +200,7 @@ void CSimcityView::OnDraw(CDC* dc)
         dirty_ = true;
     }
     if (renderError_.IsEmpty() && dirty_) {
-        auto viewport=navigation_.Viewport();
+        auto viewport=RenderViewport();
         viewport.markerFrame=doc->Session().HeartbeatTicks();
         const auto result = sc2k::render::MapRenderer::Render(doc->City(), dib_, theApp.large,
             theApp.smallmed, viewport, theApp.special);
@@ -169,7 +211,7 @@ void CSimcityView::OnDraw(CDC* dc)
         renderError_ = "Unable to copy the rendered map to the window.";
     if (!renderError_.IsEmpty()) PostMessage(WM_APP + 1);
     else if (preview_ || (stroke_ && stroke_->tool==sc2k::sim::EditTool::Clear)) DrawPreview(*dc);
-    else { DrawDisaster(*dc); DrawLegend(*dc); }
+    else { DrawDisaster(*dc); DrawSigns(*dc); DrawLegend(*dc); }
 }
 
 void CSimcityView::GoToTile(int x,int y)
@@ -202,15 +244,6 @@ void CSimcityView::DrawDisaster(CDC& dc)
         dc.SetBkColor(color);
         dc.TextOut(int(p.x)+4*scale,int(p.y)-2*scale-8,text);
     };
-    if (city.xtxt && !view.underground && view.dataLayer==sc2k::render::DataLayer::Off) {
-        for (int i=0;i<128*128;++i) {
-            const auto tag=(*city.xtxt)[i];
-            if (!tag || tag>50) continue;
-            const auto& label=session.State().labels[tag];
-            const CString text(reinterpret_cast<const char*>(label.data()),24);
-            if (label[0]) mark(i/128,i%128,text,RGB(160,25,25));
-        }
-    }
     if (!response.Mask()) { dc.RestoreDC(saved); return; }
     const auto& start=response.start;
     if (city.xthg) for (int slot=1;slot<40;++slot) {
@@ -419,6 +452,10 @@ void CSimcityView::ApplyTool(int slot, std::optional<bool> underground)
         Zoom(slot == 19 ? -1 : 1,client.CenterPoint());
     } else if (slot>=22 && slot<=26) doc->ToggleInformation(CInformationWindow::Commands[slot-22]);
     else if (slot==27) AfxGetMainWnd()->SendMessage(WM_COMMAND,ID_BUDGET);
+    else if (slot>=28 && slot<=31) {
+        visible_[slot-28]=!visible_[slot-28];
+        Changed();
+    } else if (slot==33) AfxGetMainWnd()->SendMessage(WM_COMMAND,57666);
     else if (slot == 32 || (slot < 15 && underground)) {
         if (navigation_.Viewport().dataLayer != sc2k::render::DataLayer::Off) {
             navigation_.SetDataLayer(sc2k::render::DataLayer::Off);
@@ -566,7 +603,7 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     }
     switch (command) {
     case 32838: case 32840:
-    case 32853: case 32854: case 32855: case 32858: case 32859: case 32862: {
+    case 32853: case 32854: case 32855: case 32856: case 32858: case 32859: case 32862: {
         using namespace sc2k::sim;
         const auto& view=navigation_.Viewport();
         if (view.dataLayer!=sc2k::render::DataLayer::Off) return;
@@ -576,12 +613,13 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
                         command==32853 ? TransportTool::Road :
                         command==32854 ? TransportTool::Highway :
                         command==32855 ? TransportTool::Tunnel :
+                        command==32856 ? TransportTool::Ramp :
                         command==32858 ? TransportTool::Rail :
                         command==32859 ? TransportTool::Subway : TransportTool::Link;
         const auto [x,y]=*lastPick_;
         const TransportDrag drag{tool,x,y,x,y};
         const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
-        if (!PlanTransport(doc->City(),doc->Session().State(),drag)) {
+        if (tool!=TransportTool::Highway && !PlanTransport(doc->City(),doc->Session().State(),drag)) {
             theApp.PlayEffect(501);
             return;
         }

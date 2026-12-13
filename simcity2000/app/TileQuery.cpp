@@ -1,4 +1,5 @@
 #include "SimcityView.h"
+#include "CityDialogs.h"
 #include "SimcityApp.h"
 #include "SimcityDoc.h"
 #include "resource.h"
@@ -62,12 +63,33 @@ private:
         CString where;
         where.Format("%d, %d",q.x,q.y);
         if (key_==221) {
-            const auto* record=doc_.City().xmic->data()+8*(tag_-51);
-            CString detail;
-            detail.Format("City Hall\r\nCapacity   %u\r\nFounded   %u\r\nPopulation   %u",
-                256*record[2]+record[3],256*record[4]+record[5],doc_.Session().State().census.population);
-            Field(10,10,160,IDC_QUERY_NAME,Label(q.nameId));
-            Field(10,32,160,IDC_QUERY_OWNER,detail,96);
+            // 00471434 buckets the building census by exclusive upper bounds.
+            // Group zero is omitted from the denominator.
+            constexpr struct { int end,category; } ranges[]={
+                {14,10},{29,2},{112,1},{124,4},{132,5},{136,6},{140,0},{148,4},
+                {158,5},{166,6},{174,0},{178,4},{188,5},{194,6},{198,0},{208,2},
+                {212,9},{213,8},{214,10},{215,8},{216,10},{217,9},{218,8},{220,10},
+                {221,3},{233,7},{235,1},{236,3},{238,1},{243,7},{244,0},{245,3},
+                {246,8},{247,7},{248,4},{249,10},{250,7},{251,3},{255,11}
+            };
+            int acres[12]{},total=0,tile=13;
+            const auto& counts=doc_.Session().State().buildingTileCounts;
+            for (auto range:ranges) for (;tile<range.end;++tile) {
+                acres[range.category]+=counts[tile];
+                if (range.category) total+=counts[tile];
+            }
+            auto title=Label(988);
+            int cursor=0;
+            Field(7,6,80,IDC_QUERY_NAME,title.Tokenize("\t",cursor));
+            Field(90,6,45,UINT(-1),title.Tokenize("\t",cursor));
+            Field(136,6,48,UINT(-1),title.Tokenize("\t",cursor));
+            for (int i=1;i<=11;++i) {
+                const int y=8+i*11;
+                Field(7,y,82,UINT(-1),Label(988+i));
+                Field(90,y,45,UINT(-1),Number(acres[i],"-  %d"));
+                Field(136,y,48,UINT(-1),Number(total?100*acres[i]/total:0,"-  %d%%"));
+            }
+            CenterWindow();
             return TRUE;
         }
         if (key_==154) {
@@ -127,6 +149,20 @@ private:
         CDialog::OnOK();
     }
 };
+}
+
+bool CheckLandUseDialog(CSimcityDoc& doc)
+{
+    TileDialog report(AfxGetMainWnd(),doc,{},0,208,221);
+    if (!report.Create(221,AfxGetMainWnd())) return false;
+    CString title;
+    report.GetDlgItemText(IDC_QUERY_NAME,title);
+    int labels=0;
+    for (auto* child=report.GetWindow(GW_CHILD);child;child=child->GetNextWindow()) {
+        if (child->GetDlgCtrlID()!=IDOK && child->GetWindowTextLength()) ++labels;
+    }
+    report.DestroyWindow();
+    return title=="LAND USE" && labels==36;
 }
 
 void CSimcityView::OnQueryTile()

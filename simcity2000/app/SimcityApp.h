@@ -34,6 +34,7 @@ public:
     bool PlayEffect(int id);
     void EndTerrainSound() { effects_.EndTerrain(); }
     void PumpEffects();
+    void ShowCityResult(unsigned image,unsigned message);
     bool SmokeTest() const { return smokeTest_; }
     bool StartingEditor() const { return startingEditor_; }
     unsigned smokePapers=0;

@@ -269,9 +269,8 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
                     PaintMap(first)==commercial || PaintMap(first)!=PaintMap(second)) return false;
                 CMenu power;
                 if (!first.Palette().BuildFlyout(3,power)) return false;
-                auto* plants=power.GetSubMenu(1);
-                if (!plants || plants->GetMenuItemCount()<3 ||
-                    !first.Palette().Choose(3,plants->GetMenuItemID(1)) ||
+                if (power.GetMenuItemID(1)!=32839 || !first.Palette().CheckFacilityDialog(3) ||
+                    !first.Palette().Choose(3,50000+int(FacilityKind::Hydro)) ||
                     first.Palette().SelectedFacility()!=FacilityKind::Hydro ||
                     !first.Palette().Choose(3,32838) || city.Underground()) return false;
                 const auto cash=city.Session().State().treasury;

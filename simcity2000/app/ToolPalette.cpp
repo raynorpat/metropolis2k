@@ -1,4 +1,5 @@
 #include "ToolPalette.h"
+#include "ChoiceArt.h"
 #include "SimcityApp.h"
 #include "ui/StatusSnapshot.h"
 #include "InformationWindow.h"
@@ -8,12 +9,86 @@
 
 using sc2k::ui::ToolLayout;
 namespace {
-// Private to the TPM_RETURNCMD facility submenus.
+// Private selection codes returned by dialogs 113 and 151.
 using Kind=sc2k::sim::FacilityKind;
 constexpr int arcologyBase=50100;
 constexpr int arcologies=int(Kind::Launch)-int(Kind::Plymouth)+1;
 constexpr int plantBase=50000;
 constexpr int plants=int(sc2k::sim::FacilityKind::Pump);
+
+class FacilityDialog final : public CDialog {
+    const sc2k::sim::SimulationState& state_;
+    bool arc_;
+    int Count() const { return arc_ ? arcologies : plants; }
+    int Button() const { return arc_ ? 256 : 120; }
+    int Info() const { return arc_ ? 260 : 3; }
+    const sc2k::sim::FacilitySpec* Option(int i) const {
+        return FacilityOption(state_,Kind((arc_?int(Kind::Plymouth):0)+i));
+    }
+    BOOL OnInitDialog() override {
+        CDialog::OnInitDialog();
+        for (int i=0;i<Count();++i) {
+            const auto* spec=Option(i);
+            if (!arc_) {
+                auto* frame=GetDlgItem(331+i+(i>=3));
+                frame->ShowWindow(spec?SW_SHOW:SW_HIDE);
+                if (spec) frame->SetWindowText(spec->name);
+            }
+            if (!spec) continue;
+            GetDlgItem(Button()+i)->SetWindowText(spec->name);
+            GetDlgItem(Button()+i)->ShowWindow(SW_SHOW);
+            GetDlgItem(Info()+i)->ShowWindow(SW_SHOW);
+        }
+        CenterWindow();
+        return TRUE;
+    }
+    afx_msg void OnDrawItem(int id,LPDRAWITEMSTRUCT item) {
+        const int i=id-Button();
+        if (i<0 || i>=Count()) { CDialog::OnDrawItem(id,item); return; }
+        const auto* spec=Option(i);
+        if (!spec) return;
+        auto* dc=CDC::FromHandle(item->hDC);
+        int save=dc->SaveDC();
+        CRect rect(item->rcItem);
+        dc->FillSolidRect(rect,GetSysColor(COLOR_BTNFACE));
+        dc->DrawEdge(rect,item->itemState&ODS_SELECTED?EDGE_SUNKEN:EDGE_RAISED,BF_RECT|BF_ADJUST);
+        dc->SelectObject(GetFont());
+        dc->SetBkMode(TRANSPARENT);
+        if (arc_) {
+            dc->DrawText(spec->name,rect,DT_CENTER|DT_TOP|DT_SINGLELINE);
+            rect.top+=dc->GetTextExtent("M").cy;
+        }
+        CString cost;
+        cost.Format("$%d",spec->cost);
+        dc->DrawText(cost,rect,DT_CENTER|DT_BOTTOM|DT_SINGLELINE);
+        if (item->itemState&ODS_FOCUS) dc->DrawFocusRect(rect);
+        rect.bottom-=dc->GetTextExtent(cost).cy;
+        DrawChoiceTile(*dc,rect,spec->id);
+        dc->RestoreDC(save);
+    }
+    BOOL OnCommand(WPARAM w,LPARAM l) override {
+        int id=LOWORD(w);
+        for (int i=0;i<Count();++i) {
+            const auto* spec=Option(i);
+            if (!spec) continue;
+            if (id==Button()+i) { EndDialog((arc_?arcologyBase:plantBase)+i); return TRUE; }
+            if (id==Info()+i) {
+                CString text;
+                text.Format("%d x %d tiles, $%d",spec->size,spec->size,spec->cost);
+                MessageBox(text,spec->name);
+                return TRUE;
+            }
+        }
+        return CDialog::OnCommand(w,l);
+    }
+    DECLARE_MESSAGE_MAP()
+public:
+    FacilityDialog(const sc2k::sim::SimulationState& state,bool arc)
+        :CDialog(arc?151:113),state_(state),arc_(arc) {}
+};
+BEGIN_MESSAGE_MAP(FacilityDialog,CDialog)
+    ON_WM_DRAWITEM()
+END_MESSAGE_MAP()
 }
 
 BEGIN_MESSAGE_MAP(CToolPalette, CWnd)
@@ -108,7 +183,7 @@ void CToolPalette::OnPaint()
         const auto icon = tools_.Icon(i);
         const int w = icon.right-icon.left, h = icon.bottom;
         const bool down = (i>=22 && i<=26 && doc && doc->InformationWindow(CInformationWindow::Commands[i-22])) ||
-                          i == Pressed() || i == Selected() || (i == 32 && underground_);
+                          (view_ && view_->LayerVisible(i)) || i == Pressed() || i == Selected() || (i == 32 && underground_);
         const int x = (r.left+r.right-w)/2 + down, y = (r.top+r.bottom-h)/2 + down;
         dc.BitBlt(x,y,w,h,&src,icon.left,0,SRCCOPY);
         if (!tools_.Layout().Enabled(i)) {
@@ -267,24 +342,7 @@ bool CToolPalette::BuildFlyout(int slot, CMenu& menu) const
         if (id != UINT(tools_.CommandAt(slot,i)) || !source->GetMenuString(i,label,MF_BYPOSITION))
             return false;
         const UINT flags = id == UINT(tools_.Command(slot)) ? MF_CHECKED : MF_UNCHECKED;
-        if (id==32839 || id==32849) {
-            const bool arc=id==32849;
-            const int base=arc ? arcologyBase : plantBase;
-            const auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
-            CMenu types;
-            if (!doc || !doc->Ready() || !types.CreatePopupMenu()) return false;
-            for (int j=0;j<(arc ? arcologies : plants);++j) {
-                const auto kind=Kind((arc ? int(Kind::Plymouth) : 0)+j);
-                const auto* option=FacilityOption(doc->Session().State(),kind);
-                if (!option) continue;
-                CString text;
-                text.Format("%s  $%d",option->name,option->cost);
-                if (!types.AppendMenu((arc ? arcology_ : plant_)==kind ? MF_CHECKED : MF_STRING,base+j,text)) return false;
-            }
-            if (!types.GetMenuItemCount()) continue;
-            if (!menu.AppendMenu(flags|MF_POPUP,reinterpret_cast<UINT_PTR>(types.GetSafeHmenu()),label)) return false;
-            types.Detach(); // The parent menu now owns the submenu.
-        } else if (!menu.AppendMenu(flags,id,label)) return false;
+        if (!menu.AppendMenu(flags,id,label)) return false;
     }
     return menu.GetMenuItemCount() > 0;
 }
@@ -298,9 +356,16 @@ void CToolPalette::Flyout(int slot)
     CPoint pos(r.right,r.top);
     ClientToScreen(&pos);
     const HWND owner = m_hWnd;
-    const int command = ::TrackPopupMenu(menu.GetSafeHmenu(),TPM_RETURNCMD | TPM_NONOTIFY |
+    int command = ::TrackPopupMenu(menu.GetSafeHmenu(),TPM_RETURNCMD | TPM_NONOTIFY |
         TPM_RIGHTBUTTON,pos.x,pos.y,0,owner,nullptr);
-    if (command && ::IsWindow(owner)) Choose(slot,command);
+    if (!command || !::IsWindow(owner)) return;
+    if (command==32839 || command==32849) {
+        auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
+        if (!doc || !doc->Ready()) return;
+        command=int(FacilityDialog(doc->Session().State(),command==32849).DoModal());
+        if (command<plantBase || !::IsWindow(owner)) return;
+    }
+    Choose(slot,command);
 }
 
 void CToolPalette::OnTimer(UINT_PTR timer)
@@ -354,4 +419,20 @@ void CToolPalette::OnDestroy()
     Cancel();
     if (tips_.GetSafeHwnd()) tips_.DestroyWindow();
     CWnd::OnDestroy();
+}
+
+bool CToolPalette::CheckFacilityDialog(int slot)
+{
+    const bool arc=slot==5;
+    auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
+    FacilityDialog dialog(doc->Session().State(),arc);
+    if (!dialog.Create(arc?151:113,this)) return false;
+    int count=0;
+    for (int i=0;i<(arc?arcologies:plants);++i) {
+        if (!(dialog.GetDlgItem((arc?256:120)+i)->GetStyle()&WS_VISIBLE)) continue;
+        if (!Choose(slot,(arc?arcologyBase:plantBase)+i)) return false;
+        ++count;
+    }
+    dialog.DestroyWindow();
+    return count>0;
 }

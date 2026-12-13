@@ -56,8 +56,8 @@ The reference SHA-256 is
 `4aa2e3a2c11cea2ceb0a2475042623bdcddbbc631d4fc874bf51fadb4fd58ff0`.
 All 35 original templates and 405 controls matched in Debug and Release
 with demo limits enabled, and in Release with limits disabled. That includes
-the 19 originally probed dialogs and their 150 controls. The three added
-dialogs 4100, 4200 and 4300 are outside the original set.
+the 19 originally probed dialogs and their 150 controls. The two added
+dialogs 4100 and 4300 are outside the original set.
 
 Run `ctest --test-dir build -C Release -R "^(DialogTemplates|Reachability)$" -V`
 and repeat with Debug. The comparison uses the project's PE reader on
@@ -111,11 +111,11 @@ call site, especially for dialogs with multiple launchers.
 | --- | --- | --- |
 | 100 | 00478522 About, 0047796F | Frame modal, Reachability |
 | 101 | 004266A2 new city | Document setup, DemoLifecycle |
-| 102 | 004107C4 budget | Document uses 4200, BudgetDialog |
+| 102 | 004107C4 budget | Original eight-row BudgetDialog |
 | 103 | 00406934 welcome | Application, DemoLifecycle |
 | 104 | 0040C1BE terrain generation | New map progress over the existing flat initializer |
 | 106 | 004067AF registration splash | Registration profile with timeout and input dismissal |
-| 113 | 00409813 power plant | Palette flyout, Reachability |
+| 113 | 00409813 power plant | Palette selection dialog, Reachability |
 | 119 | 00413EA8 ordinances | Budget or document, CommandRouting |
 | 120 | 0041449C taxes | Monthly taxes and rate edits |
 | 121 | 00415575 bonds | Bond history, issue, repay and summary |
@@ -125,28 +125,28 @@ call site, especially for dialogs with multiple launchers.
 | 128 | 0045DB6E population | Document, WindowLifecycle |
 | 142 | 004621F2 from 0043FA44 query analysis | Ordinary tile analysis, LaunchSmoke |
 | 145 | Scenario chooser | OFF chooser and Browse, ScenarioPicker. ON disabled on welcome and notice 83 in File |
-| 151 | 00409926 arcology | Palette flyout, Reachability |
+| 151 | 00409926 arcology | Palette selection dialog, Reachability |
 | 152 | 0045F31A graphs | Document, WindowLifecycle |
 | 153 | 0044C985 bridge selection | Span chooser, TransportDrag and Reachability |
 | 154 | 0043FA44 query | Facility query, rename and conditional Analyze |
 | 157 | 0045C684 neighbors | Document, WindowLifecycle |
 | 160 | 004613FB industry | Document, WindowLifecycle |
 | 162 | 0043FF74 sign | Place, edit and delete signs, Reachability |
-| 163 | 00423D05 illustrated result | Document uses terminal message resources, DemoLifecycle |
+| 163 | 00423D05 illustrated result | Illustrated result and message, Reachability |
 | 183 | 00415A7E bond summary | Outstanding rates, credit and city value |
 | 184 | 00418CF3 department funding | Police, fire and health books |
 | 187 | 00467A56 newspaper | Document, WindowLifecycle and Reachability |
 | 190 | 0043391C stadium registration | Team name and sport after stadium placement |
-| 219 | 00425E22 text display | Version uses a message box, article uses 4300 |
-| 221 | 004204E3 query Analyze when the query type is 208 | City Hall information, partial content |
+| 219 | 00425E22 text display | Version uses 219, article uses 4300 |
+| 221 | 004204E3 query Analyze when the query type is 208 | City Hall land use, Reachability |
 | 232 | 00408561 case 7 displays purchase notice | **probe**, no demo joke dialog launch found |
 | 246 | 00473129 map | Document, WindowLifecycle |
 | 255 | 00405E76 frame creates GoTo child bar 111, initially hidden | Incident bar and map navigation |
 | 30721 | 0049ED9F framework New when multiple document templates exist | Framework fallback only. Ordinary New bypasses the chooser |
 | IDD_MAPGRAPH1 | Map display anchors | CommandRouting checks ten positions and disabled hits |
 
-Additional UI includes tile query 4100, consolidated budget 4200 and
-article 4300. Reachability also constructs all three. LaunchSmoke,
+Additional UI includes tile query 4100 and article 4300.
+Reachability also constructs both. LaunchSmoke,
 BudgetDialog and WindowLifecycle exercise their behavior. The picker is
 a system common dialog. The tool palette, tooltips, status bar and facility
 flyouts are created at runtime. CommandRouting checks capture release and

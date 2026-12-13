@@ -27,7 +27,6 @@ add_executable(simcity2000 WIN32
     NewspaperDialog.cpp
     NewspaperDialog.rc
     BudgetDialog.cpp
-    BudgetDialog.rc
 )
 if(SIMCITY2K_DEMO)
     target_compile_definitions(simcity2000 PRIVATE SIMCITY2K_DEMO)
@@ -124,7 +123,7 @@ set(_sc2k_runtime_assets
     PAL_MSTR.BMP
     TITLESCR.BMP
     NEIGHBOR.BMP
-    ABOUT.BMP
+    ABOUT.BMP 128.BMP
     400.BMP 401.BMP 402.BMP 403.BMP 404.BMP 405.BMP
     406.BMP 407.BMP 408.BMP 409.BMP 410.BMP 411.BMP
     VERSION.INF

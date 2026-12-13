@@ -25,6 +25,7 @@ public:
     bool Scroll(short delta);
     bool Choose(int slot, int command = 0);
     std::optional<sc2k::sim::FacilityKind> SelectedFacility() const;
+    bool CheckFacilityDialog(int slot);
     bool BuildFlyout(int slot, CMenu& menu) const;
     BOOL PreTranslateMessage(MSG* message) override;
 

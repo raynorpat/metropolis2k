@@ -22,6 +22,7 @@ public:
     unsigned MapUpdates() const { return mapUpdates_; }
     unsigned EditPatches() const { return editPatches_; }
     std::optional<sc2k::render::MapTile> LastPick() const { return lastPick_; }
+    bool LayerVisible(int slot) const { return slot>=28 && slot<=31 && visible_[slot-28]; }
     CToolPalette& Palette() { return palette_; }
     sc2k::render::Zoom MapZoom() const { return navigation_.Viewport().zoom; }
     sc2k::render::DataLayer CurrentLayer() const { return navigation_.Viewport().dataLayer; }
@@ -71,6 +72,9 @@ private:
     sc2k::render::Dib dib_;
     sc2k::ui::MapNavigation navigation_;
     std::optional<sc2k::render::MapTile> lastPick_;
+    bool visible_[4]={true,true,true,true};
+    void DrawSigns(CDC& dc) const;
+    sc2k::render::Viewport RenderViewport() const;
     CToolPalette palette_;
     bool dirty_ = true;
     unsigned mapUpdates_ = 0;

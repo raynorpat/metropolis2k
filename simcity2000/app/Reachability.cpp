@@ -82,13 +82,13 @@ bool CSimcityApp::CheckReachability(CSimcityDoc* city)
     POSITION pos=city->GetFirstViewPosition();
     auto* view=static_cast<CSimcityView*>(city->GetNextView(pos));
     frame.MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
-    if (!CheckCityDialogs(*city)) return fail("city dialogs");
+    if (!CheckCityDialogs(*city) || !CheckLandUseDialog(*city)) return fail("city dialogs");
     if (!Inventory()) return fail("menu or accelerator inventory");
     INITCOMMONCONTROLSEX controls{sizeof(controls),ICC_TAB_CLASSES};
     if (!::InitCommonControlsEx(&controls)) return fail("common controls");
     for (int id : {100,101,102,103,104,106,113,119,120,121,125,126,127,128,142,145,
                    151,152,153,154,157,160,162,163,183,184,187,190,219,221,232,246,
-                   255,30721,IDD_TILE_QUERY,IDD_CITY_BUDGET,IDD_ARTICLE})
+                   255,30721,IDD_TILE_QUERY,IDD_ARTICLE})
         if (!ProbeTemplate(frame.m_hWnd,MAKEINTRESOURCE(id))) return fail("dialog",id);
     if (!ProbeTemplate(frame.m_hWnd,"IDD_MAPGRAPH1")) return fail("named dialog");
 
@@ -137,12 +137,8 @@ bool CSimcityApp::CheckReachability(CSimcityDoc* city)
         if (!palette.BuildFlyout(slot,choices)) return fail("facility flyout",slot);
         std::multiset<UINT> commands;
         Collect(choices.m_hMenu,commands);
-        unsigned types=0;
-        for (UINT id:commands) if (id>=50000) {
-            if (!palette.Choose(slot,id)) return fail("facility choice",id);
-            ++types;
-        }
-        if (!types) return fail("facility types",slot);
+        if (!commands.count(slot==3?32839:32849) || !palette.CheckFacilityDialog(slot))
+            return fail("facility types",slot);
     }
     constexpr int events[]={13,11,4,12,9,10,14};
     for (int i=0;i<7;++i) {

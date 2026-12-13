@@ -136,6 +136,198 @@ bool Straight(int id,int d,bool below)
     return below ? v==2 || v==17 : v==15 || v==30 || v==45 || v==74;
 }
 
+// 00434D9F. A ramp needs a road end perpendicular to the adjacent deck.
+int Ramp(const CityModel& c,int i,int& direction)
+{
+    if (c.xter[i] || (c.xbit[i]&4) || c.xbld[i]==5 || c.xbld[i]>=14) return 0;
+    int roads=0,decks=0;
+    for (int d=0;d<4;++d) {
+        auto n=TileIndex(i/128+dx[d],i%128+dy[d]);
+        if (!n) continue;
+        int b=c.xbld[*n];
+        if (b>=73 && b<=80) decks|=1<<d;
+        if (b>=29 && b<=43) roads|=1<<d;
+    }
+    constexpr int allowed[]={0,10,5,12,10,0,9,0,5,6,0,0,3,0,0,0};
+    roads&=allowed[decks];
+    if (!roads) return 0;
+    direction=0;
+    while (!(roads&(1<<direction))) ++direction;
+    constexpr int ids[][2]={{94,95},{96,93},{93,96},{95,94}};
+    return ids[direction][(decks&(direction&1?1:2))!=0];
+}
+
+constexpr int corners[]={0,128,129,1};
+int NextSection(int root,int d)
+{
+    auto n=TileIndex(root/128+2*dx[d],root%128+2*dy[d]);
+    return n ? int(*n) : -1;
+}
+
+bool Deck(int id) { return (id>=73 && id<=80) || (id>=97 && id<=107); }
+
+int WaterMask(const CityModel& c,int root)
+{
+    int mask=0;
+    for (int k=0;k<4;++k) {
+        int t=c.xter[root+corners[k]];
+        if (t>=64 || (t && t<16)) return -1;
+        if (t) mask|=1<<k;
+    }
+    return mask;
+}
+
+bool ClearSection(const CityModel& c,int root)
+{
+    for (int offset:corners) {
+        int i=root+offset;
+        if ((c.xzon[i]&15)==7 || c.xbld[i]==5 || c.xbld[i]>=14) return false;
+    }
+    return true;
+}
+
+void AppendSection(TransportRoute& r,int root)
+{
+    r.tiles.insert(r.tiles.end(),{root,root+1,root+128,root+129});
+}
+
+// 0044D293. Scan in whole sections and quote only the wet span.
+bool HighwayBridge(const CityModel& c,int root,int d,int choice,TransportRoute& r)
+{
+    int end=root;
+    while (end>=0 && WaterMask(c,end)>0) {
+        if (!ClearSection(c,end)) return false;
+        AppendSection(r,end);
+        end=NextSection(end,d);
+    }
+    if (end<0 || WaterMask(c,end)!=0 || !ClearSection(c,end)) return false;
+    const int length=int(r.tiles.size()/4);
+    const int start=NextSection(root,d^2);
+    const auto approach=[&](int i) {
+        if (i<0 || WaterMask(c,i)!=0 || !ClearSection(c,i)) return false;
+        int delta=(c.altm[i]&31)-(c.altm[root]&31);
+        for (int off:corners)
+            if (((c.altm[i+off]^c.altm[i])&31) || (c.xbit[i+off]&4)) return false;
+        return delta==0 || delta==1;
+    };
+    r.reinforced=length>2 && approach(start) && approach(end);
+    r.bridgeType=choice==-1?5:choice;
+    if (r.bridgeType!=5 && !(r.bridgeType==6 && r.reinforced)) return false;
+    r.direction=d;
+    r.bridge=true;
+    r.charge=length*(r.bridgeType==5?200:300);
+    return true;
+}
+
+int Crossing(int b)
+{
+    switch (b) {
+    case 14:return 80;
+    case 15:return 79;
+    case 29:return 76;
+    case 30:return 75;
+    case 44:return 78;
+    case 45:return 77;
+    default:return 0;
+    }
+}
+
+bool Highway(const CityModel& c,int rotation,TransportDrag a,TransportRoute& r)
+{
+    int x=a.x&~1,y=a.y&~1;
+    const int ex=a.endX&~1,ey=a.endY&~1;
+    int root=x*128+y;
+    const int water=WaterMask(c,root);
+    int d=Direction(ex-x,ey-y);
+    if (water>0) {
+        // A drag can specify an axis, but must still begin at a bank.
+        const int before=NextSection(root,d^2);
+        if (water==15 && (before<0 || WaterMask(c,before)!=0)) return false;
+        if (x==ex && y==ey) {
+            constexpr int directions[]={0,6,12,4,9,0,8,12,3,2,0,6,1,3,9,0};
+            for (int turn:{0,2,1,3}) {
+                d=(rotation+turn)&3;
+                if (directions[15^water]&(1<<d)) return HighwayBridge(c,root,d,a.bridgeType,r);
+            }
+            return false;
+        }
+        return HighwayBridge(c,root,d,a.bridgeType,r);
+    }
+    if (a.bridgeType!=-1) return false;
+    r.direction=d;
+    const int elevation=c.altm[root]&31;
+    for (;;) {
+        root=x*128+y;
+        const bool existing=Deck(c.xbld[root]);
+        const bool turn=(dx[d]?ex==x:ey==y) && (x!=ex || y!=ey);
+        bool valid=true;
+        for (int off:corners) {
+            int i=root+off,b=c.xbld[i];
+            if (c.xter[i] || (c.xbit[i]&4) || (c.altm[i]&31)!=elevation || (c.xzon[i]&15)==7 ||
+                (existing ? !Deck(b) : b==5 || (b>=13 && !(Crossing(b) && !turn && Straight(b,d,false)))))
+                valid=false;
+        }
+        if (!valid) break;
+        if (!existing) {
+            AppendSection(r,root);
+            r.charge+=100;
+        }
+        if (x==ex && y==ey) break;
+        if (turn) d=Direction(ex-x,ey-y);
+        x+=dx[d]*2;
+        y+=dy[d]*2;
+    }
+    return !r.tiles.empty();
+}
+
+// 00453516 and 00453A3C. Resolve junctions only after the path exists.
+bool WriteHighway(CityModel& c,SimulationState& state,const TransportRoute& r,std::string& error)
+{
+    if (r.tiles.empty() || r.tiles.size()%4) return false;
+    const int axis=r.direction&1;
+    const auto section=[&](int root,int id) {
+        if (root<0 || (root&129)) return false;
+        for (int k=0;k<4;++k) {
+            const int i=root+corners[k],old=c.xbld[i];
+            const int tile=id>=97 ? id : old>=75 && old<=80 ? old : Crossing(old)?Crossing(old):id;
+            c.xzon[i]=std::uint8_t(id>=97 ? 0x10<<((state.controls.rotation+k)&3) : 0xf0);
+            if (id>=97) c.xbit[i]=std::uint8_t((c.xbit[i]&~2)|(id>=106?axis<<1:0));
+            if (tile!=old && !ReplaceBuildingTile(c,state,short(i/128),short(i%128),short(tile),error)) return false;
+        }
+        return true;
+    };
+    for (size_t k=0;k<r.tiles.size();k+=4)
+        if (!section(r.tiles[k],r.bridgeType==6 ? 107-int((k/4)%2) : 73+axis)) return false;
+    if (r.bridgeType==6) {
+        for (int d:{r.direction^2,r.direction}) {
+            int root=NextSection(d==r.direction?r.tiles[r.tiles.size()-4]:r.tiles.front(),d);
+            if (root<0) return false;
+            bool raised=(c.altm[root]&31)>(c.altm[r.tiles.front()]&31);
+            if (!section(root,raised?73+axis:97+((d+3)&3))) return false;
+        }
+    }
+    const auto refresh=[&](int root) {
+        if (root<0 || !Deck(c.xbld[root])) return true;
+        for (int off:corners) {
+            int i=root+off,b=c.xbld[i];
+            if (c.xter[i] || !(b==73 || b==74 || (b>=101 && b<=105))) return true;
+        }
+        int mask=0;
+        for (int d=0;d<4;++d) {
+            int n=NextSection(root,d);
+            if (n>=0 && Deck(c.xbld[n])) mask|=1<<d;
+        }
+        constexpr int shape[]={2,2,3,8,2,2,9,12,3,11,3,12,10,12,12,12};
+        if (!mask) return true;
+        return section(root,shape[mask]<4?71+shape[mask]:93+shape[mask]);
+    };
+    for (size_t k=0;k<r.tiles.size();k+=4) {
+        if (!refresh(r.tiles[k])) return false;
+        for (int d=0;d<4;++d) if (!refresh(NextSection(r.tiles[k],d))) return false;
+    }
+    return true;
+}
+
 bool Graded(int t) { return t<48 && (t&15)>=5 && (t&15)<=12; }
 // The traversal compares the effective height of a filled corner (004CFA38).
 bool Raised(int t) { return ((t&15)>=5 && (t&15)<=8) || (t&15)==13; }
@@ -150,6 +342,7 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
     switch (a.tool) {
     case Tool::PowerLine: group=3; unit=2; break;
     case Tool::Pipe: group=4; unit=3; break;
+    case Tool::Ramp: group=6; option=3; unit=25; break;
     case Tool::Highway: group=6; option=1; unit=100; break;
     case Tool::Road: group=6; unit=10; break;
     case Tool::Rail: unit=25; break;
@@ -161,26 +354,13 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
     if (!(state.availability.masks[group]&(1<<option))) return {};
     TransportRoute route;
     if (a.tool==Tool::Highway) {
-        // QueryOrigin and QueryBridgeSegment address highways on an even grid.
-        // Keep the preview and charge in whole two-by-two sections.
-        int x=a.x&~1,y=a.y&~1;
-        const int rx=(a.endX&~1)-x,ry=(a.endY&~1)-y;
-        const int d=Direction(rx,ry);
-        route.direction=d;
-        const int elevation=c.altm[*start]&31;
-        const int distance=std::abs(d&1 ? rx : ry);
-        for (int step=0;step<=distance;step+=2,x+=2*dx[d],y+=2*dy[d]) {
-            const int root=x*128+y;
-            bool clear=true;
-            for (int j:{root,root+1,root+128,root+129}) {
-                if (c.xter[j] || (c.xbit[j]&4) || (c.altm[j]&31)!=elevation ||
-                    (c.xzon[j]&15)==7 || c.xbld[j]==5 || c.xbld[j]>=13) clear=false;
-            }
-            if (!clear) break;
-            route.tiles.insert(route.tiles.end(),{root,root+1,root+128,root+129});
-            route.charge+=unit;
-        }
-        if (route.tiles.empty()) return {};
+        if (!Highway(c,state.controls.rotation,a,route)) return {};
+        return route;
+    }
+    if (a.tool==Tool::Ramp) {
+        if (!Ramp(c,int(*start),route.direction)) return {};
+        route.tiles.push_back(int(*start));
+        route.charge=unit;
         return route;
     }
     int i=int(*start);
@@ -251,14 +431,18 @@ bool WriteTransport(CityModel& c,SimulationState& state,Tool tool,const Transpor
     const bool below=tool==Tool::Subway || tool==Tool::Pipe;
     if ((below || tool==Tool::Link) && !c.xund) return false;
     for (int i : route.tiles) if (i<0 || i>=128*128) return false;
+    if (tool==Tool::Highway) return WriteHighway(c,state,route,error);
     const int length=int(route.tiles.size());
     for (int k=0;k<length;++k) {
         const int i=route.tiles[k];
         const auto x=short(i/128),y=short(i%128);
         const bool end=k==0 || k==length-1;
         int id=0;
-        if (tool==Tool::Highway) {
-            id=73+(route.direction&1);
+        if (tool==Tool::Ramp) {
+            int direction=0;
+            id=Ramp(c,i,direction);
+            if (!id) return false;
+            c.xbit[i]=std::uint8_t((c.xbit[i]&~2)|((direction&1)?0:2));
             c.xzon[i]=0xf0;
         } else if (tool==Tool::Tunnel) {
             const int h=(c.altm[i]&31)-(c.altm[route.tiles.front()]&31);

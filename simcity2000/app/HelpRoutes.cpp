@@ -3,6 +3,25 @@
 #include <fstream>
 
 namespace {
+class VersionDialog final : public CDialog {
+    CString text_;
+    CStatic body_;
+    BOOL OnInitDialog() override {
+        CDialog::OnInitDialog();
+        CRect content(8,8,254,111),ok(111,116,151,131);
+        MapDialogRect(content);
+        MapDialogRect(ok);
+        GetDlgItem(IDOK)->MoveWindow(ok);
+        body_.Create(text_,WS_CHILD|WS_VISIBLE|SS_CENTER|SS_NOPREFIX,content,this);
+        body_.SetFont(GetFont());
+        CenterWindow();
+        if (theApp.SmokeTest()) PostMessage(WM_COMMAND,IDOK);
+        return TRUE;
+    }
+public:
+    VersionDialog(CWnd* owner,const char* text):CDialog(219,owner),text_(text) {}
+};
+
 class AboutDialog final : public CDialog {
 public:
     explicit AboutDialog(CMainFrame& owner):CDialog(100,&owner),owner_(owner) {}
@@ -74,7 +93,7 @@ void CMainFrame::OnHelpRoute(UINT id)
         std::string text,line;
         while (text.size()<4096 && std::getline(file,line)) text+=line+"\r\n";
         if (text.empty()) return;
-        if (!theApp.SmokeTest()) MessageBox(text.c_str(),"Version",MB_OK);
+        if (VersionDialog(this,text.c_str()).DoModal()==-1) return;
     } else {
         const auto path=theApp.DataDirectory()/"SC2USA.HLP";
         if (theApp.SmokeTest()) {

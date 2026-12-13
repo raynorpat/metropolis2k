@@ -155,6 +155,11 @@ bool BuildingsAndOrder()
     CHECK(d.Create(256, 256, TestPalette()));
     CHECK(MapRenderer::Render(city, d, bank, {}, {Zoom::Large, 100, 100}));
     CHECK(Pixel(d, 120, 60) == 9);
+    Viewport hidden{Zoom::Large,100,100};
+    hidden.showBuildings=false;
+    CHECK(MapRenderer::Render(city,d,bank,{},hidden));
+    CHECK(Pixel(d,120,60)==0 && Pixel(d,90,60)==0);
+    CHECK(MapRenderer::Render(city,d,bank,{}, {Zoom::Large,100,100}));
     CHECK(Pixel(d, 90, 60) == 7);
     CHECK(Pixel(d, 105, 50) == 0);
     bank.sprites.push_back(Solid(1114, 64, 64, 11));
@@ -171,6 +176,13 @@ bool BuildingsAndOrder()
     bank.sprites.push_back(road);
     CHECK(MapRenderer::Render(city, d, bank, {}, {Zoom::Large, 100, 100}));
     CHECK(Pixel(d, 100, 99) == 7 && Pixel(d, 102, 99) == 5);
+    city.xzon[0]=1;
+    hidden.showInfrastructure=false;
+    CHECK(MapRenderer::Render(city,d,bank,{},hidden));
+    CHECK(Pixel(d,100,99)==43);
+    hidden.showZones=false;
+    CHECK(MapRenderer::Render(city,d,bank,{},hidden));
+    CHECK(Pixel(d,100,99)==40 && city.xbld[0]==29 && city.xzon[0]==1);
     return true;
 }
 
