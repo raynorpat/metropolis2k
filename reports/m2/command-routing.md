@@ -22,7 +22,7 @@ The matching constant at 004077C5 is a timer ID.
 | 32772–32775 | View updates 0040BB52 and 0040BBCA disable and clear automatic budget and goto when word 004B302C is zero. Otherwise they enable and check 004B50B0 and 004B31D8. Sound and music updates are 0040BCA5 and 0040BC42. |
 | 32776–32782, 32919–32920 | View disaster actions. Only 32782 has an explicit update here (0040B344 checks 004B50D4). |
 | 32783–32789 | View window actions. Map 0040B4FC uses selector F6. See [M2-19 information windows](information-windows.md) for the modeless routes. |
-| 32791–32792, 32793–32799 | View newspaper updates check 004B3FD0 and 004B50BC. Seven additional action/update pairs exist outside the static main menu. Dynamic insertion remains to verify. |
+| 32791–32792, 32793–32799 | View newspaper updates check 004B3FD0 and 004B50BC. Seven additional action/update pairs exist outside the static main menu. 004771C6 appends up to six [publications](newspaper.md) at 32793–32798. No insertion for 32799 was found. |
 
 Frame popup handler 004062DB calls 004A2A59 then uses positional flags
 0400/0401. For non-system popup index 3 it grays position 0 when signed

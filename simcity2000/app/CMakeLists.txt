@@ -19,6 +19,8 @@ add_executable(simcity2000 WIN32
     ToolPalette.cpp
     TileQuery.cpp
     TileQuery.rc
+    NewspaperDialog.cpp
+    NewspaperDialog.rc
     BudgetDialog.cpp
     BudgetDialog.rc
 )
@@ -106,6 +108,8 @@ set(_sc2k_runtime_assets
     LARGE.DAT
     SMALLMED.DAT
     SPECIAL.DAT
+    DATA_USA.DAT
+    DATA_USA.IDX
     TEXT_USA.DAT
     TEXT_USA.IDX
     PAL_MSTR.BMP

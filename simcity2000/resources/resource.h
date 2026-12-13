@@ -51,6 +51,12 @@
 #define IDC_QUERY_FIRE     4113
 #define IDC_QUERY_DENSITY  4114
 
+#define ID_SUBSCRIPTION    32791
+#define ID_EXTRA_EDITION   32792
+#define ID_PAPER_FIRST     32793
+#define ID_PAPER_LAST      32798
+#define IDD_ARTICLE        4300
+#define IDC_STORY          4301
 #define ID_AUTO_BUDGET     32772
 #define ID_AUTO_GOTO       32773
 #define ID_SOUND_EFFECTS   32774

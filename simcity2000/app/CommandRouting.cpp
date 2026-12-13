@@ -138,6 +138,20 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     auto pos=city->GetFirstViewPosition();
     auto* view=static_cast<CSimcityView*>(city->GetNextView(pos));
     frame.MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
+    const auto paperStep=city->Session().Calendar().steps;
+    if (!Enabled(frame,ID_SUBSCRIPTION,true,false) || !Enabled(frame,ID_EXTRA_EDITION,true,true) ||
+        !Enabled(frame,ID_PAPER_FIRST,true,true) || !Enabled(frame,ID_PAPER_FIRST+2,true,false)) return false;
+    for (UINT id:{ID_SUBSCRIPTION,ID_EXTRA_EDITION}) {
+        frame.SendMessage(WM_COMMAND,id);
+        if (!Enabled(frame,id,true,id==ID_SUBSCRIPTION)) return false;
+        frame.SendMessage(WM_COMMAND,id);
+    }
+    frame.SendMessage(WM_COMMAND,ID_PAPER_FIRST+1);
+    if (smokePapers!=1 || !Enabled(frame,ID_PAPER_FIRST+1,true,true) ||
+        city->Session().Calendar().steps!=paperStep || frame.ActiveCity()!=city) {
+        std::fprintf(stderr,"WindowLifecycle: newspaper modal, timer or selection failed (%u)\n",smokePapers);
+        return false;
+    }
     constexpr UINT ids[]={32783,32786,32789,32788,32787};
     constexpr UINT keys[]={'M','C','H','G','I'};
     HWND windows[5]{};

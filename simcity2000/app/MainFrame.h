@@ -31,6 +31,7 @@ protected:
     afx_msg int OnCreate(LPCREATESTRUCT create);
     afx_msg void OnDestroy();
     afx_msg void OnTimer(UINT_PTR timer);
+    afx_msg void OnInitMenuPopup(CMenu*,UINT,BOOL);
     afx_msg void OnUpdateEmptyOption(CCmdUI* command);
     afx_msg void OnUpdateSpeed(CCmdUI* command);
     HMENU GetWindowMenuPopup(HMENU menuBar) override;

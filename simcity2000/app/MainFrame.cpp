@@ -58,6 +58,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_WM_CREATE()
     ON_WM_DESTROY()
     ON_WM_TIMER()
+    ON_WM_INITMENUPOPUP()
+    ON_UPDATE_COMMAND_UI_RANGE(ID_SUBSCRIPTION, ID_PAPER_LAST, &CMainFrame::OnUpdateEmptyOption)
     ON_UPDATE_COMMAND_UI_RANGE(ID_AUTO_BUDGET, ID_AUTO_GOTO, &CMainFrame::OnUpdateEmptyOption)
     ON_UPDATE_COMMAND_UI_RANGE(ID_BUDGET, ID_ORDINANCES, &CMainFrame::OnUpdateEmptyOption)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SPEED_PAUSE, ID_SPEED_CHEETAH, &CMainFrame::OnUpdateSpeed)
@@ -108,6 +110,24 @@ void CMainFrame::OnTimer(UINT_PTR timer)
         if (auto* city = ActiveCity()) city->Heartbeat();
     }
     CMDIFrameWnd::OnTimer(timer);
+}
+
+void CMainFrame::OnInitMenuPopup(CMenu* menu,UINT index,BOOL system)
+{
+    if (!system && menu && menu->GetMenuItemID(0)==ID_SUBSCRIPTION) {
+        // 004771C6 retains both toggles and the blank third row.
+        while (menu->GetMenuItemCount()>3 && menu->DeleteMenu(3,MF_BYPOSITION)) {}
+        if (auto* city=ActiveCity(); city && city->Ready()) {
+            const auto& state=city->Session().State();
+            for (unsigned i=0;i<sc2k::sim::PublicationCount(state);++i) {
+                CString name;
+                const auto title=state.messages.articles[i][0];
+                if (title<6 && name.LoadString(360+title))
+                    menu->AppendMenu(MF_STRING,ID_PAPER_FIRST+i,name);
+            }
+        }
+    }
+    CMDIFrameWnd::OnInitMenuPopup(menu,index,system);
 }
 
 void CMainFrame::OnUpdateEmptyOption(CCmdUI* command)

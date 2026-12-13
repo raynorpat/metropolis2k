@@ -4,6 +4,7 @@
 #include "data/Palette.h"
 #include "data/SpriteBank.h"
 #include "data/TextBank.h"
+#include "ui/Newspaper.h"
 #include <filesystem>
 
 class CSimcityDoc;
@@ -22,6 +23,9 @@ public:
     sc2k::data::PaletteResult palette;
     sc2k::data::SpriteBankResult large, smallmed, special;
     sc2k::data::TextBankResult text;
+    sc2k::ui::NewspaperBank newspapers;
+    bool SmokeTest() const { return smokeTest_; }
+    unsigned smokePapers=0;
     bool CancelAnnualBudgetForSmoke();
     void ReportFailure(const CString& message);
     void WaitForRemovalAnimation(std::int32_t milliseconds);

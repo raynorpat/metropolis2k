@@ -32,7 +32,7 @@ match. Preserve both for routing research.
 | Options | 32772–32775 | [M2-18 options and budget](budget.md) records ownership and the new Windows routes 32784 and 32785. |
 | Disasters | 32776–32782, 32919–32920 | None. Separate suppression from trigger selection. |
 | Windows | 32783–32789 | [M2-19 information windows](information-windows.md) covers City Map, Population, Industry, Graphs and Neighbors. |
-| Newspaper | 32791–32792 | None. Check dynamic additions at runtime. |
+| [Newspaper](newspaper.md) | 32791–32792 and 32793–32798 | Two toggles and up to six saved publications. |
 | Help | 57664, 57666–57667, 32893 | Check inherited routes and external dependencies. |
 
 Seven main commands had explicit project handlers at baseline.

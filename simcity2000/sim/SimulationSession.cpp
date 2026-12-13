@@ -164,10 +164,21 @@ std::optional<EditStatus> SimulationSession::EditRefusal() const
 
 bool SimulationSession::ToggleOption(CityOption option)
 {
-    if (EditRefusal() || !State().controls.mode) return false;
+    if (EditRefusal() || (!State().controls.mode && option!=CityOption::Extra)) return false;
     auto& settings=committed_->state.settings;
-    auto& flag=option==CityOption::AutoBudget ? settings.automaticBudget : settings.autoGoto;
-    flag=!flag;
+    switch (option) {
+    case CityOption::AutoBudget: settings.automaticBudget=!settings.automaticBudget; break;
+    case CityOption::AutoGoto: settings.autoGoto=!settings.autoGoto; break;
+    case CityOption::Subscription: settings.newspaperSubscription=!settings.newspaperSubscription; break;
+    case CityOption::Extra: settings.newspaperExtra=!settings.newspaperExtra; break;
+    }
+    return true;
+}
+
+bool SimulationSession::SelectPublication(unsigned index)
+{
+    if (EditRefusal() || index>=PublicationCount(State())) return false;
+    committed_->state.settings.newspaperSelection=static_cast<std::uint16_t>(index);
     return true;
 }
 

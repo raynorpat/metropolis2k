@@ -9,6 +9,7 @@
 #include "tools/HeadlessNumericProfile.h"
 #include "ui/BudgetHost.h"
 #include "BudgetDialog.h"
+#include "NewspaperDialog.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -33,6 +34,11 @@ struct CSimcityDoc::LiveSimulation {
     explicit LiveSimulation(const sc2k::tools::HeadlessNumericProfile& profile)
         : host(profile.Environment(), 0), driver(session, host)
     {
+        host.bank=&theApp.newspapers;
+        host.newspaper=[this](const sc2k::ui::Newspaper& issue) {
+            const auto date=session.Calendar();
+            ShowNewspaper(issue,date.year-date.steps/300+issue.steps/300);
+        };
         host.minimized=[] { return theApp.m_pMainWnd && theApp.m_pMainWnd->IsIconic(); };
         host.show=[](sc2k::sim::BudgetDraft& draft,unsigned month) {
             return ShowBudget(draft,month,false);
@@ -44,6 +50,8 @@ CSimcityDoc::~CSimcityDoc() = default;
 const sc2k::sim::SimulationSession& CSimcityDoc::Session() const { return simulation_->session; }
 
 BEGIN_MESSAGE_MAP(CSimcityDoc, CDocument)
+    ON_COMMAND_RANGE(ID_SUBSCRIPTION, ID_PAPER_LAST, &CSimcityDoc::OnNewspaper)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_SUBSCRIPTION, ID_PAPER_LAST, &CSimcityDoc::OnUpdateNewspaper)
     ON_COMMAND_RANGE(ID_AUTO_BUDGET, ID_AUTO_GOTO, &CSimcityDoc::OnCityOption)
     ON_UPDATE_COMMAND_UI_RANGE(ID_AUTO_BUDGET, ID_AUTO_GOTO, &CSimcityDoc::OnUpdateCityOption)
     ON_COMMAND_RANGE(ID_BUDGET, ID_ORDINANCES, &CSimcityDoc::OnBudget)
@@ -243,6 +251,36 @@ void CSimcityDoc::OnUpdateCityOption(CCmdUI* ui)
     ui->Enable(active && !simulation_->stopped && !simulation_->advancing);
     ui->SetCheck(active && (ui->m_nID==ID_AUTO_BUDGET ? Session().State().settings.automaticBudget :
         Session().State().settings.autoGoto));
+}
+
+void CSimcityDoc::OnUpdateNewspaper(CCmdUI* ui)
+{
+    if (!Ready()) { ui->Enable(FALSE); ui->SetCheck(FALSE); return; }
+    const auto& state=Session().State();
+    const auto id=ui->m_nID;
+    ui->Enable(!simulation_->stopped && !simulation_->advancing &&
+        (id!=ID_SUBSCRIPTION || state.controls.mode) &&
+        (id<ID_PAPER_FIRST || id-ID_PAPER_FIRST<sc2k::sim::PublicationCount(state)));
+    ui->SetCheck(id==ID_SUBSCRIPTION ? state.settings.newspaperSubscription!=0 :
+        id==ID_EXTRA_EDITION ? state.settings.newspaperExtra!=0 :
+        state.settings.newspaperSelection==id-ID_PAPER_FIRST);
+}
+
+void CSimcityDoc::OnNewspaper(UINT id)
+{
+    using sc2k::sim::CityOption;
+    if (!Ready() || simulation_->stopped || simulation_->advancing) return;
+    auto& live=*simulation_;
+    if (id<ID_PAPER_FIRST) {
+        live.session.ToggleOption(id==ID_SUBSCRIPTION ? CityOption::Subscription : CityOption::Extra);
+        return;
+    }
+    const unsigned index=id-ID_PAPER_FIRST;
+    if (!live.session.SelectPublication(index)) return;
+    live.advancing=true;
+    struct Guard { bool& flag; ~Guard(){flag=false;} } guard{live.advancing};
+    ShowNewspaper(theApp.newspapers.Issue(Session().State(),Session().City().name,
+        Session().Calendar().steps,index),Session().Calendar().year);
 }
 
 void CSimcityDoc::OnUpdateBudget(CCmdUI* ui)

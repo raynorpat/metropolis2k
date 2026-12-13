@@ -197,7 +197,12 @@ struct EditResult
     int charge = 0;
 };
 
-enum class CityOption { AutoBudget, AutoGoto };
+enum class CityOption { AutoBudget, AutoGoto, Subscription, Extra };
+inline unsigned PublicationCount(const SimulationState& state)
+{
+    const auto index=state.controls.milestoneIndex;
+    return index>=0x8000 ? 0 : index>=5 ? 6 : index+1;
+}
 class BudgetDraft;
 class SimulationSession
 {
@@ -217,6 +222,7 @@ public:
     // One synchronous tool sample. Accepted samples survive later drag cancellation.
     EditResult CommitEdit(EditRequest request);
     bool ToggleOption(CityOption);
+    bool SelectPublication(unsigned index);
     bool CommitBudget(const BudgetDraft&);
     EditResult CommitFacility(FacilitySite);
     EditResult CommitTransport(TransportDrag);

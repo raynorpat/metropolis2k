@@ -102,6 +102,7 @@ bool CSimcityApp::LoadAssets()
     if (!smallmed) return failed("SMALLMED.DAT", smallmed.error.Format());
     special = sc2k::data::SpriteBank::Load(dataDirectory_ / "SPECIAL.DAT");
     if (!special) return failed("SPECIAL.DAT", special.error.Format());
+    newspapers.Load(sc2k::data::TextBank::Load(dataDirectory_ / "DATA_USA.IDX", dataDirectory_ / "DATA_USA.DAT"));
     text = sc2k::data::TextBank::Load(dataDirectory_ / "TEXT_USA.IDX", dataDirectory_ / "TEXT_USA.DAT");
     if (!text) return failed("TEXT_USA.IDX / TEXT_USA.DAT", text.error.Format());
     return true;

@@ -48,6 +48,8 @@ public:
 protected:
     afx_msg void OnCityOption(UINT);
     afx_msg void OnUpdateCityOption(CCmdUI*);
+    afx_msg void OnNewspaper(UINT);
+    afx_msg void OnUpdateNewspaper(CCmdUI*);
     afx_msg void OnBudget(UINT);
     afx_msg void OnUpdateBudget(CCmdUI*);
     afx_msg void OnSpeed(UINT command);
