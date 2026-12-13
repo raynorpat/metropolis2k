@@ -16,8 +16,15 @@ public:
     explicit Audio(const std::filesystem::path& assets);
     ~Audio();
     bool Available() const { return music_ != nullptr; }
+    bool Playing() const {
+#ifdef SC2K_HAVE_DBOPL
+        return synth_ || (music_ && SDL_GetAudioStreamQueued(music_)>0);
+#else
+        return false;
+#endif
+    }
     void Pump();
-    void Cue(audio::MusicEvent event);
+    void Cue(audio::MusicEvent event,int id=0);
     void SetEffects(bool enabled);
     void SetMusic(bool enabled);
     static void Effect(int id);

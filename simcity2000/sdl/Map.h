@@ -1,5 +1,7 @@
 #pragma once
 #include "City.h"
+#include "Classic.h"
+#include "sim/MapLabel.h"
 #include "sim/FacilityEdits.h"
 #include "sim/TransportEdits.h"
 #include "sim/Zoning.h"
@@ -20,6 +22,23 @@ class Map {
     bool dirty_=true;
 public:
     Tool tool;
+    int action=21;
+    int targetHeight=0,stretch=0;
+    std::optional<sim::TransportDrag> pending;
+    void Finish(City& city,sim::EditResult result)
+    {
+        if (result.status==sim::EditStatus::Committed) {
+            city.changed=dirty_=true;
+            message="Cost  $"+std::to_string(result.charge);
+            Audio::Effect(result.removalSound?result.removalSound:500);
+        } else {
+            message=result.status==sim::EditStatus::InsufficientFunds?"Insufficient funds":"Cannot build here";
+            Audio::Effect(501);
+        }
+    }
+
+    std::optional<int> clicked;
+    bool visible[4]={true,true,true,true};
     std::optional<Tile> selection;
     std::string message;
     bool drawn=false;
@@ -42,31 +61,48 @@ public:
     int Width() const { return dib_.Width(); }
     int Height() const { return dib_.Height(); }
     void Invalidate() { dirty_=true; }
-    void Reset() { dirty_=true; selection.reset(); anchor_.reset(); tool={}; message.clear(); }
+    void Reset() { dirty_=true; selection.reset(); anchor_.reset(); tool={}; action=21; clicked.reset(); message.clear(); }
 
     void Apply(City& city,Tile a,Tile b)
     {
         using namespace sim;
         auto& session=city.session;
         selection=b;
-        if (!tool.index()) return;
+        targetHeight=session.City().altm[a.x*128+a.y]&31;
+        stretch=a.y-b.y;
+        if (!tool.index()) {
+            if (action==21) {
+                auto point=render::MapRenderer::Project(b.x,b.y,session.City().altm[b.x*128+b.y],
+                    session.City().xter[b.x*128+b.y],city.view.Viewport());
+                const int scale=1<<int(city.view.Viewport().zoom);
+                city.view.Pan(Width()/2-int(point.x)-4*scale,Height()/2-int(point.y)+2*scale);
+                dirty_=true;
+            } else if (action>=32850 && action<=32852)
+                session.Dispatch(action-32850,b.x,b.y);
+            else clicked=action;
+            return;
+        }
+        if (city.view.Viewport().dataLayer!=render::DataLayer::Off) return;
         EditResult result{EditStatus::Blocked};
         if (auto edit=std::get_if<EditTool>(&tool))
-            result=session.CommitEdit({*edit,b.x,b.y,false,0,city.view.Viewport().BelowGround()});
-        if (auto route=std::get_if<TransportTool>(&tool))
-            result=session.CommitTransport({*route,a.x,a.y,b.x,b.y});
+            result=session.CommitEdit({*edit,b.x,b.y,false,session.City().altm[a.x*128+a.y]&31,city.view.Viewport().BelowGround()});
+        if (auto route=std::get_if<TransportTool>(&tool)) {
+            TransportDrag drag{*route,a.x,a.y,b.x,b.y};
+            auto plan=PlanTransport(session.City(),session.State(),drag);
+            if (plan && (plan->bridge || plan->connectionPrice)) {
+                pending=drag;
+                clicked=153;
+                return;
+            }
+            result=session.CommitTransport(drag);
+        }
         if (auto facility=std::get_if<FacilityKind>(&tool))
             result=session.CommitFacility({*facility,b.x,b.y});
         if (auto zone=std::get_if<int>(&tool))
             result=session.CommitZone({*zone,a.x,a.y,b.x,b.y,a.x!=b.x || a.y!=b.y});
-        if (result.status==EditStatus::Committed) {
-            city.changed=dirty_=true;
-            message="Cost  $"+std::to_string(result.charge);
-            Audio::Effect(result.removalSound?result.removalSound:500);
-        } else {
-            message=result.status==EditStatus::InsufficientFunds?"Insufficient funds":"Cannot build here";
-            Audio::Effect(501);
-        }
+        Finish(city,result);
+        if (result.status==sim::EditStatus::Committed && std::get_if<FacilityKind>(&tool) &&
+            std::get<FacilityKind>(tool)==FacilityKind::Stadium) clicked=190;
     }
 
     void Upload(SDL_Renderer* renderer,const Assets& assets,City& city,int width,int height)
@@ -82,6 +118,9 @@ public:
         }
         if (!dirty_) return;
         auto view=city.view.Viewport();
+        view.showBuildings=visible[0];
+        view.showInfrastructure=visible[2];
+        view.showZones=visible[3];
         view.markerFrame=city.session.HeartbeatTicks();
         auto result=render::MapRenderer::Render(city.session.City(),dib_,assets.large,assets.medium,view,assets.special);
         if (!result) throw std::runtime_error(result.error);
@@ -149,6 +188,40 @@ public:
             const float cx=pos.x+float(p.x)+4*s, cy=pos.y+float(p.y)-2*s;
             list->AddQuad({cx-4*s,cy},{cx,cy-2*s},{cx+4*s,cy},{cx,cy+2*s},color,1.6f);
         };
+        const auto& current=city.session.City();
+        if (visible[1] && current.xtxt && !view.BelowGround() && view.dataLayer==render::DataLayer::Off) {
+            const auto& state=city.session.State();
+            sim::MapLabelEnvironment env{1,state.controls.rotation};
+            std::optional<sim::MapLabelRecords> scratch;
+            std::string error;
+            for (int i=0;i<128*128;++i) {
+                unsigned tag=(*current.xtxt)[i];
+                if (!tag || (tag>50 && tag!=250)) continue;
+                if (tag==250) {
+                    if (!scratch) {
+                        std::array<std::uint16_t,4> kinds{};
+                        sim::NeighbourNameResources names;
+                        for (int j=0;j<4;++j) {
+                            kinds[j]=state.regionalDemand.neighbours[j].kind;
+                            names[547+kinds[j]]=String(547+kinds[j]);
+                        }
+                        if (!sim::InitializeNeighbourNames(kinds,names,env.names.emplace(),error)) continue;
+                        scratch=state.labels;
+                    }
+                    sim::MapLabelEffects effect;
+                    if (!sim::PrepareMapLabel(*scratch,i/128,i%128,250,env,effect,error) || !effect.draw) continue;
+                }
+                const auto& chars=tag==250?(*scratch)[tag]:state.labels[tag];
+                std::string label(chars.begin(),std::find(chars.begin(),chars.end(),0));
+                if (label.empty()) continue;
+                auto pt=render::MapRenderer::Project(i/128,i%128,current.altm[i],current.xter[i],view);
+                float x=pos.x+pt.x+4*s, y=pos.y+pt.y-2*s;
+                float width=ImGui::CalcTextSize(label.c_str()).x/2+3;
+                list->AddLine({x,y},{x,y-15},IM_COL32_BLACK);
+                list->AddRectFilled({x-width,y-32},{x+width,y-15},IM_COL32(175,0,0,255));
+                list->AddText({x-width+3,y-30},IM_COL32_WHITE,label.c_str());
+            }
+        }
         if (selection) outline(*selection,IM_COL32(69,245,228,255));
         if (hit) {
             constexpr auto white=IM_COL32(255,240,145,255);

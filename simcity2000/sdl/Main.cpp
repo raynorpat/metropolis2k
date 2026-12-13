@@ -20,16 +20,9 @@ struct Platform {
         ImGui::CreateContext();
         ImGui::GetIO().IniFilename=nullptr;
         ImGui::StyleColorsDark();
-        auto& style=ImGui::GetStyle();
         const char* font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
-        if (std::filesystem::exists(font)) ImGui::GetIO().Fonts->AddFontFromFileTTF(font,15);
-        style.FontSizeBase=15;
-        style.FramePadding={7,5};
-        style.ItemSpacing={7,6};
-        style.FrameRounding=3;
-        style.Colors[ImGuiCol_Header]={.12f,.34f,.36f,1};
-        style.Colors[ImGuiCol_HeaderHovered]={.13f,.45f,.46f,1};
-        style.Colors[ImGuiCol_HeaderActive]={.17f,.52f,.5f,1};
+        if (std::filesystem::exists(font)) ImGui::GetIO().Fonts->AddFontFromFileTTF(font,13);
+        sc2k::sdl::ClassicStyle();
         input=ImGui_ImplSDL3_InitForSDLRenderer(window,renderer);
         output=ImGui_ImplSDLRenderer3_Init(renderer);
         if (!input || !output) throw std::runtime_error("ImGui backend initialization failed");
@@ -49,11 +42,12 @@ struct Platform {
 int main(int argc,char** argv)
 {
     try {
-        bool smoke=false;
+        bool smoke=false,lifecycle=false;
         std::filesystem::path assets=SC2K_ASSETS, city;
         for (int i=1;i<argc;++i) {
             std::string option=argv[i];
             if (option=="--smoke") smoke=true;
+            else if (option=="--demo-lifecycle") lifecycle=true;
             else if (option=="--assets" && i+1<argc) assets=argv[++i];
 #ifndef SIMCITY2K_DEMO
             else if (option=="--city" && i+1<argc) city=argv[++i];
@@ -62,32 +56,46 @@ int main(int argc,char** argv)
         }
         Platform platform;
         platform.Init();
-        auto app=std::make_unique<sc2k::sdl::Desktop>(assets,city.empty()?assets/"DEMOCITY.SC2":city);
+        auto app=std::make_unique<sc2k::sdl::Desktop>(assets,city);
+        if (lifecycle) return app->CheckLifecycle()?0:1;
         const auto start=SDL_GetTicks();
         const auto steps=app->Steps();
         bool testedWav=false;
         if (smoke) app->StartTest();
-        while (app->Running()) {
-            const auto before=SDL_GetTicks();
+        auto poll=[&] {
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
                 ImGui_ImplSDL3_ProcessEvent(&event);
                 if (event.type==SDL_EVENT_QUIT || event.type==SDL_EVENT_WINDOW_CLOSE_REQUESTED)
                     app->Quit();
             }
-            if (smoke && !testedWav && before-start>=500) {
-                app->TestMusic();
-                testedWav=true;
-            }
-            app->Pump();
+        };
+        auto draw=[&] {
             ImGui_ImplSDLRenderer3_NewFrame();
             ImGui_ImplSDL3_NewFrame();
             ImGui::NewFrame();
-            SDL_SetRenderDrawColor(platform.renderer,23,32,41,255);
+            SDL_SetRenderDrawColor(platform.renderer,192,192,192,255);
             SDL_RenderClear(platform.renderer);
             app->Draw(platform.renderer);
             ImGui::Render();
             ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(),platform.renderer);
+        };
+        if (!smoke) app->SetModalFrame([&] {
+            poll();
+            app->PumpAudio();
+            draw();
+            if (!SDL_RenderPresent(platform.renderer)) throw std::runtime_error(SDL_GetError());
+            SDL_Delay(8);
+        });
+        while (app->Running()) {
+            const auto before=SDL_GetTicks();
+            poll();
+            if (smoke && !testedWav && before-start>=500) {
+                app->TestMusic();
+                testedWav=true;
+            }
+            app->Pump(before);
+            draw();
             if (smoke && before-start>2200) {
                 if (const auto* path=SDL_getenv("SC2K_SCREENSHOT")) {
                     auto* surface=SDL_RenderReadPixels(platform.renderer,nullptr);

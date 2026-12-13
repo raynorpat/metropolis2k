@@ -6,7 +6,7 @@
 #include "sim/NewCity.h"
 #include "sim/SpriteMetrics.h"
 #include "tools/HeadlessNumericProfile.h"
-#include "tools/HeadlessSimulationHost.h"
+#include "ui/BudgetHost.h"
 #include "ui/MapNavigation.h"
 #include <stdexcept>
 
@@ -34,17 +34,24 @@ struct Assets {
 // into a fresh document so a failed open leaves the current city untouched.
 struct City {
     sim::SimulationSession session;
-    tools::HeadlessSimulationHost host;
+    ui::BudgetHost host;
     sim::Phase0CallbackDriver driver;
     ui::MapNavigation view;
     bool changed=false;
+    unsigned resultImage=0, resultMessage=0;
     std::optional<sim::PendingDecision> decision;
 
-    City(const sim::CityModel& model,const tools::HeadlessNumericProfile& profile)
+    City(const sim::CityModel& model,const tools::HeadlessNumericProfile& profile,
+         const sim::ScenarioProgression* scenario=nullptr)
         : host(profile.Environment(),0),driver(session,host)
     {
         std::string error;
-        if (!session.Load(model,profile.Inputs(),error)) throw std::runtime_error(error);
+        auto inputs=profile.Inputs();
+        if (scenario) {
+            inputs.phase22->terminal.scenarioActive=1;
+            inputs.phase22->scenario=*scenario;
+        }
+        if (!session.Load(model,inputs,error)) throw std::runtime_error(error);
         host.SetSoundSink(Audio::Effect);
     }
 
@@ -53,7 +60,43 @@ struct City {
     {
         auto file=data::CityFile::Load(path);
         if (!file) throw std::runtime_error(file.error.Format());
-        return std::make_unique<City>(file.city,profile);
+        if (!file.scenario.present) return std::make_unique<City>(file.city,profile);
+        if (!file.scenario.Playable()) throw std::runtime_error("Invalid scenario conditions");
+        auto& loaded=file;
+        const auto& data=loaded.scenario;
+        const auto& bytes=data.conditions;
+        auto word=[&](int n) { return std::uint16_t(bytes[n]*256+bytes[n+1]); };
+        auto number=[&](int n) { return std::uint32_t(word(n))*65536u+word(n+2); };
+        sc2k::sim::ScenarioProgression scenario;
+        scenario.countdown=static_cast<std::uint16_t>(data.Months());
+        auto& goals=scenario.goals;
+        goals.minimumPopulation=number(10);
+        goals.minimumBalance=std::int32_t(number(26));
+        goals.minimumLandValue=number(30);
+        for (int i=0;i<3;++i) {
+            goals.minimumAccountAmounts[i]=std::int32_t(number(14+4*i));
+            goals.maximumStatistics[i]=std::int32_t(number(34+4*i));
+        }
+        for (int i=0;i<2;++i) {
+            goals.buildingIds[i]=bytes[46+i];
+            goals.minimumBuildingCounts[i]=std::int16_t(word(48+2*i));
+        }
+        // Remove only scenario records from the simulation's accounting. Unknown
+        // city records still prevent lossy saves, even after a scenario victory.
+        loaded.city.chunkCount-=data.metadataChunks;
+        auto next=std::make_unique<City>(loaded.city,profile,&scenario);
+        if (word(4)) {
+            auto kind=sim::Disaster(word(4));
+            switch (kind) {
+            case sim::Disaster::Fire: case sim::Disaster::Flood: case sim::Disaster::Riot:
+            case sim::Disaster::Earthquake: case sim::Disaster::Tornado: case sim::Disaster::Monster:
+            case sim::Disaster::Hurricane: case sim::Disaster::AirCrash:
+                next->session.RequestDisaster(kind,{bytes[6],bytes[7]});
+                break;
+            default: break;
+            }
+        }
+        return next;
     }
 
     bool Emergency(Audio& audio,bool afterTick)
@@ -81,6 +124,17 @@ struct City {
             if (!result) throw std::runtime_error("Simulation dispatcher unavailable");
             if (result->completed) {
                 changed=true;
+                const auto& tail=result->phase22Effects.terminal;
+                for (unsigned i=0;i<tail.count;++i) {
+                    const auto& effects=tail.invocations[i].effects;
+                    for (unsigned j=0;j<effects.count;++j) {
+                        const auto& event=effects.events[j];
+                        if (event.kind==sim::TerminalEffectKind::Dialog) {
+                            resultImage=event.resource;
+                            resultMessage=event.messageResource;
+                        }
+                    }
+                }
                 Emergency(audio,true);
                 if (!host.ConsumeCommitted(*result,error)) throw std::runtime_error(error);
                 return true;

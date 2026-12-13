@@ -45,20 +45,31 @@ and verifies its SHA-256. For an offline build, add
 cmake -S simcity2000 -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DSIMCITY2K_SDL3=ON -DSIMCITY2K_DEMO=OFF -DSC2K_DEMO_DIR=work/win95
 cmake --build build/sdl --target simcity2000_sdl
-ctest --test-dir build/sdl -C Release -R '^SDLDesktop$' --output-on-failure
+ctest --test-dir build/sdl -C Release -R '^SDL' --output-on-failure
 build/sdl/bin/simcity2000_sdl
 ```
 
-The desktop opens DEMOCITY.SC2. Use `--assets DIR` to relocate runtime data
-and `--city FILE` to open another city. With `SIMCITY2K_DEMO=ON`, only the
-demo city can be loaded and new/save commands are hidden. The SDL frontend
-does not implement the timed Windows demo showcase.
+The desktop opens the welcome screen. Choose Load City to open the supplied
+DEMOCITY.SC2 or enter another path. In full builds, `--city FILE` skips the
+welcome screen. Use `--assets DIR` to relocate the city, graphics and audio
+files. The build extracts toolbar icons, map tabs and UI strings from the
+supplied demo executable. Keep the generated bitmaps in the build tree.
 
-Right-drag to pan, scroll to zoom and left-click to inspect or build.
-Drag between tiles for zoning and transport. Use the sidebar to select
-speed, rotate the view, show underground infrastructure or change data layers.
-The File menu supports new cities and loading and saving by path. This is
-a separate desktop frontend with a subset of the MFC dialogs.
+Right-click or hold a toolbox button for choices. Left-drag to zone or lay
+connections, right-drag the map to pan and scroll to zoom. Use Ctrl+P to
+pause, Ctrl+1 through Ctrl+4 for speed, Ctrl+B for Budget and Ctrl+O for
+Ordinances. The Windows menu opens City Map, Population, SimNation, Graphs
+and Industry. The Newspaper menu controls subscriptions and opens issues.
+The Linux dialogs use ImGui, including path fields for loading and saving.
+
+With `SIMCITY2K_DEMO=ON`, Load Demo City starts the supplied city. New City
+and Edit New Map remain available. Loading other cities or scenarios and
+saving are restricted. The showcase counts 9,000 active 200 ms beats,
+including paused simulation time. The map editor and modal dialogs suspend
+the countdown. At five minutes remaining, a warning starts a sequence of
+disaster requests spaced 20 seconds apart. Dismiss the final notice to
+return to the welcome screen. The SDLCountdown test runs this lifecycle
+with accelerated time using `--demo-lifecycle`.
 
 SDL mixes WAV effects with MIDI music synthesized by DBOPL. Disable the
 synthesizer with `-DSIMCITY2K_DBOPL=OFF` for effects only. The desktop can

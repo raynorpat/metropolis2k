@@ -1,5 +1,10 @@
 #pragma once
-#include "Map.h"
+#include "Toolbox.h"
+#include "Information.h"
+#include "Demo.h"
+#include "Finance.h"
+#include "Newspaper.h"
+#include "ui/QueryTile.h"
 #include "render/PaletteCycle.h"
 #include <cstdio>
 
@@ -10,10 +15,27 @@ class Desktop {
     std::unique_ptr<City> city_;
     Audio audio_;
     Map map_;
+    Toolbox tools_;
+    Information info_;
+    Finance finance_;
+    Newspaper paper_;
+    DemoClock timer_;
+    bool welcome_=true,editing_=false;
+    int brush_=0,notice_=0,team_=-1;
+    bool annualBudget_=false,accepted_=false;
+    std::function<void()> modalFrame_;
+    Surface about_{nullptr,SDL_DestroySurface};
+    std::string savedPath_;
+    Surface resultArt_{nullptr,SDL_DestroySurface};
+    char label_[25]{};
+    std::string scenarioBrief_;
+    std::vector<std::filesystem::path> scenarios_;
+    std::unique_ptr<SDL_Texture,decltype(&SDL_DestroyTexture)> title_{nullptr,SDL_DestroyTexture};
     std::filesystem::path demo_;
     std::uint64_t nextBeat_=0;
     bool music_=true, effects_=true, running_=true;
-    enum class Dialog { None, Open, Save, New, Quit, Offer };
+    enum class Dialog { None, Open, Save, New, Quit, Offer, Notice, Budget, Ordinances, Paper, Help, About,
+                        Plant, Arcology, Query, Sign, Bridge, Team, Scenario, Editor };
     Dialog dialog_=Dialog::None;
     char path_[1024]="City.SC2", name_[32]="New City";
     int yearIndex_=1, difficulty_=0, seed_=42;
@@ -23,16 +45,78 @@ class Desktop {
 
     void Ask(Dialog dialog)
     {
+        if (dialog==Dialog::Budget || dialog==Dialog::Ordinances) {
+            finance_.Open(*city_,dialog==Dialog::Ordinances);
+            if (dialog==Dialog::Budget)
+                audio_.Cue(audio::MusicEvent::Budget,city_->session.SelectBudgetMusic());
+        }
+        if (dialog==Dialog::Scenario) {
+            scenarios_.clear();
+            auto root=demo_.parent_path();
+            for (auto& dir:{root,root/"SCENARIOS",root/"SCEN",root.parent_path()/"SCENARIOS"}) {
+                std::error_code ec;
+                for (auto& entry:std::filesystem::directory_iterator(dir,ec)) {
+                    auto ext=entry.path().extension();
+                    if (ext==".scn" || ext==".SCN") scenarios_.push_back(entry.path());
+                }
+            }
+            std::sort(scenarios_.begin(),scenarios_.end());
+        }
+        if (dialog==Dialog::Open || dialog==Dialog::Save || dialog==Dialog::Scenario) {
+            const char* initial=dialog==Dialog::Open?demo_.c_str():dialog==Dialog::Scenario?"":
+                                savedPath_.empty()?"City.SC2":savedPath_.c_str();
+            std::snprintf(path_,sizeof path_,"%s",initial);
+        }
         dialog_=dialog;
         overwrite_=false;
         error_.clear();
         Audio::Effect(505);
     }
 
+    // Phase 0 owns a candidate until the callback returns. Pump presentation
+    // and audio only while a modal is open, never a second simulation step.
+    void BindHost()
+    {
+        auto& host=city_->host;
+        host.playing=[this]{ return audio_.Playing(); };
+        host.budgetMusic=[this](unsigned id){ audio_.Cue(audio::MusicEvent::Budget,id); };
+        host.bank=&paper_.bank;
+        host.newspaper=[this](const ui::Newspaper& issue) {
+            if (!modalFrame_) return;
+            paper_.Show(issue,demo_.parent_path());
+            dialog_=Dialog::Paper;
+            error_.clear();
+            while (dialog_==Dialog::Paper) modalFrame_();
+            nextBeat_=SDL_GetTicks()+200;
+        };
+        host.show=[this](sim::BudgetDraft& draft,unsigned month) {
+            if (!modalFrame_) return false;
+            finance_.Open(*city_,false);
+            finance_.draft=std::make_unique<sim::BudgetDraft>(draft.Fork());
+            finance_.callbackMonth=int(month);
+            dialog_=Dialog::Budget;
+            error_.clear();
+            accepted_=false;
+            annualBudget_=true;
+            while (dialog_==Dialog::Budget) modalFrame_();
+            annualBudget_=false;
+            nextBeat_=SDL_GetTicks()+200;
+            if (accepted_) draft=std::move(*finance_.draft);
+            return accepted_;
+        };
+    }
+
     void Change(std::unique_ptr<City> next)
     {
         city_=std::move(next);
+        savedPath_.clear();
+        BindHost();
         map_.Reset();
+        if (welcome_ && effects_) audio_.SetEffects(true);
+        editing_=welcome_=false;
+        tools_.routing=ui::PaletteRouting{};
+        info_=Information{};
+        timer_=DemoClock{};
         audio_.EndTerrain();
         nextBeat_=SDL_GetTicks()+200;
     }
@@ -49,6 +133,22 @@ class Desktop {
 #endif
             break;
 #ifndef SIMCITY2K_DEMO
+        case Dialog::Scenario: {
+            auto data=data::CityFile::Load(path_);
+            if (!data || !data.scenario.Playable()) throw std::runtime_error("Choose a valid scenario file.");
+            Change(City::Load(path_,profile_));
+            break;
+        }
+#endif
+        case Dialog::Editor: {
+            auto model=sim::GenerateMap(land_,unsigned(seed_));
+            if (!model) throw std::runtime_error("Unable to generate terrain");
+            Change(std::make_unique<City>(*model,profile_));
+            editing_=true;
+            map_.action=0;
+            break;
+        }
+#ifndef SIMCITY2K_DEMO
         case Dialog::Save: {
             if (!overwrite_ && std::filesystem::exists(path_)) {
                 overwrite_=true;
@@ -57,64 +157,246 @@ class Desktop {
             const data::CitySaveTarget target{path_,overwrite_?data::CitySaveMode::Replace:data::CitySaveMode::CreateNew};
             if (data::SaveCity(city_->session,target,error_)!=data::CitySaveResult::Saved) return;
             city_->changed=false;
+            savedPath_=path_;
             map_.message="City saved";
             break;
         }
+#endif
         case Dialog::New: {
             if (!*name_) { error_="Enter a city name"; return; }
-            auto model=sim::GenerateMap(land_,unsigned(seed_));
+            auto model=editing_ ? std::make_unique<sim::CityModel>(city_->session.City()) :
+                        sim::GenerateMap(land_,unsigned(seed_));
             if (!model) throw std::runtime_error("Unable to generate terrain");
             sim::ConfigureCity(*model,name_,1900+50*yearIndex_,difficulty_+1,unsigned(seed_));
             Change(std::make_unique<City>(*model,profile_));
             city_->changed=true;
             break;
         }
-#endif
         default: return;
         }
         dialog_=Dialog::None;
     }
 
+    bool ChoiceButton(int tile,const std::string& label)
+    {
+        auto p=ImGui::GetCursorScreenPos();
+        const float width=ImGui::GetContentRegionAvail().x;
+        bool chosen=ImGui::Button(("##"+label).c_str(),{width,94});
+        auto* d=ImGui::GetWindowDrawList();
+        auto text=ImGui::CalcTextSize(label.c_str());
+        d->AddText({p.x+(width-text.x)/2,p.y+4},ink,label.c_str());
+        auto sprite=assets_.large.Find(1000+tile);
+        if (sprite && sprite->width && sprite->height) {
+            float scale=std::min({1.f,(width-8)/sprite->width,(86-text.y)/sprite->height});
+            int w=int(scale*sprite->width),h=int(scale*sprite->height);
+            float left=p.x+int((width-w)/2),top=p.y+90-h;
+            for (int y=0;y<h;++y) for (int x=0;x<w;++x) {
+                int sx=x*sprite->width/w,sy=y*sprite->height/h;
+                if (!sprite->Opaque(sx,sy)) continue;
+                auto c=assets_.palette.colors[sprite->Pixel(sx,sy)];
+                d->AddRectFilled({left+x,top+y},{left+x+1,top+y+1},IM_COL32(c.r,c.g,c.b,255));
+            }
+        }
+        return chosen;
+    }
+
+    void Detail()
+    {
+        auto& session=city_->session;
+        if (dialog_==Dialog::Budget || dialog_==Dialog::Ordinances) {
+            finance_.Draw(*city_);
+            if (ImGui::Button("Done")) {
+                if (annualBudget_) {
+                    accepted_=true;
+                    dialog_=Dialog::None;
+                } else if (session.CommitBudget(*finance_.draft)) {
+                    city_->changed=true;
+                    dialog_=Dialog::None;
+                } else error_="Budget changes could not be applied.";
+            }
+            ImGui::SameLine();
+        } else if (dialog_==Dialog::Plant || dialog_==Dialog::Arcology) {
+            const bool plant=dialog_==Dialog::Plant;
+            using K=sim::FacilityKind;
+            int count=plant?9:4;
+            if (ImGui::BeginTable("choices",plant?3:2,ImGuiTableFlags_Borders)) {
+                for (int i=0;i<count;++i) {
+                    ImGui::TableNextColumn();
+                    auto kind=K(i+(plant?0:int(K::Plymouth)));
+                    auto spec=sim::FacilityOption(session.State(),kind);
+                    if (!spec) { ImGui::TextDisabled("Unavailable"); continue; }
+                    auto label=std::string(spec->name)+"\n$"+std::to_string(spec->cost);
+                    if (ChoiceButton(spec->id,label)) {
+                        (plant?tools_.plant:tools_.arco)=kind;
+                        tools_.Select(plant?3:5,plant?32839:32849,*city_,map_);
+                        dialog_=Dialog::None;
+                    }
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%d x %d tiles",spec->size,spec->size);
+                }
+                ImGui::EndTable();
+            }
+        } else if (dialog_==Dialog::Bridge && map_.pending) {
+            auto drag=*map_.pending;
+            auto plan=sim::PlanTransport(session.City(),session.State(),drag);
+            auto commit=[&]{
+                map_.Finish(*city_,session.CommitTransport(drag));
+                dialog_=Dialog::None;
+            };
+            if (plan && plan->bridge) {
+                constexpr int tiles[]={92,90,87,86,83,74,107};
+                for (int i=0;i<7;++i) {
+                    drag.bridgeType=i;
+                    auto candidate=sim::PlanTransport(session.City(),session.State(),drag);
+                    if (!candidate || candidate->bridgeType!=i) continue;
+                    auto caption=std::string(String(247+i))+"   $"+std::to_string(candidate->charge);
+                    if (ChoiceButton(tiles[i],caption)) commit();
+                }
+            } else if (plan) {
+                ImGui::TextWrapped("%s",String(drag.tool==sim::TransportTool::Road?109:
+                    drag.tool==sim::TransportTool::Rail?110:246));
+                if (ImGui::Button("Yes")) { drag.connect=true; commit(); }
+                ImGui::SameLine();
+                if (ImGui::Button("No")) commit();
+                ImGui::SameLine();
+            }
+        } else if (dialog_==Dialog::Query || dialog_==Dialog::Sign || dialog_==Dialog::Team) {
+            auto [x,y]=*map_.selection;
+            unsigned tag=session.City().xtxt?(*session.City().xtxt)[x*128+y]:0;
+            if (dialog_==Dialog::Query) {
+                auto q=ui::QueryTile(session.City(),session.State(),sim::BuildingCatalog{},x,y);
+                if (q) {
+                    ImGui::SeparatorText(String(q->nameId));
+                    ImGui::Text("Location  %d, %d       Elevation  %d       Zone  %d",x,y,q->altitude,q->zone);
+                    ImGui::Text("Power  %s      Water  %s",q->powered?"Yes":"No",q->watered?"Yes":"No");
+                    ImGui::Text("Land value  %d      Crime  %d      Pollution  %d",q->landValue.value_or(0),
+                                q->crime.value_or(0),q->pollution.value_or(0));
+                    ImGui::Text("Police  %d      Fire  %d      Population  %d",q->police.value_or(0),
+                                q->fire.value_or(0),q->population.value_or(0));
+                    if (q->carsPerMinute) ImGui::Text("Cars per minute  %d",*q->carsPerMinute);
+                }
+                if (ImGui::Button("Rename")) { dialog_=Dialog::Sign; ImGui::CloseCurrentPopup(); }
+                ImGui::SameLine();
+            } else {
+                if (dialog_==Dialog::Team && session.City().xmic) {
+                    if (ImGui::BeginCombo("Team Sport",team_<0?"Choose sport":String(786+team_))) {
+                        auto& records=*session.City().xmic;
+                        for (int i=0;i<5;++i) {
+                            bool taken=session.State().feedback.sectorMask&(1u<<i);
+                            for (int j=0;j<150;++j) if (j+51!=int(tag) && records[j*8]==0xd7 &&
+                                records[j*8+7]==251+i) taken=true;
+                            if (!taken && ImGui::Selectable(String(786+i),i==team_)) {
+                                team_=i;
+                                std::snprintf(label_,sizeof label_,"%.24s",
+                                    reinterpret_cast<const char*>(session.State().labels[251+i].data()));
+                            }
+                        }
+                        ImGui::EndCombo();
+                    }
+                }
+                ImGui::InputText(dialog_==Dialog::Team?"Team Name":"Sign text",label_,sizeof label_);
+                const bool save=ImGui::Button("OK"); ImGui::SameLine();
+                const bool remove=dialog_!=Dialog::Team && ImGui::Button("Delete"); ImGui::SameLine();
+                if (save || remove) {
+                    if (dialog_==Dialog::Team && team_<0) error_=String(400);
+                    else if (session.CommitLabel(x,y,tag,remove?"":label_,team_)) {
+                        city_->changed=true; map_.Invalidate(); dialog_=Dialog::None;
+                    } else error_="Cannot edit the name at this location.";
+                }
+            }
+        } else if (dialog_==Dialog::Paper) {
+            paper_.Draw(*city_);
+            if (paper_.article<0 && SDL_GetTicks()>=paper_.expires) dialog_=Dialog::None;
+        } else if (dialog_==Dialog::Notice) {
+            if (notice_>=285 && notice_<=287 && resultArt_) {
+                auto p=ImGui::GetCursorScreenPos();
+                Blit(resultArt_.get(),p,0,resultArt_->w,resultArt_->h);
+                ImGui::Dummy({float(resultArt_->w),float(resultArt_->h)});
+            }
+            ImGui::TextWrapped("%s",String(notice_));
+        } else if (dialog_==Dialog::Help) {
+            ImGui::TextWrapped("Left-click to use a tool. Right-click or hold a tool for choices. Drag to zone or lay connections. Right-drag the city to pan and scroll to zoom.");
+            ImGui::TextWrapped("Windows opens the city reports. Use the RCI bars to check demand for residential, commercial and industrial zones.");
+        } else if (dialog_==Dialog::About) {
+            if (about_) {
+                Blit(about_.get(),ImGui::GetCursorScreenPos(),0,about_->w,about_->h);
+                ImGui::Dummy({float(about_->w),float(about_->h)});
+            } else ImGui::SeparatorText("SimCity 2000");
+            ImGui::TextUnformatted("Maxis    •    Linux desktop");
+            ImGui::TextUnformatted("SDL3 and Dear ImGui");
+        }
+        bool cancel=dialog_==Dialog::Budget || dialog_==Dialog::Ordinances || dialog_==Dialog::Sign ||
+                    dialog_==Dialog::Plant || dialog_==Dialog::Arcology;
+        if (ImGui::Button(cancel?"Cancel":"Close") || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+            CloseDialog();
+        }
+    }
+
     void Modal()
     {
         if (dialog_==Dialog::None) return;
-        const char* title=dialog_==Dialog::Save?"Save city":dialog_==Dialog::New?"New city":
-            dialog_==Dialog::Open?"Load city":dialog_==Dialog::Offer?"Military base offer":"Quit";
-        ImGui::OpenPopup(title);
+        constexpr const char* titles[]={"","Load City","Save City As","Start New City","Quit","Military Base",
+            "SimCity 2000","Budget","Ordinances","Newspaper","Contents","About SimCity 2000",
+            "Select Power Plant","Select Arcology","Query","Enter Sign Text","Select Bridge","Pick a Team and Name It","Select Scenario","Edit New Map"};
+        auto title=titles[int(dialog_)];
+        if (!ImGui::IsPopupOpen(title)) ImGui::OpenPopup(title);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
-        ImGui::SetNextWindowSize({440,0});
+        float width=dialog_==Dialog::About?500:dialog_==Dialog::Budget || dialog_==Dialog::Ordinances?660:dialog_==Dialog::Paper?575:450;
+        ImGui::SetNextWindowSize({width,0});
+        ImGui::SetNextWindowSizeConstraints({0,0},{width,ImGui::GetIO().DisplaySize.y-20});
         if (!ImGui::BeginPopupModal(title,nullptr,ImGuiWindowFlags_AlwaysAutoResize)) return;
         if (dialog_==Dialog::Offer) {
-            ImGui::TextUnformatted("Accept the offer to build a military base?");
+            ImGui::TextWrapped("%s",String(240));
             for (int answer:{6,7}) {
-                if (ImGui::Button(answer==6?"Accept":"Decline") &&
+                if (ImGui::Button(answer==6?"Yes":"No") &&
                     city_->session.ResolveDecision(city_->decision->id,answer,error_)) {
                     city_->decision.reset();
                     dialog_=Dialog::None;
                 }
                 if (answer==6) ImGui::SameLine();
             }
-        } else {
-            if (dialog_!=Dialog::Save && city_->changed)
-                ImGui::TextColored({1,.75f,.33f,1},"Continuing will discard unsaved city changes.");
+        } else if (dialog_>=Dialog::Notice && dialog_<=Dialog::Team) Detail();
+        else {
+            if (!welcome_ && !editing_ && dialog_!=Dialog::Save && city_->changed)
+                ImGui::TextUnformatted("Continuing will discard unsaved city changes.");
             if (dialog_==Dialog::Quit) ImGui::TextUnformatted("Close the city and exit?");
-#ifdef SIMCITY2K_DEMO
-            if (dialog_==Dialog::Open) ImGui::TextUnformatted("Reload DEMOCITY.SC2?");
-#else
-            if (dialog_==Dialog::Open || dialog_==Dialog::Save) {
-                ImGui::TextUnformatted("City file (.SC2)");
+            if (dialog_==Dialog::Open || dialog_==Dialog::Save || dialog_==Dialog::Scenario) {
+                if (dialog_==Dialog::Scenario) {
+                    if (ImGui::BeginListBox("##scenarios",{-1,105})) {
+                        for (auto& path:scenarios_) {
+                            if (ImGui::Selectable(path.filename().c_str(),path==path_)) {
+                                std::snprintf(path_,sizeof path_,"%s",path.c_str());
+                                auto file=data::CityFile::Load(path);
+                                scenarioBrief_=file.scenario.summary+"\n"+file.scenario.description;
+                            }
+                        }
+                        ImGui::EndListBox();
+                    }
+                    ImGui::TextWrapped("%s",scenarioBrief_.c_str());
+                }
+                ImGui::TextUnformatted(dialog_==Dialog::Scenario?"Scenario file (.SCN)":"City file (.SC2)");
                 ImGui::SetNextItemWidth(-1);
                 if (ImGui::InputText("##path",path_,sizeof path_)) overwrite_=false;
                 if (overwrite_) ImGui::TextUnformatted("Replace the existing file?");
-            } else if (dialog_==Dialog::New) {
-                ImGui::InputText("Name",name_,sizeof name_);
-                ImGui::Combo("Year",&yearIndex_,"1900\0""1950\0""2000\0""2050\0");
-                ImGui::Combo("Difficulty",&difficulty_,"Easy\0Medium\0Hard\0");
-                ImGui::InputInt("Terrain seed",&seed_);
-                ImGui::Checkbox("River",&land_.river); ImGui::SameLine();
-                ImGui::Checkbox("Coast",&land_.coast);
+            } else if (dialog_==Dialog::New || dialog_==Dialog::Editor) {
+                if (dialog_==Dialog::New) {
+                    ImGui::InputText("Name",name_,sizeof name_);
+                    for (int i=0;i<4;++i) {
+                        if (i) ImGui::SameLine();
+                        ImGui::RadioButton(std::to_string(1900+i*50).c_str(),&yearIndex_,i);
+                    }
+                    ImGui::RadioButton("Easy  $20,000",&difficulty_,0); ImGui::SameLine();
+                    ImGui::RadioButton("Medium  $10,000",&difficulty_,1); ImGui::SameLine();
+                    ImGui::RadioButton("Hard  $10K Bond",&difficulty_,2);
+                }
+                if (!editing_) {
+                    ImGui::InputInt("Terrain seed",&seed_);
+                    ImGui::SliderInt("Hills",&land_.hills,0,30);
+                    ImGui::SliderInt("Water",&land_.water,0,15);
+                    ImGui::SliderInt("Trees",&land_.trees,0,30);
+                    ImGui::Checkbox("River",&land_.river); ImGui::SameLine();
+                    ImGui::Checkbox("Coast",&land_.coast);
+                }
             }
-#endif
             if (ImGui::Button(overwrite_?"Replace":title)) {
                 try { Confirm(); } catch (const std::exception& e) { error_=e.what(); }
             }
@@ -126,148 +408,245 @@ class Desktop {
         ImGui::EndPopup();
     }
 
+    void FileAction(Dialog action)
+    {
+#ifdef SIMCITY2K_DEMO
+        if (action==Dialog::Open && welcome_) {
+            Change(City::Load(demo_,profile_));
+            return;
+        }
+        if (action==Dialog::Open || action==Dialog::Save || action==Dialog::Scenario) {
+            notice_=83;
+            Ask(Dialog::Notice);
+            return;
+        }
+#endif
+        Ask(action);
+    }
+
     void Menus()
     {
         if (!ImGui::BeginMenuBar()) return;
-        if (ImGui::BeginMenu("File")) {
-#ifdef SIMCITY2K_DEMO
-            if (ImGui::MenuItem("Reload demo city")) Ask(Dialog::Open);
-#else
-            if (ImGui::MenuItem("New city...")) Ask(Dialog::New);
-            if (ImGui::MenuItem("Load city...")) Ask(Dialog::Open);
-            if (ImGui::MenuItem("Save city as...")) Ask(Dialog::Save);
-#endif
-            ImGui::Separator();
-            if (ImGui::MenuItem("Quit")) Ask(Dialog::Quit);
-            ImGui::EndMenu();
-        }
-        if (ImGui::BeginMenu("Audio")) {
-            if (!audio_.Available()) ImGui::TextDisabled("No playback device");
-            ImGui::BeginDisabled(!audio_.Available());
-#ifdef SC2K_HAVE_DBOPL
-            if (ImGui::MenuItem("Music",nullptr,&music_)) audio_.SetMusic(music_);
-#endif
-            if (ImGui::MenuItem("Sound effects",nullptr,&effects_)) audio_.SetEffects(effects_);
-            ImGui::EndDisabled();
-            ImGui::EndMenu();
-        }
-        if (ImGui::BeginMenu("Disasters")) {
-            using D=sim::Disaster;
-            auto request=[&](const char* label,D d) {
-                if (!ImGui::MenuItem(label)) return;
-                auto target=map_.selection.value_or(Tile{64,64});
-                if (!city_->session.RequestDisaster(d,{target.x,target.y})) map_.message="Disaster unavailable";
-                else map_.message="Disaster queued";
-            };
-            request("Fire",D::Fire); request("Flood",D::Flood); request("Earthquake",D::Earthquake);
-            request("Tornado",D::Tornado); request("Monster",D::Monster);
-            ImGui::EndMenu();
-        }
-        const auto& s=city_->session;
-        const auto date=s.Calendar();
-        constexpr const char* months[]={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
-        ImGui::TextColored({.54f,.91f,.81f,1},"   %s    %s %u     $%d     Pop. %u",s.City().name.c_str(),
-                           months[date.month%12],date.year,int(s.State().treasury),unsigned(s.State().census.population));
-        ImGui::EndMenuBar();
-    }
-
-    void Choose(const char* label,Tool tool)
-    {
-        if (ImGui::Selectable(label,tool==map_.tool)) {
-            map_.tool=tool;
-            map_.message.clear();
-            Audio::Effect(505);
-        }
-    }
-
-    void Sidebar()
-    {
-        using namespace sim;
         auto& session=city_->session;
-        auto& nav=city_->view;
-        auto& view=nav.Viewport();
-        ImGui::SeparatorText("Simulation");
-        int speed=int(session.CurrentSpeed())-1;
-        ImGui::SetNextItemWidth(-1);
-        if (ImGui::Combo("##speed",&speed,"Paused\0Turtle\0Llama\0Cheetah\0Swallow\0"))
-            session.SetSpeed(Speed(speed+1));
-        ImGui::SeparatorText("Map");
-        if (ImGui::Button("-")) { nav.Zoom(-1,map_.Width()/2,map_.Height()/2); map_.Invalidate(); }
-        ImGui::SameLine();
-        if (ImGui::Button("+")) { nav.Zoom(1,map_.Width()/2,map_.Height()/2); map_.Invalidate(); }
-        ImGui::SameLine();
-        if (ImGui::Button("Center")) { nav.Reset(); map_.Invalidate(); }
-        ImGui::SameLine();
-        if (ImGui::Button("Rotate")) { nav.SetTurns(session.City(),view.turns+1); map_.Invalidate(); }
-        bool below=view.underground;
-        if (ImGui::Checkbox("Underground",&below)) {
-            nav.SetUnderground(below);
-            nav.SetDataLayer(render::DataLayer::Off);
-            map_.Invalidate();
+        const auto& settings=session.State().settings;
+        if (ImGui::BeginMenu("File")) {
+            if (ImGui::MenuItem("Load City","Ctrl+L")) FileAction(Dialog::Open);
+            if (ImGui::MenuItem("New City","Ctrl+N")) FileAction(Dialog::New);
+            if (ImGui::MenuItem("Edit New Map","Ctrl+E")) FileAction(Dialog::Editor);
+            if (ImGui::MenuItem("Load Scenario","Ctrl+Z")) FileAction(Dialog::Scenario);
+            ImGui::Separator();
+            if (ImGui::MenuItem("Save City","Ctrl+S")) FileAction(Dialog::Save);
+            if (ImGui::MenuItem("Save City As...")) FileAction(Dialog::Save);
+            ImGui::Separator();
+            if (ImGui::MenuItem("Exit","Ctrl+X")) Quit();
+            ImGui::EndMenu();
         }
-        int layer=int(view.dataLayer);
-        ImGui::SetNextItemWidth(-1);
-        if (ImGui::Combo("##layer",&layer,"City view\0Traffic\0Population\0Growth\0Crime\0Police\0Pollution\0Land value\0Fire\0Power\0Water\0Growth trend\0")) {
-            nav.SetDataLayer(render::DataLayer(layer));
-            map_.Invalidate();
+        if (ImGui::BeginMenu("Speed",!editing_)) {
+            constexpr const char* speeds[]={"Pause","Turtle","Llama","Cheetah","African Swallow"};
+            for (int i=0;i<5;++i)
+                if (ImGui::MenuItem(speeds[i],nullptr,int(session.CurrentSpeed())==i+1))
+                    session.SetSpeed(sim::Speed(i+1));
+            ImGui::EndMenu();
         }
-        ImGui::SeparatorText("Tools");
-        Choose("Inspect",{});
-        Choose("Bulldoze",EditTool::Clear);
-        Choose("Road",TransportTool::Road);
-        Choose("Power line",TransportTool::PowerLine);
-        Choose("Water pipe",TransportTool::Pipe);
-        if (ImGui::CollapsingHeader("Zoning",ImGuiTreeNodeFlags_DefaultOpen)) {
-            constexpr const char* names[]={"Dezone","Light residential","Dense residential","Light commercial",
-                "Dense commercial","Light industrial","Dense industrial",nullptr,"Airport","Seaport"};
-            for (int i=0;i<10;++i) if (names[i]) Choose(names[i],i);
+        auto toggle=[&](const char* label,sim::CityOption option,bool on) {
+            if (ImGui::MenuItem(label,nullptr,on) && session.ToggleOption(option)) city_->changed=true;
+        };
+        if (ImGui::BeginMenu("Options")) {
+            toggle("Auto-Budget",sim::CityOption::AutoBudget,settings.automaticBudget);
+            toggle("Auto-Goto",sim::CityOption::AutoGoto,settings.autoGoto);
+            if (ImGui::MenuItem("Sound Effects",nullptr,&effects_,audio_.Available())) audio_.SetEffects(effects_);
+#ifdef SC2K_HAVE_DBOPL
+            if (ImGui::MenuItem("Music",nullptr,&music_,audio_.Available())) audio_.SetMusic(music_);
+#endif
+            ImGui::EndMenu();
         }
-        if (ImGui::CollapsingHeader("Transport")) {
-            Choose("Rail",TransportTool::Rail); Choose("Subway",TransportTool::Subway);
-            Choose("Highway",TransportTool::Highway); Choose("Ramp",TransportTool::Ramp);
+        if (ImGui::BeginMenu("Disasters",!editing_)) {
+            using D=sim::Disaster;
+            auto request=[&](const char* label,D kind) {
+                if (!ImGui::MenuItem(label)) return;
+                auto t=map_.selection.value_or(Tile{64,64});
+                map_.message=session.RequestDisaster(kind,{t.x,t.y})?"Disaster queued":"Disaster unavailable";
+            };
+            request("Fire",D::Fire); request("Flood",D::Flood); request("Air Crash",D::AirCrash);
+            request("Tornado",D::Tornado); request("Earthquake",D::Earthquake);
+            request("Monster",D::Monster); request("Hurricane",D::Hurricane); request("Rioters",D::Riot);
+            ImGui::Separator();
+            if (ImGui::MenuItem("No Disasters",nullptr,bool(settings.eventSuppression))) session.ToggleDisasters();
+            ImGui::EndMenu();
         }
-        if (ImGui::CollapsingHeader("Buildings")) {
-            for (int i=0;i<=int(FacilityKind::Marina);++i) {
-                const auto kind=FacilityKind(i);
-                if (auto spec=FacilityOption(session.State(),kind)) {
-                    auto label=std::string(spec->name)+"   $"+std::to_string(spec->cost);
-                    Choose(label.c_str(),kind);
+        if (ImGui::BeginMenu("Windows",!editing_)) {
+            if (ImGui::MenuItem("Budget","Ctrl+B")) Ask(Dialog::Budget);
+            if (ImGui::MenuItem("Ordinances","Ctrl+O")) Ask(Dialog::Ordinances);
+            constexpr const char* names[]={"Map","Population","Neighbors","Graphs","Industry"};
+            for (int i:{1,4,3,2,0}) ImGui::MenuItem(names[i],nullptr,&info_.open[i]);
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Newspaper",!editing_)) {
+            toggle("Subscription",sim::CityOption::Subscription,settings.newspaperSubscription);
+            toggle("Extra!!!",sim::CityOption::Extra,settings.newspaperExtra);
+            ImGui::Separator();
+            for (unsigned i=0;i<sim::PublicationCount(session.State());++i)
+                if (ImGui::MenuItem(String(360+i),nullptr,settings.newspaperSelection==i) && session.SelectPublication(i)) {
+                    city_->changed=true;
+                    paper_.Publish(*city_,i,demo_.parent_path());
+                    Ask(Dialog::Paper);
                 }
-            }
+            ImGui::EndMenu();
         }
-        if (ImGui::CollapsingHeader("Terrain")) {
-            Choose("Trees",EditTool::Trees); Choose("Water",EditTool::Water);
-            Choose("Raise",EditTool::Raise); Choose("Lower",EditTool::Lower);
+        if (ImGui::BeginMenu("Help")) {
+            if (ImGui::MenuItem("Contents")) Ask(Dialog::Help);
+            if (ImGui::MenuItem("About SimCity 2000...")) { Ask(Dialog::About); audio_.Cue(audio::MusicEvent::About); }
+            ImGui::EndMenu();
+        }
+        ImGui::EndMenuBar();
+        if (dialog_!=Dialog::None || ImGui::GetIO().WantTextInput || !ImGui::GetIO().KeyCtrl) return;
+        auto key=[](ImGuiKey k){return ImGui::IsKeyPressed(k,false);};
+        if (key(ImGuiKey_X)) Quit();
+        if (key(ImGuiKey_S)) FileAction(Dialog::Save);
+        if (key(ImGuiKey_L)) FileAction(Dialog::Open);
+        if (key(ImGuiKey_N)) FileAction(Dialog::New);
+        if (key(ImGuiKey_E)) FileAction(Dialog::Editor);
+        if (key(ImGuiKey_Z)) FileAction(Dialog::Scenario);
+        if (editing_) return;
+        if (key(ImGuiKey_B)) Ask(Dialog::Budget);
+        if (key(ImGuiKey_O)) Ask(Dialog::Ordinances);
+        constexpr ImGuiKey keys[]={ImGuiKey_M,ImGuiKey_C,ImGuiKey_H,ImGuiKey_G,ImGuiKey_I};
+        for (int i=0;i<5;++i) if (key(keys[i])) info_.open[i]=!info_.open[i];
+        if (key(ImGuiKey_P)) session.SetSpeed(sim::Speed::Pause);
+        for (int i=1;i<=4;++i) if (key(ImGuiKey(ImGuiKey_0+i))) session.SetSpeed(sim::Speed(i+1));
+    }
+
+    void Welcome(SDL_Renderer* renderer)
+    {
+        if (!title_) {
+            auto image=Bitmap(demo_.parent_path()/"TITLESCR.BMP");
+            if (image) title_.reset(SDL_CreateTextureFromSurface(renderer,image.get()));
+            if (title_) SDL_SetTextureScaleMode(title_.get(),SDL_SCALEMODE_NEAREST);
+        }
+        SDL_SetRenderDrawColor(renderer,0,0,0,255);
+        SDL_RenderClear(renderer);
+        if (title_) {
+            auto size=ImGui::GetIO().DisplaySize;
+            float w=0,h=0;
+            SDL_GetTextureSize(title_.get(),&w,&h);
+            float scale=std::min(size.x/w,size.y/h);
+            SDL_FRect rect{(size.x-w*scale)/2,(size.y-h*scale)/2,w*scale,h*scale};
+            SDL_RenderTexture(renderer,title_.get(),nullptr,&rect);
+        }
+        ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+        ImGui::Begin("Welcome",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoMove);
+#ifdef SIMCITY2K_DEMO
+        if (ImGui::Button("Load Demo City",{134,26})) FileAction(Dialog::Open);
+#else
+        if (ImGui::Button("Load City",{134,26})) FileAction(Dialog::Open);
+#endif
+        if (ImGui::Button("Start New City",{134,26})) FileAction(Dialog::New);
+        if (ImGui::Button("Edit New Map",{134,26})) FileAction(Dialog::Editor);
+        if (ImGui::Button("Load Scenario",{134,26})) FileAction(Dialog::Scenario);
+        if (ImGui::Button("Quit",{134,26})) running_=false;
+        Modal();
+        ImGui::End();
+    }
+
+    void ToolboxAction(int slot)
+    {
+        auto& nav=city_->view;
+        if (slot<0) return;
+        if (slot==17 || slot==18) nav.SetTurns(city_->session.City(),nav.Viewport().turns+(slot==17?1:3));
+        if (slot==19 || slot==20) nav.Zoom(slot==19?-1:1,map_.Width()/2,map_.Height()/2);
+        if (slot>=22 && slot<=26) info_.open[slot-22]=!info_.open[slot-22];
+        if (slot==27) Ask(Dialog::Budget);
+        if (slot>=28 && slot<=31) map_.visible[slot-28]=!map_.visible[slot-28];
+        if (slot==32) { nav.SetDataLayer(render::DataLayer::Off); nav.SetUnderground(!nav.Viewport().underground); }
+        if (slot==33) Ask(Dialog::Help);
+        if (slot==32839) Ask(Dialog::Plant);
+        if (slot==32849) Ask(Dialog::Arcology);
+        map_.Invalidate();
+    }
+
+    void Paint(Tile tile)
+    {
+        auto model=std::make_unique<sim::CityModel>(city_->session.City());
+        int height=map_.targetHeight;
+        if (sim::MapBrush(brush_)==sim::MapBrush::Stretch)
+            height=std::clamp(height+map_.stretch,0,31);
+        if (sim::PaintMap(*model,sim::MapBrush(brush_),tile.x,tile.y,height,unsigned(seed_)+city_->session.HeartbeatTicks())) {
+            auto next=std::make_unique<City>(*model,profile_);
+            next->view=city_->view;
+            city_=std::move(next);
+            BindHost();
+            city_->changed=true;
+            map_.Invalidate();
         }
     }
 
 public:
     Desktop(const std::filesystem::path& root,const std::filesystem::path& path)
         : assets_(root),profile_({1,1,1},std::move(assets_.metrics),std::uint8_t{0}),
-          city_(City::Load(path,profile_)),audio_(root),demo_(root/"DEMOCITY.SC2")
+          city_(City::Load(path.empty()?root/"DEMOCITY.SC2":path,profile_)),audio_(root),demo_(root/"DEMOCITY.SC2")
     {
+        welcome_=path.empty();
+        about_=Bitmap(root/"ABOUT.BMP");
+        paper_.Load(root);
+        BindHost();
         nextBeat_=SDL_GetTicks()+200;
         audio_.Cue(audio::MusicEvent::Enable);
         Audio::Effect(505);
     }
+    void SetModalFrame(std::function<void()> frame) { modalFrame_=std::move(frame); }
+    void PumpAudio() { audio_.Pump(); }
     void Quit() { if (dialog_==Dialog::None) Ask(Dialog::Quit); }
     bool Running() const { return running_; }
 
-    void Pump()
+    void CloseDialog()
+    {
+        if (dialog_==Dialog::Notice && (notice_==82 || notice_==286 || notice_==287)) {
+            welcome_=true;
+            audio_.SetEffects(false);
+            info_=Information{};
+        }
+        dialog_=Dialog::None;
+    }
+
+    bool DemoPulse()
+    {
+        auto event=timer_.Beat();
+        if (event==DemoClock::None) return false;
+        if (event==DemoClock::End) { notice_=82; Ask(Dialog::Notice); return true; }
+        if (event==DemoClock::Warning) {
+            notice_=81;
+            Ask(Dialog::Notice);
+            if (city_->session.State().settings.newspaperExtra)
+                city_->session.ToggleOption(sim::CityOption::Extra);
+        }
+        if (!city_->session.QueueDemoEvent(error_)) map_.message=error_;
+        return event==DemoClock::Warning;
+    }
+
+    void Pump(std::uint64_t now)
     {
         audio_.Pump();
-        auto now=SDL_GetTicks();
         auto& session=city_->session;
-        if (dialog_!=Dialog::None) { nextBeat_=now+200; return; }
+        if (welcome_ || dialog_!=Dialog::None) { nextBeat_=now+200; return; }
         if (now>=nextBeat_) {
-            nextBeat_=std::max(nextBeat_+200,now+1);
+            nextBeat_+=200;
+#ifdef SIMCITY2K_DEMO
+            if (!editing_ && DemoPulse()) return;
+#endif
             session.Heartbeat();
             render::CyclePalette(assets_.palette,session.HeartbeatTicks()==0);
             map_.Invalidate();
         }
         try {
+            if (editing_) return;
             if (city_->Advance(audio_)) map_.Invalidate();
             if (city_->decision) Ask(Dialog::Offer);
+            if (city_->resultMessage) {
+                notice_=city_->resultMessage;
+                resultArt_=Bitmap(demo_.parent_path()/(std::to_string(city_->resultImage)+".BMP"));
+                city_->resultMessage=0;
+                Ask(Dialog::Notice);
+            }
         } catch (const std::exception& e) {
             session.SetSpeed(sim::Speed::Pause);
             map_.message=e.what();
@@ -276,6 +655,7 @@ public:
 
     void Draw(SDL_Renderer* renderer)
     {
+        if (welcome_) { Welcome(renderer); return; }
         auto& io=ImGui::GetIO();
         ImGui::SetNextWindowPos({0,0});
         ImGui::SetNextWindowSize(io.DisplaySize);
@@ -283,28 +663,109 @@ public:
                      ImGuiWindowFlags_MenuBar|ImGuiWindowFlags_NoBringToFrontOnFocus|ImGuiWindowFlags_NoBackground);
         Menus();
         const float height=ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing();
-        ImGui::BeginChild("tools",{240,height});
-        Sidebar();
+        ImGui::BeginChild("tools",{editing_?120.f:98.f,height});
+        if (editing_) {
+            const char* names[]={"Raise","Lower","Stretch","Level","Sea up","Sea down","Water","Stream","Tree","Forest"};
+            for (int i=0;i<10;++i) if (ImGui::Selectable(names[i],brush_==i)) brush_=i;
+            if (ImGui::Button("Start City")) Ask(Dialog::New);
+            if (ImGui::Button("New Terrain")) Ask(Dialog::Editor);
+        } else ToolboxAction(tools_.Draw(*city_,map_,info_.open));
         ImGui::EndChild();
         ImGui::SameLine();
         ImGui::BeginChild("viewport",{0,height},ImGuiChildFlags_None,ImGuiWindowFlags_NoScrollbar);
         map_.Draw(audio_,renderer,assets_,*city_);
         ImGui::EndChild();
-        if (map_.selection) {
-            auto [x,y]=*map_.selection;
-            int i=x*128+y;
-            auto& c=city_->session.City();
-            ImGui::Text("Tile %d, %d   Elevation %d   Building %d   Zone %d",x,y,c.altm[i]&31,c.xbld[i],c.xzon[i]&15);
-        } else ImGui::TextDisabled("Right-drag to pan    Wheel to zoom    Left-click to inspect or build");
+        if (map_.clicked) {
+            int action=*map_.clicked;
+            map_.clicked.reset();
+            auto tile=*map_.selection;
+            if (editing_) Paint(tile);
+            else {
+                auto& s=city_->session;
+                unsigned tag=s.City().xtxt?(*s.City().xtxt)[tile.x*128+tile.y]:0;
+                label_[0]=0;
+                if (tag && tag<=200)
+                    std::snprintf(label_,sizeof label_,"%.*s",24,reinterpret_cast<const char*>(s.State().labels[tag].data()));
+                team_=-1;
+                Ask(action==15?Dialog::Sign:action==153?Dialog::Bridge:
+                    action==190?Dialog::Team:Dialog::Query);
+            }
+        }
+        auto& session=city_->session;
+        auto status=ui::StatusSnapshot::Read(&session);
+        ImGui::Text("%s    %s",session.City().name.c_str(),status.Text().c_str());
+#ifdef SIMCITY2K_DEMO
         ImGui::SameLine();
-        ImGui::TextColored({1,.8f,.44f,1},"  %s",map_.message.c_str());
+        ImGui::Text("[%02u:%02u]",timer_.remaining/300,timer_.remaining/5%60);
+#endif
+        ImGui::SameLine();
+        ImGui::TextUnformatted(map_.message.c_str());
         Modal();
         ImGui::End();
+        if (info_.open[2] && !info_.terrain) info_.terrain=Bitmap(demo_.parent_path()/"NEIGHBOR.BMP");
+        if (!welcome_) info_.Draw(*city_,map_);
     }
 
     bool CheckFrame(SDL_Renderer* renderer) const { return map_.CheckFrame(renderer); }
+    bool CheckLifecycle()
+    {
+        welcome_=false;
+        auto& s=city_->session;
+        s.SetSpeed(sim::Speed::Pause);
+        auto initial=Steps();
+        for (unsigned left=9000;left>0;) {
+            --left;
+            auto before=s.RandomStreams().crt;
+            Pump(nextBeat_);
+#ifdef SIMCITY2K_DEMO
+            if (timer_.remaining!=left) return false;
+            if (left>0 && left<=1500 && left%100==0) {
+                if (!s.State().events.pending || before==s.RandomStreams().crt ||
+                    s.State().settings.newspaperExtra) return false;
+            } else if (before!=s.RandomStreams().crt) return false;
+            if (left==1500 || left==0) {
+                if (dialog_!=Dialog::Notice || notice_!=(left?81:82)) return false;
+                CloseDialog();
+            } else if (dialog_!=Dialog::None) return false;
+#else
+            if (timer_.remaining!=9000 || before!=s.RandomStreams().crt || dialog_!=Dialog::None) return false;
+#endif
+        }
+        if (Steps()!=initial) return false;
+#ifdef SIMCITY2K_DEMO
+        if (!welcome_) return false;
+        FileAction(Dialog::Open);
+        if (welcome_ || timer_.remaining!=9000) return false;
+        FileAction(Dialog::Save);
+        if (dialog_!=Dialog::Notice || notice_!=83) return false;
+        CloseDialog();
+#endif
+        Ask(Dialog::Editor);
+        Confirm();
+        Pump(nextBeat_);
+        if (!editing_ || timer_.remaining!=9000) return false;
+        Ask(Dialog::New);
+        Confirm();
+        return !editing_ && city_->session.Calendar().year==1950 && timer_.remaining==9000;
+    }
+
     void StartTest()
     {
+        // Read the same icon pixels as Blit, including the 4-bit map strip.
+        for (auto* strip:{tools_.icons.get(),info_.tabs.get()}) {
+            bool colored=false;
+            if (strip) for (int y=0;y<strip->h && !colored;++y) {
+                for (int x=0;x<strip->w;++x) {
+                    Uint8 r,g,b,a;
+                    if (SDL_ReadSurfacePixel(strip,x,y,&r,&g,&b,&a) && a && (r!=g || g!=b)) {
+                        colored=true;
+                        break;
+                    }
+                }
+            }
+            if (!colored) throw std::runtime_error("Missing or unreadable toolbox or map icons");
+        }
+        welcome_=false;
         city_->session.SetSpeed(sim::Speed::Cheetah);
         audio_.SetMusic(false);
         audio_.SetEffects(false);

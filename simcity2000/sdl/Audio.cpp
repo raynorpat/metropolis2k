@@ -99,11 +99,11 @@ void Audio::SetMusic(bool enabled)
 #endif
 }
 
-void Audio::Cue(audio::MusicEvent event)
+void Audio::Cue(audio::MusicEvent event,int budgetId)
 {
 #ifdef SC2K_HAVE_DBOPL
     if (!Available() || !musicOn_) return;
-    const int id=sequence_.Select(event,bool(synth_));
+    const int id=sequence_.Select(event,bool(synth_),budgetId);
     if (!id) return;
     std::ifstream file(root_/(std::to_string(id)+".MID"),std::ios::binary);
     if (!file) return;
