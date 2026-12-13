@@ -1,6 +1,6 @@
 # M2-23 Scenario and demo lifecycle
 
-The baseline is the supplied Windows demo. The desktop application opens
+This report describes the default SIMCITY2K_DEMO=ON build. See the [build options](reachability.md) for OFF behavior. The baseline is the supplied Windows demo. The desktop application opens
 dialog 103 on idle. Smoke checks can still enter the bundled city directly.
 The M1 numeric runner retains its own clock and event selection policy.
 

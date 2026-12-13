@@ -9,6 +9,11 @@
 #include <cstdio>
 
 namespace {
+#ifdef SIMCITY2K_DEMO
+constexpr bool demo=true;
+#else
+constexpr bool demo=false;
+#endif
 bool CheckMapControls(CWnd& owner)
 {
     for (auto tools : {sc2k::ui::ToolLayout::City(), sc2k::ui::ToolLayout::MapDialog()}) {
@@ -293,9 +298,9 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
             Enabled(frame, ID_AUTO_BUDGET, running, false) && Enabled(frame, ID_AUTO_GOTO, running, present) &&
             Enabled(frame, ID_MUSIC, true, true) && Enabled(frame, ID_SOUND_EFFECTS, true, true) &&
             Enabled(frame, ID_CITY_NEW, true) && Enabled(frame, ID_EDIT_MAP, true) &&
-            Enabled(frame, ID_LOAD_SCENARIO, true) && Enabled(frame, ID_LOAD_TILE_SET, false) &&
+            Enabled(frame, ID_LOAD_SCENARIO, demo) && Enabled(frame, ID_LOAD_TILE_SET, false) &&
             Enabled(frame, ID_CITY_MAP, present) && Enabled(frame, ID_CITY_LOAD, true) &&
-            Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, present) && Enabled(frame, ID_CITY_SAVE_AS, present);
+            Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, demo && present) && Enabled(frame, ID_CITY_SAVE_AS, demo && present);
     };
     if (frame.ActiveCity() != city || !check(true, true)) return fail("Active command state mismatch");
     for (UINT id : {ID_AUTO_BUDGET, ID_AUTO_GOTO, ID_MUSIC, ID_SOUND_EFFECTS}) {
@@ -312,7 +317,7 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
     const auto trySave = [&](bool present) {
         frame.SendMessage(WM_COMMAND, ID_CITY_SAVE);
         frame.SendMessage(WM_COMMAND, ID_CITY_SAVE_AS);
-        return ControlKey(frame, 'S', present);
+        return ControlKey(frame, 'S', demo && present);
     };
     if (!trySave(true)) return fail("Active save routing failed");
     if (!ControlKey(frame, 'M') || !city->InformationWindow(ID_CITY_MAP) ||

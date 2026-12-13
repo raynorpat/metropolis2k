@@ -24,6 +24,7 @@ public:
     sc2k::data::SpriteBankResult large, smallmed, special;
     sc2k::data::TextBankResult text;
     sc2k::ui::NewspaperBank newspapers;
+    const std::filesystem::path& DataDirectory() const { return dataDirectory_; }
     bool SmokeTest() const { return smokeTest_; }
     bool StartingEditor() const { return startingEditor_; }
     unsigned smokePapers=0;
@@ -34,13 +35,16 @@ public:
 
 private:
     bool LoadAssets();
+    bool CheckReachability(CSimcityDoc*);
     bool CheckDemoLifecycle(CSimcityDoc* city);
     bool Welcome(UINT choice=0);
     bool demoTest_=false, welcomePending_=false, startingEditor_=false;
     unsigned demoNotices_[288]{};
     afx_msg void OnNewMap(UINT id);
+#ifdef SIMCITY2K_DEMO
     afx_msg void OnScenario();
-    afx_msg void DisableTileSet(CCmdUI* ui);
+#endif
+    afx_msg void DisableUnavailable(CCmdUI* ui);
     bool CheckStartup(CDocument* document);
     bool CheckLiveClock(CSimcityDoc* city);
     bool CheckWindows(CSimcityDoc* city);

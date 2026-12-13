@@ -30,6 +30,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 # Runtime demo data is caller-supplied because no game data is committed. The
 # app target copies its runtime assets in app/CMakeLists.txt; the cache variable
 # is declared here so future loader/golden tests can also locate them.
+option(SIMCITY2K_DEMO "Enable the timed demo, disaster showcase and file restriction notices" ON)
 set(SC2K_DEMO_DIR "" CACHE STRING
     "Directory containing extracted Win95 demo files (simdemo.exe, DEMOCITY.SC2, *.DAT, PAL_MSTR.BMP)")
 

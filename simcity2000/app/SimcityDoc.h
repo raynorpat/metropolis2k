@@ -18,7 +18,9 @@ public:
     ~CSimcityDoc() override;
     BOOL OnNewDocument() override;
     bool DemoEnded() const;
+#ifdef SIMCITY2K_DEMO
     unsigned DemoRemaining() const;
+#endif
     BOOL OnOpenDocument(LPCTSTR path) override;
     void DeleteContents() override;
     const sc2k::sim::CityModel& City() const { return Session().City(); }
@@ -52,6 +54,7 @@ public:
     void UpdateDateTitle();
 
 protected:
+    afx_msg void OnDebugAction(UINT);
     afx_msg void OnCityOption(UINT);
     afx_msg void OnUpdateCityOption(CCmdUI*);
     afx_msg void OnNewspaper(UINT);

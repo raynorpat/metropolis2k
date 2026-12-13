@@ -35,6 +35,7 @@
 #define ID_GRAPHS          32788
 #define ID_NEIGHBORS       32789
 #define IDR_TILE_SHORTCUT  243
+#define ID_CENTER_TILE     32938
 #define ID_QUERY_TILE      32939
 #define ID_BULLDOZE_TILE   32940
 

@@ -56,6 +56,13 @@ void CCityStatusBar::DrawItem(LPDRAWITEMSTRUCT item)
 }
 
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
+    ON_COMMAND_RANGE(57664,57664,&CMainFrame::OnHelpRoute)
+    ON_COMMAND_RANGE(57666,57667,&CMainFrame::OnHelpRoute)
+    ON_COMMAND_RANGE(57669,57669,&CMainFrame::OnHelpRoute)
+    ON_COMMAND_RANGE(32893,32893,&CMainFrame::OnHelpRoute)
+    ON_COMMAND_RANGE(32908,32908,&CMainFrame::OnHelpRoute)
+    ON_COMMAND_RANGE(32911,32911,&CMainFrame::OnHelpRoute)
+    ON_COMMAND_RANGE(32790,32790,&CMainFrame::OnHelpRoute)
     ON_WM_CREATE()
     ON_WM_DESTROY()
     ON_WM_TIMER()

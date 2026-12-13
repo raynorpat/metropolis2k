@@ -17,8 +17,12 @@ BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
     ON_COMMAND_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnAudio)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnUpdateAudio)
     ON_COMMAND_RANGE(ID_CITY_NEW, ID_EDIT_MAP, &CSimcityApp::OnNewMap)
+#ifdef SIMCITY2K_DEMO
     ON_COMMAND(ID_LOAD_SCENARIO, &CSimcityApp::OnScenario)
-    ON_UPDATE_COMMAND_UI(ID_LOAD_TILE_SET, &CSimcityApp::DisableTileSet)
+#else
+    ON_UPDATE_COMMAND_UI(ID_LOAD_SCENARIO, &CSimcityApp::DisableUnavailable)
+#endif
+    ON_UPDATE_COMMAND_UI(ID_LOAD_TILE_SET, &CSimcityApp::DisableUnavailable)
     ON_COMMAND(ID_CITY_LOAD, &CSimcityApp::OnLoadCity)
     ON_COMMAND(ID_CITY_SAVE, &CSimcityApp::OnDemoSave)
     ON_COMMAND(ID_CITY_SAVE_AS, &CSimcityApp::OnDemoSave)
@@ -51,10 +55,12 @@ int CSimcityApp::DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId)
                     return IDOK;
                 }
         }
+#ifdef SIMCITY2K_DEMO
         if (routingTest_ && notice.LoadString(IDS_DEMO_SAVE) && notice == prompt) {
             std::puts("SC2K demo notice 83");
             return IDOK;
         }
+#endif
         exitCode_ = 1;
         std::fprintf(stderr, "%s\n", prompt);
         std::fflush(stderr);
@@ -86,6 +92,7 @@ BOOL CSimcityApp::OnIdle(LONG count)
     if (RemovalInProgress()) return FALSE;
     auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
     auto* city = frame ? frame->ActiveCity() : nullptr;
+    if (frame && frame->HelpBusy()) return FALSE;
     if (city && city->DemoEnded()) {
         city->OnCloseDocument();
         welcomePending_=true;
@@ -134,7 +141,8 @@ BOOL CSimcityApp::InitInstance()
     routingTest_ = arguments.CompareNoCase("--command-routing") == 0;
     const bool windowsTest=arguments.CompareNoCase("--window-lifecycle")==0;
     demoTest_=arguments.CompareNoCase("--demo-lifecycle")==0;
-    smokeTest_ = demoTest_ || windowsTest || routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
+    const bool audit=arguments.CompareNoCase("--reachability")==0; // Desktop resource and command audit.
+    smokeTest_ = audit || demoTest_ || windowsTest || routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
     if (!CWinApp::InitInstance()) return FALSE;
     std::vector<wchar_t> path(32768);
     const DWORD length = ::GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
@@ -192,7 +200,10 @@ BOOL CSimcityApp::InitInstance()
         return FALSE;
     }
     auto* city=static_cast<CSimcityDoc*>(document);
-    if (demoTest_) {
+    if (audit) {
+        if (!CheckReachability(city)) exitCode_=2;
+    }
+    else if (demoTest_) {
         if (!CheckDemoLifecycle(city)) exitCode_=2;
     }
     else if (windowsTest) {
@@ -202,7 +213,7 @@ BOOL CSimcityApp::InitInstance()
         if (!CheckCommandRouting(city)) exitCode_=2;
     }
     else CheckStartup(document);
-    frame->DestroyWindow();
+    if (m_pMainWnd) m_pMainWnd->DestroyWindow();
     return FALSE; // ExitInstance returns the self-check's status.
 }
 
@@ -245,24 +256,41 @@ bool CSimcityApp::CheckStartup(CDocument* document)
 
 void CSimcityApp::OnUpdateDemoSave(CCmdUI* command)
 {
+#ifdef SIMCITY2K_DEMO
     auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
     command->Enable(frame && frame->ActiveCity());
+#else
+    command->Enable(FALSE); // No city writer yet.
+#endif
 }
 
 void CSimcityApp::OnDemoSave()
 {
+#ifdef SIMCITY2K_DEMO
     // Original 00427150 and 004271E7 only present the demo restriction.
     auto* frame = DYNAMIC_DOWNCAST(CMainFrame, m_pMainWnd);
     if (frame && frame->ActiveCity()) AfxMessageBox(IDS_DEMO_SAVE);
+#endif
 }
 
 void CSimcityApp::OnLoadCity()
 {
-    CFileDialog dialog(TRUE, "sc2", nullptr, OFN_FILEMUSTEXIST | OFN_HIDEREADONLY,
-                       "SimCity 2000 Cities (*.sc2)|*.sc2||");
+    class CityPicker final : public CFileDialog {
+    public:
+        CityPicker():CFileDialog(TRUE,"sc2",nullptr,OFN_FILEMUSTEXIST | OFN_HIDEREADONLY |
+            OFN_NOCHANGEDIR,"SimCity 2000 Cities (*.sc2)|*.sc2||",nullptr,0,!theApp.SmokeTest()) {}
+        void OnInitDone() override {
+            CFileDialog::OnInitDone();
+            if (theApp.SmokeTest()) GetParent()->PostMessage(WM_COMMAND,IDCANCEL);
+        }
+    } dialog;
     if (dialog.DoModal()!=IDOK) return;
     if (dialog.GetFileExt().CompareNoCase("scn")==0) {
+#ifdef SIMCITY2K_DEMO
         OnScenario();
+#else
+        AfxMessageBox("Scenario files are not supported yet.");
+#endif
         return;
     }
     cityTemplate_->OpenDocumentFile(dialog.GetPathName());

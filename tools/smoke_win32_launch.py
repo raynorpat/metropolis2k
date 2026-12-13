@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 
-def run(exe: Path, case: str) -> None:
+def run(exe: Path, case: str, demo: bool = True) -> None:
     # A different working directory proves assets are executable-relative.
     with tempfile.TemporaryDirectory(prefix="sc2k_launch_") as scratch:
         root = Path(scratch).resolve()
@@ -87,7 +87,7 @@ def run(exe: Path, case: str) -> None:
             raise RuntimeError("startup exceeded its time limit") from error
         output = result.stdout + result.stderr
         if case == "routing":
-            notices = ["SC2K demo notice 83"] * 3
+            notices = ["SC2K demo notice 83"] * 3 if demo else []
             expected = notices + ["SC2K stopped"] + notices + ["SC2K empty", "SC2K command routing OK"]
             if (result.returncode != 1 or result.stderr.splitlines() != ["Event selection reached a zero native divisor"]
                     or result.stdout.splitlines() != expected
@@ -128,5 +128,6 @@ if __name__ == "__main__":
     parser.add_argument("--exe", type=Path, required=True)
     parser.add_argument("--case", choices=("success", "missing-city", "corrupt-city",
                                           "clock-invalid", "clock-limit", "tick-failure", "routing"), default="success")
+    parser.add_argument("--demo", default="ON")
     args = parser.parse_args()
-    run(args.exe.resolve(strict=True), args.case)
+    run(args.exe.resolve(strict=True), args.case, args.demo.upper() in ("ON", "TRUE", "YES", "1"))

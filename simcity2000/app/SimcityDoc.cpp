@@ -29,8 +29,11 @@ struct CSimcityDoc::LiveSimulation {
     sc2k::sim::SimulationSession session;
     sc2k::ui::BudgetHost host;
     sc2k::sim::Phase0CallbackDriver driver;
+#ifdef SIMCITY2K_DEMO
     unsigned remaining=9000;
-    bool editor=false, ended=false, demoPulse=false;
+    bool demoPulse=false;
+#endif
+    bool editor=false, ended=false;
     bool stopped = false;
     bool advancing = false;
     explicit LiveSimulation(const sc2k::tools::HeadlessNumericProfile& profile)
@@ -52,6 +55,9 @@ CSimcityDoc::~CSimcityDoc() = default;
 const sc2k::sim::SimulationSession& CSimcityDoc::Session() const { return simulation_->session; }
 
 BEGIN_MESSAGE_MAP(CSimcityDoc, CDocument)
+    ON_COMMAND_RANGE(32909,32910,&CSimcityDoc::OnDebugAction)
+    ON_COMMAND_RANGE(32922,32928,&CSimcityDoc::OnDebugAction)
+    ON_COMMAND_RANGE(32931,32931,&CSimcityDoc::OnDebugAction)
     ON_COMMAND_RANGE(ID_SUBSCRIPTION, ID_PAPER_LAST, &CSimcityDoc::OnNewspaper)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SUBSCRIPTION, ID_PAPER_LAST, &CSimcityDoc::OnUpdateNewspaper)
     ON_COMMAND_RANGE(ID_AUTO_BUDGET, ID_AUTO_GOTO, &CSimcityDoc::OnCityOption)
@@ -209,11 +215,14 @@ void CSimcityDoc::Dispatch(unsigned service,int x,int y)
 }
 
 bool CSimcityDoc::DemoEnded() const { return Ready() && simulation_->ended; }
+#ifdef SIMCITY2K_DEMO
 unsigned CSimcityDoc::DemoRemaining() const { return Ready() ? simulation_->remaining : 0; }
+#endif
 
 void CSimcityDoc::Heartbeat()
 {
     if (!Ready() || simulation_->stopped) return;
+#ifdef SIMCITY2K_DEMO
     // 00407ADC counts wall-clock beats even at Pause. Dispatch from idle
     // so a nested modal loop cannot modify an in-flight simulation tick.
     auto& live=*simulation_;
@@ -222,6 +231,7 @@ void CSimcityDoc::Heartbeat()
         live.demoPulse=live.remaining<=1500 && live.remaining%100==0;
         if (live.remaining%5==0 && !theApp.SmokeTest()) UpdateDateTitle();
     }
+#endif
     simulation_->session.Heartbeat();
     sc2k::render::CyclePalette(mapPalette_, Session().HeartbeatTicks() == 0);
     UpdateAllViews(nullptr, PaletteChanged);
@@ -235,6 +245,7 @@ bool CSimcityDoc::AdvanceSimulation()
     live.advancing = true;
     struct Guard { bool& flag; ~Guard() { flag = false; } } guard{live.advancing};
     std::string error;
+#ifdef SIMCITY2K_DEMO
     if (live.demoPulse) {
         live.demoPulse=false;
         if (!live.remaining) {
@@ -252,6 +263,7 @@ bool CSimcityDoc::AdvanceSimulation()
             return false;
         }
     }
+#endif
     using Step=SimulationSession::EmergencyStep;
     if (Session().State().controls.mode==2) {
         const auto step=live.session.AdvanceEmergency(GetTickCount(),false,error);
@@ -323,11 +335,13 @@ void CSimcityDoc::UpdateDateTitle()
     const auto date = sc2k::ui::StatusSnapshot::Read(&Session()).Date();
     title.Format("%s - %s", cityLabel_.GetString(), date.c_str());
     if (simulation_->editor) title+="  [Editing terrain - select a speed to start]";
+#ifdef SIMCITY2K_DEMO
     else if (!theApp.SmokeTest()) {
         CString timer;
         timer.Format("  [%02u:%02u]",DemoRemaining()/300,DemoRemaining()/5%60);
         title+=timer;
     }
+#endif
     SetTitle(title);
 }
 
@@ -401,6 +415,18 @@ void CSimcityDoc::OnBudget(UINT id)
         theApp.ReportFailure("Unable to apply budget changes.");
         return;
     }
+    UpdateAllViews(nullptr,ToolsChanged);
+    RefreshInformation();
+    RefreshCityStatus();
+}
+
+void CSimcityDoc::OnDebugAction(UINT id)
+{
+    using sc2k::sim::DebugAction;
+    if (!CanRouteDisaster()) return;
+    const auto action=id==32909?DebugAction::Funds:id==32910?DebugAction::Gifts:
+        id==32931?DebugAction::Graphs:static_cast<DebugAction>(unsigned(DebugAction::Riots)+id-32922);
+    if (!simulation_->session.ApplyDebugAction(action)) return;
     UpdateAllViews(nullptr,ToolsChanged);
     RefreshInformation();
     RefreshCityStatus();

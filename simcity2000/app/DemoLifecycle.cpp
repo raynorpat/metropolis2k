@@ -10,7 +10,11 @@ public:
     WelcomeDialog(CWnd* owner,UINT choice):CDialog(103,owner),choice_(choice) {}
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
+#ifdef SIMCITY2K_DEMO
         SetDlgItemText(111,"Load Demo City");
+#else
+        SetDlgItemText(111,"Load City");
+#endif
         GetDlgItem(114)->EnableWindow(FALSE);
         GetDlgItem(116)->ShowWindow(SW_HIDE);
         GetDlgItem(111)->SetFocus();
@@ -93,8 +97,10 @@ BOOL CSimcityDoc::OnNewDocument()
     return StartCity(*map,setup.name);
 }
 
+#ifdef SIMCITY2K_DEMO
 void CSimcityApp::OnScenario() { AfxMessageBox(IDS_DEMO_SAVE); }
-void CSimcityApp::DisableTileSet(CCmdUI* ui) { ui->Enable(FALSE); }
+#endif
+void CSimcityApp::DisableUnavailable(CCmdUI* ui) { ui->Enable(FALSE); }
 
 void CSimcityApp::OnNewMap(UINT id)
 {
@@ -110,6 +116,13 @@ bool CSimcityApp::Welcome(UINT choice)
     WelcomeDialog dialog(frame,choice);
     switch (dialog.DoModal()) {
     case 111:
+#ifndef SIMCITY2K_DEMO
+        if (!smokeTest_) {
+            OnLoadCity();
+            welcomePending_=frame->ActiveCity()==nullptr;
+            break;
+        }
+#endif
         if (!cityTemplate_->OpenDocumentFile(CString((dataDirectory_/"DEMOCITY.SC2").c_str()),!smokeTest_))
             return false;
         break;
@@ -131,7 +144,11 @@ bool CSimcityApp::CheckDemoLifecycle(CSimcityDoc* city)
     frame->MDIActivate(static_cast<CMDIChildWnd*>(city->GetNextView(pos)->GetParentFrame()));
     for (UINT id : {ID_LOAD_SCENARIO,ID_CITY_SAVE,ID_CITY_SAVE_AS})
         frame->SendMessage(WM_COMMAND,id);
+#ifdef SIMCITY2K_DEMO
     if (demoNotices_[83]!=3) return fail("restriction notices");
+#else
+    if (demoNotices_[83]) return fail("unexpected restriction");
+#endif
     auto fixture=std::make_unique<sc2k::sim::CityModel>(city->City());
     Word(*fixture,4,9621);
     Word(*fixture,1019,5);
@@ -153,6 +170,7 @@ bool CSimcityApp::CheckDemoLifecycle(CSimcityDoc* city)
         return cursor?static_cast<CSimcityDoc*>(cityTemplate_->GetNextDoc(cursor)):nullptr;
     };
     city=latest();
+#ifdef SIMCITY2K_DEMO
     if (!city || city->DemoRemaining()!=9000 || city->DemoEnded()) return fail("reset");
     city->OnCmdMsg(ID_SPEED_PAUSE,CN_COMMAND,nullptr,nullptr);
     const auto steps=city->Session().Calendar().steps;
@@ -173,13 +191,27 @@ bool CSimcityApp::CheckDemoLifecycle(CSimcityDoc* city)
     frame->MDIActivate(static_cast<CMDIChildWnd*>(city->GetNextView(pos)->GetParentFrame()));
     if (!OnIdle(2) || !welcomePending_ || latest()) return fail("return to welcome");
     welcomePending_=false;
+#else
+    if (!city || city->DemoEnded()) return fail("reset");
+    city->OnCmdMsg(ID_SPEED_PAUSE,CN_COMMAND,nullptr,nullptr);
+    const auto before=city->Session().RandomStreams().crt;
+    for (unsigned i=0;i<=9000;++i) {
+        city->Heartbeat();
+        if (i%100==0) city->AdvanceSimulation();
+    }
+    if (city->DemoEnded() || city->Session().RandomStreams().crt!=before ||
+        demoNotices_[81] || demoNotices_[82]) return fail("unexpected timer");
+    city->OnCloseDocument();
+#endif
     for (UINT choice : {112u,113u}) {
         if (!Welcome(choice)) return fail("new map route");
         city=latest();
         if (!city || city->Session().State().treasury!=20000 || city->Session().Calendar().year!=1900)
             return fail("new city");
         city->Heartbeat();
+#ifdef SIMCITY2K_DEMO
         if (city->DemoRemaining()!=(choice==113?9000:8999)) return fail("editor timer");
+#endif
         city->OnCmdMsg(ID_SPEED_SWALLOW,CN_COMMAND,nullptr,nullptr);
         for (int step=1;step<=25;++step) {
             city->Heartbeat();

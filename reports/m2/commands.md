@@ -50,7 +50,7 @@ Menu 185 positions 2, 3, 6, 7 and 9 select power, water, pollution, land
 value and overlay respectively. All eight records use ID 65535.
 
 The generated DIALOG and DIALOGEX declarations identify 35 templates.
-Initial reachability is unverified for each of the following keys.
+The [M2-24 audit](reachability.md) records the route or remaining gap for each key.
 
 - 100, 101, 102, 103, 104, 106, 113, 119, 120, 121, 125, 126, 127, 128
 - 142, 145, 151, 152, 153, 154, 157, 160, 162, 163, 183, 184, 187, 190

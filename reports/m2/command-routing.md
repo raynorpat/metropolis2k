@@ -8,6 +8,8 @@ target. WM_COMMAND uses code 0 for actions and FFFFFFFF for UI updates.
 The audit reads the image without running it. Duplicate handlers establish
 possible routes only. Their order at runtime depends on MFC dispatch.
 
+The [M2-24 audit](reachability.md) covers later Help, Debug and shortcut changes and the SIMCITY2K_DEMO option.
+
 ## Original receivers
 
 The frame (004BB000), view (004BC210) and application (004C6590) chains

@@ -205,6 +205,7 @@ inline unsigned PublicationCount(const SimulationState& state)
     return index>=0x8000 ? 0 : index>=5 ? 6 : index+1;
 }
 class BudgetDraft;
+enum class DebugAction { Funds, Gifts, Graphs, Riots, Volcano, Toxic, FireStorm, Meltdown, Microwave, Flood };
 class SimulationSession
 {
 public:
@@ -224,6 +225,7 @@ public:
     EditResult CommitEdit(EditRequest request);
     bool ToggleOption(CityOption);
     bool SelectPublication(unsigned index);
+    bool ApplyDebugAction(DebugAction action);
     bool QueueDemoEvent(std::string& error);
     bool RequestDisaster(Disaster kind,EventSelectionRuntime centre);
     bool ToggleDisasters();

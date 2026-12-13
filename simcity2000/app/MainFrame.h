@@ -26,6 +26,9 @@ public:
     ~CMainFrame() override = default;
     CSimcityDoc* ActiveCity();
     void RefreshStatus();
+    void ObserveDebugKey(UINT key);
+    unsigned helpVisits=0;
+    bool HelpBusy() const { return helpBusy_; }
 
 protected:
     afx_msg int OnCreate(LPCREATESTRUCT create);
@@ -35,11 +38,14 @@ protected:
     afx_msg void OnUpdateEmptyOption(CCmdUI* command);
     afx_msg void OnUpdateSpeed(CCmdUI* command);
     HMENU GetWindowMenuPopup(HMENU menuBar) override;
+    afx_msg void OnHelpRoute(UINT id);
     afx_msg void OnInformation(UINT);
     afx_msg void OnUpdateInformation(CCmdUI* command);
 
     DECLARE_MESSAGE_MAP()
 private:
     CCityStatusBar status_;
+    unsigned debugPrefix_=0;
+    bool helpBusy_=false;
     bool motionTimer_=false;
 };

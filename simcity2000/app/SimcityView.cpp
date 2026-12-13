@@ -2,6 +2,7 @@
 #include "InformationWindow.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
+#include "MainFrame.h"
 #include "resource.h"
 #include <algorithm>
 
@@ -411,6 +412,8 @@ void CSimcityView::ApplyTool(int slot, std::optional<bool> underground)
 
 void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
 {
+    if (!(flags & KF_REPEAT) && !(::GetKeyState(VK_CONTROL)&0x8000))
+        static_cast<CMainFrame*>(theApp.m_pMainWnd)->ObserveDebugKey(key);
     const int step = (::GetKeyState(VK_SHIFT) & 0x8000) ? 128 : 32;
     switch (key) {
     case VK_SHIFT:
@@ -646,9 +649,11 @@ void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
 {
     if (dragging_ || preview_ || stroke_) return;
     if (screen == CPoint(-1,-1)) {
-        CRect r;
-        GetClientRect(&r);
-        screen = r.CenterPoint();
+        if (!lastPick_) return;
+        const auto& city=static_cast<CSimcityDoc*>(GetDocument())->City();
+        const int x=lastPick_->x,y=lastPick_->y,i=x*128+y;
+        const auto p=sc2k::render::MapRenderer::Project(x,y,city.altm[i],city.xter[i],navigation_.Viewport());
+        screen=CPoint(int(p.x),int(p.y));
         ClientToScreen(&screen);
     } else {
         auto point = screen;
@@ -662,12 +667,20 @@ void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
     if (!popup) return;
     const auto tile=*lastPick_;
     const auto view=navigation_.Viewport();
+    auto anchor=screen;
+    ScreenToClient(&anchor);
     for (int i = 0; i < popup->GetMenuItemCount(); ++i)
-        if (popup->GetMenuItemID(i) != ID_QUERY_TILE &&
+        if (popup->GetMenuItemID(i) != ID_QUERY_TILE && popup->GetMenuItemID(i)!=ID_CENTER_TILE &&
             !(popup->GetMenuItemID(i)==ID_BULLDOZE_TILE && view.dataLayer==sc2k::render::DataLayer::Off))
             popup->EnableMenuItem(i, MF_BYPOSITION | MF_GRAYED);
     const auto command = ::TrackPopupMenu(popup->GetSafeHmenu(), TPM_RIGHTBUTTON | TPM_RETURNCMD |
         TPM_NONOTIFY, screen.x, screen.y, 0, GetSafeHwnd(), nullptr);
+    if (command==ID_CENTER_TILE) {
+        CRect r;
+        GetClientRect(&r);
+        navigation_.Pan(r.Width()/2-anchor.x,r.Height()/2-anchor.y);
+        Changed();
+    }
     if (command == ID_QUERY_TILE) OnQueryTile();
     if (command == ID_BULLDOZE_TILE)
         static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(

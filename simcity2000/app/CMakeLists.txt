@@ -15,6 +15,8 @@ add_executable(simcity2000 WIN32
     SimcityView.cpp
     ClockSmoke.cpp
     DemoLifecycle.cpp
+    HelpRoutes.cpp
+    Reachability.cpp
     CommandRouting.cpp
     InformationWindow.cpp
     ToolPalette.cpp
@@ -25,6 +27,9 @@ add_executable(simcity2000 WIN32
     BudgetDialog.cpp
     BudgetDialog.rc
 )
+if(SIMCITY2K_DEMO)
+    target_compile_definitions(simcity2000 PRIVATE SIMCITY2K_DEMO)
+endif()
 target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
@@ -114,6 +119,9 @@ set(_sc2k_runtime_assets
     TEXT_USA.DAT
     TEXT_USA.IDX
     PAL_MSTR.BMP
+    ABOUT.BMP
+    VERSION.INF
+    SC2USA.HLP
 )
 
 if(_sc2k_demo_dir)

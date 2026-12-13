@@ -183,6 +183,52 @@ bool SimulationSession::ToggleOption(CityOption option)
     return true;
 }
 
+bool SimulationSession::ApplyDebugAction(DebugAction action)
+{
+    if (EditRefusal() || !committed_->phase24) return false;
+    auto& live=*committed_;
+    auto& state=live.state;
+    if (action==DebugAction::Funds || action==DebugAction::Gifts) {
+        if (action==DebugAction::Gifts) {
+            auto candidate=std::make_unique<SimulationState>(state);
+            candidate->availability.years.fill(0);
+            candidate->controls.milestoneIndex=6;
+            AvailabilityRefreshEffects effects;
+            std::string error;
+            if (!RefreshAvailability(*candidate,OriginalAvailabilityMasks(),effects,error)) return false;
+            for (int i=0;i<5;++i) SetAvailabilityFeature(*candidate,i,1);
+            state=std::move(*candidate);
+        }
+        state.treasury=static_cast<std::int32_t>(static_cast<std::uint32_t>(state.treasury)+500000u);
+    } else if (action==DebugAction::Graphs) {
+        // 0040E2EB uses only the first 12 samples to cap all 52.
+        auto maxima=OriginalGraphMinima();
+        if (!maxima) return false;
+        for (unsigned i=0;i<state.graphHistory.size();++i) {
+            auto& peak=(*maxima)[i];
+            auto& series=state.graphHistory[i];
+            for (int j=0;j<12;++j) if (series[j]>peak) peak=series[j];
+            for (auto& sample:series) if (sample>peak) sample=peak;
+        }
+        for (int i=1;i<4;++i) (*maxima)[i]=(*maxima)[0];
+        state.graphMaxima=*maxima;
+    } else {
+        constexpr unsigned short types[]={13,11,4,12,9,10,14};
+        const auto index=unsigned(action)-unsigned(DebugAction::Riots);
+        if (index>=7) return false;
+        const auto type=types[index];
+        auto& point=*live.phase24;
+        if (type==9 || type==10) point={};
+        else if (type==11 || type==14) {
+            point.y=1+live.random.Crt()%126;
+            point.x=1+live.random.Crt()%126;
+        } else point={state.viewport.centreX,state.viewport.centreY};
+        live.disasters.fireCentre.reset();
+        state.events.pending=type;
+    }
+    return true;
+}
+
 bool SimulationSession::QueueDemoEvent(std::string& error)
 {
     if (EditRefusal() || !committed_->phase24) {
