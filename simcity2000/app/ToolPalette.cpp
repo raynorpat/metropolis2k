@@ -53,7 +53,11 @@ void CToolPalette::Refresh()
     if (!doc || !doc->Ready()) return;
     const auto& availability = doc->Session().State().availability;
     const int previous = Selected();
-    if (availability.initialized) tools_.SetMasks(availability.masks);
+    if (availability.initialized) {
+        auto masks=availability.masks;
+        masks[2]=doc->Session().Disasters().Mask();
+        tools_.SetMasks(masks);
+    }
     if (previous==5 && Selected()<0) tools_.Select(21); // 004353DD consumes a reward.
     if (previous != Selected()) view_->RefreshToolCursor();
     const auto zoom = view_->MapZoom();

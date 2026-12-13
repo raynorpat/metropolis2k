@@ -166,6 +166,34 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
     return result;
 }
 
+bool CSimcityDoc::CanRouteDisaster() const
+{
+    return Ready() && !simulation_->stopped && !simulation_->advancing;
+}
+
+void CSimcityDoc::DisasterCommand(UINT id,sc2k::sim::EventSelectionRuntime centre)
+{
+    if (!CanRouteDisaster()) return;
+    using sc2k::sim::Disaster;
+    auto& session=simulation_->session;
+    if (id==32782) { session.ToggleDisasters(); return; }
+    constexpr Disaster commands[]={Disaster::Fire,Disaster::Flood,Disaster::AirCrash,
+        Disaster::Tornado,Disaster::Earthquake,Disaster::Monster};
+    if (id>=32776 && id<=32781) session.RequestDisaster(commands[id-32776],centre);
+    if (id==32919) session.RequestDisaster(Disaster::Hurricane,centre);
+    if (id==32920) session.RequestDisaster(Disaster::Riot,centre);
+}
+
+void CSimcityDoc::Dispatch(unsigned service,int x,int y)
+{
+    if (!CanRouteDisaster() || service>=3) return;
+    using sc2k::sim::DispatchStatus;
+    const auto status=simulation_->session.Dispatch(service,x,y);
+    if (status==DispatchStatus::Placed) UpdateAllViews(nullptr,MapChanged);
+    if (status==DispatchStatus::Unavailable) AfxMessageBox(120+2*service);
+    if (status==DispatchStatus::InvalidTarget) AfxMessageBox(121+2*service);
+}
+
 void CSimcityDoc::Heartbeat()
 {
     if (!Ready() || simulation_->stopped) return;
@@ -187,12 +215,15 @@ bool CSimcityDoc::AdvanceSimulation()
         const auto result = live.driver.Advance();
         if (!result) return false;
         if (result->completed) {
+            // 004763A6 consumes the pending word after the simulation call.
+            // The numeric runner retains its selection-only contract.
+            const bool launched=live.session.State().events.pending && live.session.RoutePendingDisaster();
             if (result->calendarChanged) UpdateDateTitle();
             RefreshInformation();
             RefreshCityStatus();
-            if (previousMasks != Session().State().availability.masks)
+            if (launched || previousMasks != Session().State().availability.masks)
                 UpdateAllViews(nullptr, ToolsChanged);
-            if (result->mapChanged) UpdateAllViews(nullptr, MapChanged);
+            if (launched || result->mapChanged) UpdateAllViews(nullptr, MapChanged);
             else if (result->statisticsChanged) UpdateAllViews(nullptr, StatisticsChanged);
             if (!live.host.ConsumeCommitted(*result, error)) break;
             if (result->status != AdvanceStatus::Stopped) return true;

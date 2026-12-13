@@ -45,6 +45,9 @@ protected:
     afx_msg void OnLButtonUp(UINT flags, CPoint point);
     afx_msg void OnContextMenu(CWnd* window, CPoint screen);
     afx_msg void OnQueryTile();
+    afx_msg void OnDisaster(UINT);
+    afx_msg void OnUpdateDisaster(CCmdUI*);
+    void DrawDisaster(CDC& dc);
     afx_msg void OnMButtonDown(UINT flags, CPoint point);
     afx_msg void OnMButtonUp(UINT flags, CPoint point);
     afx_msg void OnMouseMove(UINT flags, CPoint point);

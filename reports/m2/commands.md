@@ -30,7 +30,7 @@ match. Preserve both for routing research.
 | File | 32801–32806, 32917, 57665 | SimcityApp handles 32801 through the file dialog. Verify framework exit separately. Keep save paths 32805/32806 unavailable. |
 | Speed | 32768–32771, 32934 | SimcityDoc handles all five. MainFrame disables them without a document. |
 | Options | 32772–32775 | [M2-18 options and budget](budget.md) records ownership and the new Windows routes 32784 and 32785. |
-| Disasters | 32776–32782, 32919–32920 | None. Separate suppression from trigger selection. |
+| [Disasters](disaster-routing.md) | 32776–32782, 32919–32920 | Eight triggers, suppression and emergency dispatch via 32850–32852. |
 | Windows | 32783–32789 | [M2-19 information windows](information-windows.md) covers City Map, Population, Industry, Graphs and Neighbors. |
 | [Newspaper](newspaper.md) | 32791–32792 and 32793–32798 | Two toggles and up to six saved publications. |
 | Help | 57664, 57666–57667, 32893 | Check inherited routes and external dependencies. |

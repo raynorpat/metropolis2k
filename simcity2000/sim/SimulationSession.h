@@ -13,6 +13,7 @@
 #include "sim/Phase22.h"
 #include "sim/Phase23.h"
 #include "sim/Phase24.h"
+#include "sim/Disaster.h"
 #include "sim/AnnualMicro.h"
 #include "sim/Phase0.h"
 #include "sim/EntityCreation.h"
@@ -223,6 +224,11 @@ public:
     EditResult CommitEdit(EditRequest request);
     bool ToggleOption(CityOption);
     bool SelectPublication(unsigned index);
+    bool RequestDisaster(Disaster kind,EventSelectionRuntime centre);
+    bool ToggleDisasters();
+    bool RoutePendingDisaster();
+    const DisasterRuntime& Disasters() const;
+    DispatchStatus Dispatch(unsigned service,int x,int y);
     bool CommitBudget(const BudgetDraft&);
     EditResult CommitFacility(FacilitySite);
     EditResult CommitTransport(TransportDrag);

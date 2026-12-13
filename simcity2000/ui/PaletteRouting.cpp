@@ -66,7 +66,7 @@ void PaletteRouting::SetMasks(const sim::AvailabilityMasks& masks)
             choices_[i] = 0;
             while (choices_[i] < Count(i) && !Available(i,choices_[i])) ++choices_[i];
         }
-        layout_.SetEnabled(i,i != 2 && choices_[i] < Count(i));
+        layout_.SetEnabled(i,choices_[i] < Count(i));
     }
 }
 

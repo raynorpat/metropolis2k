@@ -21,6 +21,10 @@ BEGIN_MESSAGE_MAP(CSimcityView, CView)
     ON_WM_LBUTTONDOWN()
     ON_WM_LBUTTONUP()
     ON_WM_CONTEXTMENU()
+    ON_COMMAND_RANGE(32776,32782,&CSimcityView::OnDisaster)
+    ON_COMMAND_RANGE(32919,32920,&CSimcityView::OnDisaster)
+    ON_UPDATE_COMMAND_UI_RANGE(32776,32782,&CSimcityView::OnUpdateDisaster)
+    ON_UPDATE_COMMAND_UI_RANGE(32919,32920,&CSimcityView::OnUpdateDisaster)
     ON_COMMAND(ID_QUERY_TILE, &CSimcityView::OnQueryTile)
     ON_WM_MBUTTONDOWN()
     ON_WM_MBUTTONUP()
@@ -157,7 +161,50 @@ void CSimcityView::OnDraw(CDC* dc)
         renderError_ = "Unable to copy the rendered map to the window.";
     if (!renderError_.IsEmpty()) PostMessage(WM_APP + 1);
     else if (preview_) DrawPreview(*dc);
-    else DrawLegend(*dc);
+    else { DrawDisaster(*dc); DrawLegend(*dc); }
+}
+
+void CSimcityView::DrawDisaster(CDC& dc)
+{
+    const auto& session=static_cast<CSimcityDoc*>(GetDocument())->Session();
+    const auto& response=session.Disasters();
+    if (!response.Mask()) return;
+    const auto& city=session.City();
+    const auto& view=navigation_.Viewport();
+    const int scale=1<<static_cast<int>(view.zoom);
+    const int saved=dc.SaveDC();
+    dc.SetTextAlign(TA_CENTER|TA_TOP);
+    dc.SetTextColor(RGB(255,255,255));
+    auto mark=[&](int x,int y,const char* text,COLORREF color) {
+        if (unsigned(x)>=128 || unsigned(y)>=128) return;
+        const int i=x*128+y;
+        const auto p=sc2k::render::MapRenderer::Project(x,y,city.altm[i],city.xter[i],view);
+        dc.SetBkColor(color);
+        dc.TextOut(int(p.x)+4*scale,int(p.y)-2*scale-8,text);
+    };
+    const auto& start=response.start;
+    for (unsigned i=0;i<start.count;++i)
+        mark(start.targets[i].x,start.targets[i].y," ! ",RGB(160,0,0));
+    if (city.xthg) for (int slot=1;slot<40;++slot) {
+        const auto* unit=city.xthg->data()+slot*12;
+        if (unit[0]==7) mark(unit[3],unit[4]," P ",RGB(0,45,140));
+        if (unit[0]==8) mark(unit[3],unit[4]," F ",RGB(185,45,0));
+        if (unit[0]==14) mark(unit[3],unit[4]," M ",RGB(40,85,25));
+    }
+    CString label="Emergency";
+    switch (start.type) {
+    case 1: label="Fire"; break;
+    case 2: label="Flood"; break;
+    case 3: label="Rioters"; break;
+    case 6: label="Earthquake"; break;
+    case 7: label="Tornado"; break;
+    case 8: label="Monster"; break;
+    case 16: label="Hurricane"; break;
+    case 18: label="Air Crash"; break;
+    }
+    dc.SetBkColor(RGB(132,0,0));
+    dc.TextOut(dib_.Width()/2,6,"  "+label+"  |  Dispatch emergency services  ");
+    dc.RestoreDC(saved);
 }
 
 void CSimcityView::DrawPreview(CDC& dc)
@@ -418,6 +465,26 @@ void CSimcityView::SelectTile(CPoint point)
         lastPick_ = navigation_.Pick(doc->City(), point.x, point.y);
 }
 
+void CSimcityView::OnUpdateDisaster(CCmdUI* ui)
+{
+    const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
+    ui->Enable(doc && doc->CanRouteDisaster());
+    if (ui->m_nID==32782)
+        ui->SetCheck(doc && doc->Ready() && doc->Session().State().settings.eventSuppression!=0);
+}
+
+void CSimcityView::OnDisaster(UINT id)
+{
+    auto* doc=static_cast<CSimcityDoc*>(GetDocument());
+    if (!doc || !doc->CanRouteDisaster()) return;
+    CRect client;
+    GetClientRect(client);
+    const auto centre=client.CenterPoint();
+    const auto tile=navigation_.Pick(doc->City(),centre.x,centre.y);
+    const auto& saved=doc->Session().State().viewport;
+    doc->DisasterCommand(id,{tile ? tile->x : saved.centreX,tile ? tile->y : saved.centreY});
+}
+
 void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
 {
     SelectTile(point);
@@ -427,6 +494,10 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     using sc2k::sim::EditTool;
     std::optional<EditTool> tool;
     const int command=(flags & MK_CONTROL) ? 32831 : palette_.SelectedCommand();
+    if (command>=32850 && command<=32852) {
+        static_cast<CSimcityDoc*>(GetDocument())->Dispatch(command-32850,lastPick_->x,lastPick_->y);
+        return;
+    }
     if (const auto kind=(flags & MK_CONTROL) ? std::nullopt : palette_.SelectedFacility()) {
         using namespace sc2k::sim;
         const auto& view=navigation_.Viewport();

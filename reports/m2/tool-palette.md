@@ -35,7 +35,7 @@ Query opens on the next picked tile. Center, rotation, zoom, data layers and
 underground mode use existing view and document operations. Slots 22 through 26 toggle
 [information windows](information-windows.md) and slot 27 opens the budget.
 See [edit transactions](edit-commit.md) and [terrain and clearing](terrain-clearing.md)
-for playable tools. Dispatch, visibility switches and help stay disabled.
+for playable tools. [Dispatch](disaster-routing.md) is enabled during emergencies. Visibility switches and help stay disabled.
 
 PaletteRouting checks menu IDs, masks, icon bounds, selection, cursor
 families and cancellation. CommandRouting exercises MFC menu construction,

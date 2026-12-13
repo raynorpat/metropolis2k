@@ -36,6 +36,7 @@ struct SimulationSession::Snapshot
     struct Phase23Storage{std::vector<MarkerSpriteMetrics> metrics;};
     std::optional<Phase23Storage> phase23;
     std::optional<EventSelectionRuntime> phase24;
+    DisasterRuntime disasters;
     std::optional<AnnualMicroRuntime> phase0;
     std::optional<EntityCreationRuntime> growth;
     DirtyRedrawRuntime redraw; // Sole committed native dirty/shadow owner.
@@ -140,6 +141,8 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
     // executes the numeric milestone/group setter after initialization.
     AvailabilityRefreshEffects output;
     if(!RefreshAvailability(candidate->state,OriginalAvailabilityMasks(),output,error))return false;
+    if (candidate->state.controls.mode==2)
+        RestoreDispatch(candidate->city,candidate->state,candidate->disasters);
     auto lifetime=std::make_shared<const char>(0);
     committed_=std::move(candidate);lifetime_=std::move(lifetime);
     neighbourNames_=names;
@@ -173,6 +176,41 @@ bool SimulationSession::ToggleOption(CityOption option)
     case CityOption::Extra: settings.newspaperExtra=!settings.newspaperExtra; break;
     }
     return true;
+}
+
+bool SimulationSession::RequestDisaster(Disaster kind,EventSelectionRuntime centre)
+{
+    if (EditRefusal() || !committed_->phase24) return false;
+    auto& live=*committed_;
+    if (!QueueDisaster(live.state,live.random,*live.phase24,kind,centre)) return false;
+    live.disasters.fireCentre=kind==Disaster::Fire ? std::optional{centre} : std::nullopt;
+    return true;
+}
+
+bool SimulationSession::ToggleDisasters()
+{
+    if (EditRefusal()) return false;
+    auto& flag=committed_->state.settings.eventSuppression;
+    flag=!flag;
+    return true;
+}
+
+const DisasterRuntime& SimulationSession::Disasters() const
+{
+    return committed_->disasters;
+}
+
+bool SimulationSession::RoutePendingDisaster()
+{
+    if (EditRefusal() || !committed_->phase24) return false;
+    auto& live=*committed_;
+    return RouteDisaster(live.city,live.state,live.random,*live.phase24,live.disasters);
+}
+
+DispatchStatus SimulationSession::Dispatch(unsigned service,int x,int y)
+{
+    if (EditRefusal()) return DispatchStatus::Busy;
+    return DispatchUnit(committed_->city,committed_->disasters,service,x,y);
 }
 
 bool SimulationSession::SelectPublication(unsigned index)

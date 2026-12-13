@@ -42,6 +42,9 @@ public:
     void ToggleInformation(UINT id);
     void ActivateInformation(bool active);
     void Heartbeat();
+    bool CanRouteDisaster() const;
+    void DisasterCommand(UINT id,sc2k::sim::EventSelectionRuntime centre);
+    void Dispatch(unsigned service,int x,int y);
     bool AdvanceSimulation();
     void UpdateDateTitle();
 

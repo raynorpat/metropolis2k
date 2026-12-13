@@ -210,11 +210,25 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
         !::IsDlgButtonChecked(windows[4],293)) return fail("Chart mode");
     if (!checkData(32)) return fail("Hundred-year data");
     for (auto window:windows) ::UpdateWindow(window);
+    const bool suppressed=city->Session().State().settings.eventSuppression!=0;
+    if (!Enabled(frame,32782,true,suppressed)) return fail("Suppression state");
+    frame.SendMessage(WM_COMMAND,32782);
+    if (!Enabled(frame,32782,true,!suppressed)) return fail("Suppression toggle");
+    const unsigned commands[]={32776,32777,32778,32779,32781,32919,32920,32780};
+    const unsigned types[]={1,2,18,7,8,16,3,6};
+    for (int i=0;i<8;++i) {
+        if (!Enabled(frame,commands[i],true)) return fail("Disaster menu unavailable");
+        frame.SendMessage(WM_COMMAND,commands[i]);
+        if (city->Session().State().events.pending!=types[i]) return fail("Disaster command mapping");
+    }
+    frame.SendMessage(WM_COMMAND,32782);
     const auto before=city->Session().Calendar().steps;
     frame.SendMessage(WM_COMMAND,ID_SPEED_SWALLOW);
     frame.SendMessage(WM_TIMER,1);
     if (!city->AdvanceSimulation() || city->Session().Calendar().steps==before)
         return fail("Modeless tick");
+    if (city->Session().State().events.pending || city->Session().Disasters().start.type!=6 ||
+        !city->Session().Disasters().Mask()) return fail("Disaster routing after tick");
     for (auto window:windows) {
         if (!::GetUpdateRect(window,nullptr,FALSE)) return fail("Missing redraw");
         ::UpdateWindow(window);
@@ -234,6 +248,10 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     for (auto window:windows) if (!::IsWindowVisible(window)) return fail("Window not restored");
     other->OnCloseDocument();
     if (!view->Palette().Place(*view,false,{0,0})) return fail("Palette unavailable");
+    view->Palette().Refresh();
+    for (int service=0;service<3;++service)
+        if (view->Palette().Choose(2,32850+service)!=bool(city->Session().Disasters().Mask()&(1<<service)))
+            return fail("Dispatch service availability");
     for (int i=0;i<5;++i) {
         if (!view->Palette().Choose(22+i) || city->InformationWindow(ids[i]) ||
             !view->Palette().Choose(22+i) || city->InformationWindow(ids[i])!=windows[i])
@@ -243,6 +261,8 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     for (auto window:windows) if (::IsWindow(window)) return fail("Orphan after close");
     auto* reload=static_cast<CSimcityDoc*>(cityTemplate_->OpenDocumentFile(path,FALSE));
     if (!reload) return fail("Reload");
+    if (reload->Session().Disasters().Mask() || reload->Session().State().events.pending)
+        return fail("Emergency state leaked across reload");
     for (auto id:ids) if (reload->InformationWindow(id)) return fail("Stale selection");
     reload->OnCloseDocument();
     return true;
