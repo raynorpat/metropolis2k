@@ -341,6 +341,42 @@ bool SimulationSession::SelectPublication(unsigned index)
     return true;
 }
 
+// 0043FF74 / 00440102. Sign slots are separate from XMIC facility tags.
+bool SimulationSession::CommitLabel(int x,int y,unsigned expected,const std::string& name,int team)
+{
+    const auto tile=TileIndex(x,y);
+    if (EditRefusal() || !tile || !City().xtxt || name.size()>24 ||
+        name.find('\0')!=std::string::npos || expected>200 ||
+        (*City().xtxt)[*tile]!=expected) return false;
+    auto& labels=committed_->state.labels;
+    auto& city=committed_->city;
+    unsigned slot=expected;
+    if (!slot) {
+        if (name.empty()) return true;
+        for (slot=1;slot<=50 && labels[slot][0];++slot) {}
+        if (slot>50) return false;
+    }
+    if (slot>50) {
+        if (!city.xmic || !(*city.xmic)[(slot-51)*8]) return false;
+        if (team>=0) {
+            auto* record=city.xmic->data()+(slot-51)*8;
+            if (record[0]!=0xd7 || team>4) return false;
+            if (committed_->state.feedback.sectorMask & (1u<<team)) return false;
+            committed_->state.feedback.sectorMask|=std::uint16_t(1u<<team);
+            slot=251+team;
+            record[4]=record[6]=0;
+            record[5]=std::uint8_t(team);
+            record[7]=std::uint8_t(slot);
+        }
+    } else {
+        if (team>=0) return false;
+        (*city.xtxt)[*tile]=name.empty()?0:std::uint8_t(slot);
+    }
+    labels[slot].fill(0);
+    std::copy(name.begin(),name.end(),labels[slot].begin());
+    return true;
+}
+
 bool SimulationSession::CommitBudget(const BudgetDraft& budget)
 {
     return !EditRefusal() && budget.Apply(committed_->state);

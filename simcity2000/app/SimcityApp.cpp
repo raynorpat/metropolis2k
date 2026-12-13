@@ -17,11 +17,7 @@ BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
     ON_COMMAND_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnAudio)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SOUND_EFFECTS, ID_MUSIC, &CSimcityApp::OnUpdateAudio)
     ON_COMMAND_RANGE(ID_CITY_NEW, ID_EDIT_MAP, &CSimcityApp::OnNewMap)
-#ifdef SIMCITY2K_DEMO
     ON_COMMAND(ID_LOAD_SCENARIO, &CSimcityApp::OnScenario)
-#else
-    ON_UPDATE_COMMAND_UI(ID_LOAD_SCENARIO, &CSimcityApp::DisableUnavailable)
-#endif
     ON_UPDATE_COMMAND_UI(ID_LOAD_TILE_SET, &CSimcityApp::DisableUnavailable)
     ON_COMMAND(ID_CITY_LOAD, &CSimcityApp::OnLoadCity)
     ON_COMMAND(ID_CITY_SAVE, &CSimcityApp::OnDemoSave)
@@ -143,6 +139,10 @@ BOOL CSimcityApp::InitInstance()
     demoTest_=arguments.CompareNoCase("--demo-lifecycle")==0;
     const bool audit=arguments.CompareNoCase("--reachability")==0; // Desktop resource and command audit.
     smokeTest_ = audit || demoTest_ || windowsTest || routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
+#ifndef SIMCITY2K_DEMO
+    const bool scenarioTest=arguments.CompareNoCase("--scenario-test")==0;
+    smokeTest_=smokeTest_ || scenarioTest;
+#endif
     if (!CWinApp::InitInstance()) return FALSE;
     std::vector<wchar_t> path(32768);
     const DWORD length = ::GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
@@ -200,6 +200,11 @@ BOOL CSimcityApp::InitInstance()
         return FALSE;
     }
     auto* city=static_cast<CSimcityDoc*>(document);
+#ifndef SIMCITY2K_DEMO
+    if (scenarioTest) {
+        if (!CheckScenario()) exitCode_=2;
+    } else
+#endif
     if (audit) {
         if (!CheckReachability(city)) exitCode_=2;
     }
@@ -289,7 +294,7 @@ void CSimcityApp::OnLoadCity()
 #ifdef SIMCITY2K_DEMO
         OnScenario();
 #else
-        AfxMessageBox("Scenario files are not supported yet.");
+        cityTemplate_->OpenDocumentFile(dialog.GetPathName());
 #endif
         return;
     }

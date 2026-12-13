@@ -70,6 +70,17 @@ int main()
         fixture->xter[at(x,9)]=x==10?33:x==14?35:16;
         fixture->xbit[at(x,9)]=4;
     }
+    CHECK(load(250) && s.CommitTransport({T::Road,10,9,14,9,3}).charge==250);
+    CHECK(s.City().xbld[at(11,9)]==86 && s.City().xbld[at(12,9)]==88 && s.City().xbld[at(13,9)]==86);
+    CHECK(load(500) && !PlanTransport(s.City(),s.State(),{T::Road,10,9,14,9,4}));
+    CHECK(!PlanTransport(s.City(),s.State(),{T::Rail,10,9,14,9,3}));
+    for (int x=10;x<=16;++x) {
+        fixture->xter[at(x,15)]=x==10?33:x==16?35:16;
+        fixture->xbit[at(x,15)]=4;
+    }
+    CHECK(load(524) && s.CommitTransport({T::Road,10,15,16,15,4}).status==EditStatus::InsufficientFunds);
+    CHECK(load(525) && s.CommitTransport({T::Road,10,15,16,15,4}).charge==525);
+    CHECK(s.City().xbld[at(11,15)]==85 && s.City().xbld[at(15,15)]==81);
     for(auto tool : {T::Road,T::Rail}) {
         const int cost=tool==T::Road ? 125 : 375;
         CHECK(load(cost) && s.CommitTransport({tool,10,9,14,9}).charge==cost);

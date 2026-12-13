@@ -23,11 +23,18 @@ struct CityFileError
     std::string Format() const;
 };
 
+struct ScenarioData {
+    std::array<std::uint8_t,52> conditions{};
+    std::string summary,description;
+    bool present=false;
+};
+
 struct CityFileResult
 {
     bool ok = false;
     sim::CityModel city;
     CityFileError error;
+    ScenarioData scenario;
 
     explicit operator bool() const noexcept { return ok; }
 };

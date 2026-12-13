@@ -213,6 +213,7 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
     }
 
     sim::CityModel city;
+    ScenarioData scenario;
     bool seenMisc = false;
     bool seenAltm = false;
     bool seenXter = false;
@@ -248,6 +249,23 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
         }
 
         const std::uint8_t* payload = bytes.data() + payloadOffset;
+        // SCEN and scenario TEXT are raw, even when the map planes use RLE.
+        if (id=="SCEN") {
+            if (scenario.present || (storedSize!=52 && storedSize!=56) ||
+                ReadBe32(bytes,payloadOffset)!=0x80000000u)
+                return Failure(id,offset,"invalid or duplicate scenario conditions");
+            std::copy_n(payload,52,scenario.conditions.begin());
+            scenario.present=true;
+        }
+        if (id=="TEXT" && storedSize>=4) {
+            const auto type=ReadBe32(bytes,payloadOffset);
+            if (type==0x80000000u || type==0x81000000u) {
+                auto& dest=type==0x80000000u?scenario.summary:scenario.description;
+                auto end=std::find(payload+4,payload+storedSize,0);
+                dest.assign(reinterpret_cast<const char*>(payload+4),end-(payload+4));
+                std::replace(dest.begin(),dest.end(),'\r','\n');
+            }
+        }
         const ChunkSpec* spec = FindSpec(id);
         if (spec != nullptr) {
             if (spec->raw) {
@@ -372,6 +390,7 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
     CityFileResult result;
     result.ok = true;
     result.city = std::move(city);
+    result.scenario=std::move(scenario);
     return result;
 }
 

@@ -234,6 +234,7 @@ public:
     EmergencyStep AdvanceEmergency(std::uint32_t milliseconds,bool afterTick,std::string& error);
     const DisasterRuntime& Disasters() const;
     DispatchStatus Dispatch(unsigned service,int x,int y);
+    bool CommitLabel(int x,int y,unsigned expected,const std::string& name,int team=-1);
     bool CommitBudget(const BudgetDraft&);
     EditResult CommitFacility(FacilitySite);
     EditResult CommitTransport(TransportDrag);

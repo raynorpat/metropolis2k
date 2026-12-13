@@ -66,7 +66,7 @@ bool Tunnel(const CityModel& c,int i,TransportRoute& route)
 
 // 0044CAB8. Use the standard road deck or the rail span. Both shores
 // belong to the quoted span, which ends before the first dry tile.
-bool Bridge(const CityModel& c,int i,int d,Tool tool,TransportRoute& route)
+bool Bridge(const CityModel& c,int i,int d,Tool tool,int choice,TransportRoute& route)
 {
     constexpr int shore[]={0,2,4,8,1,6,12,9,3};
     const int shape=c.xter[i]&15;
@@ -83,7 +83,14 @@ bool Bridge(const CityModel& c,int i,int d,Tool tool,TransportRoute& route)
         if (c.xter[end]<48 && (c.altm[end]&31)==31) return false;
     route.bridge=true;
     route.direction=d;
-    route.charge=int(route.tiles.size())*(tool==Tool::PowerLine ? 10 : tool==Tool::Rail ? 75 : 25);
+    const int length=int(route.tiles.size());
+    const int standard=tool==Tool::PowerLine?0:tool==Tool::Rail?1:2;
+    if (choice==-1) choice=standard;
+    if (choice!=standard && !(standard==2 &&
+        ((choice==3 && length>=5 && length<=11) || (choice==4 && length>=7)))) return false;
+    constexpr int prices[]={10,75,25,50,75};
+    route.bridgeType=choice;
+    route.charge=length*prices[choice];
     return true;
 }
 
@@ -168,11 +175,11 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
         if (a.x==a.endX && a.y==a.endY) {
             for (int turn : {0,2,1,3}) {
                 TransportRoute span;
-                if (Bridge(c,i,(state.controls.rotation+turn)%4,a.tool,span)) return span;
+                if (Bridge(c,i,(state.controls.rotation+turn)%4,a.tool,a.bridgeType,span)) return span;
             }
             return {};
         }
-        if (!Bridge(c,i,d,a.tool,route)) return {};
+        if (!Bridge(c,i,d,a.tool,a.bridgeType,route)) return {};
         return route;
     }
     // 0043BEB4 follows the longer remaining axis, with Y winning ties.
@@ -242,6 +249,16 @@ bool WriteTransport(CityModel& c,SimulationState& state,Tool tool,const Transpor
             if (tool==Tool::PowerLine) {
                 id=92;
                 c.xbit[i]|=0x80;
+            } else if (route.bridgeType==3) {
+                const int pier=(length+1)/4;
+                const int edge=std::min(k,length-1-k);
+                id=edge<pier?87:edge==pier?86:88;
+            } else if (route.bridgeType==4) {
+                const int spare=(length-2)%5+2;
+                const int first=spare/2;
+                const int step=(k-first)%5;
+                id=k<first || k>=length-(spare+1)/2 ? 87 :
+                    (route.direction==0 || route.direction==3 ? 81+step : 85-step);
             } else id=tool==Tool::Road ? 87 : offset==1 || offset==2 ? 91 : 90;
         } else {
             if (route.bridge) {

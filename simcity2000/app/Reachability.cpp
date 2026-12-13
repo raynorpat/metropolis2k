@@ -1,5 +1,6 @@
 #include "SimcityApp.h"
 #include "MainFrame.h"
+#include "CityDialogs.h"
 #include "SimcityView.h"
 #include "ToolPalette.h"
 #include "resource.h"
@@ -81,6 +82,7 @@ bool CSimcityApp::CheckReachability(CSimcityDoc* city)
     POSITION pos=city->GetFirstViewPosition();
     auto* view=static_cast<CSimcityView*>(city->GetNextView(pos));
     frame.MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
+    if (!CheckCityDialogs(*city)) return fail("city dialogs");
     if (!Inventory()) return fail("menu or accelerator inventory");
     INITCOMMONCONTROLSEX controls{sizeof(controls),ICC_TAB_CLASSES};
     if (!::InitCommonControlsEx(&controls)) return fail("common controls");

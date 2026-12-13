@@ -46,6 +46,14 @@ int main()
     CHECK(!FacilityChoice(8,0) && !FacilityChoice(8,1));
     CHECK(FacilityChoice(12,0)==K::School && FacilityChoice(13,0)==K::Police);
     CHECK(FacilityChoice(14,4)==K::Marina && FacilityChoice(5,3)==K::Dome);
+    CHECK(load(5000));
+    CHECK(s.CommitLabel(32,32,0,"Market"));
+    const auto tag=(*s.City().xtxt)[at(32,32)];
+    CHECK(tag>0 && tag<=50 && s.State().labels[tag][0]=='M');
+    CHECK(!s.CommitLabel(32,32,0,"Stale") && !s.CommitLabel(32,32,tag,std::string(25,'x')));
+    CHECK(s.CommitLabel(32,32,tag,"Store") && s.State().labels[tag][0]=='S');
+    CHECK(s.CommitLabel(32,32,tag,"") && !(*s.City().xtxt)[at(32,32)] && !s.State().labels[tag][0]);
+    word(1034,0);
     word(8,6);
     word(30,31);
     struct Case { K kind; int id,n,price,account; };
@@ -71,12 +79,31 @@ int main()
             const auto result=s.CommitFacility(site);
             CHECK(result.status==EditStatus::Committed && result.charge==v.price && s.State().treasury==0);
             CHECK(s.State().buildingTileCounts[v.id]==v.n*v.n);
+            if (v.kind==K::Stadium) {
+                const auto marker=(*s.City().xtxt)[at(64,64)];
+                CHECK(marker>=51 && marker<=200);
+                CHECK(s.CommitLabel(64,64,marker,"Visitors",2));
+                const int offset=(marker-51)*8;
+                CHECK((*s.City().xmic)[offset+5]==2 && (*s.City().xmic)[offset+7]==253);
+                CHECK(s.State().labels[253][0]=='V' && (s.State().feedback.sectorMask&4));
+                CHECK(!s.CommitLabel(64,64,marker,"Duplicate",2));
+                CHECK(s.CommitLabel(64,64,marker,"Field"));
+                CHECK(s.State().labels[marker][0]=='F' && s.State().labels[253][0]=='V');
+            }
             if (v.account) CHECK(s.State().accounts[v.account].amount==amount+1);
             const int left=64-(v.n>2);
             for (int x=left;x<left+v.n;++x) for (int y=left;y<left+v.n;++y) {
                 CHECK(s.City().xbld[at(x,y)]==v.id);
                 const auto origin=BuildingCatalog().OwnedFootprint(s.City(),x,y,rotation);
                 CHECK(origin && origin->x==left && origin->y==left+v.n-1 && origin->size==v.n);
+            }
+            if (v.kind==K::Stadium) {
+                CHECK(load(v.price+1));
+                CHECK(s.CommitFacility(site).status==EditStatus::Committed);
+                const auto marker=(*s.City().xtxt)[at(64,64)];
+                CHECK(s.CommitLabel(64,64,marker,"Visitors",2));
+                CHECK(s.CommitEdit({EditTool::Clear,64,64}).status==EditStatus::Committed);
+                CHECK(s.State().feedback.sectorMask==0);
             }
             if (v.kind==K::SubwayStation) CHECK((*s.City().xund)[at(64,64)]==35 && !(s.City().xbit[at(64,64)]&32));
             if (v.kind==K::SmallPark || v.kind==K::BigPark) CHECK(!(s.City().xbit[at(64,64)]&128));

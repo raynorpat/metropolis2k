@@ -35,15 +35,17 @@ public:
 
 private:
     bool LoadAssets();
+#ifndef SIMCITY2K_DEMO
+    bool CheckScenario();
+#endif
     bool CheckReachability(CSimcityDoc*);
     bool CheckDemoLifecycle(CSimcityDoc* city);
     bool Welcome(UINT choice=0);
+    bool registrationShown_=false;
     bool demoTest_=false, welcomePending_=false, startingEditor_=false;
     unsigned demoNotices_[288]{};
     afx_msg void OnNewMap(UINT id);
-#ifdef SIMCITY2K_DEMO
     afx_msg void OnScenario();
-#endif
     afx_msg void DisableUnavailable(CCmdUI* ui);
     bool CheckStartup(CDocument* document);
     bool CheckLiveClock(CSimcityDoc* city);

@@ -1,4 +1,5 @@
 #include "SimcityView.h"
+#include "CityDialogs.h"
 #include "InformationWindow.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
@@ -165,11 +166,23 @@ void CSimcityView::OnDraw(CDC* dc)
     else { DrawDisaster(*dc); DrawLegend(*dc); }
 }
 
+void CSimcityView::GoToTile(int x,int y)
+{
+    if (unsigned(x)>=128 || unsigned(y)>=128) return;
+    const auto& city=static_cast<CSimcityDoc*>(GetDocument())->City();
+    const int i=x*128+y;
+    const auto p=sc2k::render::MapRenderer::Project(x,y,city.altm[i],city.xter[i],navigation_.Viewport());
+    CRect client;
+    GetClientRect(client);
+    navigation_.Pan(client.Width()/2-int(p.x),client.Height()/2-int(p.y));
+    Changed();
+}
+
 void CSimcityView::DrawDisaster(CDC& dc)
 {
     const auto& session=static_cast<CSimcityDoc*>(GetDocument())->Session();
     const auto& response=session.Disasters();
-    if (!response.Mask()) return;
+
     const auto& city=session.City();
     const auto& view=navigation_.Viewport();
     const int scale=1<<static_cast<int>(view.zoom);
@@ -183,6 +196,16 @@ void CSimcityView::DrawDisaster(CDC& dc)
         dc.SetBkColor(color);
         dc.TextOut(int(p.x)+4*scale,int(p.y)-2*scale-8,text);
     };
+    if (city.xtxt && !view.underground && view.dataLayer==sc2k::render::DataLayer::Off) {
+        for (int i=0;i<128*128;++i) {
+            const auto tag=(*city.xtxt)[i];
+            if (!tag || tag>50) continue;
+            const auto& label=session.State().labels[tag];
+            const CString text(reinterpret_cast<const char*>(label.data()),24);
+            if (label[0]) mark(i/128,i%128,text,RGB(160,25,25));
+        }
+    }
+    if (!response.Mask()) { dc.RestoreDC(saved); return; }
     const auto& start=response.start;
     if (city.xtxt) {
         const COLORREF colors[]={RGB(128,160,30),RGB(12,102,200),RGB(125,35,110),
@@ -520,6 +543,10 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     using sc2k::sim::EditTool;
     std::optional<EditTool> tool;
     const int command=(flags & MK_CONTROL) ? 32831 : palette_.SelectedCommand();
+    if (!(flags&MK_CONTROL) && palette_.Selected()==15) {
+        EditSign(*static_cast<CSimcityDoc*>(GetDocument()),lastPick_->x,lastPick_->y);
+        return;
+    }
     if (command>=32850 && command<=32852) {
         static_cast<CSimcityDoc*>(GetDocument())->Dispatch(command-32850,lastPick_->x,lastPick_->y);
         return;
@@ -637,9 +664,19 @@ void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
 {
     if (preview_ && GetCapture()==this) {
         UpdateDragEnd(point);
-        const auto drag=*preview_;
+        auto drag=*preview_;
         ReleaseCapture();
-        if (!(flags & MK_SHIFT)) static_cast<CSimcityDoc*>(GetDocument())->CommitDrag(drag);
+        if (!(flags & MK_SHIFT)) {
+            auto& doc=*static_cast<CSimcityDoc*>(GetDocument());
+            using namespace sc2k::sim;
+            auto* road=std::get_if<TransportDrag>(&drag);
+            if (!road || ChooseBridge(doc,*road)) {
+                const auto result=doc.CommitDrag(drag);
+                const auto* site=std::get_if<FacilitySite>(&drag);
+                if (result.status==EditStatus::Committed && site && site->kind==FacilityKind::Stadium)
+                    NameTeam(doc,site->x,site->y);
+            }
+        }
     }
     if (stroke_ && GetCapture()==this) ReleaseCapture();
     CView::OnLButtonUp(flags,point);

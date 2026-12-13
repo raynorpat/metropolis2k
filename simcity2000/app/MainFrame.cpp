@@ -1,4 +1,5 @@
 #include "MainFrame.h"
+#include "SimcityView.h"
 #include "sim/DisasterEffects.h"
 #include "resource.h"
 #include "SimcityDoc.h"
@@ -63,6 +64,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_COMMAND_RANGE(32908,32908,&CMainFrame::OnHelpRoute)
     ON_COMMAND_RANGE(32911,32911,&CMainFrame::OnHelpRoute)
     ON_COMMAND_RANGE(32790,32790,&CMainFrame::OnHelpRoute)
+    ON_COMMAND(120,&CMainFrame::OnGotoIncident)
     ON_WM_CREATE()
     ON_WM_DESTROY()
     ON_WM_TIMER()
@@ -83,6 +85,8 @@ END_MESSAGE_MAP()
 int CMainFrame::OnCreate(LPCREATESTRUCT create)
 {
     if (CMDIFrameWnd::OnCreate(create) == -1) return -1;
+    if (!gotoBar_.Create(this,255,CBRS_BOTTOM|CBRS_TOOLTIPS,111)) return -1;
+    ShowControlBar(&gotoBar_,FALSE,FALSE);
     if (!status_.Initialize(this)) {
         theApp.ReportFailure("Unable to create the city status bar.");
         return -1;
@@ -108,10 +112,29 @@ CSimcityDoc* CMainFrame::ActiveCity()
     return city && city->Ready() ? city : nullptr;
 }
 
+void CMainFrame::OnGotoIncident()
+{
+    auto* child=MDIGetActive();
+    auto* view=child?DYNAMIC_DOWNCAST(CSimcityView,child->GetActiveView()):nullptr;
+    if (view && gotoCity_==ActiveCity() && gotoCity_) view->GoToTile(gotoX_,gotoY_);
+}
+
 void CMainFrame::RefreshStatus()
 {
     if (!status_.GetSafeHwnd() || !::IsWindow(m_hWndMDIClient)) return;
     auto* city = ActiveCity();
+    if (gotoBar_.GetSafeHwnd()) {
+        const auto* event=city?&city->Session().Disasters().start:nullptr;
+        const bool visible=event && event->count && city->Session().State().controls.mode==2;
+        const int x=visible?event->targets[0].x:-1,y=visible?event->targets[0].y:-1;
+        const bool changed=gotoCity_!=city || gotoX_!=x || gotoY_!=y;
+        gotoCity_=city;
+        gotoX_=x;
+        gotoY_=y;
+        if (bool(gotoBar_.GetStyle()&WS_VISIBLE)!=visible)
+            ShowControlBar(&gotoBar_,visible,FALSE);
+        if (visible && changed && city->Session().State().settings.autoGoto) OnGotoIncident();
+    }
     const bool emergency=city && city->Ready() && city->Session().State().controls.mode==2 &&
         city->Session().CurrentSpeed()!=sc2k::sim::Speed::Pause && sc2k::sim::HasDisasterMotion(city->City());
     if (emergency && !motionTimer_) motionTimer_=SetTimer(2,31,nullptr)!=0;

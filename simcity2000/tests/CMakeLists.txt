@@ -482,6 +482,12 @@ if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
         "${_sc2k_test_demo_dir}/simdemo.exe" "$<TARGET_FILE:simcity2000>")
     add_test(NAME Reachability COMMAND simcity2000 --reachability)
     set_tests_properties(Reachability PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+    if(NOT SIMCITY2K_DEMO)
+        add_test(NAME ScenarioPicker COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/check_scenario.py"
+            "$<TARGET_FILE:simcity2000>" "${_sc2k_test_demo_dir}/DEMOCITY.SC2")
+        set_tests_properties(ScenarioPicker PROPERTIES TIMEOUT 40)
+    endif()
     add_test(NAME DemoLifecycle COMMAND simcity2000 --demo-lifecycle)
     set_tests_properties(DemoLifecycle PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME WindowLifecycle COMMAND simcity2000 --window-lifecycle)

@@ -11,6 +11,13 @@ public:
     bool SetRate(unsigned account,int percent);
     bool SetIndustryTax(int index,int rate,bool all);
     bool SetPolicies(std::uint32_t mask);
+    std::uint32_t CreditBaseValue() const { return creditBase_; }
+    BudgetDraft Fork() const {
+        BudgetDraft copy(*draft_);
+        copy.creditBase_=creditBase_;
+        copy.issued_=issued_;
+        return copy;
+    }
     int NextRate() const;
     bool CanIssue() const;
     bool Issue();

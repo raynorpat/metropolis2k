@@ -79,7 +79,51 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
         theApp.ReportFailure(message);
         return FALSE;
     }
-    return StartCity(loaded.city,path);
+    const bool scn=!_wcsicmp(std::filesystem::path(path).extension().c_str(),L".scn");
+    if (!scn && !loaded.scenario.present) return StartCity(loaded.city,path);
+#ifdef SIMCITY2K_DEMO
+    AfxMessageBox(IDS_DEMO_SAVE);
+    return FALSE;
+#else
+    const auto& data=loaded.scenario;
+    const auto& bytes=data.conditions;
+    auto word=[&](int n) { return std::uint16_t(bytes[n]*256+bytes[n+1]); };
+    auto number=[&](int n) { return std::uint32_t(word(n))*65536u+word(n+2); };
+    sc2k::sim::ScenarioProgression scenario;
+    scenario.countdown=word(8);
+    if (!data.present || !scenario.countdown) {
+        theApp.ReportFailure("Missing scenario conditions or invalid time limit.");
+        return FALSE;
+    }
+    auto& goals=scenario.goals;
+    goals.minimumPopulation=number(10);
+    goals.minimumBalance=std::int32_t(number(26));
+    goals.minimumLandValue=number(30);
+    for (int i=0;i<3;++i) {
+        goals.minimumAccountAmounts[i]=std::int32_t(number(14+4*i));
+        goals.maximumStatistics[i]=std::int32_t(number(34+4*i));
+    }
+    for (int i=0;i<2;++i) {
+        goals.buildingIds[i]=bytes[46+i];
+        goals.minimumBuildingCounts[i]=std::int16_t(word(48+2*i));
+    }
+    if (!StartCity(loaded.city,path,&scenario)) return FALSE;
+    if (!theApp.SmokeTest() && !data.description.empty()) AfxMessageBox(data.description.c_str());
+    if (word(4)) {
+        using sc2k::sim::Disaster;
+        const auto type=Disaster(word(4));
+        switch (type) {
+        case Disaster::Fire: case Disaster::Flood: case Disaster::Riot:
+        case Disaster::Earthquake: case Disaster::Tornado: case Disaster::Monster:
+        case Disaster::Hurricane: case Disaster::AirCrash:
+            simulation_->session.RequestDisaster(type,{bytes[6],bytes[7]});
+            break;
+        default:
+            if (!theApp.SmokeTest()) AfxMessageBox("The starting disaster is unavailable for this scenario.");
+        }
+    }
+    return TRUE;
+#endif
 }
 
 BOOL CSimcityDoc::StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
@@ -184,6 +228,14 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
         RefreshCityStatus();
     }
     return result;
+}
+
+bool CSimcityDoc::SetLabel(int x,int y,unsigned tag,const CString& name,int team)
+{
+    if (!Ready() || simulation_->advancing || simulation_->stopped ||
+        !simulation_->session.CommitLabel(x,y,tag,name.GetString(),team)) return false;
+    UpdateAllViews(nullptr,MapChanged);
+    return true;
 }
 
 bool CSimcityDoc::CanRouteDisaster() const

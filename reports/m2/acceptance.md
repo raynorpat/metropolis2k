@@ -1,5 +1,7 @@
 # M2-25 verification and review
 
+See [the dialog follow-up](interactive-dialogs.md) for changes since this baseline.
+
 The M2 verification work is complete. User review remains open before M3.
 The runs cover the implemented Windows routes. The [reachability audit](reachability.md)
 distinguishes working commands from dialogs checked only for creation

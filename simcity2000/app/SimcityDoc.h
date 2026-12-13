@@ -39,6 +39,7 @@ public:
     sc2k::sim::EditResult CommitDrag(const Drag& drag);
     const sc2k::data::PaletteResult& MapPalette() const { return mapPalette_; }
     bool Underground() const { return underground_; }
+    bool SetLabel(int x,int y,unsigned tag,const CString& name,int team=-1);
     void ToggleUnderground();
     int Turns() const { return turns_; }
     void Rotate(bool clockwise);

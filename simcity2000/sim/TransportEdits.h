@@ -9,12 +9,14 @@ enum class TransportTool { Road, Rail, Subway, Tunnel, Link, PowerLine, Pipe };
 struct TransportDrag {
     TransportTool tool;
     int x,y,endX,endY;
+    int bridgeType=-1;
 };
 struct TransportRoute {
     std::vector<int> tiles;
     int charge=0;
     int direction=0;
     bool bridge=false;
+    int bridgeType=-1;
 };
 // Shared by the active-view preview and the session's release-time quote.
 std::optional<TransportRoute> PlanTransport(const CityModel&,const SimulationState&,TransportDrag);

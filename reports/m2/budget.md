@@ -1,5 +1,7 @@
 # M2-18 options and budget
 
+See [the dialog follow-up](interactive-dialogs.md) for changes since this baseline.
+
 ## Ownership and routes
 
 | Command | Owner | Behavior |

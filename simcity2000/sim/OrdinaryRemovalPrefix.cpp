@@ -22,7 +22,11 @@ bool ApplyOrdinaryRemovalPrefix(const CityModel& city,SimulationState& state,
             if(!city.xmic){error="Ordinary removal D7 prefix requires reached XMIC record";return false;}
             const auto record=(text-51)*8;
             if((*city.xmic)[record]==0xd7){
-                const auto shift=(*city.xmic)[record+4]&31;
+                // The native word lives in host order. Our saved XMIC bytes
+                // retain big-endian order (DEMOCITY has 00 01 00 FC).
+                const auto* row=city.xmic->data()+record;
+                const bool named=row[4]==0 && row[5]<5 && row[6]==0 && row[7]==251+row[5];
+                const auto shift=(named?row[5]:row[4])&31;
                 const auto delta=static_cast<std::uint16_t>(std::uint32_t{0xffff}<<shift);
                 state.feedback.sectorMask=static_cast<std::uint16_t>(state.feedback.sectorMask+delta);
                 output.sectorAdjusted=true;

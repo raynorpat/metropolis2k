@@ -16,6 +16,7 @@ public:
     ~CSimcityView() override = default;
 
     void OnDraw(CDC* pDC) override;
+    void GoToTile(int x,int y);
     void OnInitialUpdate() override;
     void OnUpdate(CView* sender, LPARAM hint, CObject* object) override;
     unsigned MapUpdates() const { return mapUpdates_; }

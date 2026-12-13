@@ -1,0 +1,7 @@
+#pragma once
+class CSimcityDoc;
+namespace sc2k::sim { struct TransportDrag; }
+void EditSign(CSimcityDoc&,int,int);
+void NameTeam(CSimcityDoc&,int,int);
+bool ChooseBridge(CSimcityDoc&,sc2k::sim::TransportDrag&);
+bool CheckCityDialogs(CSimcityDoc&);

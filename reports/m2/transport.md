@@ -1,5 +1,7 @@
 # M2-15 transport
 
+See [the dialog follow-up](interactive-dialogs.md) for changes since this baseline.
+
 ## Using the palette
 
 Drag Road or Rail on the surface. Subway switches to the underground view.

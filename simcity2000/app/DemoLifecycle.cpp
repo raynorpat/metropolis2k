@@ -89,17 +89,21 @@ public:
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
 #ifdef SIMCITY2K_DEMO
-        SetDlgItemText(111,"Load Demo City");
+        const bool demo=true;
 #else
-        SetDlgItemText(111,"Load City");
+        const bool demo=false;
 #endif
-        GetDlgItem(114)->EnableWindow(FALSE);
+        SetDlgItemText(111,demo?"Load Demo City":"Load City");
+        GetDlgItem(114)->EnableWindow(!demo);
         GetDlgItem(116)->ShowWindow(SW_HIDE);
         GetDlgItem(111)->SetFocus();
         SetDefID(111);
         CenterWindow();
         if (choice_) {
-            if (GetDlgItem(114)->IsWindowEnabled() || (GetDlgItem(116)->GetStyle()&WS_VISIBLE))
+            CString label;
+            GetDlgItemText(111,label);
+            if (label!=(demo?"Load Demo City":"Load City") ||
+                bool(GetDlgItem(114)->IsWindowEnabled())==demo || (GetDlgItem(116)->GetStyle()&WS_VISIBLE))
                 EndDialog(-1);
             else PostMessage(WM_COMMAND,choice_);
         }
@@ -108,7 +112,12 @@ public:
     BOOL OnCommand(WPARAM w,LPARAM l) override {
         switch (LOWORD(w)) {
         case 111: case 112: case 113: case 115: EndDialog(LOWORD(w)); return TRUE;
-        case 114: case 116: return TRUE;
+        case 114:
+#ifndef SIMCITY2K_DEMO
+            EndDialog(114);
+#endif
+            return TRUE;
+        case 116: return TRUE;
         }
         return CDialog::OnCommand(w,l);
     }
@@ -116,6 +125,27 @@ public:
     void OnCancel() override { EndDialog(115); }
 private:
     UINT choice_;
+};
+
+class Registration final : public CDialog {
+public:
+    Registration():CDialog(106) {}
+    BOOL OnInitDialog() override {
+        CDialog::OnInitDialog();
+        SetDlgItemText(139,theApp.GetProfileString("REGISTRATION","MAYOR NAME","Marvin Maxis"));
+        SetDlgItemText(140,theApp.GetProfileString("REGISTRATION","COMPANY NAME","Q37 Space Modulator Mfg."));
+        CenterWindow();
+        if (theApp.SmokeTest() || !SetTimer(1,5001,nullptr)) PostMessage(WM_COMMAND,IDOK);
+        return TRUE;
+    }
+    BOOL PreTranslateMessage(MSG* msg) override {
+        if (msg->message==WM_KEYDOWN || msg->message==WM_LBUTTONDOWN ||
+            msg->message==WM_RBUTTONDOWN || msg->message==WM_TIMER && msg->wParam==1) {
+            EndDialog(IDOK);
+            return TRUE;
+        }
+        return CDialog::PreTranslateMessage(msg);
+    }
 };
 
 class CitySetup final : public CDialog {
@@ -155,6 +185,12 @@ BOOL CSimcityDoc::OnNewDocument()
     CitySetup setup;
     const bool editor=theApp.StartingEditor();
     if (!editor && setup.DoModal()!=IDOK) return FALSE;
+    CDialog progress(104,AfxGetMainWnd());
+    if (!progress.Create(104,AfxGetMainWnd())) return FALSE;
+    progress.SetDlgItemText(116,setup.name);
+    progress.SetDlgItemText(117,"Preparing map");
+    progress.CenterWindow();
+    progress.UpdateWindow();
     auto map=std::make_unique<sc2k::sim::CityModel>();
     map->name=setup.name.GetString();
     map->altm.fill(4);
@@ -172,7 +208,11 @@ BOOL CSimcityDoc::OnNewDocument()
     Word(*map,912,2); Word(*map,1019,editor?1:3); Word(*map,1020,1);
     Word(*map,1028,0x4040); Word(*map,1029,2);
     Word(*map,1030,64); Word(*map,1031,64);
-    return StartCity(*map,setup.name);
+    progress.SetDlgItemText(117,"Starting city");
+    progress.UpdateWindow();
+    const BOOL started=StartCity(*map,setup.name);
+    progress.DestroyWindow();
+    return started;
 }
 
 #ifdef SIMCITY2K_DEMO
@@ -191,6 +231,11 @@ void CSimcityApp::OnNewMap(UINT id)
 bool CSimcityApp::Welcome(UINT choice)
 {
     auto* frame=static_cast<CMainFrame*>(m_pMainWnd);
+    if (!registrationShown_) {
+        registrationShown_=true;
+        Registration registration;
+        if (registration.DoModal()==-1) return false;
+    }
     INT_PTR selection;
     {
         WelcomeBackground background(frame->m_hWndMDIClient);
@@ -215,6 +260,12 @@ bool CSimcityApp::Welcome(UINT choice)
         break;
     case 112: OnNewMap(ID_CITY_NEW); break;
     case 113: OnNewMap(ID_EDIT_MAP); break;
+#ifndef SIMCITY2K_DEMO
+    case 114:
+        OnScenario();
+        welcomePending_=frame->ActiveCity()==nullptr;
+        break;
+#endif
     case 115: frame->PostMessage(WM_CLOSE); return false;
     default: ReportFailure("Unable to open the welcome dialog."); return false;
     }
