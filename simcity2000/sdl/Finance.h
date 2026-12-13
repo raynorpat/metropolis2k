@@ -108,9 +108,18 @@ struct Finance {
         return String(advice);
     }
 
-    void Ordinances()
+    static void Amount(long long amount,float width=54)
     {
-        constexpr const char* groups[]={"Finance","Safety & Health","Education","Promotion","Other"};
+        auto pos=ImGui::GetCursorScreenPos();
+        Edge(pos,width,20,true);
+        auto str=std::to_string(amount);
+        ImGui::GetWindowDrawList()->AddText({pos.x+width-4-ImGui::CalcTextSize(str.c_str()).x,pos.y+3},ink,str.c_str());
+        ImGui::Dummy({width,20});
+    }
+
+    void Ordinances(int month)
+    {
+        constexpr const char* groups[]={"Finance","Safety & Health","Education","Promotional","Other"};
         constexpr const char* options[]={"1% Sales Tax","1% Income Tax","Legalized Gambling","Parking Fines",
             "Volunteer Fire Dept.","Public Smoking Ban","Free Clinics","Junior Sports",
             "Pro-Reading Campaign","Anti-Drug Campaign","CPR Training","Neighborhood Watch",
@@ -118,18 +127,68 @@ struct Finance {
             "Energy Conservation","Nuclear Free Zone","Homeless Shelter","Pollution Controls"};
         const auto& s=draft->State();
         unsigned mask=s.settings.policies&0xfffff;
-        if (ImGui::BeginTable("policies",2,ImGuiTableFlags_Borders|ImGuiTableFlags_SizingStretchSame)) {
+        long long total=0,sums[5]{};
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,{2,1});
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,{4,1});
+        if (ImGui::BeginTable("policies",2,ImGuiTableFlags_SizingStretchSame)) {
             for (int g=0;g<5;++g) {
                 ImGui::TableNextColumn();
-                ImGui::SeparatorText(groups[g]);
+                auto box=ImGui::GetCursorScreenPos();
+                auto* draw=ImGui::GetWindowDrawList();
+                Edge({box.x,box.y+7},226,102,true);
+                draw->AddRectFilled({box.x+7,box.y},{box.x+14+ImGui::CalcTextSize(groups[g]).x,box.y+14},face);
+                ImGui::SetCursorPosX(ImGui::GetCursorPosX()+10);
+                ImGui::TextUnformatted(groups[g]);
+                ImGui::Spacing();
                 for (int i=g*4;i<g*4+4;++i) {
-                    if (ImGui::CheckboxFlags(options[i],&mask,1u<<i)) draft->SetPolicies(mask);
-                    ImGui::SameLine(217);
-                    ImGui::Text("%d",(mask&(1u<<i))?sim::OrdinanceAmount(s,i)/75:0);
+                    ImGui::PushID(i);
+                    ImGui::AlignTextToFramePadding();
+                    ImGui::SetCursorPosX(ImGui::GetCursorPosX()+6);
+                    ImGui::TextUnformatted(options[i]);
+                    ImGui::SameLine(146);
+                    if (ImGui::CheckboxFlags("##policy",&mask,1u<<i)) draft->SetPolicies(mask);
+                    ImGui::SameLine(167);
+                    int cost=(mask&(1u<<i))?sim::OrdinanceAmount(s,i):0;
+                    sums[g]+=cost;
+                    Amount(cost/75,50);
+                    ImGui::PopID();
                 }
+                total+=sums[g];
+            }
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted("Estimated Annual Cost");
+            for (int g=0;g<5;++g) {
+                ImGui::TextUnformatted(groups[g]); ImGui::SameLine(131);
+                Amount(sums[g]/75,81);
             }
             ImGui::EndTable();
         }
+        ImGui::PopStyleVar(2);
+        long long accrued=s.accounts[3].accrual;
+        ImGui::TextUnformatted("YTD Total $"); ImGui::SameLine();
+        Amount(accrued/900,80); ImGui::SameLine(230);
+        ImGui::TextUnformatted("Estimated Total $"); ImGui::SameLine();
+        Amount((s.settlementLatch?12*total:accrued+(11-month)*total)/900,80);
+    }
+
+    void Rate(int& value,int limit)
+    {
+        auto p=ImGui::GetCursorScreenPos();
+        ImGui::SetNextItemWidth(36);
+        ImGui::InputInt("##amount",&value,0,0);
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,{0,0});
+        for (int i=0;i<2;++i) {
+            ImGui::SetCursorScreenPos({p.x+37,p.y+i*11});
+            if (ImGui::InvisibleButton(i?"down":"up",{15,11})) value+=i?-1:1;
+            auto a=ImGui::GetItemRectMin();
+            Edge(a,15,11,ImGui::IsItemActive());
+            float h=i?3:7;
+            ImGui::GetWindowDrawList()->AddTriangleFilled({a.x+4,a.y+h},{a.x+11,a.y+h},{a.x+7,a.y+10-h},ink);
+        }
+        ImGui::PopStyleVar();
+        value=std::clamp(value,0,limit);
+        ImGui::SetCursorScreenPos({p.x+55,p.y+3});
+        ImGui::TextUnformatted("%");
     }
 
     void Ledger()
@@ -181,56 +240,56 @@ struct Finance {
         const auto& s=draft->State();
         auto date=city.session.Calendar();
         if (callbackMonth>=0) date.month=unsigned(callbackMonth);
-        ImGui::Text("%s      %u Budget      %s",city.session.City().name.c_str(),date.year,
-                    ui::StatusSnapshot::Read(&city.session).Date().c_str());
         if (book>=0) {
-            ImGui::SeparatorText(names[book]);
-            if (book==1) Ordinances(); else Ledger();
+            if (book==1) Ordinances(date.month);
+            else { ImGui::SeparatorText(names[book]); Ledger(); }
             if (!standalone && ImGui::Button("Back to Budget")) book=-1;
             return;
         }
         auto factors=sim::OriginalSettlementFactors();
         if (!factors) return;
-        if (ImGui::BeginTable("budget",5,ImGuiTableFlags_Borders|ImGuiTableFlags_SizingStretchSame)) {
-            ImGui::TableSetupColumn("Department",ImGuiTableColumnFlags_WidthFixed,143);
-            ImGui::TableSetupColumn("Rate",ImGuiTableColumnFlags_WidthFixed,130);
-            ImGui::TableSetupColumn("To Date");
-            ImGui::TableSetupColumn("Year End");
-            ImGui::TableSetupColumn("Review",ImGuiTableColumnFlags_WidthFixed,78);
-            ImGui::TableHeadersRow();
-            for (int row=0;row<8;++row) {
-                ImGui::PushID(row);
-                ImGui::TableNextColumn(); ImGui::TextUnformatted(names[row]);
-                ImGui::TableNextColumn();
-                int count=start[row+1]-start[row];
-                if (row!=1 && row!=2) {
-                    int rate=0;
-                    for (int i=start[row];i<start[row+1];++i) rate+=s.accounts[i].rate;
-                    rate=(rate+count/2)/count;
-                    ImGui::SetNextItemWidth(-1);
-                    if (ImGui::SliderInt("##rate",&rate,0,row?100:20,"%d%%"))
-                        for (int i=start[row];i<start[row+1];++i) draft->SetRate(i,rate);
-                }
-                long long accrued=0,projected=0;
-                for (int i=start[row];i<start[row+1];++i) {
-                    const auto& a=s.accounts[i];
-                    const auto factor=(*factors)[i];
-                    if (!factor) continue;
-                    const std::uint32_t product=std::uint32_t(a.amount)*std::uint32_t(a.rate);
-                    const auto annual=s.settlementLatch ? product*12 : product*(11-date.month)+a.accrual;
-                    accrued+=std::int64_t(a.accrual)/factor;
-                    projected+=std::int64_t(std::int32_t(annual))/factor;
-                }
-                ImGui::TableNextColumn(); ImGui::Text("$%lld",accrued/12);
-                ImGui::TableNextColumn(); ImGui::Text("$%lld",projected/12);
-                ImGui::TableNextColumn();
-                if (Review(0)) book=row;
-                ImGui::SameLine();
-                if (Review(1)) Advise(row);
-                ImGui::PopID();
+        constexpr const char* labels[]={"Property","City Ordinances","Bond","Police","Fire","Health & Welfare","Education","Transit"};
+        constexpr const char* months[]={"January","February","March","April","May","June","July","August",
+                                         "September","October","November","December"};
+        auto p=ImGui::GetCursorScreenPos();
+        auto at=[&](float x,float y){ ImGui::SetCursorScreenPos({p.x+x,p.y+y}); };
+        Edge(p,151,52,true);
+        at(4,4);
+        ImGui::Text("%s\n%u Budget\n%s %u",city.session.City().name.c_str(),date.year,months[date.month%12],date.year);
+        at(183,12); ImGui::Text("%u\nTo Date\nExpense",date.year);
+        at(244,12); ImGui::Text("%u\nYear End\nEstimate",date.year);
+        for (int row=0;row<8;++row) {
+            ImGui::PushID(row);
+            float y=62+32*row;
+            at(0,y+4); ImGui::TextUnformatted(labels[row]);
+            int count=start[row+1]-start[row];
+            if (row!=1 && row!=2) {
+                int rate=0;
+                for (int i=start[row];i<start[row+1];++i) rate+=s.accounts[i].rate;
+                rate=(rate+count/2)/count;
+                int previous=rate;
+                at(108,y);
+                Rate(rate,row?100:20);
+                if (previous!=rate)
+                    for (int i=start[row];i<start[row+1];++i) draft->SetRate(i,rate);
             }
-            ImGui::EndTable();
+            long long accrued=0,projected=0;
+            for (int i=start[row];i<start[row+1];++i) {
+                const auto& a=s.accounts[i];
+                const auto factor=(*factors)[i];
+                if (!factor) continue;
+                const std::uint32_t product=std::uint32_t(a.amount)*std::uint32_t(a.rate);
+                const auto annual=s.settlementLatch ? product*12 : product*(11-date.month)+a.accrual;
+                accrued+=std::int64_t(a.accrual)/factor;
+                projected+=std::int64_t(std::int32_t(annual))/factor;
+            }
+            at(183,y); Amount(accrued/12);
+            at(244,y); Amount(projected/12);
+            at(306,y); if (Review(0)) book=row;
+            at(340,y); if (Review(1)) Advise(row);
+            ImGui::PopID();
         }
+        at(0,320);
         if (adviser>=0) {
             if (!ImGui::IsPopupOpen("##advisor")) ImGui::OpenPopup("##advisor");
             ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
@@ -261,19 +320,19 @@ struct Finance {
         };
         long long funds=s.treasury;
         const long long values[]={estimate.accrued,estimate.projected,funds,funds+estimate.projected};
-        const char* labels[]={"To Date","Year End Estimate","Current Funds","End of Year Funds"};
-        auto origin=ImGui::GetCursorScreenPos();
+        const char* summary[]={"Year to Date Cashflow $","Estimated Cashflow $","Current Funds $","End of Year Funds $"};
         auto* draw=ImGui::GetWindowDrawList();
-        draw->AddRectFilled(origin,{origin.x+635,origin.y+42},white);
-        Edge(origin,635,42,true);
         for (int i=0;i<4;++i) {
-            float x=origin.x+6+(i/2)*316,y=origin.y+5+(i%2)*18;
+            float y=320+16*i+(i==3?7:0);
+            draw->AddText({p.x+154-ImGui::CalcTextSize(summary[i]).x,p.y+y+2},ink,summary[i]);
             auto amount=money(values[i]);
-            draw->AddText({x,y},ink,labels[i]);
-            draw->AddText({x+300-ImGui::CalcTextSize(amount.c_str()).x,y},
+            draw->AddRectFilled({p.x+160,p.y+y},{p.x+301,p.y+y+16},white);
+            draw->AddText({p.x+297-ImGui::CalcTextSize(amount.c_str()).x,p.y+y+2},
                           i==0?navy:i==1?IM_COL32(210,0,0,255):ink,amount.c_str());
         }
-        ImGui::Dummy({635,42});
+        Edge({p.x+160,p.y+320},141,48,true);
+        Edge({p.x+160,p.y+375},141,16,true);
+        ImGui::Dummy({374,72});
     }
 };
 }

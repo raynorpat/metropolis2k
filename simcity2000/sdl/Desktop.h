@@ -211,10 +211,16 @@ class Desktop {
     {
         auto& session=city_->session;
         if (dialog_==Dialog::Budget || dialog_==Dialog::Ordinances) {
+            bool summary=finance_.book<0;
+            auto origin=ImGui::GetCursorScreenPos();
             bool advising=finance_.adviser>=0;
             finance_.Draw(*city_);
             if (advising || finance_.adviser>=0) return;
-            if (ImGui::Button("Done")) {
+            if (summary) ImGui::SetCursorScreenPos({origin.x+306,origin.y});
+            auto buttonPos=ImGui::GetCursorScreenPos();
+            bool done=ImGui::Button(summary?"Done":"OK",{67,23});
+            Edge(buttonPos,67,23,ImGui::IsItemActive());
+            if (done) {
                 if (annualBudget_) {
                     accepted_=true;
                     dialog_=Dialog::None;
@@ -222,6 +228,10 @@ class Desktop {
                     city_->changed=true;
                     dialog_=Dialog::None;
                 } else error_="Budget changes could not be applied.";
+            }
+            if (summary) {
+                if (ImGui::IsKeyPressed(ImGuiKey_Escape)) CloseDialog();
+                return;
             }
             ImGui::SameLine();
         } else if (dialog_==Dialog::Plant || dialog_==Dialog::Arcology) {
@@ -374,10 +384,21 @@ class Desktop {
         auto title=dialog_==Dialog::Help?(help_.version?"Version Information":"SimCity 2000 Help"):titles[int(dialog_)];
         if (!ImGui::IsPopupOpen(title)) ImGui::OpenPopup(title);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
-        float width=picking?570:dialog_==Dialog::Help?(help_.version?390:720):dialog_==Dialog::About?500:dialog_==Dialog::Budget || dialog_==Dialog::Ordinances?660:dialog_==Dialog::Paper?575:450;
+        float width=450;
+        if (picking) width=570;
+        else if (dialog_==Dialog::Help) width=help_.version?390:720;
+        else if (dialog_==Dialog::About) width=500;
+        else if (dialog_==Dialog::Ordinances) width=486;
+        else if (dialog_==Dialog::Budget) width=finance_.book<0?390:finance_.book==1?486:660;
+        else if (dialog_==Dialog::Paper) width=575;
         ImGui::SetNextWindowSize({width,0});
         ImGui::SetNextWindowSizeConstraints({0,0},{width,ImGui::GetIO().DisplaySize.y-20});
-        if (!ImGui::BeginPopupModal(title,nullptr,ImGuiWindowFlags_AlwaysAutoResize)) return;
+        bool open=true;
+        // A pending military decision requires an explicit Yes or No.
+        if (!ImGui::BeginPopupModal(title,dialog_==Dialog::Offer?nullptr:&open,ImGuiWindowFlags_AlwaysAutoResize)) {
+            if (!open) CloseDialog();
+            return;
+        }
         if (dialog_==Dialog::Offer) {
             ImGui::TextWrapped("%s",String(240));
             for (int answer:{6,7}) {
@@ -565,17 +586,31 @@ class Desktop {
             SDL_FRect rect{(size.x-w*scale)/2,(size.y-h*scale)/2,w*scale,h*scale};
             SDL_RenderTexture(renderer,title_.get(),nullptr,&rect);
         }
-        ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+        auto size=ImGui::GetIO().DisplaySize;
+        float scale=std::min(size.x/640,size.y/480);
+        ImGui::SetNextWindowPos({size.x/2+208*scale,size.y/2-30*scale},ImGuiCond_Always,{.5f,.5f});
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,{14,15});
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,{4,10});
         ImGui::Begin("Welcome",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoMove);
+        auto button=[](const char* text) {
+            auto pos=ImGui::GetCursorScreenPos();
+            bool hit=ImGui::Button(text,{122,28});
+            Edge(pos,122,28,ImGui::IsItemActive());
+            return hit;
+        };
 #ifdef SIMCITY2K_DEMO
-        if (ImGui::Button("Load Demo City",{134,26})) FileAction(Dialog::Open);
+        constexpr bool demo=true;
 #else
-        if (ImGui::Button("Load City",{134,26})) FileAction(Dialog::Open);
+        constexpr bool demo=false;
 #endif
-        if (ImGui::Button("Start New City",{134,26})) FileAction(Dialog::New);
-        if (ImGui::Button("Edit New Map",{134,26})) FileAction(Dialog::Editor);
-        if (ImGui::Button("Load Scenario",{134,26})) FileAction(Dialog::Scenario);
-        if (ImGui::Button("Quit",{134,26})) running_=false;
+        if (button(demo?"Load Demo City":"Load City")) FileAction(Dialog::Open);
+        if (button("Start New City")) FileAction(Dialog::New);
+        if (button("Edit New Map")) FileAction(Dialog::Editor);
+        ImGui::BeginDisabled(demo);
+        if (button("Load Scenario")) FileAction(Dialog::Scenario);
+        ImGui::EndDisabled();
+        if (button("Quit")) running_=false;
+        ImGui::PopStyleVar(2);
         Modal();
         ImGui::End();
     }
@@ -796,6 +831,15 @@ public:
         draw(); draw();
         if (std::filesystem::exists(root/"SC2USA.HLP")) {
             if (std::size(manual)<2 || std::string(manual[0].title)!="Help Contents") return false;
+            for (int i=0;i<int(std::size(illustrations))-1;++i)
+                if (!help_.Picture(i)) return false;
+            for (auto& topic:manual) {
+                if (std::string_view(topic.title)=="The City Toolbar") {
+                    help_.Visit(int(&topic-manual));
+                    draw();
+                }
+            }
+            help_.Open();
             help_.Visit(1);
             if (!*manual[help_.current].body || help_.back.size()!=1) return false;
             draw();

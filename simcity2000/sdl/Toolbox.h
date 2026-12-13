@@ -67,7 +67,7 @@ struct Toolbox {
         if (routing.Selected()<0) Select(21,0,city,map);
         auto p=ImGui::GetCursorScreenPos();
         auto* d=ImGui::GetWindowDrawList();
-        d->AddRectFilled(p,{p.x+96,p.y+393},face);
+        d->AddRectFilled(p,{p.x+96,p.y+393},IM_COL32(192,192,192,255));
         Edge(p,96,393);
         for (int y:{3,6,9}) Edge({p.x+5,p.y+y},85,2,true);
         constexpr int names[]={8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,28,29,

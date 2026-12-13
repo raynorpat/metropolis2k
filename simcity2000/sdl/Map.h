@@ -222,6 +222,7 @@ public:
                 list->AddText({x-width+3,y-30},IM_COL32_WHITE,label.c_str());
             }
         }
+        if (action==21 && !tool.index()) return;
         if (selection) outline(*selection,IM_COL32(69,245,228,255));
         if (hit) {
             constexpr auto white=IM_COL32(255,240,145,255);

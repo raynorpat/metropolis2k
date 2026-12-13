@@ -27,7 +27,7 @@ set_tests_properties(SDLDesktop SDLCountdown SDLDialogs PROPERTIES TIMEOUT 30
     ENVIRONMENT "SDL_VIDEO_DRIVER=dummy;SDL_RENDER_DRIVER=software;SDL_AUDIO_DRIVER=dummy")
 
 set(ui_dir "${CMAKE_CURRENT_BINARY_DIR}/resources")
-set(ui_resources "${ui_dir}/CityStrings.h" "${ui_dir}/tools.bmp" "${ui_dir}/tabs.bmp" "${ui_dir}/HelpTopics.h")
+set(ui_resources "${ui_dir}/CityStrings.h" "${ui_dir}/tools.bmp" "${ui_dir}/tabs.bmp" "${ui_dir}/HelpTopics.h" "${ui_dir}/HelpImages.bin")
 foreach(id IN ITEMS 178 197 198 199 200 201 202 203 204 BOOKU BOOKD BOOKF ADVICEU ADVICED ADVICEF)
     list(APPEND ui_resources "${ui_dir}/${id}.bmp")
 endforeach()

@@ -53,7 +53,7 @@ The desktop opens the welcome screen. Choose Load City to open the supplied
 DEMOCITY.SC2 or browse to another file. In full builds, `--city FILE` skips the
 welcome screen. Use `--assets DIR` to relocate the city, graphics and audio
 files. The build extracts toolbar icons, advisor portraits and UI strings from the
-supplied demo executable. Keep the generated bitmaps in the build tree.
+supplied demo executable. Keep the generated bitmaps and HelpImages.bin in the build tree.
 
 Drag the ridged strip at the top of the floating toolbox to move it. Choose
 Windows > Reset Toolbox Position to put it back. Right-click or hold a
@@ -64,8 +64,9 @@ Ordinances. The Windows menu opens City Map, Population, SimNation, Graphs
 and Industry. The Newspaper menu controls subscriptions and opens issues.
 Click the book beside a budget row to review its accounts or the speech
 bubble for advice. Press F1 to search the text extracted at build time from
-`SC2USA.HLP`. The viewer supports topics and Back navigation. WinHelp
-illustrations, embedded links and macros are omitted.
+`SC2USA.HLP`. The viewer displays the original illustrations. Solid green
+underlines open related topics and dotted underlines open definitions.
+Use Back to return to the previous topic. WinHelp macros are not executed.
 
 The file dialogs support folder navigation, filters and typed paths. Save
 City As adds `.sc2` when no extension is given and asks before replacing a

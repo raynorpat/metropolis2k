@@ -6,7 +6,7 @@
 #include <filesystem>
 
 namespace sc2k::sdl {
-constexpr auto face=IM_COL32(192,192,192,255), ink=IM_COL32(0,0,0,255),
+constexpr auto face=IM_COL32(240,240,240,255), ink=IM_COL32(0,0,0,255),
                white=IM_COL32(255,255,255,255), shade=IM_COL32(70,70,70,255),
                navy=IM_COL32(0,0,128,255);
 inline void ClassicStyle()
@@ -27,8 +27,8 @@ inline void ClassicStyle()
                  ImGuiCol_TabHovered,ImGuiCol_TabSelected}) set(id,IM_COL32(218,228,248,255));
     for (int id:{ImGuiCol_ButtonActive,ImGuiCol_FrameBgActive,ImGuiCol_HeaderActive,
                  ImGuiCol_ScrollbarGrabHovered}) set(id,IM_COL32(150,173,204,255));
-    set(ImGuiCol_TitleBg,IM_COL32(130,145,165,255));
-    set(ImGuiCol_TitleBgActive,IM_COL32(105,148,211,255));
+    set(ImGuiCol_TitleBg,face);
+    set(ImGuiCol_TitleBgActive,IM_COL32(245,245,245,255));
     set(ImGuiCol_SliderGrab,IM_COL32(135,159,200,255));
     set(ImGuiCol_TableHeaderBg,IM_COL32(207,207,207,255));
     set(ImGuiCol_TableBorderLight,IM_COL32(142,142,142,255));
