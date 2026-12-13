@@ -1,4 +1,5 @@
 #include "sim/SimulationSession.h"
+#include "sim/CitySnapshot.h"
 #include "sim/SimulationSchedule.h"
 #include "sim/UtilityInitialization.h"
 #include "sim/DisasterEffects.h"
@@ -32,6 +33,7 @@ struct SimulationSession::Snapshot
         }
     }
     CityModel city;
+    bool unmodeledChunks=false;
     SimulationState state;
     StatisticsScratch scratch;
     Random random;
@@ -85,6 +87,13 @@ std::int16_t NativeShort(unsigned value)
     const auto raw=static_cast<std::uint16_t>(value);
     return static_cast<std::int16_t>(raw<32768u?int(raw):int(raw)-65536);
 }
+std::size_t ModeledChunks(const CityModel& c)
+{
+    return 6 + bool(c.cnam) + bool(c.xund) + bool(c.xtxt) + bool(c.xlab) + bool(c.xmic) +
+        bool(c.xthg) + bool(c.xtrf) + bool(c.xplt) + bool(c.xval) + bool(c.xcrm) +
+        bool(c.xplc) + bool(c.xfir) + bool(c.xpop) + bool(c.xrog) + bool(c.xgrp);
+}
+
 bool RequiredLayers(const CityModel& city,std::string& error)
 {
     const struct {const char* name;bool present;} required[] = {
@@ -133,6 +142,8 @@ bool SimulationSession::Load(const CityModel& city,const SimulationInputs& input
         error="Simulation requires verified original table assets";return false;
     }
     auto candidate=std::make_unique<Snapshot>(city,inputs);
+    // Check before initialization can materialize an absent optional plane.
+    candidate->unmodeledChunks=city.chunkCount && city.chunkCount!=ModeledChunks(city);
     if (!candidate->state.Load(candidate->city,error))return false;
     auto names=neighbourNames_;
     std::array<std::uint16_t,4> kinds;
@@ -495,6 +506,37 @@ EditResult SimulationSession::CommitEdit(EditRequest request)
     next->state.treasury -= charge;
     committed_ = std::move(next);
     return {EditStatus::Committed,charge};
+}
+
+std::unique_ptr<CityModel> SimulationSession::CaptureCity(std::string& error) const
+{
+    if (const auto refusal=EditRefusal()) {
+        error=*refusal==EditStatus::NotLoaded ? "No city is loaded" :
+              *refusal==EditStatus::Busy ? "Finish the pending simulation action before saving" :
+              "Cannot save a stopped simulation";
+        return {};
+    }
+    const auto& live=*committed_;
+    if (live.phase22 && live.phase22->terminal.scenarioActive) {
+        error="Cannot save active scenario objectives in a city file";
+        return {};
+    }
+    if (live.unmodeledChunks) {
+        error="The source contains additional or duplicate chunks that cannot be saved safely";
+        return {};
+    }
+    if (live.state.controls.mode==2 || live.state.events.active || live.state.events.pending) {
+        error="Wait for the pending or active emergency to finish before saving";
+        return {};
+    }
+    auto city=std::make_unique<CityModel>(live.city);
+    // Base year is immutable. The live clock owns elapsed time and speed.
+    if (!StoreCityFields(*city,live.state,calendar_.steps,static_cast<unsigned>(CurrentSpeed()),error))
+        return {};
+    if (!SimulationClock::PrepareLoad(*city,error)) return {};
+    city->chunkCount=ModeledChunks(*city);
+    error.clear();
+    return city;
 }
 
 const CityModel& SimulationSession::City() const

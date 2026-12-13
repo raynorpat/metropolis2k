@@ -239,6 +239,8 @@ int Phase22Session()
     auto expectedRuntime=*inputs.phase22;Phase22Effects expectedEffects;CHECK(UpdatePhase22(*expectedCity,*expectedState,expectedRandom,6,environment.notices.insertion,expectedRuntime.scenario,expectedRuntime.terminal,expectedEffects,error));
     const auto before=session.RandomStreams();session.Heartbeat();const auto waiting=session.TryAdvance(environment);
     CHECK(waiting.status==AdvanceStatus::NeedsDecision&&!waiting.completed&&waiting.step==22&&waiting.decision);const auto id=waiting.decision->id;
+    CHECK(!session.CaptureCity(error) && !error.empty());
+    CHECK(session.PendingChoice() && session.PendingChoice()->id==id);
     CHECK(session.PendingChoice()&&session.PendingChoice()->id==id);CHECK(session.Calendar().steps==21&&&session.City()==committed&&session.State().controls.milestoneIndex==3);
     CHECK(waiting.phase22Effects.milestone.count==0&&waiting.phase22Effects.terminal.count==0&&!waiting.cityChanged);
     CHECK(session.RandomStreams().game==before.game&&session.RandomStreams().crt==before.crt);

@@ -242,6 +242,9 @@ public:
     EditResult CommitTransport(TransportDrag);
     EditResult CommitZone(ZoneDrag drag);
     // Views require Ready and last until successful load, step, edit or Reset.
+    // Owns its file planes and remains valid after later edits, steps or Reset.
+    // Returns null with a reason if SC2 cannot represent the current boundary.
+    std::unique_ptr<CityModel> CaptureCity(std::string& error) const;
     const CityModel& City() const;
     const SimulationState& State() const;
     const NeighbourNameRecords& NeighbourNames() const;
