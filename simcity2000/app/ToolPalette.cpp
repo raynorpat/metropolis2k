@@ -1,4 +1,5 @@
 #include "ToolPalette.h"
+#include "DialogPlacement.h"
 #include "ChoiceArt.h"
 #include "SimcityApp.h"
 #include "ui/StatusSnapshot.h"
@@ -39,7 +40,7 @@ class FacilityDialog final : public CDialog {
             GetDlgItem(Button()+i)->ShowWindow(SW_SHOW);
             GetDlgItem(Info()+i)->ShowWindow(SW_SHOW);
         }
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         return TRUE;
     }
     afx_msg void OnDrawItem(int id,LPDRAWITEMSTRUCT item) {

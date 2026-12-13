@@ -1,4 +1,5 @@
 #include "MainFrame.h"
+#include "DialogPlacement.h"
 #include "SimcityApp.h"
 #include <fstream>
 
@@ -14,7 +15,7 @@ class VersionDialog final : public CDialog {
         GetDlgItem(IDOK)->MoveWindow(ok);
         body_.Create(text_,WS_CHILD|WS_VISIBLE|SS_CENTER|SS_NOPREFIX,content,this);
         body_.SetFont(GetFont());
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         if (theApp.SmokeTest()) PostMessage(WM_COMMAND,IDOK);
         return TRUE;
     }
@@ -29,7 +30,7 @@ public:
         CDialog::OnInitDialog();
         const auto file=theApp.DataDirectory()/"ABOUT.BMP";
         image_.Attach(::LoadImageW(nullptr,file.c_str(),IMAGE_BITMAP,0,0,LR_LOADFROMFILE));
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         theApp.CueMusic(sc2k::audio::MusicEvent::About);
         SetTimer(0x8097,50,nullptr);
         if (theApp.SmokeTest()) {

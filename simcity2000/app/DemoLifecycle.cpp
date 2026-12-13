@@ -1,4 +1,5 @@
 #include "SimcityApp.h"
+#include "DialogPlacement.h"
 #include "MainFrame.h"
 #include "SimcityDoc.h"
 #include "resource.h"
@@ -96,9 +97,9 @@ public:
         SetDlgItemText(111,demo?"Load Demo City":"Load City");
         GetDlgItem(114)->EnableWindow(!demo);
         GetDlgItem(116)->ShowWindow(SW_HIDE);
-        GetDlgItem(111)->SetFocus();
-        SetDefID(111);
-        CenterWindow();
+        GetDlgItem(112)->SetFocus();
+        SetDefID(112);
+        sc2k::ui::CenterGameDialog(*this);
         if (choice_) {
             CString label;
             GetDlgItemText(111,label);
@@ -121,7 +122,7 @@ public:
         }
         return CDialog::OnCommand(w,l);
     }
-    void OnOK() override { EndDialog(111); }
+    void OnOK() override { EndDialog(112); }
     void OnCancel() override { EndDialog(115); }
 private:
     UINT choice_;
@@ -134,7 +135,7 @@ public:
         CDialog::OnInitDialog();
         SetDlgItemText(139,theApp.GetProfileString("REGISTRATION","MAYOR NAME","Marvin Maxis"));
         SetDlgItemText(140,theApp.GetProfileString("REGISTRATION","COMPANY NAME","Q37 Space Modulator Mfg."));
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         if (theApp.SmokeTest() || !SetTimer(1,5001,nullptr)) PostMessage(WM_COMMAND,IDOK);
         return TRUE;
     }
@@ -159,7 +160,7 @@ public:
         SendDlgItemMessage(101,EM_SETLIMITTEXT,31);
         CheckRadioButton(104,107,104);
         CheckRadioButton(109,111,109);
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         if (theApp.SmokeTest()) PostMessage(WM_COMMAND,IDOK);
         return TRUE;
     }
@@ -189,7 +190,7 @@ BOOL CSimcityDoc::OnNewDocument()
     if (!progress.Create(104,AfxGetMainWnd())) return FALSE;
     progress.SetDlgItemText(116,setup.name);
     progress.SetDlgItemText(117,"Preparing map");
-    progress.CenterWindow();
+    sc2k::ui::CenterGameDialog(progress);
     progress.UpdateWindow();
     auto map=std::make_unique<sc2k::sim::CityModel>();
     map->name=setup.name.GetString();

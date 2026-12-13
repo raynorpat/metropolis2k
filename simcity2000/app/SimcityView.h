@@ -58,7 +58,15 @@ protected:
     DECLARE_MESSAGE_MAP()
 private:
     void Changed();
-    void SelectTile(CPoint point);
+    std::optional<sc2k::render::MapTile> PickTile(CPoint point);
+    void SelectTile(CPoint point) { lastPick_=PickTile(point); }
+    afx_msg void OnMouseLeave();
+    afx_msg void OnTimer(UINT_PTR id);
+    UINT_PTR shakeTimer_=0;
+    DWORD shakeStart_=0;
+    CPoint shake_{0,0};
+    std::optional<sc2k::render::MapTile> hover_;
+    bool hoverClear_=false;
     void ApplyStroke();
     void DrawPreview(CDC& dc);
     void UpdateDragEnd(CPoint point);

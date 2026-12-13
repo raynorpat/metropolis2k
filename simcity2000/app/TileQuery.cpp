@@ -1,4 +1,5 @@
 #include "SimcityView.h"
+#include "DialogPlacement.h"
 #include "CityDialogs.h"
 #include "SimcityApp.h"
 #include "SimcityDoc.h"
@@ -89,7 +90,7 @@ private:
                 Field(90,y,45,UINT(-1),Number(acres[i],"-  %d"));
                 Field(136,y,48,UINT(-1),Number(total?100*acres[i]/total:0,"-  %d%%"));
             }
-            CenterWindow();
+            sc2k::ui::CenterGameDialog(*this);
             return TRUE;
         }
         if (key_==154) {
@@ -120,7 +121,7 @@ private:
             owner.Format("%d x %d at %d, %d",q.owner->size,q.owner->size,q.owner->x,q.owner->y);
             Field(6,107,180,IDC_QUERY_OWNER,owner);
         }
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         return TRUE;
     }
     BOOL OnCommand(WPARAM w,LPARAM l) override {

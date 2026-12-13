@@ -4,6 +4,7 @@
 #include "sim/TerrainEdits.h"
 #include "sim/UndergroundEdits.h"
 #include <cstdlib>
+#include <algorithm>
 
 namespace sc2k::sim {
 namespace {
@@ -166,6 +167,59 @@ int NextSection(int root,int d)
 
 bool Deck(int id) { return (id>=73 && id<=80) || (id>=97 && id<=107); }
 
+// 004549AB and 00454A87. Bits follow the four corners clockwise.
+// The high half of an axial grade is filled, the opposite half slopes.
+struct Grade {
+    int top=0,down=-1;
+    int Edge(int direction) const { return top-int(direction==down); }
+};
+std::optional<Grade> HighwayGrade(const CityModel& c,int root,int direction,bool single)
+{
+    int low=31,top=0,slope=0,corner=0,fill=0,high=0;
+    for (int k=0;k<4;++k) {
+        const int i=root+corners[k],t=c.xter[i],h=c.altm[i]&31;
+        if (t>13 || (c.xbit[i]&4)) return {};
+        low=std::min(low,h);
+        top=std::max(top,h+int(t!=0));
+        if (t>=1 && t<=4) slope|=1<<k;
+        if (t>=5 && t<=12) corner|=1<<k;
+        if (t==13) fill|=1<<k;
+    }
+    if (top>31 || top-low>1) return {};
+    if (top==low) return Grade{top};
+    for (int k=0;k<4;++k) if ((c.altm[root+corners[k]]&31)>low) high|=1<<k;
+    if ((high|fill)==15) return Grade{top};
+    if (!(corner|slope)) return {};
+    constexpr int edge[]={3,6,12,9};
+    for (int d:{2,0,1,3}) {
+        if (!single && ((d^direction)&1)) continue;
+        const int bottom=edge[d],upper=edge[d^2];
+        if ((high|fill)&bottom) continue;
+        if (high && ((slope|corner)&bottom)!=bottom) continue;
+        if ((slope|corner)&upper) continue;
+        return Grade{top,d};
+    }
+    // Contoured sites with three sloped cells have two possible cuts.
+    const int mask=slope|corner|fill;
+    if (mask==7 || mask==11 || mask==13 || mask==14) {
+        for (int d:{2,0,1,3}) {
+            if (!single && ((d^direction)&1)) continue;
+            if ((corner&edge[d]) && (mask&edge[d])==edge[d] && !(high&edge[d]))
+                return Grade{top,d};
+        }
+    }
+    return {};
+}
+
+void ShapeGrade(CityModel& c,int root,int down)
+{
+    constexpr int edge[]={3,6,12,9};
+    for (int k=0;k<4;++k) {
+        int i=root+corners[k];
+        c.xter[i]=std::uint8_t(edge[down]&(1<<k) ? (down?down:4) : 13);
+    }
+}
+
 int WaterMask(const CityModel& c,int root)
 {
     int mask=0;
@@ -181,7 +235,8 @@ bool ClearSection(const CityModel& c,int root)
 {
     for (int offset:corners) {
         int i=root+offset;
-        if ((c.xzon[i]&15)==7 || c.xbld[i]==5 || c.xbld[i]>=14) return false;
+        if ((c.xzon[i]&15)==7 || c.xbld[i]==5 || c.xbld[i]>=13 ||
+            (c.xtxt && (*c.xtxt)[i]>=250)) return false;
     }
     return true;
 }
@@ -200,15 +255,16 @@ bool HighwayBridge(const CityModel& c,int root,int d,int choice,TransportRoute& 
         AppendSection(r,end);
         end=NextSection(end,d);
     }
-    if (end<0 || WaterMask(c,end)!=0 || !ClearSection(c,end)) return false;
+    if (end<0 || !HighwayGrade(c,end,d,false) || !ClearSection(c,end)) return false;
     const int length=int(r.tiles.size()/4);
     const int start=NextSection(root,d^2);
     const auto approach=[&](int i) {
-        if (i<0 || WaterMask(c,i)!=0 || !ClearSection(c,i)) return false;
-        int delta=(c.altm[i]&31)-(c.altm[root]&31);
-        for (int off:corners)
-            if (((c.altm[i+off]^c.altm[i])&31) || (c.xbit[i+off]&4)) return false;
-        return delta==0 || delta==1;
+        if (i<0 || !ClearSection(c,i)) return false;
+        auto grade=HighwayGrade(c,i,d,false);
+        if (!grade) return false;
+        const int delta=grade->top-(c.altm[root]&31);
+        return (delta==0 && (grade->down<0 || grade->down==(i==start?d^2:d))) ||
+               (delta==1 && grade->down<0);
     };
     r.reinforced=length>2 && approach(start) && approach(end);
     r.bridgeType=choice==-1?5:choice;
@@ -238,38 +294,72 @@ bool Highway(const CityModel& c,int rotation,TransportDrag a,TransportRoute& r)
     const int ex=a.endX&~1,ey=a.endY&~1;
     int root=x*128+y;
     const int water=WaterMask(c,root);
+    const bool single=x==ex && y==ey;
     int d=Direction(ex-x,ey-y);
     if (water>0) {
-        // A drag can specify an axis, but must still begin at a bank.
-        const int before=NextSection(root,d^2);
-        if (water==15 && (before<0 || WaterMask(c,before)!=0)) return false;
-        if (x==ex && y==ey) {
-            constexpr int directions[]={0,6,12,4,9,0,8,12,3,2,0,6,1,3,9,0};
-            for (int turn:{0,2,1,3}) {
-                d=(rotation+turn)&3;
-                if (directions[15^water]&(1<<d)) return HighwayBridge(c,root,d,a.bridgeType,r);
-            }
-            return false;
+        // 004D0488 distinguishes dry, shore and open water. A section
+        // containing only shore and deep water still has a bank direction.
+        int bank=15^water;
+        if (!bank) for (int k=0;k<4;++k) {
+            int t=c.xter[root+corners[k]];
+            if (t>=32 && t!=48) bank|=1<<k;
         }
-        return HighwayBridge(c,root,d,a.bridgeType,r);
+        constexpr int directions[]={0,6,12,4,9,0,8,12,3,2,0,6,1,3,9,0};
+        int allowed=directions[bank];
+        if (!allowed && bank==15) {
+            for (int dir=0;dir<4;++dir) {
+                int before=NextSection(root,dir^2),after=NextSection(root,dir);
+                if (before>=0 && after>=0 && !WaterMask(c,before) && WaterMask(c,after)>0)
+                    allowed|=1<<dir;
+            }
+        }
+        for (int turn:{0,2,1,3}) {
+            int dir=single?(rotation+turn)&3:d;
+            if (allowed&(1<<dir)) {
+                TransportRoute candidate;
+                if (HighwayBridge(c,root,dir,a.bridgeType,candidate)) {
+                    r=std::move(candidate);
+                    return true;
+                }
+            }
+            if (!single) break;
+        }
+        return false;
     }
-    if (a.bridgeType!=-1) return false;
     r.direction=d;
-    const int elevation=c.altm[root]&31;
+    int level=-1;
     for (;;) {
         root=x*128+y;
+        // 00452E46 continues a land drag through the next wet section.
+        if (WaterMask(c,root)>0) {
+            TransportRoute span;
+            if (HighwayBridge(c,root,d,a.bridgeType,span)) {
+                r.tiles.insert(r.tiles.end(),span.tiles.begin(),span.tiles.end());
+                r.charge+=span.charge;
+                r.bridge=true;
+                r.direction=d;
+                r.bridgeType=span.bridgeType;
+                r.reinforced=span.reinforced;
+                return true;
+            }
+            break;
+        }
         const bool existing=Deck(c.xbld[root]);
         const bool turn=(dx[d]?ex==x:ey==y) && (x!=ex || y!=ey);
+        const auto grade=HighwayGrade(c,root,d,single);
+        if (!grade || (level>=0 && grade->Edge(d^2)!=level) || (turn && grade->down>=0)) break;
+        level=grade->Edge(d);
         bool valid=true;
         for (int off:corners) {
             int i=root+off,b=c.xbld[i];
-            if (c.xter[i] || (c.xbit[i]&4) || (c.altm[i]&31)!=elevation || (c.xzon[i]&15)==7 ||
-                (existing ? !Deck(b) : b==5 || (b>=13 && !(Crossing(b) && !turn && Straight(b,d,false)))))
-                valid=false;
+            if ((c.xzon[i]&15)==7 ||
+                (existing ? !Deck(b) : b==5 || (b>=13 && !(Crossing(b) && grade->down<0 &&
+                    !turn && Straight(b,d,false))))) valid=false;
         }
         if (!valid) break;
         if (!existing) {
             AppendSection(r,root);
+            r.grades.push_back(grade->down);
             r.charge+=100;
         }
         if (x==ex && y==ey) break;
@@ -277,7 +367,7 @@ bool Highway(const CityModel& c,int rotation,TransportDrag a,TransportRoute& r)
         x+=dx[d]*2;
         y+=dy[d]*2;
     }
-    return !r.tiles.empty();
+    return !r.tiles.empty() && a.bridgeType==-1;
 }
 
 // 00453516 and 00453A3C. Resolve junctions only after the path exists.
@@ -296,13 +386,29 @@ bool WriteHighway(CityModel& c,SimulationState& state,const TransportRoute& r,st
         }
         return true;
     };
-    for (size_t k=0;k<r.tiles.size();k+=4)
-        if (!section(r.tiles[k],r.bridgeType==6 ? 107-int((k/4)%2) : 73+axis)) return false;
+    const auto firstWet=r.grades.size()*4;
+    if (r.bridge ? firstWet>=r.tiles.size() : firstWet!=r.tiles.size()) return false;
+    for (size_t k=0;k<r.tiles.size();k+=4) {
+        const int root=r.tiles[k];
+        if (root&129) return false;
+        if (k<firstWet && Deck(c.xbld[root])) continue;
+        int id=73+axis;
+        if (k>=firstWet && r.bridgeType==6) id=107-int(((k-firstWet)/4)%2);
+        else if (k<firstWet && r.grades[k/4]>=0) {
+            int down=r.grades[k/4];
+            ShapeGrade(c,root,down);
+            id=97+((down+3)&3);
+        }
+        if (!section(root,id)) return false;
+    }
     if (r.bridgeType==6) {
         for (int d:{r.direction^2,r.direction}) {
-            int root=NextSection(d==r.direction?r.tiles[r.tiles.size()-4]:r.tiles.front(),d);
+            int root=NextSection(d==r.direction?r.tiles[r.tiles.size()-4]:r.tiles[firstWet],d);
             if (root<0) return false;
-            bool raised=(c.altm[root]&31)>(c.altm[r.tiles.front()]&31);
+            const auto approach=HighwayGrade(c,root,d,false);
+            if (!approach) return false;
+            bool raised=approach->top>(c.altm[r.tiles[firstWet]]&31);
+            if (!raised) ShapeGrade(c,root,d);
             if (!section(root,raised?73+axis:97+((d+3)&3))) return false;
         }
     }
@@ -310,12 +416,26 @@ bool WriteHighway(CityModel& c,SimulationState& state,const TransportRoute& r,st
         if (root<0 || !Deck(c.xbld[root])) return true;
         for (int off:corners) {
             int i=root+off,b=c.xbld[i];
-            if (c.xter[i] || !(b==73 || b==74 || (b>=101 && b<=105))) return true;
+            if ((c.xter[i] && c.xter[i]!=13) || !(b==73 || b==74 || (b>=101 && b<=105))) return true;
         }
         int mask=0;
         for (int d=0;d<4;++d) {
             int n=NextSection(root,d);
-            if (n>=0 && Deck(c.xbld[n])) mask|=1<<d;
+            if (n<0 || !Deck(c.xbld[n])) continue;
+            // Neighboring decks can touch on the map without sharing an edge
+            // at the same elevation. Wet decks have their own bridge profile.
+            if (WaterMask(c,n)<=0 && c.xbld[n]<106) {
+                const auto neighbor=HighwayGrade(c,n,d,false);
+                const auto here=HighwayGrade(c,root,d,false);
+                if (!here || !neighbor || here->Edge(d)!=neighbor->Edge(d^2)) continue;
+            }
+            mask|=1<<d;
+        }
+        if (c.xtxt && (*c.xtxt)[root]==250) {
+            if (root/128==0) mask|=8;
+            if (root/128==126) mask|=2;
+            if (root%128==0) mask|=1;
+            if (root%128==126) mask|=4;
         }
         constexpr int shape[]={2,2,3,8,2,2,9,12,3,11,3,12,10,12,12,12};
         if (!mask) return true;
@@ -334,7 +454,7 @@ bool Raised(int t) { return ((t&15)>=5 && (t&15)<=8) || (t&15)==13; }
 bool Axial(int t) { return t<64 && (t&15)>=1 && (t&15)<=4; }
 }
 
-std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationState& state,TransportDrag a)
+static std::optional<TransportRoute> LocalRoute(const CityModel& c,const SimulationState& state,TransportDrag a)
 {
     const auto start=TileIndex(a.x,a.y);
     if (!start || !TileIndex(a.endX,a.endY) || (c.xzon[*start]&15)==7) return {};
@@ -425,12 +545,65 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
     return route;
 }
 
+// 0043C920, 0043CC91 and 00452E46. A declined offer leaves the
+// local route intact. Recompute eligibility on the release-time snapshot.
+std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationState& state,TransportDrag a)
+{
+    auto route=LocalRoute(c,state,a);
+    // A player can return to an unconnected edge section after declining.
+    // Do not buy or replace its four existing tiles a second time.
+    if (!route && c.xtxt && a.tool==Tool::Highway && a.bridgeType==-1 &&
+        (state.availability.masks[6]&2) && TileIndex(a.x,a.y) &&
+        (a.x&~1)==(a.endX&~1) && (a.y&~1)==(a.endY&~1)) {
+        int x=a.x&~1,y=a.y&~1,root=x*128+y;
+        if ((x==0 || x==126 || y==0 || y==126) && !(*c.xtxt)[root]) {
+            for (int offset:corners) {
+                int i=root+offset;
+                if (!Deck(c.xbld[i]) || (c.xbit[i]&4) || (c.xzon[i]&15)==7) return {};
+            }
+            route.emplace();
+            AppendSection(*route,root);
+            route->grades.push_back(-1);
+        }
+    }
+    if (!route || route->bridge || !c.xtxt ||
+        (a.tool!=Tool::Road && a.tool!=Tool::Rail && a.tool!=Tool::Highway))
+        return a.connect ? std::nullopt : route;
+    const bool highway=a.tool==Tool::Highway;
+    const int stride=highway?4:1,limit=highway?126:127;
+    const int last=int(route->tiles.size())-stride;
+    const int i=route->tiles[last],x=i/128,y=i%128;
+    const int step=last ? i-route->tiles[last-stride] : 0;
+    const bool outward=(x==0 && step<=-128) || (x==limit && step>=128) ||
+        (y==0 && (step==0 || step==(highway?-2:-1))) ||
+        (y==limit && (step==0 || step==(highway?2:1))) ||
+        (!step && (x==0 || x==limit));
+    if (!outward || (*c.xtxt)[i] || (a.tool==Tool::Road && !state.utilities))
+        return a.connect ? std::nullopt : route;
+    if (!highway && !last && Replacement(a.tool,c.xbld[i])==c.xbld[i]) route->charge=0;
+    route->connectionTile=i;
+    route->connectionPrice=a.tool==Tool::Road?1000:1500;
+    route->connect=a.connect;
+    if (a.connect) route->charge+=route->connectionPrice;
+    return route;
+}
+
 bool WriteTransport(CityModel& c,SimulationState& state,Tool tool,const TransportRoute& route)
 {
     std::string error;
     const bool below=tool==Tool::Subway || tool==Tool::Pipe;
     if ((below || tool==Tool::Link) && !c.xund) return false;
     for (int i : route.tiles) if (i<0 || i>=128*128) return false;
+    if (route.connectionPrice && !route.charge) return false;
+    if (route.connect) {
+        int i=route.connectionTile;
+        if (!c.xtxt || i<0 || i>=128*128 || (*c.xtxt)[i]) return false;
+        if (tool==Tool::Road) {
+            if (!state.utilities) return false;
+            ++state.utilities->markedTransportTiles;
+        } else ++state.native004B2FF0;
+        (*c.xtxt)[i]=250;
+    }
     if (tool==Tool::Highway) return WriteHighway(c,state,route,error);
     const int length=int(route.tiles.size());
     for (int k=0;k<length;++k) {

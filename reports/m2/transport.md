@@ -57,6 +57,8 @@ cancellation, then verifies the charge, rendered changes and update counts.
 
 Highways snap to even map coordinates. Flat sections cost $100 per 2 by 2 block. A two-axis drag follows the longer axis first, then turns to the other axis. Extending an existing section charges only for new sections. Neighbor masks select straights, bends and junctions using the table at 004D07E0. Perpendicular road, rail and power crossings retain both networks.
 
-Ramps cost $25 and require a compatible pair of road and highway neighbors (00434D9F). Start a bridge separately at the bank. The chooser offers the standard highway deck for $200 per section and a reinforced design for $300 per section when the span exceeds two sections and both approaches are clear. Each approach occupies another 2 by 2 block for reinforced spans.
+Ramps cost $25 and require a compatible pair of road and highway neighbors (00434D9F). Click a bank or drag a highway from land onto a bank. The chooser offers the standard highway deck for $200 per section and a reinforced design for $300 per section when the span exceeds two sections and both approaches are clear. Each approach occupies another 2 by 2 block for reinforced spans.
 
-TransportDrag checks a bend, junction, extension, ramp, road crossing, deck orientation, obstruction and insufficient funds. Native equivalence for slopes, irregular banks, adjacent parallel routes and paid neighboring-city connections remains open.
+TransportDrag checks a bend, junction, extension, ramp, road crossing, deck orientation, obstruction and insufficient funds. It also checks one-level grades in both directions, steep terrain rejection, adjacent terraces, mixed shoreline and open water, and a reinforced span approached from dry land.
+
+Roads, rail and highways can connect at a city boundary. The local route is quoted separately. Accepting the prompt adds $1,000 for a road or $1,500 for rail or highway and marks the connection with XTXT 250. Declining allows later purchase without rebuilding the route. Existing labels are protected and insufficient funds roll back both changes.

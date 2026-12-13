@@ -1,4 +1,5 @@
 #include "SimcityApp.h"
+#include "DialogPlacement.h"
 #include "NewspaperDialog.h"
 #include "resource.h"
 #include <algorithm>
@@ -31,19 +32,24 @@ private:
             outline.CombineRgn(&outline,&sheet,RGN_OR);
         }
         if (SetWindowRgn(HRGN(outline.GetSafeHandle()),FALSE)) outline.Detach();
-        CenterWindow(GetParent());
+        sc2k::ui::CenterGameDialog(*this);
         SetWindowText(story_.headline.c_str());
         GetDlgItem(IDC_STORY)->ModifyStyleEx(WS_EX_CLIENTEDGE,0,SWP_FRAMECHANGED);
         SetDlgItemText(IDC_STORY,story_.body.c_str());
+        // Keep keyboard scrolling enabled without the dialog manager selecting all.
+        GetDlgItem(IDC_STORY)->SetFocus();
+        SendDlgItemMessage(IDC_STORY,EM_SETSEL,0,0);
         if (theApp.SmokeTest()) {
             GetParent()->SendMessage(WM_TIMER,expiry);
             AfxGetMainWnd()->SendMessage(WM_TIMER,1);
             CString text;
             GetDlgItemText(IDC_STORY,text);
-            tested=!text.IsEmpty() && text==story_.body.c_str();
+            tested=!text.IsEmpty() && text==story_.body.c_str() &&
+                SendDlgItemMessage(IDC_STORY,EM_GETSEL)==0 &&
+                SendDlgItemMessage(IDC_STORY,EM_GETFIRSTVISIBLELINE)==0;
             EndDialog(IDCANCEL);
         }
-        return TRUE;
+        return FALSE;
     }
     afx_msg void OnPaint() {
         CPaintDC dc(this);
@@ -90,7 +96,7 @@ private:
     BOOL OnInitDialog() override
     {
         CDialog::OnInitDialog();
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         auto* close=GetDlgItem(IDOK);
         close->ModifyStyle(BS_TYPEMASK,BS_PUSHBUTTON);
         close->SetWindowText("X");
@@ -117,7 +123,9 @@ private:
         }
         Arm();
         if (theApp.SmokeTest()) {
-            const bool started=armed_;
+            CRect bounds;
+            GetWindowRect(bounds);
+            const bool started=armed_ && bounds.TopLeft()==sc2k::ui::DialogOrigin(*this);
             buttons_[0].SendMessage(BM_CLICK);
             tested=tested && started && armed_ && !reading_;
             if (armed_) SendMessage(WM_TIMER,expiry);

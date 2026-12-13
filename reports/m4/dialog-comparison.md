@@ -8,11 +8,11 @@ The Win95 demo warned about color depth. Display settings stayed unchanged.
 
 | Dialog | Original demo | Rebuild before this pass | Change or remaining work |
 | --- | --- | --- | --- |
-| Welcome 103 | Load Demo City, Start New City, Edit New Map, disabled Load Scenario, Quit | Same order and size | Original default focus appeared on Start New City |
-| Population 128 | Narrow outlined bars, percentage ticks, decade labels and workforce bracket | Solid histogram scaled to the peak cohort | Restored percentage axis, age labels and bracket. Health and education scaling still need direct comparison |
-| SimNation 157 | Five diamonds on brown, population above each name and a national total | Table of names, population and output | Replaced table with NEIGHBOR.BMP strip. Size thresholds and orientation need checks on other cities |
+| Welcome 103 | Load Demo City, Start New City, Edit New Map, disabled Load Scenario, Quit | Same order and size | Start New City receives initial focus |
+| Population 128 | Narrow outlined bars, percentage ticks, decade labels and workforce bracket | Solid histogram scaled to the peak cohort | Restored percentage axis, age labels and bracket. Population uses fixed percentage units. Health and education use separate cohort scales |
+| SimNation 157 | Five diamonds on brown, population above each name and a national total | Table of names, population and output | Replaced table with NEIGHBOR.BMP strip. Uses population cutoffs and rotates regional records with the view |
 | Industry 160 | Icon column, leader lines and navy ratio bars | Numeric legend and small bars | Uses bitmap 178, leader lines and relative lengths |
-| Graphs 152 | Four checked series, shared scale, month strip and right-edge annotations | One series, per-series scale, footer text | Restored opening selection, common population scale and edge labels. Dense series may overlap |
+| Graphs 152 | Four checked series, shared scale, month strip and right-edge annotations | One series, per-series scale, footer text | Restored opening selection, common population scale and edge labels. Labels are ordered and spaced by vertical position |
 | City Map 246 | Nine icon tabs in three rows, first list Structures and Zones | Four text tabs | Uses bitmap 247, original strings 327 through 344 and menu grouping. Feature filters are local to the overview. The main viewport supports the existing data layers |
 | Budget 102 | Eight categories with book and advice buttons, current and projected totals | Separate dialog 4200, editable category groups | Restored template 102 and bound the ledger, advisors, rate controls, monthly totals and annual forecast |
 | Taxes 120, Education 125, Transit 126, Police 184 | Blue through November and red for December in November 1982, cumulative totals | Fixed-width plain text rows | Draw individual cells aligned with template headings and color by month. Accounting formulas still need numeric comparison |
@@ -20,8 +20,7 @@ The Win95 demo warned about color depth. Display settings stayed unchanged.
 The original windows above were opened interactively. The reconstructed welcome,
 Population, SimNation and City Map were also inspected live before the changes.
 After the changes, the live City Map showed the same nine icons in the same
-three rows with Structures and Zones. Its square map and margins still differ
-from the original. Other comparisons use the linked resources and drawing code. No pixel-perfect
+three rows with Structures and Zones. The follow-up adjusted the square map and margins using dialog units. Other comparisons use the linked resources and drawing code. No pixel-perfect
 match is claimed. The [inventory](../m2/reachability.md) tracks the remaining
 dialog routes, including unavailable demo commands and framework-only templates.
 
@@ -52,12 +51,22 @@ custom paint. Use Ctrl+C, Ctrl+H, Ctrl+I, Ctrl+G, Ctrl+M and Ctrl+B from the
 active city to repeat the live comparison. Close each modeless window before
 using the next shortcut.
 
-## Editing follow-up
+## M4 closeout
 
-The bulldozer shows a moving tile outline during its existing continuous
-stroke. Capture loss removes the outline. Highway command 32854 now previews
-and commits straight, level, dry sections on the even 2Ã—2 grid used by
-BuildingCatalog and QueryBridgeSegment. A single click defaults to the Y axis.
-Dragging selects the dominant axis and stops before an obstructed section.
-The provisional cost is $100 per section. Turns, ramps, bridges, grading and
-connections to existing sections still need original behavior checks.
+New game dialogs center on the work area of the main frame's monitor. The
+placement runs once after sizing. Reopening an existing information window
+keeps its position. The tool palette retains its separate placement rules.
+The newspaper and its article use the same monitor. The read-only article
+opens at the first line with an empty selection and accepts keyboard scrolling.
+
+The map shows placement outlines before a click, using the selected tool's
+footprint, highway grid or transport quote. Blocked facility footprints stay
+visible in red. Dragging updates the outline and releasing capture clears it.
+Earthquakes and meltdowns trigger a 1.2 second decaying map offset. This
+timing is a presentation choice. The effect does not consume random draws
+or change the camera. See [transport](../m2/transport.md) for terrain and
+neighbor connections.
+
+The resource comparison excludes custom painting. Exact spacing at other
+DPI settings, every combination of shoreline and slope, and the original
+shake timing have not been verified.

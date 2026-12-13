@@ -33,6 +33,7 @@ public:
     static constexpr LPARAM PaletteChanged = 5;
     static constexpr LPARAM ToolsChanged = 6;
     static constexpr LPARAM TreeChanged = 7;
+    static constexpr LPARAM QuakeStarted = 8;
     struct TileHint : CObject { int x, y; };
     sc2k::sim::EditResult CommitEdit(sc2k::sim::EditRequest request);
     using Drag=std::variant<sc2k::sim::ZoneDrag,sc2k::sim::TransportDrag,sc2k::sim::FacilitySite>;

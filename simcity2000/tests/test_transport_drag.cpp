@@ -168,6 +168,73 @@ int main()
     CHECK(load(1200));
     CHECK(s.CommitTransport({T::Highway,80,80,88,80,6}).status==EditStatus::Blocked);
     CHECK(s.State().treasury==1200);
+    // Crossing a one-level contour in both directions. The high row
+    // becomes fill and the low row gets the directional slope.
+    for (int y:{90,91}) {
+        fixture->altm[at(90,y)]=fixture->altm[at(91,y)]=4;
+        fixture->xter[at(93,y)]=1;
+    }
+    CHECK(load(300));
+    CHECK(s.CommitTransport({T::Highway,90,90,94,90}).charge==300);
+    CHECK(s.City().xbld[at(92,90)]==97 && s.City().xter[at(92,90)]==13);
+    CHECK(s.City().xter[at(93,91)]==1 && s.City().altm==fixture->altm);
+    CHECK(load(300));
+    CHECK(s.CommitTransport({T::Highway,94,90,90,90}).charge==300);
+    CHECK(s.City().xbld[at(92,90)]==97);
+    CHECK(!PlanTransport(*fixture,s.State(),{T::Highway,92,90,92,94}));
+    fixture->altm[at(92,90)]=8;
+    CHECK(load(300));
+    CHECK(!PlanTransport(*fixture,s.State(),{T::Highway,92,90,94,90}));
+
+    // A deck on the next terrace must not create a T junction.
+    for (int x:{110,111}) for (int y:{108,109}) fixture->altm[at(x,y)]=4;
+    CHECK(load(400));
+    CHECK(s.CommitTransport({T::Highway,110,108,110,108}).charge==100);
+    CHECK(s.CommitTransport({T::Highway,108,110,112,110}).charge==300);
+    CHECK(s.City().xbld[at(110,110)]==74);
+
+    // A fully wet first block can carry both shore and open water.
+    for (int y:{100,101}) for (int x=100;x<=105;++x) {
+        fixture->xter[at(x,y)]=x==100?33:x==105?35:16;
+        fixture->xbit[at(x,y)]=4;
+    }
+    CHECK(load(600));
+    CHECK(s.CommitTransport({T::Highway,100,100,100,100}).charge==600);
+    CHECK(s.City().xbld[at(105,101)]==74 && !s.City().xbld[at(106,100)]);
+    CHECK(load(1100));
+    auto span=PlanTransport(*fixture,s.State(),{T::Highway,96,100,106,100});
+    CHECK(span && span->bridge && span->charge==800 && span->grades.size()==2);
+    CHECK(s.CommitTransport({T::Highway,96,100,106,100,6}).charge==1100);
+    CHECK(s.City().xbld[at(96,100)]==74 && s.City().xbld[at(98,100)]==99);
+    CHECK(s.City().xbld[at(100,100)]==107 && s.City().xbld[at(102,100)]==106);
+    CHECK(!PlanTransport(*fixture,s.State(),{T::Highway,102,100,106,100}));
+    CHECK(!PlanTransport(*fixture,s.State(),{T::Highway,100,100,96,100}));
+
+    for (auto tool:{T::Road,T::Rail,T::Highway}) {
+        const int price=tool==T::Road?1000:1500;
+        const int local=tool==T::Road?30:tool==T::Rail?75:200;
+        TransportDrag edge{tool,2,60,0,60};
+        CHECK(load(price+local));
+        auto quote=PlanTransport(s.City(),s.State(),edge);
+        CHECK(quote && quote->connectionTile==at(0,60) && quote->connectionPrice==price);
+        CHECK(s.CommitTransport(edge).charge==local && !(*s.City().xtxt)[at(0,60)]);
+        TransportDrag retry{tool,0,60,0,60,-1,true};
+        CHECK(s.CommitTransport(retry).charge==price && s.State().treasury==0);
+        CHECK(!PlanTransport(s.City(),s.State(),retry));
+        edge.connect=true;
+        CHECK(load(price+local-1));
+        CHECK(s.CommitTransport(edge).status==EditStatus::InsufficientFunds);
+        CHECK(!(*s.City().xtxt)[at(0,60)] && !s.City().xbld[at(0,60)]);
+        CHECK(load(price+local));
+        CHECK(s.CommitTransport(edge).charge==price+local && !s.State().treasury);
+        CHECK((*s.City().xtxt)[at(0,60)]==250);
+        CHECK(s.State().native004B2FF0==(tool!=T::Road));
+        CHECK(s.State().utilities->markedTransportTiles==(tool==T::Road));
+        CHECK(!PlanTransport(s.City(),s.State(),edge));
+    }
+    CHECK(load(2000));
+    CHECK(!PlanTransport(*fixture,s.State(),{T::Road,0,60,0,63,-1,true}));
+    CHECK(!PlanTransport(*fixture,s.State(),{T::Road,5,60,6,60,-1,true}));
     fixture->misc[471*4+3]=1;
     CHECK(load(1000) && !(s.State().availability.masks[7]&2));
     CHECK(s.CommitTransport({T::Subway,0,0,1,0}).status==EditStatus::Blocked);

@@ -192,6 +192,7 @@ void CSimcityDoc::Rotate(bool clockwise)
     if (!Ready()) return;
     turns_ = (turns_ + (clockwise ? 3 : 1)) & 3;
     UpdateAllViews(nullptr, RotationChanged);
+    RefreshInformation();
 }
 
 sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
@@ -363,8 +364,18 @@ bool CSimcityDoc::AdvanceSimulation()
     }
 #endif
     using Step=SimulationSession::EmergencyStep;
+    const auto advanceEmergency=[&](bool afterTick) {
+        const auto pending=live.session.State().events.pending;
+        const auto step=live.session.AdvanceEmergency(GetTickCount(),afterTick,error);
+        // Both earthquakes and meltdowns run Quake. A short incident can clear
+        // its runtime in the first scan, so use the consumed event instead.
+        const auto& events=live.session.State().events;
+        if ((step==Step::Advanced || step==Step::Finished) && (pending==6 || pending==9) &&
+            !events.pending && events.last==pending) UpdateAllViews(nullptr,QuakeStarted);
+        return step;
+    };
     if (Session().State().controls.mode==2) {
-        const auto step=live.session.AdvanceEmergency(GetTickCount(),false,error);
+        const auto step=advanceEmergency(false);
         if (step==Step::Failed) {
             live.stopped=true;
             theApp.ReportFailure(error.c_str());
@@ -388,7 +399,7 @@ bool CSimcityDoc::AdvanceSimulation()
         if (result->completed) {
             // 004763A6 consumes the pending word after the simulation call.
             // The numeric runner retains its selection-only contract.
-            const auto step=live.session.AdvanceEmergency(GetTickCount(),true,error);
+            const auto step=advanceEmergency(true);
             if (step==Step::Failed) break;
             const bool launched=step!=Step::Idle;
             if (launched) theApp.CueMusic(sc2k::audio::MusicEvent::Disaster);

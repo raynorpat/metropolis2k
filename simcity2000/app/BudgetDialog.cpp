@@ -1,4 +1,5 @@
 #include <afxwin.h>
+#include "DialogPlacement.h"
 #include "BudgetDialog.h"
 #include "SimcityApp.h"
 #include "resource.h"
@@ -48,6 +49,7 @@ class Ordinances final : public CDialog {
     BOOL OnInitDialog() override
     {
         CDialog::OnInitDialog();
+        sc2k::ui::CenterGameDialog(*this);
         for (int i=0;i<20;++i) CheckDlgButton(boxes[i],(draft_.State().settings.policies>>i)&1);
         for (int id=148;id<=202;++id) {
             auto* control=GetDlgItem(id);
@@ -83,6 +85,7 @@ class BondSummary final : public CDialog {
     const BudgetDraft& draft_;
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
+        sc2k::ui::CenterGameDialog(*this);
         const auto& s=draft_.State();
         SetDlgItemText(310,draft_.CanIssue()?"Available":"At limit");
         SetDlgItemInt(311,s.bondCount);
@@ -111,6 +114,7 @@ class Advisor final : public CDialog {
     int group_;
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
+        sc2k::ui::CenterGameDialog(*this);
         CString detail;
         const auto& s=draft_.State();
         UINT advice=294;
@@ -261,6 +265,7 @@ class AccountBook final : public CDialog {
     }
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
+        sc2k::ui::CenterGameDialog(*this);
         auto bind=[&](int account,int edit,int scroll) {
             bindings_.push_back({account,edit,scroll});
             const int rate=draft_.State().accounts[account].rate;
@@ -444,6 +449,7 @@ class Budget final : public CDialog {
     }
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
+        sc2k::ui::CenterGameDialog(*this);
         constexpr const char* months[]={"January","February","March","April","May","June",
             "July","August","September","October","November","December"};
         CString text;

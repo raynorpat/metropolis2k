@@ -43,7 +43,7 @@ Paint messages can coalesce without scheduling an additional tick.
   The three ranges select 12 monthly samples at offset 0, 20 half-year
   samples at 12 and 20 five-year samples at 32. The charts use each
   series' tracked maximum and expand to include visible signed extrema.
-- **Neighbors** reads the four regional records. Kind zero uses Ocean.
+- **Neighbors** reads the four regional records. A record with zero population uses Ocean.
   Known names use string 547 plus the kind (`0042812B`, `00423A44`).
   The display interprets the two changing quantities as population and
   output, following the regional calculation. The third quantity has no
@@ -54,7 +54,7 @@ Paint messages can coalesce without scheduling an additional tick.
   D still cycles layers directly and Escape clears the overlay.
 
 The chart artwork, map colors and tab grouping are reconstructed. SimNation
-uses a larger table in template 157 to show the four records. Pixel parity
+draws the four regional records around the active city using NEIGHBOR.BMP. Pixel parity
 with the original displays has not been established.
 
 ## Verification

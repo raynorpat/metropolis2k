@@ -1,4 +1,5 @@
 #include "SimcityApp.h"
+#include "DialogPlacement.h"
 #include "SimcityDoc.h"
 #include "data/CityFile.h"
 #include <afxdlgs.h>
@@ -39,6 +40,7 @@ class ScenarioPicker final : public CDialog {
     }
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
+        sc2k::ui::CenterGameDialog(*this);
         // The demo list is owner-drawn without LBS_HASSTRINGS. Replace it
         // with a sorted text list and reserve space for the scenario brief.
         CRect r; List()->GetWindowRect(r); ScreenToClient(r);

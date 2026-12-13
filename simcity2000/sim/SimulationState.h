@@ -229,7 +229,7 @@ public:
     RegionalDemandState regionalDemand;
     // Independent connection-edit counter. Native00409F06 clears this before
     // loading; MISC, utility initialization and tile recount never derive it.
-    // Keep raw unsigned16 consumer bits until the edit operations are ported.
+    // Rail and highway purchases increment it. Roads use markedTransportTiles.
     std::uint16_t native004B2FF0 = 0;
     WeatherState weather;
     std::optional<UtilityState> utilities;

@@ -1,4 +1,5 @@
 #include "SimcityDoc.h"
+#include "DialogPlacement.h"
 #include "CityDialogs.h"
 #include "ChoiceArt.h"
 #include "SimcityApp.h"
@@ -44,7 +45,7 @@ private:
             }
         }
         if (team_ && !SendDlgItemMessage(327,CB_GETCOUNT)) PostMessage(WM_COMMAND,IDCANCEL);
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         return TRUE;
     }
     int Sport() {
@@ -89,7 +90,7 @@ class ResultDialog final : public CDialog {
         text.LoadString(message_);
         text.Replace("\r\n"," ");
         label->SetWindowText(text);
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         return TRUE;
     }
     afx_msg void OnDrawItem(int id,LPDRAWITEMSTRUCT item) {
@@ -153,7 +154,7 @@ class BridgeDialog final : public CDialog {
         MapDialogRect(bounds);
         CalcWindowRect(&bounds);
         SetWindowPos(nullptr,0,0,bounds.Width(),bounds.Height(),SWP_NOZORDER|SWP_NOMOVE);
-        CenterWindow();
+        sc2k::ui::CenterGameDialog(*this);
         return TRUE;
     }
     BOOL OnCommand(WPARAM w,LPARAM l) override {
@@ -211,11 +212,18 @@ void NameTeam(CSimcityDoc& doc,int x,int y)
     if (tag>=51 && tag<=200) NameDialog(doc,x,y,true).DoModal();
 }
 
-bool ChooseBridge(CSimcityDoc& doc,sc2k::sim::TransportDrag& drag)
+bool ConfirmTransport(CSimcityDoc& doc,sc2k::sim::TransportDrag& drag)
 {
     const auto route=PlanTransport(doc.City(),doc.Session().State(),drag);
-    if (!route || !route->bridge) return true;
-    BridgeDialog dialog(int(route->tiles.size())/(route->bridgeType>=5?4:1),route->bridgeType,route->reinforced);
+    if (!route) return true;
+    if (route->connectionPrice && doc.Session().State().treasury>=route->charge+route->connectionPrice) {
+        const UINT prompt=drag.tool==TransportTool::Road?109:drag.tool==TransportTool::Rail?110:246;
+        drag.connect=AfxMessageBox(prompt,MB_YESNO|MB_ICONQUESTION)==IDYES;
+    }
+    if (!route->bridge) return true;
+    const int length=route->bridgeType>=5 ? int(route->tiles.size()/4-route->grades.size()) :
+                                          int(route->tiles.size());
+    BridgeDialog dialog(length,route->bridgeType,route->reinforced);
     if (dialog.DoModal()!=IDOK || dialog.choice<0) return false;
     drag.bridgeType=dialog.choice;
     return true;

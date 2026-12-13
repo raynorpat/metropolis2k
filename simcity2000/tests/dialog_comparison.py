@@ -15,7 +15,7 @@ NOTES = {
     145: "Scenario selection is disabled in the demo.",
     152: "Graphs replaces the chart and key areas at runtime.",
     153: "The bridge chooser positions available designs, tile previews and prices at runtime.",
-    157: "SimNation expands the client area to 252 × 122 dialog units at runtime.",
+    157: "SimNation expands the client area to 146 × 116 dialog units at runtime.",
     160: "Industry replaces the plot and legend areas at runtime.",
     163: "The scenario result uses the supplied bitmap and localized message.",
     187: "The newspaper adds a photograph, columns and story buttons at runtime.",

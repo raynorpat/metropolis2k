@@ -1,5 +1,7 @@
 #include "SimcityView.h"
 #include "CityDialogs.h"
+#include "sim/MapLabel.h"
+#include "sim/MapLayers.h"
 #include "InformationWindow.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
@@ -31,6 +33,8 @@ BEGIN_MESSAGE_MAP(CSimcityView, CView)
     ON_WM_MBUTTONDOWN()
     ON_WM_MBUTTONUP()
     ON_WM_MOUSEMOVE()
+    ON_WM_MOUSELEAVE()
+    ON_WM_TIMER()
     ON_WM_CAPTURECHANGED()
     ON_MESSAGE(WM_APP + 1, &CSimcityView::OnRenderFailure)
 END_MESSAGE_MAP()
@@ -61,7 +65,18 @@ void CSimcityView::OnInitialUpdate()
     Changed();
 }
 
-void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
+void CSimcityView::Changed()
+{
+    dirty_=true;
+    if (hover_) {
+        CPoint point;
+        if (::GetCursorPos(&point)) {
+            ScreenToClient(&point);
+            hover_=PickTile(point);
+        }
+    }
+    Invalidate(FALSE);
+}
 
 void CSimcityView::RedrawTree(int x, int y)
 {
@@ -107,6 +122,11 @@ void CSimcityView::RedrawTree(int x, int y)
 
 void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject* object)
 {
+    if (hint==CSimcityDoc::QuakeStarted) {
+        shakeStart_=::GetTickCount();
+        if (!shakeTimer_) shakeTimer_=SetTimer(31,32,nullptr);
+        return;
+    }
     if (preview_ && (hint==CSimcityDoc::UndergroundChanged || hint==CSimcityDoc::RotationChanged)
         && GetCapture()==this) ReleaseCapture();
     if (hint == CSimcityDoc::TreeChanged) {
@@ -165,12 +185,31 @@ void CSimcityView::DrawSigns(CDC& dc) const
     const int saved=dc.SaveDC();
     dc.SelectStockObject(DEFAULT_GUI_FONT);
     dc.SelectStockObject(BLACK_PEN);
+    const auto& state=doc->Session().State();
+    sc2k::sim::MapLabelEnvironment env{1,state.controls.rotation};
+    std::optional<sc2k::sim::MapLabelRecords> scratch;
+    std::string error;
     dc.SetBkMode(TRANSPARENT);
     dc.SetTextColor(RGB(255,255,255));
     for (int i=0;i<128*128;++i) {
         int tag=(*city.xtxt)[i];
-        if (!tag || tag>50) continue;
-        const auto& bytes=doc->Session().State().labels[tag];
+        if (!tag || (tag>50 && tag!=250)) continue;
+        if (tag==250) {
+            if (!scratch) {
+                std::array<std::uint16_t,4> kinds{};
+                sc2k::sim::NeighbourNameResources resources;
+                for (int j=0;j<4;++j) {
+                    kinds[j]=state.regionalDemand.neighbours[j].kind;
+                    CString name;
+                    if (kinds[j] && name.LoadString(547+kinds[j])) resources[547+kinds[j]]=name.GetString();
+                }
+                if (!sc2k::sim::InitializeNeighbourNames(kinds,resources,env.names.emplace(),error)) continue;
+                scratch=state.labels;
+            }
+            sc2k::sim::MapLabelEffects effects;
+            if (!sc2k::sim::PrepareMapLabel(*scratch,i/128,i%128,250,env,effects,error) || !effects.draw) continue;
+        }
+        const auto& bytes=tag==250 ? (*scratch)[tag] : state.labels[tag];
         CString label(reinterpret_cast<const char*>(bytes.data()),
                       int(std::find(bytes.begin(),bytes.end(),0)-bytes.begin()));
         if (label.IsEmpty()) continue;
@@ -186,6 +225,24 @@ void CSimcityView::DrawSigns(CDC& dc) const
         dc.DrawText(label,box,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
     }
     dc.RestoreDC(saved);
+}
+
+void CSimcityView::OnTimer(UINT_PTR id)
+{
+    if (!shakeTimer_ || id!=shakeTimer_) { CView::OnTimer(id); return; }
+    // No simulation draws or camera changes. Use elapsed time even on slow frames.
+    const DWORD elapsed=::GetTickCount()-shakeStart_;
+    if (elapsed>=1200) {
+        KillTimer(shakeTimer_);
+        shakeTimer_=0;
+        shake_=CPoint(0,0);
+    } else {
+        constexpr int offsets[]={-3,2,-1,3,-2,1,2,-3,1,-2,3,-1,2};
+        const unsigned frame=elapsed/32;
+        const int strength=1+int((1199-elapsed)/400);
+        shake_=CPoint(offsets[frame%13]*strength,offsets[(frame*5+2)%13]*strength/2);
+    }
+    Invalidate(FALSE);
 }
 
 void CSimcityView::OnDraw(CDC* dc)
@@ -207,11 +264,23 @@ void CSimcityView::OnDraw(CDC* dc)
         if (!result) renderError_ = CString(result.error.c_str());
         dirty_ = false;
     }
-    if (renderError_.IsEmpty() && !dib_.BlitTo(dc->GetSafeHdc()))
+    if (shake_.x || shake_.y) {
+        if (shake_.x) dc->FillSolidRect(shake_.x>0 ? 0 : client.right+shake_.x,0,
+                                      abs(shake_.x),client.Height(),RGB(0,0,0));
+        if (shake_.y) dc->FillSolidRect(0,shake_.y>0 ? 0 : client.bottom+shake_.y,
+                                      client.Width(),abs(shake_.y),RGB(0,0,0));
+    }
+    if (renderError_.IsEmpty() && !dib_.BlitTo(dc->GetSafeHdc(),shake_.x,shake_.y))
         renderError_ = "Unable to copy the rendered map to the window.";
     if (!renderError_.IsEmpty()) PostMessage(WM_APP + 1);
-    else if (preview_ || (stroke_ && stroke_->tool==sc2k::sim::EditTool::Clear)) DrawPreview(*dc);
-    else { DrawDisaster(*dc); DrawSigns(*dc); DrawLegend(*dc); }
+    else {
+        const auto origin=dc->OffsetViewportOrg(shake_.x,shake_.y);
+        DrawDisaster(*dc);
+        DrawSigns(*dc);
+        if (preview_ || stroke_ || (hover_ && !dragging_)) DrawPreview(*dc);
+        dc->SetViewportOrg(origin);
+        DrawLegend(*dc);
+    }
 }
 
 void CSimcityView::GoToTile(int x,int y)
@@ -280,6 +349,21 @@ void CSimcityView::DrawDisaster(CDC& dc)
     dc.RestoreDC(saved);
 }
 
+static std::optional<sc2k::sim::TransportTool> TransportCommand(int command)
+{
+    using sc2k::sim::TransportTool;
+    if (command!=32838 && command!=32840 && (command<32853 || command>32856) &&
+        command!=32858 && command!=32859 && command!=32862) return {};
+    return command==32838 ? TransportTool::PowerLine :
+           command==32840 ? TransportTool::Pipe :
+           command==32853 ? TransportTool::Road :
+           command==32854 ? TransportTool::Highway :
+           command==32855 ? TransportTool::Tunnel :
+           command==32856 ? TransportTool::Ramp :
+           command==32858 ? TransportTool::Rail :
+           command==32859 ? TransportTool::Subway : TransportTool::Link;
+}
+
 void CSimcityView::DrawPreview(CDC& dc)
 {
     using namespace sc2k;
@@ -287,7 +371,46 @@ void CSimcityView::DrawPreview(CDC& dc)
     const auto& city=doc->City();
     std::vector<int> tiles;
     int price=0;
-    if (stroke_) {
+    bool valid=true;
+    const auto& view=navigation_.Viewport();
+    const auto& state=doc->Session().State();
+    auto facility=[&](sim::FacilitySite site) {
+        const auto* spec=sim::FacilityOption(state,site.kind);
+        if (!spec) return;
+        price=spec->cost;
+        if (auto footprint=sim::FacilityFootprint(city,state,site)) tiles=std::move(*footprint);
+        else {
+            valid=false;
+            const int offset=spec->size>2;
+            for (int x=site.x-offset;x<site.x-offset+spec->size;++x)
+                for (int y=site.y-offset;y<site.y-offset+spec->size;++y)
+                    if (auto i=sim::TileIndex(x,y)) tiles.push_back(int(*i));
+        }
+    };
+    if (!stroke_ && !preview_) {
+        if (view.dataLayer!=render::DataLayer::Off) return;
+        const auto [x,y]=*hover_;
+        const int cmd=hoverClear_ ? 32831 : palette_.SelectedCommand();
+        if (!cmd && palette_.Selected()!=15) return;
+        if (view.underground && cmd!=32831 && cmd!=32840 && cmd!=32841 &&
+            cmd!=32859 && cmd!=32861 && cmd!=32862) return;
+        if (!view.underground && (cmd==32840 || cmd==32859)) return;
+        if (auto kind=hoverClear_ ? std::nullopt : palette_.SelectedFacility()) {
+            facility({*kind,x,y});
+        } else if (auto tool=TransportCommand(cmd)) {
+            if (auto route=sim::PlanTransport(city,state,{*tool,x,y,x,y})) {
+                price=route->charge;
+                tiles=std::move(route->tiles);
+            } else {
+                valid=false;
+                if (*tool==sim::TransportTool::Highway) {
+                    const int root=(x&~1)*128+(y&~1);
+                    tiles={root,root+1,root+128,root+129};
+                }
+            }
+        }
+        if (tiles.empty()) tiles.push_back(x*128+y);
+    } else if (stroke_) {
         tiles.push_back(stroke_->x*128+stroke_->y);
     } else if (const auto* zone=std::get_if<sim::ZoneDrag>(&*preview_)) {
         const auto quote=sim::ZonePrice(city,*zone);
@@ -297,23 +420,18 @@ void CSimcityView::DrawPreview(CDC& dc)
             for (int y=(std::min)(zone->y,zone->endY);y<=(std::max)(zone->y,zone->endY);++y)
                 if ((x==zone->x && y==zone->y) || sim::ZoneEligible(city,x,y)) tiles.push_back(x*128+y);
     } else if (const auto* site=std::get_if<sim::FacilitySite>(&*preview_)) {
-        const auto& state=doc->Session().State();
-        auto footprint=sim::FacilityFootprint(city,state,*site);
-        if (!footprint) return;
-        price=sim::FacilityOption(state,site->kind)->cost;
-        tiles=std::move(*footprint);
+        facility(*site);
     } else {
         auto route=sim::PlanTransport(city,doc->Session().State(),std::get<sim::TransportDrag>(*preview_));
         if (!route) return;
         price=route->charge;
         tiles=std::move(route->tiles);
     }
-    const auto& view=navigation_.Viewport();
     const int scale=1<<static_cast<int>(view.zoom);
     const int saved=dc.SaveDC();
     if (!saved) return;
     const bool affordable=price<=doc->Session().State().treasury;
-    const COLORREF color=affordable ? RGB(255,255,100) : RGB(255,90,80);
+    const COLORREF color=valid && affordable ? RGB(255,255,100) : RGB(255,90,80);
     CPen pen(PS_SOLID,1,color);
     dc.SelectObject(&pen);
     dc.SelectStockObject(HOLLOW_BRUSH);
@@ -343,7 +461,7 @@ void CSimcityView::DrawPreview(CDC& dc)
                           {left+8*scale,bottom-2*scale},{left+4*scale,bottom}};
         dc.Polygon(diamond,4);
     }
-    if (stroke_) { dc.RestoreDC(saved); return; }
+    if (!preview_ || !valid) { dc.RestoreDC(saved); return; }
     CString label;
     label.Format(affordable ? " $%d " : " $%d - Insufficient funds ",price);
     dc.SelectStockObject(DEFAULT_GUI_FONT);
@@ -485,6 +603,7 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
         if (preview_ && GetCapture()==this) ReleaseCapture();
         if (key == VK_ESCAPE) {
             if (stroke_ && GetCapture()==this) ReleaseCapture();
+            OnMouseLeave();
             palette_.Escape();
             RefreshToolCursor();
             if (current == DataLayer::Off) return;
@@ -532,19 +651,19 @@ BOOL CSimcityView::OnMouseWheel(UINT, short delta, CPoint point)
     return TRUE;
 }
 
-void CSimcityView::SelectTile(CPoint point)
+std::optional<sc2k::render::MapTile> CSimcityView::PickTile(CPoint point)
 {
-    lastPick_.reset();
     // Capture delivers moves to the view even above its child or popup.
     if (palette_.GetSafeHwnd() && (palette_.GetStyle() & WS_VISIBLE)) {
         CRect bounds;
         palette_.GetWindowRect(&bounds);
         ScreenToClient(&bounds);
-        if (bounds.PtInRect(point)) return;
+        if (bounds.PtInRect(point)) return {};
     }
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
     if (doc && doc->Ready() && !dragging_ && renderError_.IsEmpty() && !legendRect_.PtInRect(point))
-        lastPick_ = navigation_.Pick(doc->City(), point.x, point.y);
+        return navigation_.Pick(doc->City(),point.x-shake_.x,point.y-shake_.y);
+    return {};
 }
 
 void CSimcityView::OnUpdateDisaster(CCmdUI* ui)
@@ -569,6 +688,7 @@ void CSimcityView::OnDisaster(UINT id)
 
 void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
 {
+    OnMouseLeave();
     SelectTile(point);
     CView::OnLButtonDown(flags, point);
     if (!lastPick_) return;
@@ -608,14 +728,7 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         const auto& view=navigation_.Viewport();
         if (view.dataLayer!=sc2k::render::DataLayer::Off) return;
         if (command!=32862 && view.underground!=(command==32859 || command==32840)) return;
-        const auto tool=command==32838 ? TransportTool::PowerLine :
-                        command==32840 ? TransportTool::Pipe :
-                        command==32853 ? TransportTool::Road :
-                        command==32854 ? TransportTool::Highway :
-                        command==32855 ? TransportTool::Tunnel :
-                        command==32856 ? TransportTool::Ramp :
-                        command==32858 ? TransportTool::Rail :
-                        command==32859 ? TransportTool::Subway : TransportTool::Link;
+        const auto tool=*TransportCommand(command);
         const auto [x,y]=*lastPick_;
         const TransportDrag drag{tool,x,y,x,y};
         const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
@@ -684,7 +797,7 @@ void CSimcityView::ApplyStroke()
     stroke_->y=lastPick_->y;
     stroke_->overrideProtection=(::GetKeyState(VK_MENU)&0x8000)!=0;
     static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(*stroke_);
-    if (stroke_ && stroke_->tool==sc2k::sim::EditTool::Clear) Invalidate(FALSE);
+    if (stroke_) Invalidate(FALSE);
 }
 
 void CSimcityView::UpdateDragEnd(CPoint point)
@@ -718,7 +831,7 @@ void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
             auto& doc=*static_cast<CSimcityDoc*>(GetDocument());
             using namespace sc2k::sim;
             auto* road=std::get_if<TransportDrag>(&drag);
-            if (!road || ChooseBridge(doc,*road)) {
+            if (!road || ConfirmTransport(doc,*road)) {
                 const auto result=doc.CommitDrag(drag);
                 const auto* site=std::get_if<FacilitySite>(&drag);
                 if (result.status==EditStatus::Committed && site && site->kind==FacilityKind::Stadium)
@@ -789,8 +902,30 @@ void CSimcityView::OnMButtonUp(UINT, CPoint)
     if (GetCapture() == this) ReleaseCapture();
 }
 
+void CSimcityView::OnMouseLeave()
+{
+    if (hover_) {
+        hover_.reset();
+        Invalidate(FALSE);
+    }
+}
+
 void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 {
+    if (!dragging_ && !stroke_ && !preview_) {
+        const auto picked=(flags&MK_SHIFT) ? std::nullopt : PickTile(point);
+        const bool clear=(flags&MK_CONTROL)!=0;
+        if (picked && !hover_) {
+            TRACKMOUSEEVENT event{sizeof(event),TME_LEAVE,m_hWnd,0};
+            ::TrackMouseEvent(&event);
+        }
+        if (bool(picked)!=bool(hover_) || (picked && (picked->x!=hover_->x ||
+                picked->y!=hover_->y || clear!=hoverClear_))) {
+            hover_=picked;
+            hoverClear_=clear;
+            Invalidate(FALSE);
+        }
+    }
     if (preview_ && GetCapture()==this) {
         if (!(flags & MK_LBUTTON) || (flags & MK_SHIFT)) ReleaseCapture();
         else UpdateDragEnd(point);
@@ -823,7 +958,7 @@ void CSimcityView::OnCaptureChanged(CWnd* window)
         Invalidate(FALSE);
     }
     theApp.EndTerrainSound();
-    if (stroke_ && stroke_->tool==sc2k::sim::EditTool::Clear) Invalidate(FALSE);
+    if (stroke_) Invalidate(FALSE);
     stroke_.reset();
     dragging_ = false;
     CView::OnCaptureChanged(window);

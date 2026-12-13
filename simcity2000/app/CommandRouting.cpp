@@ -7,6 +7,7 @@
 #include "SimcityView.h"
 #include "resource.h"
 #include <cstdio>
+#include <vector>
 
 namespace {
 #ifdef SIMCITY2K_DEMO
@@ -45,6 +46,47 @@ bool CheckMapControls(CWnd& owner)
     }
     dialog.DestroyWindow();
     return ok;
+}
+
+bool CheckMapFeedback(CSimcityView& view)
+{
+    CRect bounds;
+    view.GetClientRect(bounds);
+    CDC dc;
+    CBitmap frame;
+    if (!dc.CreateCompatibleDC(nullptr) || !frame.CreateBitmap(bounds.Width(),bounds.Height(),1,32,nullptr))
+        return false;
+    auto snapshot=[&]() {
+        auto* previous=dc.SelectObject(&frame);
+        view.OnDraw(&dc);
+        dc.SelectObject(previous);
+        std::vector<DWORD> pixels(bounds.Width()*bounds.Height());
+        const auto bytes=DWORD(pixels.size()*sizeof(DWORD));
+        if (frame.GetBitmapBits(bytes,pixels.data())!=LONG(bytes)) pixels.clear();
+        return pixels;
+    };
+    const auto original=snapshot();
+    if (original.empty()) return false;
+    const auto point=bounds.CenterPoint();
+    for (int command:{32871,32875,32877,32853,32854,32865,32836}) {
+        const int slot=command>=32875 ? 13 : command==32871 ? 12 : command==32865 ? 9 :
+                       command==32836 ? 1 : 6;
+        if (!view.Palette().Choose(slot,command)) {
+            std::fprintf(stderr,"Cannot select placement command %d\n",command);
+            return false;
+        }
+        view.SendMessage(WM_MOUSEMOVE,0,MAKELPARAM(point.x,point.y));
+        const auto hover=snapshot();
+        view.SendMessage(WM_MOUSELEAVE);
+        if (hover.empty() || hover==original || snapshot()!=original) {
+            std::fprintf(stderr,"Hover paint or cleanup failed for %d\n",command);
+            return false;
+        }
+    }
+    view.OnUpdate(nullptr,CSimcityDoc::QuakeStarted,nullptr);
+    view.SendMessage(WM_TIMER,31);
+    const auto shaken=snapshot();
+    return !shaken.empty() && shaken!=original;
 }
 
 bool CheckPalette(CToolPalette& palette, CSimcityView& view)
@@ -104,7 +146,7 @@ bool CheckPalette(CToolPalette& palette, CSimcityView& view)
     if (bounds.TopLeft() != CPoint(x + 11,121) || ::GetCapture() || ::GetFocus() != focus) return false;
     palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(5,10));
     palette.SendMessage(WM_CANCELMODE);
-    if (::GetCapture()) return false;
+    if (::GetCapture() || !CheckMapFeedback(view)) return false;
     palette.SendMessage(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(5,10));
     return ::GetCapture() == palette.m_hWnd;
 }

@@ -43,5 +43,4 @@ the screenshots. Exact daily dates and poll details remain open.
 - In DEMOCITY the live map showed a square surface directly below the tabs
   and the toolbox showed all three demand bars. The Picayune displayed a
   monochrome photograph which opened the matching lead story.
-- Further M4 work includes side-by-side dialog review, timing, input edges
-  and the demo limits. Live disaster animation still needs comparison.
+- See the [dialog comparison and M4 closeout](dialog-comparison.md) for the follow-up changes and verification limits.
