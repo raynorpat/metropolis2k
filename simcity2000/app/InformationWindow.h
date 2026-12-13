@@ -1,4 +1,7 @@
 #pragma once
+
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include <afxcmn.h>
 #include "resource.h"
@@ -43,3 +46,5 @@ private:
     void DrawIndustry(CDC&);
     void DrawNeighbors(CDC&);
 };
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

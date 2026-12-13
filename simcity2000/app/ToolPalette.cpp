@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "ToolPalette.h"
 #include "DialogPlacement.h"
 #include "ChoiceArt.h"
@@ -437,3 +439,5 @@ bool CToolPalette::CheckFacilityDialog(int slot)
     dialog.DestroyWindow();
     return count>0;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

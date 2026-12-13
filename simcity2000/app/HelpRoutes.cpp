@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "MainFrame.h"
 #include "DialogPlacement.h"
 #include "SimcityApp.h"
@@ -127,3 +129,5 @@ void CMainFrame::ObserveDebugKey(UINT key)
         ::DestroyMenu(handle);
     else DrawMenuBar();
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

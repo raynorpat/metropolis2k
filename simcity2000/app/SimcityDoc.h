@@ -1,5 +1,7 @@
 #pragma once
 
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include "data/Palette.h"
 #include "sim/CityModel.h"
@@ -102,3 +104,5 @@ private:
     int turns_ = 0;
     bool underground_ = false;
 };
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

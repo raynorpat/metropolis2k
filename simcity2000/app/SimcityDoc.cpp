@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityDoc.h"
 #include "InformationWindow.h"
 #include "MainFrame.h"
@@ -643,3 +645,5 @@ void CSimcityDoc::OnUpdateSpeed(CCmdUI* command)
         ? ID_SPEED_SWALLOW : ID_SPEED_PAUSE + static_cast<UINT>(speed) - 1;
     command->SetRadio(enabled && command->m_nID == selected);
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

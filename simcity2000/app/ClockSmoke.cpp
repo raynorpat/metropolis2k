@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "SimcityDoc.h"
 #include "SimcityView.h"
@@ -784,3 +786,5 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     std::fflush(stdout);
     return true;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

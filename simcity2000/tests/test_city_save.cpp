@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "data/CityFile.h"
 #include "data/CitySave.h"
 #include "sim/SimulationSession.h"
@@ -107,3 +109,5 @@ int main()
     CHECK(std::distance(fs::directory_iterator(root),fs::directory_iterator())==2);
     return 0;
 }
+
+#endif // WIN32

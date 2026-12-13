@@ -5,7 +5,6 @@
 # rather than be set and unset in a parent directory.
 set(CMAKE_MFC_FLAG 1)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-add_compile_definitions(_MBCS)
 
 add_executable(simcity2000 WIN32
     SimcityApp.cpp
@@ -30,6 +29,7 @@ add_executable(simcity2000 WIN32
     NewspaperDialog.rc
     BudgetDialog.cpp
 )
+target_compile_definitions(simcity2000 PRIVATE SIMCITY2K_WIN32_MFC _MBCS)
 if(SIMCITY2K_DEMO)
     target_compile_definitions(simcity2000 PRIVATE SIMCITY2K_DEMO)
 else()

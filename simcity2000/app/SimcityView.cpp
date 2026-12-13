@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityView.h"
 #include "CityDialogs.h"
 #include "sim/MapLabel.h"
@@ -1014,3 +1016,5 @@ void CSimcityView::OnCaptureChanged(CWnd* window)
     dragging_ = false;
     CView::OnCaptureChanged(window);
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

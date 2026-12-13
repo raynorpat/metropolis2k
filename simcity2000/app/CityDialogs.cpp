@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityDoc.h"
 #include "DialogPlacement.h"
 #include "CityDialogs.h"
@@ -267,3 +269,5 @@ bool CheckCityDialogs(CSimcityDoc& doc)
     highway.DestroyWindow();
     return ok && shown;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

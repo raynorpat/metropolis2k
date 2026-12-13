@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "tools/ReportFiles.h"
 #include "tools/GameplayEncoding.h"
 #define WIN32_LEAN_AND_MEAN
@@ -159,3 +161,5 @@ int main(int argc,char** argv)
     protectedFiles.reset();CHECK(Put(city,"lease released"));
     return 0;
 }
+
+#endif // WIN32

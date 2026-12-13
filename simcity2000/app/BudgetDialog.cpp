@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include "DialogPlacement.h"
 #include "BudgetDialog.h"
@@ -629,3 +631,5 @@ bool ShowBudget(BudgetDraft& draft,unsigned month,bool ordinances,const char* na
     if (result==-1) AfxMessageBox("Unable to open the city budget.");
     return result==IDOK;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

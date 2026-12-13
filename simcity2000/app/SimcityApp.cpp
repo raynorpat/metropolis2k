@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "CityFileDialog.h"
 #include "MainFrame.h"
@@ -373,3 +375,5 @@ void CSimcityApp::OnLoadCity()
     }
     OpenDocumentFile(dialog.GetPathName());
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

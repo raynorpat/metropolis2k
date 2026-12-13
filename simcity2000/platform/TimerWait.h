@@ -1,4 +1,7 @@
 #pragma once
+
+#ifdef WIN32
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -12,3 +15,5 @@ namespace sc2k::platform {
 void WaitForTimerMessages(std::uint32_t& busy,std::int32_t milliseconds,
     const std::function<bool(MSG&)>& preTranslate);
 }
+
+#endif // WIN32

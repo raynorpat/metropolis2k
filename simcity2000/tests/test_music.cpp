@@ -102,6 +102,7 @@ int main(int argc,char** argv)
         CHECK(peak>100);
 #endif
     }
+#ifdef WIN32
     Music music;
     music.Play({},18);
     CHECK(!music.Playing());
@@ -109,5 +110,6 @@ int main(int argc,char** argv)
     music.Play("missing",10004);
     music.Stop();
     CHECK(!music.Playing());
+#endif
     return 0;
 }

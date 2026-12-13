@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "InformationWindow.h"
 #include "DialogPlacement.h"
 #include "MainFrame.h"
@@ -598,3 +600,5 @@ void CInformationWindow::OnDrawItem(int id,LPDRAWITEMSTRUCT item)
     ::StretchDIBits(item->hDC,bounds.left,bounds.top,bounds.Width(),bounds.Height(),
                     0,0,128,128,pixels.data(),&info,DIB_RGB_COLORS,SRCCOPY);
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

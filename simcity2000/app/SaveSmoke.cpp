@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "MainFrame.h"
 #include "SimcityDoc.h"
@@ -148,3 +150,5 @@ bool CSimcityApp::CheckCitySave(CSimcityDoc* city, bool reopen)
     playable->OnCloseDocument();
     return true;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

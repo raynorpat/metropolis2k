@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <windows.h>
 #include "resource.h"
 
@@ -38,3 +40,5 @@ BEGIN
     LTEXT "", IDC_QUERY_DENSITY, 193, 156, 39, 9
     DEFPUSHBUTTON "OK", IDOK, 99, 181, 50, 14
 END
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

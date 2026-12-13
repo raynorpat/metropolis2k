@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
 #include "data/CitySave.h"
@@ -127,3 +129,5 @@ BOOL CSimcityDoc::WriteCity(LPCTSTR path, bool overwrite)
     AfxMessageBox(message,MB_ICONERROR);
     return FALSE;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

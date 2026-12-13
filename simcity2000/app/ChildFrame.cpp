@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "ChildFrame.h"
 #include "MainFrame.h"
 #include "SimcityDoc.h"
@@ -15,3 +17,5 @@ void CMyMDIChildWnd::OnMDIActivate(BOOL active, CWnd* next, CWnd* previous)
     if (active || !next)
         static_cast<CMainFrame*>(GetMDIFrame())->RefreshStatus();
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

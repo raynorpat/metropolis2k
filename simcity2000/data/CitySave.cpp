@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "data/CitySave.h"
 #include "data/CityFile.h"
 #include "sim/SimulationSession.h"
@@ -173,3 +175,5 @@ CitySaveResult SaveCity(const sim::SimulationSession& session,
     }
 }
 } // namespace sc2k::data
+
+#endif // WIN32

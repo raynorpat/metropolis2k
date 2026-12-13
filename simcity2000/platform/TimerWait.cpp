@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "platform/TimerWait.h"
 #include "sim/TimerWait.h"
 namespace sc2k::platform {
@@ -19,3 +21,5 @@ void WaitForTimerMessages(std::uint32_t& busy,std::int32_t milliseconds,
     Win32TimerApi api{preTranslate};sim::WaitForTimerMessages(busy,milliseconds,api);
 }
 }
+
+#endif // WIN32

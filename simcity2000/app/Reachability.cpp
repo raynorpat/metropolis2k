@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "MainFrame.h"
 #include "CityDialogs.h"
@@ -158,3 +160,5 @@ bool CSimcityApp::CheckReachability(CSimcityDoc* city)
     if (::IsWindow(root) || m_pMainWnd) return fail("Exit");
     return true;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

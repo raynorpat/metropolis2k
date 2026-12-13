@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "render/Dib.h"
 #include "render/PaletteCycle.h"
 #include "sim/SimulationClock.h"
@@ -63,3 +65,5 @@ int main()
     CHECK(DeleteObject(bitmap) && DeleteDC(target));
     return 0;
 }
+
+#endif // WIN32

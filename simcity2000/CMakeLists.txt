@@ -20,6 +20,11 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
         "(CMAKE_SIZEOF_VOID_P is ${CMAKE_SIZEOF_VOID_P}).")
 endif()
 
+# WIN32 selects Windows backends independently of the MFC desktop option.
+if(WIN32)
+    add_compile_definitions(WIN32)
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -30,6 +35,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 # Runtime demo data is caller-supplied because no game data is committed. The
 # app target copies its runtime assets in app/CMakeLists.txt; the cache variable
 # is declared here so future loader/golden tests can also locate them.
+option(SIMCITY2K_WIN32_MFC "Build the Windows MFC desktop application and its UI tests" ON)
 option(SIMCITY2K_DEMO "Enable the timed demo, disaster showcase and file restriction notices" ON)
 set(SC2K_DEMO_DIR "" CACHE STRING
     "Directory containing extracted Win95 demo files (simdemo.exe, DEMOCITY.SC2, *.DAT, PAL_MSTR.BMP)")
@@ -159,7 +165,9 @@ add_library(sc2k_core STATIC
     ui/ToolLayout.cpp
     ui/PaletteRouting.cpp
 )
-target_link_libraries(sc2k_core PUBLIC gdi32 user32)
+if(WIN32)
+    target_link_libraries(sc2k_core PUBLIC gdi32 user32)
+endif()
 if(MSVC)
     # Preserve the recovered operation order and disable FP contraction.
     set_source_files_properties(sim/Demand.cpp sim/Regional.cpp sim/Industry.cpp sim/Cohorts.cpp PROPERTIES COMPILE_OPTIONS "/fp:strict")
@@ -200,7 +208,10 @@ if(SC2K_DEMO_DIR)
 endif()
 
 add_library(sc2k_runner STATIC tools/RunnerOptions.cpp tools/ReportHash.cpp tools/GameplayEncoding.cpp tools/SimulationReport.cpp tools/ReportFiles.cpp tools/HeadlessSpriteAssets.cpp tools/HeadlessSimulationHost.cpp tools/HeadlessRemovalConsumer.cpp tools/HeadlessNumericProfile.cpp tools/DecisionScript.cpp tools/SimulationRunner.cpp tools/SimulationRunnerFiles.cpp)
-target_link_libraries(sc2k_runner PUBLIC sc2k_core PRIVATE bcrypt)
+target_link_libraries(sc2k_runner PUBLIC sc2k_core)
+if(WIN32)
+    target_link_libraries(sc2k_runner PRIVATE bcrypt)
+endif()
 if(SC2K_DEMO_DIR)
     file(SHA256 "${_sc2k_tables_out}/manifest.json" _sc2k_table_manifest_sha256)
     target_compile_definitions(sc2k_runner PRIVATE SC2K_TABLE_MANIFEST_SHA256="${_sc2k_table_manifest_sha256}")
@@ -246,5 +257,7 @@ if(SIMCITY2K_DBOPL)
     add_subdirectory(thirdparty/dbopl)
 endif()
 add_subdirectory(audio)
-add_subdirectory(app)
+if(WIN32 AND SIMCITY2K_WIN32_MFC)
+    add_subdirectory(app)
+endif()
 add_subdirectory(tests)

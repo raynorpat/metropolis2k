@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "BudgetDialog.h"
 #include "InformationWindow.h"
@@ -470,3 +472,5 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
     std::puts("SC2K command routing OK");
     return true;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

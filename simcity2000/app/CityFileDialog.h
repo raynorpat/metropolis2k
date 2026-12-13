@@ -1,4 +1,7 @@
 #pragma once
+
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include <afxdlgs.h>
 #include <dlgs.h>
@@ -37,3 +40,5 @@ private:
     CString suggestion_;
     bool cancel_;
 };
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

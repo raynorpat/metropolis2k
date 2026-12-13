@@ -1,5 +1,7 @@
 #pragma once
 
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include "audio/Music.h"
 #include "audio/SoundEffects.h"
@@ -89,3 +91,5 @@ private:
 };
 
 extern CSimcityApp theApp;
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

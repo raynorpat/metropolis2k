@@ -1,5 +1,7 @@
 #pragma once
 
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include <afxext.h>
 #include "ui/StatusSnapshot.h"
@@ -57,3 +59,5 @@ private:
     bool helpBusy_=false;
     bool motionTimer_=false;
 };
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

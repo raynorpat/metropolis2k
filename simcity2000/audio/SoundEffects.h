@@ -6,6 +6,7 @@
 
 namespace sc2k::audio {
 // UI thread only. The output borrows the sample until replacement or stop.
+// Windows defaults to WinMM. Other platforms must supply an output to play.
 class SoundEffects {
 public:
     using Output = bool (*)(const char* sample, bool loop);

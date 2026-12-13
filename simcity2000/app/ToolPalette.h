@@ -1,5 +1,7 @@
 #pragma once
 
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include <afxcmn.h>
 #include "ui/PaletteRouting.h"
@@ -56,3 +58,5 @@ private:
     bool dragging_ = false;
     CPoint anchor_{0,0};
 };
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

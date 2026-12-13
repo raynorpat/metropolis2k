@@ -1,4 +1,7 @@
 #pragma once
+
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <algorithm>
 #include "SimcityApp.h"
 
@@ -18,3 +21,5 @@ inline void DrawChoiceTile(CDC& dc,CRect rect,int tile)
         dc.SetPixelV(origin.x+x,origin.y+y,RGB(rgb.r,rgb.g,rgb.b));
     }
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

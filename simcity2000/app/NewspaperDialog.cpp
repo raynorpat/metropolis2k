@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "DialogPlacement.h"
 #include "NewspaperDialog.h"
@@ -262,3 +264,5 @@ void ShowNewspaper(const sc2k::ui::Newspaper& issue,unsigned year)
     if (result==-1) theApp.ReportFailure("Unable to open newspaper.");
     if (result==IDOK && dialog.tested) ++theApp.smokePapers;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

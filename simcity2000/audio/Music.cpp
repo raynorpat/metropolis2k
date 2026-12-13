@@ -1,8 +1,32 @@
+#include "Music.h"
+#include <iterator>
+
+namespace sc2k::audio {
+int MusicSequence::Select(MusicEvent event,bool playing,int budgetId)
+{
+    // 0041EB12 advances only for rotation requests. Direct cues leave it alone.
+    constexpr int rotation[]={10001,10004,10008,10012,10018};
+    switch (event) {
+    case MusicEvent::Resume:
+        if (playing) return 0;
+        break;
+    case MusicEvent::Enable: break;
+    case MusicEvent::Disaster: return 10004;
+    case MusicEvent::About: return 10001;
+    case MusicEvent::Recreation: return 10010;
+    case MusicEvent::Budget: return budgetId>=10000 && budgetId<=10018 ? budgetId : 0;
+    }
+    const int id=rotation[next_];
+    next_=(next_+1)%std::size(rotation);
+    return id;
+}
+}
+
+#ifdef WIN32
 #define NOMINMAX
 #include <windows.h>
 #include <mmsystem.h>
 #include <mmreg.h>
-#include "Music.h"
 #include "Midi.h"
 #include "OutputRoute.h"
 #include <chrono>
@@ -151,25 +175,6 @@ void PlayTrack(const std::filesystem::path& directory,int id,Output output,HANDL
 }
 }
 
-int MusicSequence::Select(MusicEvent event,bool playing,int budgetId)
-{
-    // 0041EB12 advances only for rotation requests. Direct cues leave it alone.
-    constexpr int rotation[]={10001,10004,10008,10012,10018};
-    switch (event) {
-    case MusicEvent::Resume:
-        if (playing) return 0;
-        break;
-    case MusicEvent::Enable: break;
-    case MusicEvent::Disaster: return 10004;
-    case MusicEvent::About: return 10001;
-    case MusicEvent::Recreation: return 10010;
-    case MusicEvent::Budget: return budgetId>=10000 && budgetId<=10018 ? budgetId : 0;
-    }
-    const int id=rotation[next_];
-    next_=(next_+1)%std::size(rotation);
-    return id;
-}
-
 struct Music::Player {
     HANDLE stop=CreateEvent(nullptr,TRUE,FALSE,nullptr);
     std::thread worker;
@@ -212,3 +217,4 @@ void Music::Play(const std::filesystem::path& directory,int id,Output output)
     } catch (...) { OutputDebugStringA("Music thread unavailable\n"); }
 }
 }
+#endif // WIN32

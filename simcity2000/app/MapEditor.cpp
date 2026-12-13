@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "MapEditor.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
@@ -81,3 +83,5 @@ void CMapEditor::Command(UINT id)
     }
     GetParent()->SetFocus();
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

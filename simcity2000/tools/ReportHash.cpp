@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "tools/ReportHash.h"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -80,3 +82,5 @@ std::optional<std::string> Sha256File(const std::filesystem::path& path, std::st
     return hash.Finish(error);
 }
 } // namespace sc2k::tools
+
+#endif // WIN32

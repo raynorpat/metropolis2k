@@ -1,4 +1,7 @@
 #pragma once
+
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include "sim/NewCity.h"
 
@@ -18,3 +21,5 @@ private:
     CSimcityDoc* city_=nullptr;
     sc2k::sim::MapBrush brush_=sc2k::sim::MapBrush::Raise;
 };
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

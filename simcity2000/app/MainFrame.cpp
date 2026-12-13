@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "MainFrame.h"
 #include "SimcityView.h"
 #include "sim/DisasterEffects.h"
@@ -235,3 +237,5 @@ void CMainFrame::OnUpdateInformation(CCmdUI* command)
     command->Enable(city && !city->EditingMap());
     command->SetCheck(city && city->InformationWindow(command->m_nID));
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

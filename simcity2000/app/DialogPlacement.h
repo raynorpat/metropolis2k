@@ -1,4 +1,7 @@
 #pragma once
+
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 
 namespace sc2k::ui {
@@ -23,3 +26,5 @@ inline void CenterGameDialog(CWnd& dialog)
     dialog.SetWindowPos(nullptr,origin.x,origin.y,0,0,SWP_NOSIZE|SWP_NOACTIVATE|SWP_NOZORDER);
 }
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

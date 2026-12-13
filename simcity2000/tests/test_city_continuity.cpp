@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "data/CityFile.h"
 #include "data/CitySave.h"
 #include "data/SpriteBank.h"
@@ -206,3 +208,5 @@ int main()
     ConfigureCity(*easy,"Repayment",1900,1,42);
     return Simulate(*easy,profile,path,Case::Borrow,borrowed) ? 0:1;
 }
+
+#endif // WIN32

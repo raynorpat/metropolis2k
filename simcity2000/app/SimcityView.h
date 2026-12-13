@@ -1,5 +1,7 @@
 #pragma once
 
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include <afxwin.h>
 #include "render/Dib.h"
 #include "ui/MapNavigation.h"
@@ -95,3 +97,5 @@ private:
     CPoint dragPoint_;
     CString renderError_;
 };
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

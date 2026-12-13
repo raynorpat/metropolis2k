@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "tools/RunnerBuildIdentity.h"
 #include "tools/SimulationRunnerFiles.h"
 #include <cstdio>
@@ -49,3 +51,5 @@ int wmain(int argc,wchar_t** argv) {
         return OutcomeExit(run->report->outcome);
     }catch(const std::exception& e){std::fprintf(stderr,"Report preparation failed: %s\n",e.what());return 2;}
 }
+
+#endif // WIN32

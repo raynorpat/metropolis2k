@@ -26,7 +26,9 @@ sc2k::data::PaletteResult Palette()
 bool DibPixels()
 {
     Dib d;
+#ifdef WIN32
     CHECK(!d.BlitTo(nullptr));
+#endif
     CHECK(d.Create(3, 2, Palette()));
     CHECK(d.Width() == 3 && d.Height() == 2 && d.Stride() == 4);
     d.Clear(2);
@@ -41,6 +43,7 @@ bool DibPixels()
     return true;
 }
 
+#ifdef WIN32
 bool DibGdiRoundTrip()
 {
     Dib source;
@@ -76,6 +79,7 @@ bool DibGdiRoundTrip()
     CHECK(upper == RGB(207, 61, 9) && lower == RGB(5, 181, 37));
     return true;
 }
+#endif
 
 bool ClippingAndMask()
 {
@@ -127,7 +131,10 @@ bool ClippingAndMask()
 int RunRenderTests()
 {
     int failures = 0;
-    for (auto test : {DibPixels, DibGdiRoundTrip, ClippingAndMask})
+#ifdef WIN32
+    if (!DibGdiRoundTrip()) ++failures;
+#endif
+    for (auto test : {DibPixels, ClippingAndMask})
         if (!test()) ++failures;
     return failures;
 }

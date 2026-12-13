@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "DialogPlacement.h"
 #include "MainFrame.h"
@@ -412,3 +414,5 @@ bool CSimcityApp::CheckDemoLifecycle(CSimcityDoc* city)
     }
     return true;
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

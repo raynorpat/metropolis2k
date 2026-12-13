@@ -1,17 +1,21 @@
 #include "audio/SoundEffects.h"
+#ifdef WIN32
 #include <windows.h>
 #include <mmsystem.h>
+#endif
 #include <cstring>
 #include <fstream>
 #include <string>
 
 namespace sc2k::audio {
 namespace {
+#ifdef WIN32
 bool WinmmEffect(const char* sample, bool loop)
 {
     return sndPlaySoundA(sample, sample ? SND_MEMORY | SND_ASYNC | SND_NODEFAULT |
                          (loop ? SND_LOOP : 0) : 0) != FALSE;
 }
+#endif
 
 // The demo uses canonical 8-bit mono PCM. Check bounds before passing a
 // pointer to sndPlaySound, which has no size argument. Allow RIFF padding.
@@ -31,7 +35,12 @@ unsigned Duration(const std::vector<char>& bytes)
 }
 }
 
-SoundEffects::SoundEffects(Output output):output_(output ? output : WinmmEffect) {}
+SoundEffects::SoundEffects(Output output):output_(output)
+{
+#ifdef WIN32
+    if (!output_) output_=WinmmEffect;
+#endif
+}
 
 void SoundEffects::Load(const std::filesystem::path& directory, Output output)
 {
@@ -50,7 +59,7 @@ void SoundEffects::Load(const std::filesystem::path& directory, Output output)
 
 bool SoundEffects::Play(int id, std::uint64_t now)
 {
-    if (id<500 || id>529) return false;
+    if (!output_ || id<500 || id>529) return false;
     const auto& sample=samples_[id-500];
     if (!sample.milliseconds) return false;
     const bool loop=id==508;

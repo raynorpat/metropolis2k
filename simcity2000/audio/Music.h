@@ -14,6 +14,7 @@ private:
     unsigned next_=0;
 };
 
+#ifdef WIN32
 class Music {
 public:
     Music();
@@ -25,4 +26,5 @@ private:
     struct Player;
     std::unique_ptr<Player> player_;
 };
+#endif
 }

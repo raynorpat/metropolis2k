@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityView.h"
 #include "DialogPlacement.h"
 #include "CityDialogs.h"
@@ -179,3 +181,5 @@ void CSimcityView::OnQueryTile()
     TileDialog dialog(this,*doc,*query,tag,type,type?154:142);
     if (dialog.DoModal() == -1) AfxMessageBox("Unable to open the tile query.", MB_ICONERROR);
 }
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

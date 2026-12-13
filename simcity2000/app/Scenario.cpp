@@ -1,3 +1,5 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
 #include "SimcityApp.h"
 #include "DialogPlacement.h"
 #include "SimcityDoc.h"
@@ -206,3 +208,5 @@ void CSimcityApp::OnScenario()
         cityTemplate_->OpenDocumentFile(CString(dialog.selected.c_str()),!smokeTest_);
 }
 #endif
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

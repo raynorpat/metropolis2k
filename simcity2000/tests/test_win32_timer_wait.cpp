@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "platform/TimerWait.h"
 #include <cstdio>
 #include <atomic>
@@ -85,3 +87,5 @@ int main()
     std::puts("Win32 timer wait OK: queue filter, PreTranslate, TimerProc, nested busy, sent message, WM_QUIT, generated timer");
     return 0;
 }
+
+#endif // WIN32

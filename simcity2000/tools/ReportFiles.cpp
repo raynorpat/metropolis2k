@@ -1,3 +1,5 @@
+#ifdef WIN32
+
 #include "tools/ReportFiles.h"
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0602
@@ -187,3 +189,5 @@ ReportComparison CompareSimulationReportFiles(const fs::path& left,const fs::pat
     catch(const std::exception& failure){error=failure.what();return ReportComparison::Invalid;}
 }
 } // namespace sc2k::tools
+
+#endif // WIN32
