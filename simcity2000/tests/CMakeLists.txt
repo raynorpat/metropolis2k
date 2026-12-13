@@ -48,6 +48,11 @@ add_executable(simcity2000_palette_routing_tests test_palette_routing.cpp)
 target_link_libraries(simcity2000_palette_routing_tests PRIVATE sc2k_core)
 add_test(NAME PaletteRouting COMMAND simcity2000_palette_routing_tests)
 
+add_executable(simcity2000_edit_tests test_edit_commit.cpp)
+target_link_libraries(simcity2000_edit_tests PRIVATE sc2k_core)
+add_test(NAME EditCommit COMMAND simcity2000_edit_tests)
+set_tests_properties(EditCommit PROPERTIES SKIP_RETURN_CODE 77)
+
 add_executable(simcity2000_simulation_tests test_simulation.cpp)
 target_link_libraries(simcity2000_simulation_tests PRIVATE sc2k_core)
 add_test(NAME Simulation COMMAND simcity2000_simulation_tests)

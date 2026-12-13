@@ -24,6 +24,9 @@ public:
     static constexpr LPARAM StatisticsChanged = 4;
     static constexpr LPARAM PaletteChanged = 5;
     static constexpr LPARAM ToolsChanged = 6;
+    static constexpr LPARAM TreeChanged = 7;
+    struct TileHint : CObject { int x, y; };
+    sc2k::sim::EditResult CommitEdit(sc2k::sim::EditRequest request);
     const sc2k::data::PaletteResult& MapPalette() const { return mapPalette_; }
     bool Underground() const { return underground_; }
     void ToggleUnderground();

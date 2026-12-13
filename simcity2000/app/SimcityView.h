@@ -18,6 +18,7 @@ public:
     void OnInitialUpdate() override;
     void OnUpdate(CView* sender, LPARAM hint, CObject* object) override;
     unsigned MapUpdates() const { return mapUpdates_; }
+    unsigned EditPatches() const { return editPatches_; }
     std::optional<sc2k::render::MapTile> LastPick() const { return lastPick_; }
     CToolPalette& Palette() { return palette_; }
     sc2k::render::Zoom MapZoom() const { return navigation_.Viewport().zoom; }
@@ -32,6 +33,7 @@ protected:
     afx_msg void OnKeyDown(UINT key, UINT repeat, UINT flags);
     afx_msg BOOL OnMouseWheel(UINT flags, short delta, CPoint point);
     afx_msg void OnLButtonDown(UINT flags, CPoint point);
+    afx_msg void OnLButtonUp(UINT flags, CPoint point);
     afx_msg void OnContextMenu(CWnd* window, CPoint screen);
     afx_msg void OnQueryTile();
     afx_msg void OnMButtonDown(UINT flags, CPoint point);
@@ -43,6 +45,10 @@ protected:
 private:
     void Changed();
     void SelectTile(CPoint point);
+    void PlantTree();
+    void RedrawTree(int x, int y);
+    bool planting_ = false;
+    unsigned editPatches_ = 0;
     void DrawLegend(CDC& dc);
     CRect legendRect_{0,0,0,0};
     void Zoom(int direction, CPoint anchor);

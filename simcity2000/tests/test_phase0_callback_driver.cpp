@@ -76,7 +76,8 @@ int main()
     host.action=[&](SimulationSession& s,const PendingPhase0Call& c,std::string&){
         if(c.id==replacement){try{s.CallbackState(replaced).treasury=888;}catch(const std::logic_error&){staleClaimed=true;}
             newAccessible=s.CallbackState(c.id).treasury==0;}return true;};
-    result=driver->Advance();CHECK(result->callback);host.releaseAction=[&](){driver->Synchronize();releaseSafe=!driver->Advance()&&driver->DispatchPending(error)==Phase0DispatchStatus::Busy;};
+    result=driver->Advance();CHECK(result->callback);host.releaseAction=[&](){driver->Synchronize();releaseSafe=!driver->Advance()&&driver->DispatchPending(error)==Phase0DispatchStatus::Busy &&
+        session.CommitEdit({EditTool::Trees,0,0}).status==EditStatus::Busy;};
     while(result->status==AdvanceStatus::NeedsCallback){CHECK(driver->DispatchPending(error)==Phase0DispatchStatus::Handled);result=driver->Advance();CHECK(result);}
     CHECK(result->completed&&releaseSafe&&!host.newspaper&&session.State().treasury==0&&staleClaimed&&newAccessible);const auto releases=host.released.size();driver->Synchronize();CHECK(host.released.size()==releases);
     // Failure cleanup can replace the city; it must not report the old failure

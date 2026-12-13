@@ -177,6 +177,20 @@ struct AdvanceResult
     std::string call, error;
 };
 
+enum class EditTool { Trees };
+struct EditRequest
+{
+    EditTool tool;
+    int x, y;
+    bool cancelled = false;
+};
+enum class EditStatus { Committed, NotLoaded, Busy, Stopped, Cancelled, InvalidTile, Blocked, InsufficientFunds };
+struct EditResult
+{
+    EditStatus status;
+    int charge = 0;
+};
+
 class SimulationSession
 {
 public:
@@ -192,7 +206,9 @@ public:
               AvailabilityRefreshEffects& effects,std::string& error);
     void Reset();
     bool Ready() const { return committed_!=nullptr; } // Loaded, not full phase coverage.
-    // Views require Ready and last until successful load/step publication or Reset.
+    // One synchronous tool sample. Accepted samples survive later drag cancellation.
+    EditResult CommitEdit(EditRequest request);
+    // Views require Ready and last until successful load, step, edit or Reset.
     const CityModel& City() const;
     const SimulationState& State() const;
     const NeighbourNameRecords& NeighbourNames() const;

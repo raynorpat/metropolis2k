@@ -18,6 +18,7 @@ BEGIN_MESSAGE_MAP(CSimcityView, CView)
     ON_WM_KEYDOWN()
     ON_WM_MOUSEWHEEL()
     ON_WM_LBUTTONDOWN()
+    ON_WM_LBUTTONUP()
     ON_WM_CONTEXTMENU()
     ON_COMMAND(ID_QUERY_TILE, &CSimcityView::OnQueryTile)
     ON_WM_MBUTTONDOWN()
@@ -55,8 +56,54 @@ void CSimcityView::OnInitialUpdate()
 
 void CSimcityView::Changed() { dirty_ = true; Invalidate(FALSE); }
 
-void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject*)
+void CSimcityView::RedrawTree(int x, int y)
 {
+    auto viewport = navigation_.Viewport();
+    if (viewport.underground || viewport.dataLayer != sc2k::render::DataLayer::Off) return;
+    ++mapUpdates_;
+    if (dirty_ || !dib_.Pixels()) { Changed(); return; }
+    const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
+    const auto& city = doc->City();
+    const int i = x*128+y;
+    const auto p = sc2k::render::MapRenderer::Project(x,y,city.altm[i],city.xter[i],viewport);
+    // Include both old and new rubble/tree sprites, plus the raised slope offset.
+    const auto& bank = viewport.zoom == sc2k::render::Zoom::Large ? theApp.large : theApp.smallmed;
+    const int base = viewport.zoom == sc2k::render::Zoom::Large ? 1000 :
+                     viewport.zoom == sc2k::render::Zoom::Medium ? 500 : 0;
+    int width = 0, height = 0;
+    const auto& special = theApp.special;
+    for (const auto* source : {&bank,&special}) {
+        for (const auto& sprite : source->sprites) {
+            if (sprite.id <= base || sprite.id > base+12) continue;
+            width = (std::max)(width,int(sprite.width));
+            height = (std::max)(height,int(sprite.height));
+        }
+    }
+    if (p.x >= dib_.Width() || p.y <= 0 || p.x+width <= 0 || p.y-height-12 >= dib_.Height()) return;
+    CRect rect(int(p.x),int(p.y)-height-12,int(p.x)+width,int(p.y));
+    rect.IntersectRect(rect,CRect(0,0,dib_.Width(),dib_.Height()));
+    viewport.originX -= rect.left;
+    viewport.originY -= rect.top;
+    sc2k::render::Dib patch;
+    if (!patch.Create(rect.Width(),rect.Height(),doc->MapPalette()) ||
+        !sc2k::render::MapRenderer::Render(city,patch,theApp.large,theApp.smallmed,viewport,theApp.special)) {
+        Changed();
+        return;
+    }
+    for (int row=0;row<rect.Height();++row)
+        std::copy_n(patch.Pixels()+row*patch.Stride(),rect.Width(),
+                    dib_.Pixels()+(row+rect.top)*dib_.Stride()+rect.left);
+    ++editPatches_;
+    InvalidateRect(rect,FALSE);
+}
+
+void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject* object)
+{
+    if (hint == CSimcityDoc::TreeChanged) {
+        const auto* tile = static_cast<CSimcityDoc::TileHint*>(object);
+        RedrawTree(tile->x,tile->y);
+        return;
+    }
     if (hint == CSimcityDoc::ToolsChanged) {
         palette_.Refresh();
         return;
@@ -228,6 +275,7 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
         using sc2k::render::DataLayer;
         const auto current = navigation_.Viewport().dataLayer;
         if (key == VK_ESCAPE) {
+            if (planting_ && GetCapture()==this) ReleaseCapture();
             palette_.Escape();
             RefreshToolCursor();
             if (current == DataLayer::Off) return;
@@ -278,6 +326,13 @@ BOOL CSimcityView::OnMouseWheel(UINT, short delta, CPoint point)
 void CSimcityView::SelectTile(CPoint point)
 {
     lastPick_.reset();
+    // Capture delivers moves to the view even above its child or popup.
+    if (palette_.GetSafeHwnd() && (palette_.GetStyle() & WS_VISIBLE)) {
+        CRect bounds;
+        palette_.GetWindowRect(&bounds);
+        ScreenToClient(&bounds);
+        if (bounds.PtInRect(point)) return;
+    }
     const auto* doc = static_cast<CSimcityDoc*>(GetDocument());
     if (doc && doc->Ready() && !dragging_ && renderError_.IsEmpty() && !legendRect_.PtInRect(point))
         lastPick_ = navigation_.Pick(doc->City(), point.x, point.y);
@@ -288,7 +343,15 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     SelectTile(point);
     CView::OnLButtonDown(flags, point);
     if (!lastPick_) return;
-    if (palette_.Selected() == 16) OnQueryTile();
+    if (flags & MK_SHIFT) { OnQueryTile(); return; }
+    if (flags & MK_CONTROL) return; // Reserved for clearing (00432A85).
+    if (palette_.SelectedCommand() == 32836 && !navigation_.Viewport().underground &&
+        navigation_.Viewport().dataLayer == sc2k::render::DataLayer::Off) {
+        SetCapture();
+        planting_ = GetCapture()==this;
+        if (planting_) PlantTree();
+    }
+    else if (palette_.Selected() == 16) OnQueryTile();
     else if (palette_.Selected() == 21) {
         CRect client;
         GetClientRect(&client);
@@ -296,6 +359,18 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         navigation_.Pan(client.Width()/2-point.x,client.Height()/2-point.y);
         Changed();
     }
+}
+
+void CSimcityView::PlantTree()
+{
+    static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(
+        {sc2k::sim::EditTool::Trees,lastPick_->x,lastPick_->y});
+}
+
+void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
+{
+    if (planting_ && GetCapture()==this) ReleaseCapture();
+    CView::OnLButtonUp(flags,point);
 }
 
 void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
@@ -327,6 +402,7 @@ void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
 
 void CSimcityView::OnMButtonDown(UINT, CPoint point)
 {
+    if (planting_) return;
     SetFocus();
     SetCapture();
     dragging_ = true;
@@ -335,12 +411,22 @@ void CSimcityView::OnMButtonDown(UINT, CPoint point)
 
 void CSimcityView::OnMButtonUp(UINT, CPoint)
 {
+    if (!dragging_) return;
     dragging_ = false;
     if (GetCapture() == this) ReleaseCapture();
 }
 
 void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 {
+    if (planting_ && GetCapture()==this) {
+        if (!(flags & MK_LBUTTON) || palette_.SelectedCommand()!=32836 ||
+            navigation_.Viewport().underground || navigation_.Viewport().dataLayer!=sc2k::render::DataLayer::Off)
+            ReleaseCapture();
+        else if (!(flags & MK_SHIFT)) {
+            SelectTile(point);
+            if (lastPick_) PlantTree();
+        }
+    }
     if (dragging_ && GetCapture() == this) {
         navigation_.Pan(point.x - dragPoint_.x, point.y - dragPoint_.y);
         dragPoint_ = point;
@@ -351,6 +437,7 @@ void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 
 void CSimcityView::OnCaptureChanged(CWnd* window)
 {
+    planting_ = false;
     dragging_ = false;
     CView::OnCaptureChanged(window);
 }

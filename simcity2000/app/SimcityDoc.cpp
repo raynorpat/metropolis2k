@@ -101,6 +101,23 @@ void CSimcityDoc::Rotate(bool clockwise)
     UpdateAllViews(nullptr, RotationChanged);
 }
 
+sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
+{
+    using namespace sc2k::sim;
+    if (!Ready()) return {EditStatus::NotLoaded};
+    if (simulation_->advancing) return {EditStatus::Busy};
+    if (simulation_->stopped) return {EditStatus::Stopped};
+    const auto result = simulation_->session.CommitEdit(request);
+    if (result.status == EditStatus::Committed) {
+        TileHint tile;
+        tile.x = request.x;
+        tile.y = request.y;
+        UpdateAllViews(nullptr,TreeChanged,&tile);
+        RefreshCityStatus();
+    }
+    return result;
+}
+
 void CSimcityDoc::Heartbeat()
 {
     if (!Ready() || simulation_->stopped) return;

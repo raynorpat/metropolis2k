@@ -3,6 +3,7 @@
 #include "sim/UtilityInitialization.h"
 #include "sim/OriginalTables.h"
 #include "sim/BuildingCatalog.h"
+#include "sim/BuildingEdits.h"
 #include "sim/Phase0CallbackDriver.h"
 
 #include <climits>
@@ -150,6 +151,36 @@ void SimulationSession::Reset()
     pending_.reset();committed_.reset();lifetime_.reset();clock_.Reset();calendar_={};failed_=false;failure_={};stopped_=false;stopCode_.reset();
     NotifyCallbackDriver();
 }
+EditResult SimulationSession::CommitEdit(EditRequest request)
+{
+    if (!Ready()) return {EditStatus::NotLoaded};
+    if (pending_ || (callbackDriver_ && callbackDriver_->Busy())) return {EditStatus::Busy};
+    if (failed_ || stopped_) return {EditStatus::Stopped};
+    if (request.cancelled) return {EditStatus::Cancelled};
+    const auto index = TileIndex(request.x,request.y);
+    if (!index) return {EditStatus::InvalidTile};
+
+    // 00435900 checks signed funds for each sample before invoking 00433378.
+    if (request.tool != EditTool::Trees) return {EditStatus::Blocked};
+    constexpr int charge = 3; // 004C3BA8[0]
+    if (State().treasury < charge) return {EditStatus::InsufficientFunds};
+    const auto old = City().xbld[*index];
+    const auto terrain = City().xter[*index];
+    if ((City().xbit[*index] & 4) || old == 5 || old > 12 || terrain == 0x2e || terrain == 0x3e)
+        return {EditStatus::Blocked};
+
+    auto next = std::make_unique<Snapshot>(*committed_);
+    const int tree = old < 6 ? 6 + (next->random.Crt() & 1) :
+                     old < 11 ? old + 1 : 11 + (next->random.Crt() & 1);
+    std::string error;
+    if (!ReplaceBuildingTile(next->city,next->state,static_cast<std::int16_t>(request.x),
+            static_cast<std::int16_t>(request.y),static_cast<std::int16_t>(tree),error))
+        return {EditStatus::Blocked};
+    next->state.treasury -= charge;
+    committed_ = std::move(next);
+    return {EditStatus::Committed,charge};
+}
+
 const CityModel& SimulationSession::City() const
 {
     if (!Ready()) throw std::logic_error("Simulation session is not loaded");

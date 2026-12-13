@@ -103,6 +103,64 @@ BEGIN_MESSAGE_MAP(ModalClockCheck, CDialog)
     ON_WM_TIMER()
 END_MESSAGE_MAP()
 
+bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
+{
+    using namespace sc2k::sim;
+    for (auto* view : {&first,&second}) {
+        if (!view->Palette().Choose(19)) return false;
+        view->SendMessage(WM_KEYDOWN,VK_HOME);
+    }
+    const auto before = PaintMap(first);
+    if (before.empty() || PaintMap(second) != before) return false;
+    const auto a = first.MapUpdates(), b = second.MapUpdates();
+    const auto funds = city.Session().State().treasury;
+    if (city.CommitEdit({EditTool::Trees,0,0,true}).status != EditStatus::Cancelled ||
+        first.MapUpdates()!=a || second.MapUpdates()!=b ||
+        PaintMap(first)!=before || PaintMap(second)!=before) return false;
+    // Try a bare edge tile visible at small zoom. Use the real pick and capture path.
+    if (!first.Palette().Choose(1,32836)) return false;
+    const sc2k::render::Viewport viewport{sc2k::render::Zoom::Small,396,56};
+    for (int x=0; x<128; ++x) {
+        const int i=x*128+127;
+        if (city.City().xbld[i] || city.City().xter[i] || (city.City().xbit[i]&4)) continue;
+        const auto p=sc2k::render::MapRenderer::Project(x,127,city.City().altm[i],0,viewport);
+        for (int dy=-5; dy<=1; ++dy) {
+            const auto point=MAKELPARAM(p.x+4,p.y+dy);
+            const auto picked=sc2k::render::MapRenderer::Pick(city.City(),viewport,int(p.x+4),int(p.y+dy));
+            if (!picked || picked->x!=x || picked->y!=127 || p.x+4<0) continue;
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON|MK_CONTROL,point);
+            first.SendMessage(WM_LBUTTONUP,MK_CONTROL,point);
+            if (city.Session().State().treasury!=funds) return false;
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            const int tree = city.City().xbld[i];
+            CRect palette;
+            first.Palette().GetWindowRect(&palette);
+            first.ScreenToClient(&palette);
+            first.Palette().SetWindowPos(nullptr,int(p.x),int(p.y+dy)-1,0,0,
+                SWP_NOZORDER|SWP_NOSIZE|SWP_NOACTIVATE);
+            first.SendMessage(WM_MOUSEMOVE,MK_LBUTTON,point);
+            first.Palette().SetWindowPos(nullptr,palette.left,palette.top,0,0,
+                SWP_NOZORDER|SWP_NOSIZE|SWP_NOACTIVATE);
+            if (city.Session().State().treasury!=funds-3) return false;
+            first.SendMessage(WM_MBUTTONDOWN,MK_LBUTTON|MK_MBUTTON,point);
+            first.SendMessage(WM_MBUTTONUP,MK_LBUTTON,point);
+            if (::GetCapture()!=first.m_hWnd) return false;
+            first.SendMessage(WM_MOUSEMOVE,MK_LBUTTON,point);
+            first.SendMessage(WM_KEYDOWN,VK_ESCAPE);
+            first.SendMessage(WM_MOUSEMOVE,MK_LBUTTON,point);
+            if (::GetCapture() || city.Session().State().treasury!=funds-6 || city.City().xbld[i]!=tree+1 ||
+                first.MapUpdates()!=a+2 || second.MapUpdates()!=b+2 ||
+                first.EditPatches()!=2 || second.EditPatches()!=2) return false;
+            const auto edited=PaintMap(first);
+            if (edited==before || PaintMap(second)!=edited) return false;
+            first.SendMessage(WM_KEYDOWN,VK_HOME);
+            second.SendMessage(WM_KEYDOWN,VK_HOME);
+            return PaintMap(first)==edited && PaintMap(second)==edited;
+        }
+    }
+    return false;
+}
+
 // Drive the actual modal command through its nested message pump.
 class QueryCheck : public CWnd
 {
@@ -544,6 +602,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
     const auto hash = sc2k::tools::Sha256(*bytes, error);
     if (!hash) return fail(error.c_str());
     std::printf("SC2K live year %s\n", hash->c_str());
+    if (!CheckEdit(*city,*first,*second)) return fail("Shared edit redraw mismatch.");
     city->OnCloseDocument(); // deletes the document and both map frames
     if (!status->GetPaneText(0).IsEmpty()) return fail("Closed city left stale status text.");
     if (frame->ActiveCity() || !menuState(0, false))

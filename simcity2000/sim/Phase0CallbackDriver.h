@@ -39,6 +39,7 @@ public:
     std::optional<AdvanceResult> Advance();
     Phase0DispatchStatus DispatchPending(std::string& error);
     void Synchronize();
+    bool Busy() const { return busy_; }
 private:
     SimulationSession& session_;Phase0CallbackHost& host_;
     std::optional<std::uint64_t> operation_;

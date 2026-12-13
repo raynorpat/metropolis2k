@@ -16,6 +16,7 @@ public:
     static std::optional<sc2k::ui::ToolLayout> ReadMapControls(CDialog& dialog);
     int Pressed() const { return tools_.Pressed(); }
     int Selected() const { return tools_.Selected(); }
+    int SelectedCommand() const { return tools_.Command(Selected()); }
     int Cursor() const { return tools_.Cursor(::GetSystemMetrics(SM_CXSCREEN)); }
     void Escape();
     void Refresh();

@@ -516,6 +516,8 @@ int Phase0Continuation()
     CHECK(result.status==AdvanceStatus::NeedsCallback&&result.callback&&!result.completed);
     const auto first=result.callback->id;CHECK(session.Calendar().steps==299&&session.City().xmic==oldCity.xmic);
     CHECK(session.ClaimCallback(first,error));CHECK(!session.ClaimCallback(first,error));
+    CHECK(session.CommitEdit({EditTool::Trees,0,0}).status==EditStatus::Busy);
+    CHECK(session.PendingPhase0Callback()->id==first && session.City().xbld==oldCity.xbld);
     CHECK(session.TryAdvance(environment).callback->id==first&&session.TryAdvance(environment).callback->claimed);
     session.CallbackState(first).utilities->native004B1200=0x12345;
     session.SetSpeed(Speed::Pause);CHECK(session.ResolveCallback(first,error));CHECK(!session.ResolveCallback(first,error));
