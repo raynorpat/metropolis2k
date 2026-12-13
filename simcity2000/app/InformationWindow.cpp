@@ -10,8 +10,16 @@
 
 using sc2k::render::DataLayer;
 namespace {
+// Menu 185 and strings 327..344. Feature-only filters are local to the overview.
+constexpr int mapGroups[]={0,2,5,6,7,9,12,13,14,18};
+constexpr DataLayer mapLayers[]={
+    DataLayer::Off,DataLayer::Off,DataLayer::Off,DataLayer::Off,DataLayer::Traffic,
+    DataLayer::Power,DataLayer::Water,DataLayer::Population,DataLayer::GrowthTrend,
+    DataLayer::Crime,DataLayer::Police,DataLayer::Off,DataLayer::Pollution,
+    DataLayer::LandValue,DataLayer::Fire,DataLayer::Off,DataLayer::Off,DataLayer::Off
+};
 constexpr UINT templates[]={246,128,157,152,160};
-constexpr COLORREF ink=RGB(33,39,48), paper=RGB(255,255,245), blue=RGB(28,82,154);
+constexpr COLORREF ink=RGB(33,39,48), blue=RGB(0,0,144);
 int Index(UINT id)
 {
     for (int i=0;i<5;++i) if (CInformationWindow::Commands[i]==id) return i;
@@ -129,20 +137,29 @@ BOOL CInformationWindow::OnInitDialog()
     } else if (command_==ID_INDUSTRY) {
         chart_=area(295);
         area(294);
+        artwork_.LoadBitmap(178);
         CheckRadioButton(291,293,291);
     } else if (command_==ID_GRAPHS) {
         chart_=area(283);
         area(284);
         CheckRadioButton(280,282,280);
-        CheckDlgButton(264,BST_CHECKED);
+        for (int id=264;id<=267;++id) CheckDlgButton(id,BST_CHECKED);
     } else if (command_==ID_CITY_MAP) {
         auto* map=GetDlgItem(445);
         auto* list=GetDlgItem(449);
         auto* check=GetDlgItem(457);
         tabs_.SubclassDlgItem(448,this);
-        tabs_.ModifyStyle(0,TCS_MULTILINE|WS_CLIPSIBLINGS);
-        int index=0;
-        for (auto name:{"City","People","Services","Environment"}) tabs_.InsertItem(index++,name);
+        tabs_.ModifyStyle(0,TCS_MULTILINE|TCS_FIXEDWIDTH|WS_CLIPSIBLINGS);
+        if (icons_.Create(247,26,1,RGB(192,192,192))) {
+            tabs_.SetImageList(&icons_);
+            for (int index=0;index<9;++index) tabs_.InsertItem(index,"",index);
+        } else {
+            for (int index=0;index<9;++index) {
+                CString name;
+                name.LoadString(327+mapGroups[index]);
+                tabs_.InsertItem(index,name);
+            }
+        }
         tabs_.SetCurSel(0);
         // Use the actual tab header metrics, including wrapped rows at high DPI.
         CRect client,outer,box,checkBox,units(0,0,4,4);
@@ -153,6 +170,7 @@ BOOL CInformationWindow::OnInitDialog()
         MapDialogRect(units);
         const int gap=units.Width(),width=client.Width()-2*gap;
         tabs_.SetWindowPos(&wndBottom,gap,gap,width,client.Height(),SWP_NOACTIVATE);
+        tabs_.SetItemSize(CSize((width-6)/3,23));
         CRect page;
         tabs_.GetClientRect(page);
         tabs_.AdjustRect(FALSE,page);
@@ -171,8 +189,10 @@ BOOL CInformationWindow::OnInitDialog()
                      SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);
         FillLayers();
     } else {
-        // Template 157 supplies the caption. Size the client for all four cities.
-        CRect r(0,0,252,122),outer,client;
+        const auto path=theApp.DataDirectory()/"NEIGHBOR.BMP";
+        if (auto image=::LoadImageW(nullptr,path.c_str(),IMAGE_BITMAP,0,0,LR_LOADFROMFILE))
+            artwork_.Attach(image);
+        CRect r(0,0,214,155),outer,client;
         MapDialogRect(r);
         GetWindowRect(outer);
         GetClientRect(client);
@@ -192,7 +212,10 @@ BOOL CInformationWindow::OnCommand(WPARAM w,LPARAM l)
     const auto id=LOWORD(w);
     if (id==449 && HIWORD(w)==LBN_SELCHANGE) {
         auto* list=GetDlgItem(449);
-        layer_=DataLayer(list->SendMessage(LB_GETITEMDATA,list->SendMessage(LB_GETCURSEL)));
+        const int selected=int(list->SendMessage(LB_GETCURSEL));
+        if (selected==LB_ERR) return TRUE;
+        mapMode_=int(list->SendMessage(LB_GETITEMDATA,selected));
+        layer_=mapLayers[mapMode_];
         if (IsDlgButtonChecked(457)) ApplyLayer();
     } else if (id==457 && HIWORD(w)==BN_CLICKED) ApplyLayer();
     else if (HIWORD(w)==BN_CLICKED && id>=252 && id<=254) CheckRadioButton(252,254,id);
@@ -239,32 +262,52 @@ void CInformationWindow::DrawPopulation(CDC& dc)
         if (mode==252 || !group.population) return group.population;
         return (mode==253 ? group.supportTotalB : group.supportTotalA)/group.population;
     };
-    unsigned peak=1;
-    for (int i=0;i<20;++i) peak=(std::max)(peak,unsigned(value(i)));
-    dc.FillSolidRect(chart_,paper);
+    std::uint64_t total=0,peak=1;
     for (int i=0;i<20;++i) {
-        const int h=int(std::uint64_t(value(i))*(chart_.Height()-2)/peak);
-        const int x=chart_.left+i*chart_.Width()/20;
-        const int right=chart_.left+(i+1)*chart_.Width()/20;
-        dc.FillSolidRect(x+1,chart_.bottom-h,right-x-1,h,i>=4 && i<=10 ? blue : RGB(75,144,110));
+        total+=groups[i].population;
+        peak=(std::max)(peak,std::uint64_t(value(i)));
     }
-    CRect client;
-    GetClientRect(client);
-    Text(dc,{0,0,client.right,chart_.top},Readout(),DT_CENTER);
-    Text(dc,{0,chart_.top-8,chart_.left-2,chart_.top+12},Number(peak),DT_RIGHT);
-    Text(dc,{chart_.left,chart_.bottom,chart_.right,chart_.bottom+20},"0               Resident age               100",DT_CENTER);
+    const auto scale=mode==252 ? (std::max)(std::uint64_t(1),total)*15 : peak*100;
+    dc.Draw3dRect(chart_,ink,ink);
+    for (int i=0;i<20;++i) {
+        const int h=(std::min)(chart_.Height()-1,int(std::uint64_t(value(i))*100*(chart_.Height()-1)/scale));
+        const int x=chart_.left+(2*i+1)*chart_.Width()/40;
+        const int w=(std::max)(2,chart_.Width()/40);
+        if (h) {
+            dc.FillSolidRect(x-w/2,chart_.bottom-h,w,h,RGB(0,0,0));
+            if (h>2 && w>4) dc.FillSolidRect(x-w/2+2,chart_.bottom-h+2,w-4,h-2,RGB(0,200,65));
+        }
+        if (i%2==0) {
+            const int tick=chart_.left+i*chart_.Width()/20;
+            Text(dc,{tick-11,chart_.bottom,tick+11,chart_.bottom+16},Number(5*i),DT_CENTER);
+        }
+    }
+    for (int i=0;i<=3;++i) {
+        const int y=chart_.bottom-i*chart_.Height()/3;
+        Text(dc,{0,y-8,chart_.left-2,y+8},mode==252 ? Number(i*5)+"%" : Number(peak*i/3),DT_RIGHT);
+    }
+    const int left=chart_.left+chart_.Width()*4/20,right=chart_.left+chart_.Width()*11/20;
+    const int y=chart_.top+4;
+    dc.FillSolidRect(left,y,right-left,1,blue);
+    for (int x:{left,right}) dc.FillSolidRect(x,y,1,chart_.bottom-y,blue);
+    dc.FillSolidRect((left+right)/2,y-12,1,12,blue);
+    Text(dc,{left,0,chart_.right,chart_.top},"Work Force % = "+Number(state.demographics.selectedPopulationPercent),DT_RIGHT);
+    Text(dc,{chart_.left,chart_.bottom+15,chart_.right,chart_.bottom+33},"Resident Age",DT_CENTER);
 }
 
 void CInformationWindow::DrawIndustry(CDC& dc)
 {
     const auto& industries=city_.Session().State().industries;
     const int mode=GetCheckedRadioButton(291,293);
-    std::int64_t total=0,peak=1;
+    std::int64_t total=0,peak=1,largest=1;
     for (auto& i:industries) {
         total+=i.quantity;
+        largest=(std::max)(largest,std::int64_t(i.quantity));
         peak=(std::max)(peak,std::int64_t(std::abs(int(i.smoothedDemand))));
     }
-    dc.FillSolidRect(chart_,paper);
+    CDC icons;
+    CBitmap* old=artwork_.GetSafeHandle() && icons.CreateCompatibleDC(&dc) ? icons.SelectObject(&artwork_) : nullptr;
+    dc.Draw3dRect(chart_,ink,ink);
     for (int i=0;i<11;++i) {
         const int top=chart_.top+i*chart_.Height()/11;
         const int bottom=chart_.top+(i+1)*chart_.Height()/11;
@@ -273,15 +316,19 @@ void CInformationWindow::DrawIndustry(CDC& dc)
                          mode==292 ? int(data.taxRatePercent) : int(data.smoothedDemand);
         const int origin=mode==293 ? chart_.CenterPoint().x : chart_.left;
         const int length=chart_.right-origin;
-        const auto scale=mode==291 ? 100 : mode==292 ? 20 : peak;
+        const auto scale=mode==291 ? (std::max)(std::int64_t(1),100*largest/(total ? total : 1)) : mode==292 ? 20 : peak;
         const int end=origin+int(std::clamp<long long>(value,mode==293 ? -scale : 0,scale)*length/scale);
         dc.FillSolidRect((std::min)(origin,end),top+2,std::abs(end-origin),bottom-top-4,
                          value<0 ? RGB(185,60,50) : blue);
         CString label;
         label.LoadString(422+i);
-        Text(dc,{4,top,chart_.left-42,bottom},label);
-        Text(dc,{chart_.left-42,top,chart_.left-3,bottom},Number(value)+(mode==293 ? "" : "%"),DT_RIGHT);
+        const int edge=chart_.left-20;
+        const int start=dc.GetTextExtent(label).cx+7;
+        if (start<edge) dc.FillSolidRect(start,(top+bottom)/2,edge-start,1,blue);
+        Text(dc,{4,top,edge,bottom},label);
+        if (old) dc.BitBlt(edge+3,(top+bottom)/2-7,14,14,&icons,0,i*14,SRCCOPY);
     }
+    if (old) icons.SelectObject(old);
 }
 
 void CInformationWindow::OnLButtonDown(UINT flags,CPoint point)
@@ -325,10 +372,28 @@ void CInformationWindow::DrawGraphs(CDC& dc)
     const int range=GetCheckedRadioButton(280,282);
     const int start=range==280 ? 0 : range==281 ? 12 : 32;
     const int count=range==280 ? 12 : 20;
-    dc.FillSolidRect(chart_,paper);
-    for (int i=1;i<5;++i)
-        dc.FillSolidRect(chart_.left,chart_.top+i*chart_.Height()/5,chart_.Width(),1,RGB(213,213,202));
-    constexpr COLORREF colors[]={RGB(12,35,100),RGB(0,135,34),RGB(50,85,210),RGB(163,120,0),
+    const auto date=city_.Session().Calendar();
+    constexpr const char* months[]={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
+    const int right=chart_.right-chart_.Width()/6;
+    CRect axis(chart_.left,chart_.bottom,chart_.right,chart_.bottom+20);
+    dc.FillSolidRect(chart_,RGB(255,255,255));
+    dc.FillSolidRect(axis,RGB(255,255,255));
+    dc.Draw3dRect(chart_,ink,ink);
+    dc.Draw3dRect(axis,ink,ink);
+    for (int y=chart_.top;y<chart_.bottom-2;y+=5) dc.FillSolidRect(right,y,1,2,ink);
+    const auto position=[&](int j) {return right-j*(right-chart_.left-1)/(count-1);};
+    for (int j=0;j<count;j+=range==280 ? 1 : 4) {
+        const int x=position(j);
+        const CString tick=range==280 ? CString(months[(int(date.month)+12-j)%12]) :
+            Number(int(date.year)-(range==281 ? j/2 : 5*j));
+        Text(dc,{(std::max)(int(chart_.left),x-18),axis.top,x+22,axis.bottom},tick,DT_CENTER);
+    }
+    std::int64_t shared=1;
+    for (int i=0;i<4;++i) if (IsDlgButtonChecked(264+i))
+        for (int j=start;j<start+count;++j)
+            shared=(std::max)(shared,std::int64_t(state.graphHistory[i][j]));
+    shared+=shared/10;
+    constexpr COLORREF colors[]={RGB(0,0,0),RGB(0,150,0),RGB(0,0,130),RGB(160,160,0),
         RGB(160,24,35),RGB(125,68,0),RGB(12,126,126),RGB(100,20,120),
         RGB(242,100,0),RGB(55,163,232),RGB(186,39,124),RGB(75,84,22),
         RGB(222,24,20),RGB(92,54,132),RGB(32,113,99),RGB(28,28,28)};
@@ -340,69 +405,93 @@ void CInformationWindow::DrawGraphs(CDC& dc)
             hi=(std::max)(hi,std::int64_t(row[j]));
             lo=(std::min)(lo,std::int64_t(row[j]));
         }
-        CPen pen(PS_SOLID,2,colors[i]);
+        if (i<4) hi=shared;
+        CPen pen(PS_SOLID,1,colors[i]);
         auto* old=dc.SelectObject(&pen);
         for (int j=0;j<count;++j) {
-            const int x=chart_.right-2-j*(chart_.Width()-4)/(count-1);
+            const int x=position(j);
             const int y=chart_.top+2+int((hi-row[start+j])*(chart_.Height()-4)/(hi-lo));
-            if (!j) dc.MoveTo(x,y); else dc.LineTo(x,y);
+            if (!j) {
+                dc.MoveTo(x,y);
+                CString name;
+                GetDlgItemText(264+i,name);
+                dc.SetTextColor(colors[i]);
+                const int mid=std::clamp(y,int(chart_.top)+8,int(chart_.bottom)-8);
+                Text(dc,{right+3,mid-8,chart_.right,mid+8},name.Left(1)+":"+Number(row[start]));
+            } else dc.LineTo(x,y);
         }
         dc.SelectObject(old);
-        CRect box;
-        GetDlgItem(264+i)->GetWindowRect(box);
-        ScreenToClient(box);
-        dc.FillSolidRect(box.left-5,box.top+2,3,box.Height()-4,colors[i]);
     }
-    Text(dc,{chart_.left,chart_.bottom,chart_.right,chart_.bottom+20},Readout());
 }
 
 void CInformationWindow::DrawNeighbors(CDC& dc)
 {
-    const auto& region=city_.Session().State().regionalDemand;
+    const auto& state=city_.Session().State();
+    const auto& region=state.regionalDemand;
     CRect client;
     GetClientRect(client);
-    const int w=client.Width(),h=client.Height()/7;
-    dc.FillSolidRect(client,paper);
-    dc.FillSolidRect(0,0,w,h,blue);
-    dc.SetTextColor(RGB(255,255,255));
-    Text(dc,{7,0,w/3,h},"Neighbors");
-    for (int col=0;col<2;++col) {
-        constexpr const char* labels[]={"Population","Output"};
-        Text(dc,{w*(1+col)/3,0,w*(2+col)/3-6,h},labels[col],DT_RIGHT);
+    const int w=client.Width(),h=client.Height();
+    dc.FillSolidRect(client,RGB(71,36,13));
+    CDC source;
+    CBitmap* old=artwork_.GetSafeHandle() && source.CreateCompatibleDC(&dc) ? source.SelectObject(&artwork_) : nullptr;
+    const auto label=[&](int x,int y,const CString& name) {
+        const int half=y>h*9/10 ? w/2 : w/5;
+        CRect box(x-half,y-8,x+half,y+8);
+        dc.SetTextColor(RGB(0,0,0));
+        for (int shift:{-1,1}) {
+            auto shadow=box;
+            shadow.OffsetRect(shift,1);
+            Text(dc,shadow,name,DT_CENTER);
+        }
+        dc.SetTextColor(RGB(255,255,255));
+        Text(dc,box,name,DT_CENTER);
+    };
+    // NEIGHBOR.BMP is a vertical strip of seven 128 by 64 diamonds.
+    constexpr int cols[]={1,-1,-1,1,0},rows[]={1,1,-1,-1,0};
+    for (int i=0;i<5;++i) {
+        const int x=w/2+cols[i]*w*3/10,y=2*h/5+rows[i]*h/5;
+        CString name=city_.City().name.c_str();
+        unsigned pop=state.census.population;
+        bool ocean=false;
+        if (i<4) {
+            const auto& n=region.neighbours[i];
+            ocean=!n.kind;
+            if (ocean) name="Ocean";
+            else if (n.kind>36 || !name.LoadString(547+n.kind)) name="Unknown";
+            pop=n.quantityA;
+        }
+        const int frame=ocean ? 0 : pop<2000 ? 1 : pop<10000 ? 2 : pop<50000 ? 3 :
+                        pop<100000 ? 4 : pop<500000 ? 5 : 6;
+        const int a=w*3/10,b=h/5;
+        const int saved=dc.SaveDC();
+        POINT points[]={{x-a,y},{x,y-b},{x+a,y},{x,y+b}};
+        CRgn diamond;
+        diamond.CreatePolygonRgn(points,4,WINDING);
+        dc.SelectClipRgn(&diamond);
+        if (old) dc.StretchBlt(x-a,y-b,2*a,2*b,&source,0,64*frame,128,64,SRCCOPY);
+        dc.RestoreDC(saved);
+        if (!ocean) label(x,y+4,Number(pop));
+        label(x,y+19,name);
     }
-    dc.SetTextColor(ink);
-    for (int i=0;i<4;++i) {
-        const int y=(i+1)*h;
-        const auto& n=region.neighbours[i];
-        if (i%2) dc.FillSolidRect(0,y,w,h,RGB(228,235,235));
-        CString name="Ocean";
-        if (n.kind && (n.kind>36 || !name.LoadString(547+n.kind))) name="Unknown";
-        Text(dc,{7,y,w/3,y+h},name);
-        if (!n.kind) continue;
-        const unsigned values[]={n.quantityA,n.quantityB};
-        for (int col=0;col<2;++col)
-            Text(dc,{w*(1+col)/3,y,w*(2+col)/3-6,y+h},Number(values[col]),DT_RIGHT);
-    }
-    Text(dc,{6,5*h,w-6,7*h},Readout(),DT_CENTER);
+    if (old) source.SelectObject(old);
+    label(w/2,h-17,"Nat. Pop: "+Number(1000LL*region.quantityA));
 }
 
 void CInformationWindow::FillLayers()
 {
     auto* list=GetDlgItem(449);
     list->SendMessage(LB_RESETCONTENT);
-    const auto add=[&](DataLayer layer) {
-        const auto label=layer==DataLayer::Off ? "Surface" : sc2k::render::Legend(layer).name;
-        const auto n=list->SendMessage(LB_ADDSTRING,0,reinterpret_cast<LPARAM>(label));
-        list->SendMessage(LB_SETITEMDATA,n,int(layer));
-    };
-    switch (tabs_.GetCurSel()) {
-    case 0: add(DataLayer::Off); add(DataLayer::Traffic); add(DataLayer::LandValue); break;
-    case 1: add(DataLayer::Population); add(DataLayer::Growth); add(DataLayer::GrowthTrend); break;
-    case 2: add(DataLayer::Power); add(DataLayer::Water); add(DataLayer::Police); add(DataLayer::Fire); break;
-    default: add(DataLayer::Pollution); add(DataLayer::Crime); break;
+    const int tab=tabs_.GetCurSel();
+    if (tab<0 || tab>=9) return;
+    for (int i=mapGroups[tab];i<mapGroups[tab+1];++i) {
+        CString label;
+        label.LoadString(327+i);
+        const auto n=list->SendMessage(LB_ADDSTRING,0,reinterpret_cast<LPARAM>(LPCSTR(label)));
+        list->SendMessage(LB_SETITEMDATA,n,i);
     }
     list->SendMessage(LB_SETCURSEL,0);
-    layer_=DataLayer(list->SendMessage(LB_GETITEMDATA,0));
+    mapMode_=mapGroups[tab];
+    layer_=mapLayers[mapMode_];
 }
 
 void CInformationWindow::OnTab(NMHDR*,LRESULT* result)
@@ -433,8 +522,21 @@ void CInformationWindow::OnDrawItem(int id,LPDRAWITEMSTRUCT item)
     for (int y=0;y<128;++y) for (int x=0;x<128;++x) {
         const int i=x*128+y;
         const auto b=city.xbld[i];
-        DWORD color=(city.xbit[i]&4) ? 0x387daf : b>=14 && b<112 ? 0x54545c :
-            b>=112 ? 0xe4d4b8 : b ? 0x35794d : 0x98b36d;
+        const DWORD terrain=(city.xbit[i]&4) ? 0x0000cd : b>=6 && b<=12 ? 0x00dd00 : 0x805532;
+        DWORD color=b>=14 ? 0x000000 : terrain;
+        if (mapMode_==1) {
+            constexpr DWORD zones[]={0,0x60ca50,0x00aa00,0x65acff,0x1855df,0xffee80,
+                                     0xffd000,0x777777,0x9955bb,0xdd6655};
+            const unsigned zone=city.xzon[i]&15;
+            color=zone && zone<std::size(zones) ? zones[zone] : terrain;
+        } else if (mapMode_==2 || mapMode_==3) {
+            const bool road=(b>=29 && b<=43) || (b>=63 && b<=70) || (b>=73 && b<=76);
+            const bool rail=(b>=44 && b<=62) || (b>=69 && b<=72) || b==77 || b==78;
+            color=(mapMode_==2 ? road : rail) ? 0xffffff : terrain;
+        } else if (mapMode_==11 || mapMode_>=15) {
+            const int id=mapMode_==11 ? 0xd2 : mapMode_==15 ? 0xd3 : mapMode_==16 ? 0xd6 : 0xd9;
+            color=b==id ? 0xffff00 : terrain;
+        }
         if (layer_!=DataLayer::Off) {
             const auto sprite=sc2k::render::DataSprite(city,layer_,x,y);
             for (int j=0;j<legend.count;++j) if (sprite==legend.bands[j].sprite) {

@@ -156,6 +156,7 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
             const auto picked=sc2k::render::MapRenderer::Pick(city.City(),viewport,int(p.x+4),int(p.y+dy));
             if (!picked || picked->x!=x || picked->y!=127 || p.x+4<0) continue;
             first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON|MK_CONTROL,point);
+            if (PaintMap(first)==PaintMap(second)) return false; // Captured bulldozer outline.
             first.SendMessage(WM_LBUTTONUP,MK_CONTROL,point);
             if (city.Session().State().treasury!=funds) return false;
             first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
@@ -189,6 +190,7 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
             if (!(city.City().xbit[i]&4) || city.Session().State().treasury!=funds-106 ||
                 PaintMap(first)==edited || PaintMap(second)!=PaintMap(first)) return false;
             first.SendMessage(WM_LBUTTONDOWN,MK_CONTROL|MK_LBUTTON,point);
+            if (PaintMap(first)==PaintMap(second)) return false; // Captured bulldozer outline.
             first.SendMessage(WM_LBUTTONUP,MK_CONTROL,point);
             const auto cleared=PaintMap(first);
             if (::GetCapture() || (city.City().xbit[i]&4) ||

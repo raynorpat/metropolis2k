@@ -197,35 +197,67 @@ class AccountBook final : public CDialog {
             GetDlgItem(206)->EnableWindow(s.bondCount && s.treasury>=10000);
             GetDlgItem(207)->EnableWindow(draft_.CanIssue());
         }
+        table_.Invalidate(FALSE);
+    }
+    unsigned month_;
+    afx_msg void OnDrawItem(int id,LPDRAWITEMSTRUCT item) {
+        if (item->hwndItem!=table_.GetSafeHwnd()) {
+            CDialog::OnDrawItem(id,item);
+            return;
+        }
         const auto factors=sc2k::sim::OriginalSettlementFactors();
         if (!factors) return;
+        const auto& s=draft_.State();
+        auto* dc=CDC::FromHandle(item->hDC);
+        const int saved=dc->SaveDC();
+        dc->SelectObject(&font_);
+        dc->SetBkMode(TRANSPARENT);
+        const CRect r(item->rcItem);
+        dc->FillSolidRect(r,::GetSysColor(COLOR_BTNFACE));
         constexpr const char* month[]={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
-        CString rows;
+        const int first=firstAccount[group_];
+        const int count=group_==0?3:group_==5?2:group_==6?6:1;
+        const int columns=count==1 ? 5 : 8;
+        int centers[8]{};
+        for (int col=0;col<columns;++col) {
+            CRect header;
+            GetDlgItem(316+col)->GetWindowRect(header);
+            table_.ScreenToClient(header);
+            centers[col]=header.CenterPoint().x;
+        }
+        // The tax book has one heading for each pair of rate and revenue cells.
+        if (group_==0) for (int col=1;col<=5;col+=2) {
+            centers[col+1]=centers[col]+r.Width()/24;
+            centers[col]-=r.Width()/24;
+        }
         long long running=0;
-        for (int m=0;m<12;++m) {
-            CString line=month[m];
-            long long total=0;
-            const int first=firstAccount[group_];
-            const int count=group_==0?3:group_==5?2:group_==6?6:1;
+        for (unsigned m=0;m<12;++m) {
+            dc->SetTextColor(m<=month_ ? RGB(0,0,210) : RGB(223,0,0));
+            int column=0;
+            auto cell=[&](long long value,bool percent=false) {
+                CString text;
+                text.Format(percent ? "%lld%%" : "%lld",value);
+                ++column;
+                const int left=(centers[column-1]+centers[column])/2;
+                const int right=column+1==columns ? r.right : (centers[column]+centers[column+1])/2;
+                CRect box(left,int(m)*r.Height()/12,right,int(m+1)*r.Height()/12);
+                dc->DrawText(text,box,DT_VCENTER|DT_CENTER|DT_SINGLELINE);
+            };
+            CRect name(4,int(m)*r.Height()/12,centers[1],int(m+1)*r.Height()/12);
+            dc->DrawText(month[m],name,DT_VCENTER|DT_LEFT|DT_SINGLELINE);
             for (int i=first;i<first+count;++i) {
                 const auto& account=s.accounts[i];
                 const auto amount=account.amountHistory[m],rate=account.rateHistory[m];
                 const int factor=(*factors)[i];
-                const long long cost=factor?1LL*amount*rate/factor/12:0;
-                total+=cost;
-                CString cell;
-                if (group_==6) cell.Format("%6d",amount);
-                else if (group_==0) cell.Format("%7d%4d",amount,rate);
-                else if (group_==1) cell.Format("%9d%7d%8lld",amount,rate,cost);
-                else cell.Format("%6d%5d%6lld",amount,rate,cost);
-                line+=cell;
+                const long long cost=factor ? 1LL*amount*rate/factor/12 : 0;
+                running+=cost;
+                if (group_==0) cell(rate,true);
+                else if (group_!=6) { cell(amount); cell(rate,true); }
+                cell(cost);
             }
-            running+=total;
-            CString last;
-            last.Format("%7lld",count==1?running:total);
-            rows+=line+last+"\r\n";
+            cell(running);
         }
-        table_.SetWindowText(rows);
+        dc->RestoreDC(saved);
     }
     BOOL OnInitDialog() override {
         CDialog::OnInitDialog();
@@ -250,11 +282,9 @@ class AccountBook final : public CDialog {
         GetDlgItem(frames[group_])->GetWindowRect(r);
         ScreenToClient(r);
         r.DeflateRect(3,3);
-        table_.Create("",WS_CHILD|WS_VISIBLE|SS_NOPREFIX|SS_LEFTNOWORDWRAP,r,this);
-        font_.CreateFont(r.Height()/12,r.Width()/(group_==6?48:group_>=2&&group_<=4?31:45),
-            0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,
-            DEFAULT_QUALITY,FIXED_PITCH,"Courier New");
-        table_.SetFont(&font_);
+        font_.CreateFont(-(r.Height()/12-3),0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH,"Arial");
+        table_.Create("",WS_CHILD|WS_VISIBLE|SS_OWNERDRAW,r,this,4900);
         Refresh();
         return TRUE;
     }
@@ -306,12 +336,46 @@ class AccountBook final : public CDialog {
         CDialog::OnOK();
     }
 public:
-    AccountBook(BudgetDraft& draft,int group,CWnd* owner)
-        :CDialog(bookIds[group],owner),draft_(draft),group_(group) {}
+    AccountBook(BudgetDraft& draft,int group,CWnd* owner,unsigned month=11)
+        :CDialog(bookIds[group],owner),draft_(draft),group_(group),month_(month) {}
 };
 BEGIN_MESSAGE_MAP(AccountBook,CDialog)
+    ON_WM_DRAWITEM()
     ON_WM_VSCROLL()
 END_MESSAGE_MAP()
+
+bool CheckLedgerPaint(AccountBook& book)
+{
+    // Paint the ledger offscreen for a November issue, including forecast rows.
+    auto* table=book.GetDlgItem(4900);
+    if (!table) return false;
+    CClientDC screen(table);
+    CDC dc;
+    CBitmap image;
+    CRect r;
+    table->GetClientRect(r);
+    if (!dc.CreateCompatibleDC(&screen) || !image.CreateCompatibleBitmap(&screen,r.Width(),r.Height()))
+        return false;
+    auto* old=dc.SelectObject(&image);
+    DRAWITEMSTRUCT item{};
+    item.CtlType=ODT_STATIC;
+    item.CtlID=4900;
+    item.hwndItem=table->m_hWnd;
+    item.hDC=dc.m_hDC;
+    item.rcItem=r;
+    book.SendMessage(WM_DRAWITEM,4900,reinterpret_cast<LPARAM>(&item));
+    bool actual=false,forecast=false;
+    for (int y=0;y<r.Height();++y) {
+        if (y>=r.Height()/12 && y<11*r.Height()/12) continue;
+        for (int x=0;x<r.Width()/6;++x) {
+            const auto pixel=dc.GetPixel(x,y);
+            if (y<r.Height()/12) actual|=GetBValue(pixel)>GetRValue(pixel)+40;
+            else forecast|=GetRValue(pixel)>GetBValue(pixel)+40;
+        }
+    }
+    dc.SelectObject(old);
+    return actual && forecast;
+}
 
 class Budget final : public CDialog {
     BudgetDraft& draft_;
@@ -389,7 +453,7 @@ class Budget final : public CDialog {
             else if (group==7) Ordinances(draft_,month_,this).DoModal();
             else {
                 auto child=draft_.Fork();
-                if (AccountBook(child,group,this).DoModal()==IDOK) {
+                if (AccountBook(child,group,this,month_).DoModal()==IDOK) {
                     draft_=std::move(child);
                     for (int i:accounts) SetDlgItemInt(IDC_RATE_BASE+i,draft_.State().accounts[i].rate);
                     Refresh();
@@ -427,8 +491,9 @@ bool CheckBudgetControls(const sc2k::sim::SimulationState& state)
     BudgetDraft draft(state);
     for (int group=0;group<7;++group) {
         auto copy=draft.Fork();
-        AccountBook book(copy,group,AfxGetMainWnd());
+        AccountBook book(copy,group,AfxGetMainWnd(),10);
         if (!book.Create(bookIds[group],AfxGetMainWnd())) return false;
+        if (!CheckLedgerPaint(book)) return false;
         if (!group) {
             book.SetDlgItemInt(202,12);
             book.SendMessage(WM_COMMAND,IDOK);

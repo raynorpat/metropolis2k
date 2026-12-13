@@ -150,6 +150,7 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
     switch (a.tool) {
     case Tool::PowerLine: group=3; unit=2; break;
     case Tool::Pipe: group=4; unit=3; break;
+    case Tool::Highway: group=6; option=1; unit=100; break;
     case Tool::Road: group=6; unit=10; break;
     case Tool::Rail: unit=25; break;
     case Tool::Subway: option=1; unit=100; break;
@@ -159,6 +160,29 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
     }
     if (!(state.availability.masks[group]&(1<<option))) return {};
     TransportRoute route;
+    if (a.tool==Tool::Highway) {
+        // QueryOrigin and QueryBridgeSegment address highways on an even grid.
+        // Keep the preview and charge in whole two-by-two sections.
+        int x=a.x&~1,y=a.y&~1;
+        const int rx=(a.endX&~1)-x,ry=(a.endY&~1)-y;
+        const int d=Direction(rx,ry);
+        route.direction=d;
+        const int elevation=c.altm[*start]&31;
+        const int distance=std::abs(d&1 ? rx : ry);
+        for (int step=0;step<=distance;step+=2,x+=2*dx[d],y+=2*dy[d]) {
+            const int root=x*128+y;
+            bool clear=true;
+            for (int j:{root,root+1,root+128,root+129}) {
+                if (c.xter[j] || (c.xbit[j]&4) || (c.altm[j]&31)!=elevation ||
+                    (c.xzon[j]&15)==7 || c.xbld[j]==5 || c.xbld[j]>=13) clear=false;
+            }
+            if (!clear) break;
+            route.tiles.insert(route.tiles.end(),{root,root+1,root+128,root+129});
+            route.charge+=unit;
+        }
+        if (route.tiles.empty()) return {};
+        return route;
+    }
     int i=int(*start);
     if (a.tool==Tool::Link) {
         if (!Link(c,i,route)) return {};
@@ -233,7 +257,10 @@ bool WriteTransport(CityModel& c,SimulationState& state,Tool tool,const Transpor
         const auto x=short(i/128),y=short(i%128);
         const bool end=k==0 || k==length-1;
         int id=0;
-        if (tool==Tool::Tunnel) {
+        if (tool==Tool::Highway) {
+            id=73+(route.direction&1);
+            c.xzon[i]=0xf0;
+        } else if (tool==Tool::Tunnel) {
             const int h=(c.altm[i]&31)-(c.altm[route.tiles.front()]&31);
             c.altm[i]=std::uint16_t((c.altm[i]&1023)|((h+1)<<10));
             if (!end) continue;

@@ -111,6 +111,19 @@ int main()
     fixture->xter[at(40,40)]=5;
     CHECK(load(35) && s.CommitTransport({T::Road,40,40,40,40}).charge==35);
     CHECK(s.City().xter[at(40,40)]==13 && s.State().treasury==0);
+    CHECK(load(100));
+    CHECK(s.CommitTransport({T::Highway,127,127,127,127}).charge==100);
+    for (int x:{126,127}) for (int y:{126,127})
+        CHECK(s.City().xbld[at(x,y)]==73 && s.City().xzon[at(x,y)]==0xf0);
+    CHECK(s.CommitTransport({T::Highway,126,126,126,126}).status==EditStatus::Blocked);
+    CHECK(load(199));
+    CHECK(s.CommitTransport({T::Highway,53,53,50,53}).status==EditStatus::InsufficientFunds);
+    CHECK(s.State().treasury==199 && !s.City().xbld[at(52,52)]);
+    fixture->xbld[at(49,53)]=120;
+    CHECK(load(300));
+    CHECK(s.CommitTransport({T::Highway,53,53,46,53}).charge==200);
+    CHECK(s.City().xbld[at(50,52)]==74 && !s.City().xbld[at(48,52)]);
+    CHECK(s.City().xbld[at(49,53)]==120 && s.State().treasury==100);
     fixture->misc[471*4+3]=1;
     CHECK(load(1000) && !(s.State().availability.masks[7]&2));
     CHECK(s.CommitTransport({T::Subway,0,0,1,0}).status==EditStatus::Blocked);

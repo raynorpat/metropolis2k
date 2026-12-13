@@ -181,7 +181,9 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     auto checkData=[&](int start) {
         const auto& state=city->Session().State();
         CString graph,region,population;
-        graph.Format("City Size %d",state.graphHistory[0][start]);
+        graph.Format("City Size %d     Residents %d     Commerce %d     Industry %d",
+                     state.graphHistory[0][start],state.graphHistory[1][start],
+                     state.graphHistory[2][start],state.graphHistory[3][start]);
         region.Format("GNP %u",state.regionalDemand.quantityB);
         population.Format("Population %u",state.census.population);
         return readout(3)==graph && readout(2).Find(region)>=0 && readout(1).Find(population)==0;
@@ -201,15 +203,16 @@ bool CSimcityApp::CheckWindows(CSimcityDoc* city)
     if (map.Width()!=map.Height() || map.Width()<128 || map.top<page.top ||
         map.left<page.left || map.right>page.right || map.bottom>=layers.top ||
         layers.bottom>page.bottom || page.bottom>=check.top) return fail("City Map layout");
-    constexpr int counts[]={3,3,4,2};
+    constexpr int counts[]={2,3,1,1,2,3,1,1,4};
+    if (::SendMessage(tabs,TCM_GETITEMCOUNT,0,0)!=9 || !::SendMessage(tabs,TCM_GETIMAGELIST,0,0)) return fail("Map icons");
     NMHDR notify{tabs,448,TCN_SELCHANGE};
-    for (int tab:{1,2,3,0}) {
+    for (int tab:{0,2,3,4,5,6,7,8,1}) {
         ::SendMessage(tabs,TCM_SETCURSEL,tab,0);
         ::SendMessage(windows[0],WM_NOTIFY,448,reinterpret_cast<LPARAM>(&notify));
         if (::SendMessage(list,LB_GETCOUNT,0,0)!=counts[tab] ||
             ::SendMessage(list,LB_GETCURSEL,0,0)!=0) return fail("City Map tab layers");
     }
-    ::SendMessage(list,LB_SETCURSEL,1,0);
+    ::SendMessage(list,LB_SETCURSEL,2,0);
     ::SendMessage(windows[0],WM_COMMAND,MAKEWPARAM(449,LBN_SELCHANGE),reinterpret_cast<LPARAM>(list));
     ::SendDlgItemMessage(windows[0],457,BM_CLICK,0,0);
     if (view->CurrentLayer()!=sc2k::render::DataLayer::Traffic) return fail("Map overlay");

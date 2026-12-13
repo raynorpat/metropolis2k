@@ -21,6 +21,9 @@ private:
     const UINT command_;
     CRect chart_;
     CTabCtrl tabs_;
+    CImageList icons_;
+    CBitmap artwork_;
+    int mapMode_=0;
     sc2k::render::DataLayer layer_=sc2k::render::DataLayer::Off;
     BOOL OnInitDialog() override;
     void OnOK() override { OnCancel(); }

@@ -3,6 +3,9 @@
 M3 closed after the user confirmed audible music and effects. A Release run
 with `--music=opl3` also produced audible music and a click on Load Demo City.
 
+See the [second pass](dialog-comparison.md) for the original executable comparison,
+updated information windows, budget ledgers and editing changes.
+
 ## Surface disasters
 
 The indexed renderer draws XTXT markers with the supplied sprite masks in

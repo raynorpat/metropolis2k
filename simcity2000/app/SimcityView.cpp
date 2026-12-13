@@ -168,7 +168,7 @@ void CSimcityView::OnDraw(CDC* dc)
     if (renderError_.IsEmpty() && !dib_.BlitTo(dc->GetSafeHdc()))
         renderError_ = "Unable to copy the rendered map to the window.";
     if (!renderError_.IsEmpty()) PostMessage(WM_APP + 1);
-    else if (preview_) DrawPreview(*dc);
+    else if (preview_ || (stroke_ && stroke_->tool==sc2k::sim::EditTool::Clear)) DrawPreview(*dc);
     else { DrawDisaster(*dc); DrawLegend(*dc); }
 }
 
@@ -254,7 +254,9 @@ void CSimcityView::DrawPreview(CDC& dc)
     const auto& city=doc->City();
     std::vector<int> tiles;
     int price=0;
-    if (const auto* zone=std::get_if<sim::ZoneDrag>(&*preview_)) {
+    if (stroke_) {
+        tiles.push_back(stroke_->x*128+stroke_->y);
+    } else if (const auto* zone=std::get_if<sim::ZoneDrag>(&*preview_)) {
         const auto quote=sim::ZonePrice(city,*zone);
         if (!quote) return;
         price=*quote;
@@ -308,6 +310,7 @@ void CSimcityView::DrawPreview(CDC& dc)
                           {left+8*scale,bottom-2*scale},{left+4*scale,bottom}};
         dc.Polygon(diamond,4);
     }
+    if (stroke_) { dc.RestoreDC(saved); return; }
     CString label;
     label.Format(affordable ? " $%d " : " $%d - Insufficient funds ",price);
     dc.SelectStockObject(DEFAULT_GUI_FONT);
@@ -563,7 +566,7 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     }
     switch (command) {
     case 32838: case 32840:
-    case 32853: case 32855: case 32858: case 32859: case 32862: {
+    case 32853: case 32854: case 32855: case 32858: case 32859: case 32862: {
         using namespace sc2k::sim;
         const auto& view=navigation_.Viewport();
         if (view.dataLayer!=sc2k::render::DataLayer::Off) return;
@@ -571,6 +574,7 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         const auto tool=command==32838 ? TransportTool::PowerLine :
                         command==32840 ? TransportTool::Pipe :
                         command==32853 ? TransportTool::Road :
+                        command==32854 ? TransportTool::Highway :
                         command==32855 ? TransportTool::Tunnel :
                         command==32858 ? TransportTool::Rail :
                         command==32859 ? TransportTool::Subway : TransportTool::Link;
@@ -642,6 +646,7 @@ void CSimcityView::ApplyStroke()
     stroke_->y=lastPick_->y;
     stroke_->overrideProtection=(::GetKeyState(VK_MENU)&0x8000)!=0;
     static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(*stroke_);
+    if (stroke_ && stroke_->tool==sc2k::sim::EditTool::Clear) Invalidate(FALSE);
 }
 
 void CSimcityView::UpdateDragEnd(CPoint point)
@@ -780,6 +785,7 @@ void CSimcityView::OnCaptureChanged(CWnd* window)
         Invalidate(FALSE);
     }
     theApp.EndTerrainSound();
+    if (stroke_ && stroke_->tool==sc2k::sim::EditTool::Clear) Invalidate(FALSE);
     stroke_.reset();
     dragging_ = false;
     CView::OnCaptureChanged(window);
