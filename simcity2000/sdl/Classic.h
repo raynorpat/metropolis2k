@@ -47,6 +47,14 @@ inline void Edge(ImVec2 p,float w,float h,bool down=false)
     d->AddRectFilled({p.x+w-1,p.y},{p.x+w,p.y+h},down?white:shade);
 }
 
+inline bool RaisedButton(const char* label,float w,float h=23)
+{
+    auto pos=ImGui::GetCursorScreenPos();
+    bool hit=ImGui::Button(label,{w,h});
+    Edge(pos,w,h,ImGui::IsItemActive());
+    return hit;
+}
+
 using Surface=std::unique_ptr<SDL_Surface,decltype(&SDL_DestroySurface)>;
 inline Surface Bitmap(const std::filesystem::path& path)
 {

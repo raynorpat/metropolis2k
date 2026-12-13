@@ -24,7 +24,7 @@ class Desktop {
     Newspaper paper_;
     DemoClock timer_;
     bool welcome_=true,editing_=false;
-    int brush_=0,notice_=0,team_=-1;
+    int brush_=0,notice_=0,team_=-1,sports_=0;
     bool annualBudget_=false,accepted_=false;
     std::function<void()> modalFrame_;
     Surface about_{nullptr,SDL_DestroySurface};
@@ -50,12 +50,38 @@ class Desktop {
     bool overwrite_=false;
     std::string error_;
 
+    struct BridgeChoice { int type, length, cost; };
+    std::array<BridgeChoice,7> bridges_{};
+    int bridgeCount_=0;
+
+    void QuoteBridges(const sim::CityModel& city,const sim::SimulationState& state,sim::TransportDrag drag)
+    {
+        bridgeCount_=0;
+        using T=sim::TransportTool;
+        int first=drag.tool==T::PowerLine?0:drag.tool==T::Rail?1:drag.tool==T::Highway?5:2;
+        int last=first==2?4:first==5?6:first;
+        for (int i=first;i<=last;++i) {
+            drag.bridgeType=i;
+            auto route=sim::PlanTransport(city,state,drag);
+            if (!route || !route->bridge || route->bridgeType!=i) continue;
+            // The bridge price excludes the dry highway approach.
+            int length=int(route->tiles.size());
+            if (i>=5) length=length/4-int(route->grades.size());
+            if (length>0) bridges_[bridgeCount_++]={i,length,i>=5?length*(i==5?200:300):route->charge};
+        }
+    }
+
     void Ask(Dialog dialog)
     {
         if (dialog==Dialog::Budget || dialog==Dialog::Ordinances) {
             finance_.Open(*city_,dialog==Dialog::Ordinances);
             if (dialog==Dialog::Budget)
                 audio_.Cue(audio::MusicEvent::Budget,city_->session.SelectBudgetMusic());
+        }
+        if (dialog==Dialog::Bridge && map_.pending) {
+            bridgeCount_=0;
+            auto route=sim::PlanTransport(city_->session.City(),city_->session.State(),*map_.pending);
+            if (route && route->bridge) QuoteBridges(city_->session.City(),city_->session.State(),*map_.pending);
         }
         if (dialog==Dialog::New) {
             yearIndex_=difficulty_=0;
@@ -145,6 +171,14 @@ class Desktop {
             break;
 #ifndef SIMCITY2K_DEMO
         case Dialog::Scenario: {
+            if (files_.browsing) {
+                files_.scenarios.push_back(path_);
+                files_.SortScenarios();
+                files_.SelectScenario(path_);
+                files_.browsing=false;
+                error_.clear();
+                return;
+            }
             auto data=data::CityFile::Load(path_);
             if (!data || !data.scenario.Playable()) throw std::runtime_error("Choose a valid scenario file.");
             Change(City::Load(path_,profile_));
@@ -191,20 +225,58 @@ class Desktop {
         dialog_=Dialog::None;
     }
 
-    bool ChoiceButton(int tile,const std::string& label,bool facility=false)
+    static int Question(const char* text)
+    {
+        auto p=ImGui::GetCursorScreenPos();
+        auto* d=ImGui::GetWindowDrawList();
+        d->AddCircleFilled({p.x+21,p.y+23},16,IM_COL32(35,100,178,255));
+        d->AddText(ImGui::GetFont(),24,{p.x+15,p.y+10},white,"?");
+        ImGui::Dummy({42,43});
+        ImGui::SameLine();
+        ImGui::TextWrapped("%s",text);
+        ImGui::Spacing();
+        ImGui::SetCursorPosX(ImGui::GetWindowWidth()-171);
+        bool yes=RaisedButton("Yes",75);
+        ImGui::SameLine();
+        bool no=RaisedButton("No",75);
+        return yes?6:no?7:0;
+    }
+
+    static bool ChoiceInfo(const char* title,const std::string& details)
+    {
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX()+(ImGui::GetContentRegionAvail().x-43)/2);
+        if (RaisedButton("INFO",43,19)) ImGui::OpenPopup(title);
+        ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+        float width=std::max(134.f,ImGui::CalcTextSize(details.c_str()).x+28);
+        ImGui::SetNextWindowSize({width,134});
+        bool open=true;
+        if (!ImGui::BeginPopupModal(title,&open,ImGuiWindowFlags_NoResize)) return false;
+        ImGui::SetCursorPos({14,48});
+        ImGui::TextUnformatted(details.c_str());
+        ImGui::SetCursorPos({width-91,99});
+        if (RaisedButton("OK",75) || ImGui::IsKeyPressed(ImGuiKey_Escape) ||
+            ImGui::IsKeyPressed(ImGuiKey_Enter)) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+        return true;
+    }
+
+    bool ChoiceButton(int tile,int cost,const char* name=nullptr)
     {
         auto p=ImGui::GetCursorScreenPos();
         const float width=ImGui::GetContentRegionAvail().x;
-        bool chosen=ImGui::Button(("##"+label).c_str(),{width,facility?86.f:94.f});
-        if (facility) Edge(p,width,86,ImGui::IsItemActive());
+        const float height=name?174.f:86.f;
+        bool chosen=RaisedButton("##purchase",width,height);
         auto* d=ImGui::GetWindowDrawList();
-        auto text=ImGui::CalcTextSize(label.c_str());
-        d->AddText({p.x+(width-text.x)/2,p.y+(facility?71:4)},ink,label.c_str());
+        auto caption=[&](const char* text,float y) {
+            d->AddText({p.x+(width-ImGui::CalcTextSize(text).x)/2,p.y+y},ink,text);
+        };
+        if (name) caption(name,3);
+        caption(("$"+std::to_string(cost)).c_str(),height-15);
         auto sprite=assets_.large.Find(1000+tile);
         if (sprite && sprite->width && sprite->height) {
-            float scale=std::min({1.f,(width-8)/sprite->width,(86-text.y)/sprite->height});
+            float scale=std::min({1.f,(width-8)/sprite->width,(height-(name?35:18))/sprite->height});
             int w=int(scale*sprite->width),h=int(scale*sprite->height);
-            float left=p.x+int((width-w)/2),top=p.y+(facility?69:90)-h;
+            float left=p.x+int((width-w)/2),top=p.y+height-17-h;
             for (int y=0;y<h;++y) for (int x=0;x<w;++x) {
                 int sx=x*sprite->width/w,sy=y*sprite->height/h;
                 if (!sprite->Opaque(sx,sy)) continue;
@@ -245,33 +317,25 @@ class Desktop {
         } else if (dialog_==Dialog::Plant || dialog_==Dialog::Arcology) {
             const bool plant=dialog_==Dialog::Plant;
             using K=sim::FacilityKind;
-            ImGui::SetCursorPosX(251);
-            if (ImGui::Button("Cancel")) { CloseDialog(); return; }
+            if (plant) {
+                ImGui::SetCursorPosX(251);
+                if (RaisedButton("Cancel",55)) { CloseDialog(); return; }
+            }
             bool info=false;
             ImGui::PushStyleVar(ImGuiStyleVar_CellPadding,{3,1});
             ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,{4,2});
-            if (ImGui::BeginTable("choices",plant?3:2,ImGuiTableFlags_Borders|ImGuiTableFlags_SizingStretchSame)) {
+            if (ImGui::BeginTable("choices",plant?3:4,ImGuiTableFlags_SizingStretchSame |
+                                  (plant?ImGuiTableFlags_Borders:0))) {
                 for (int i=0;i<(plant?9:4);++i) {
                     ImGui::TableNextColumn();
                     auto kind=K(i+(plant?0:int(K::Plymouth)));
                     auto spec=sim::FacilityOption(session.State(),kind);
-                    if (!spec) { ImGui::TextDisabled("Unavailable"); continue; }
+                    if (!spec) { ImGui::Dummy({1,plant?122.f:195.f}); continue; }
                     ImGui::PushID(i);
-                    ImGui::TextUnformatted(spec->name);
-                    ImGui::SetCursorPosX(ImGui::GetCursorPosX()+(ImGui::GetContentRegionAvail().x-43)/2);
-                    if (ImGui::Button("INFO",{43,19})) ImGui::OpenPopup(spec->name);
-                    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
-                    if (ImGui::BeginPopupModal(spec->name,nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
-                        info=true;
-                        ImGui::Dummy({1,12});
-                        ImGui::Text("%d x %d tiles, $%d",spec->size,spec->size,spec->cost);
-                        ImGui::Dummy({1,12});
-                        ImGui::SetCursorPosX(34);
-                        if (ImGui::Button("OK",{75,23}) || ImGui::IsKeyPressed(ImGuiKey_Escape))
-                            ImGui::CloseCurrentPopup();
-                        ImGui::EndPopup();
-                    }
-                    if (ChoiceButton(spec->id,"$"+std::to_string(spec->cost),true)) {
+                    if (plant) ImGui::TextUnformatted(spec->name);
+                    auto size=std::to_string(spec->size);
+                    info|=ChoiceInfo(spec->name,size+" x "+size+" tiles, $"+std::to_string(spec->cost));
+                    if (ChoiceButton(spec->id,spec->cost,plant?nullptr:spec->name)) {
                         (plant?tools_.plant:tools_.arco)=kind;
                         tools_.Select(plant?3:5,plant?32839:32849,*city_,map_);
                         dialog_=Dialog::None;
@@ -281,32 +345,46 @@ class Desktop {
                 ImGui::EndTable();
             }
             ImGui::PopStyleVar(2);
+            if (!plant) {
+                ImGui::SetCursorPosX((ImGui::GetWindowWidth()-75)/2);
+                if (RaisedButton("Cancel",75)) CloseDialog();
+            }
             if (!info && ImGui::IsKeyPressed(ImGuiKey_Escape)) CloseDialog();
             return;
         } else if (dialog_==Dialog::Bridge && map_.pending) {
             auto drag=*map_.pending;
-            auto plan=sim::PlanTransport(session.City(),session.State(),drag);
             auto commit=[&]{
                 map_.Finish(*city_,session.CommitTransport(drag));
-                dialog_=Dialog::None;
+                CloseDialog();
             };
-            if (plan && plan->bridge) {
+            bool info=false;
+            if (bridgeCount_) {
+                if (RaisedButton("Cancel",55)) { CloseDialog(); return; }
                 constexpr int tiles[]={92,90,87,86,83,74,107};
-                for (int i=0;i<7;++i) {
-                    drag.bridgeType=i;
-                    auto candidate=sim::PlanTransport(session.City(),session.State(),drag);
-                    if (!candidate || candidate->bridgeType!=i) continue;
-                    auto caption=std::string(String(247+i))+"   $"+std::to_string(candidate->charge);
-                    if (ChoiceButton(tiles[i],caption)) commit();
+                if (ImGui::BeginTable("bridges",bridgeCount_,ImGuiTableFlags_Borders|ImGuiTableFlags_SizingStretchSame)) {
+                    for (int i=0;i<bridgeCount_;++i) {
+                        const auto [type,length,cost]=bridges_[i];
+                        ImGui::TableNextColumn();
+                        ImGui::PushID(type);
+                        auto title=String(247+type);
+                        auto pos=ImGui::GetCursorScreenPos();
+                        ImGui::GetWindowDrawList()->AddText(pos,ink,title);
+                        ImGui::Dummy({1,ImGui::GetFontSize()});
+                        auto price=std::to_string(length)+(type>=5?" sections at $":" tiles at $")+
+                            std::to_string(cost/length)+(type>=5?" per section":" per tile")+"\nTotal $"+std::to_string(cost);
+                        info|=ChoiceInfo(title,price);
+                        if (ChoiceButton(tiles[type],cost)) { drag.bridgeType=type; commit(); }
+                        ImGui::PopID();
+                    }
+                    ImGui::EndTable();
                 }
-            } else if (plan) {
-                ImGui::TextWrapped("%s",String(drag.tool==sim::TransportTool::Road?109:
+            } else {
+                int answer=Question(String(drag.tool==sim::TransportTool::Road?109:
                     drag.tool==sim::TransportTool::Rail?110:246));
-                if (ImGui::Button("Yes")) { drag.connect=true; commit(); }
-                ImGui::SameLine();
-                if (ImGui::Button("No")) commit();
-                ImGui::SameLine();
+                if (answer) { drag.connect=answer==6; commit(); }
             }
+            if (bridgeCount_ && !info && ImGui::IsKeyPressed(ImGuiKey_Escape)) CloseDialog();
+            return;
         } else if (dialog_==Dialog::Query || dialog_==Dialog::Sign || dialog_==Dialog::Team) {
             auto [x,y]=*map_.selection;
             unsigned tag=session.City().xtxt?(*session.City().xtxt)[x*128+y]:0;
@@ -356,52 +434,50 @@ class Desktop {
                 Edge(pos,75,23,ImGui::IsItemActive());
                 return;
             } else {
-                if (dialog_==Dialog::Team && session.City().xmic) {
-                    if (ImGui::BeginCombo("Team Sport",team_<0?"Choose sport":String(786+team_))) {
-                        auto& records=*session.City().xmic;
+                const bool team=dialog_==Dialog::Team;
+                if (team) {
+                    ImGui::TextUnformatted("Team Name");
+                    ImGui::SameLine(80);
+                } else ImGui::Dummy({1,23});
+                ImGui::SetNextItemWidth(-1);
+                if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+                bool save=ImGui::InputText("##name",label_,sizeof label_,ImGuiInputTextFlags_EnterReturnsTrue);
+                bool remove=false;
+                if (team) {
+                    ImGui::TextUnformatted("Team Sport");
+                    ImGui::SameLine(80);
+                    ImGui::SetNextItemWidth(-1);
+                    if (ImGui::BeginCombo("##sport",team_<0?"":String(786+team_))) {
                         for (int i=0;i<5;++i) {
-                            bool taken=session.State().feedback.sectorMask&(1u<<i);
-                            for (int j=0;j<150;++j) if (j+51!=int(tag) && records[j*8]==0xd7 &&
-                                records[j*8+7]==251+i) taken=true;
-                            if (!taken && ImGui::Selectable(String(786+i),i==team_)) {
+                            if ((sports_&(1<<i)) && ImGui::Selectable(String(786+i),i==team_)) {
                                 team_=i;
+                                error_.clear();
                                 std::snprintf(label_,sizeof label_,"%.24s",
                                     reinterpret_cast<const char*>(session.State().labels[251+i].data()));
                             }
                         }
                         ImGui::EndCombo();
                     }
-                }
-                bool sign=dialog_==Dialog::Sign;
-                if (sign) {
-                    ImGui::Dummy({1,23});
-                    ImGui::SetNextItemWidth(-1);
-                }
-                if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
-                bool save=ImGui::InputText(sign?"##sign":"Team Name",label_,sizeof label_,ImGuiInputTextFlags_EnterReturnsTrue);
-                ImGui::Dummy({1,10});
-                if (sign) ImGui::SetCursorPosX(42);
-                auto button=[](const char* name,float w) {
-                    auto pos=ImGui::GetCursorScreenPos();
-                    bool hit=ImGui::Button(name,{w,21});
-                    Edge(pos,w,21,ImGui::IsItemActive());
-                    return hit;
-                };
-                save=button("OK",49) || save;
-                ImGui::SameLine(114);
-                if (button("Cancel",50) || ImGui::IsKeyPressed(ImGuiKey_Escape)) { CloseDialog(); return; }
-                bool remove=false;
-                if (sign) {
+                    ImGui::Dummy({1,24});
+                    ImGui::SetCursorPosX(94);
+                    save=RaisedButton("Done",50) || save;
+                } else {
+                    ImGui::Dummy({1,10});
+                    ImGui::SetCursorPosX(42);
+                    save=RaisedButton("OK",49,21) || save;
+                    ImGui::SameLine(114);
+                    if (RaisedButton("Cancel",50,21)) { CloseDialog(); return; }
                     ImGui::SameLine(187);
                     ImGui::BeginDisabled(!tag || tag>200);
-                    remove=button("Delete",49);
+                    remove=RaisedButton("Delete",49,21);
                     ImGui::EndDisabled();
                 }
+                if (ImGui::IsKeyPressed(ImGuiKey_Escape)) { CloseDialog(); return; }
                 if (save || remove) {
-                    if (dialog_==Dialog::Team && team_<0) error_=String(400);
-                    else if (session.CommitLabel(x,y,tag,remove?"":label_,team_)) {
+                    if (team && team_<0) { Audio::Effect(501); error_=String(400); }
+                    else if (session.CommitLabel(x,y,tag,remove?"":label_,team?team_:-1)) {
                         city_->changed=true; map_.Invalidate(); dialog_=Dialog::None;
-                    } else error_="Cannot edit the name at this location.";
+                    } else error_=String(263);
                 }
                 return;
             }
@@ -409,12 +485,27 @@ class Desktop {
             if (paper_.Draw(*city_)) dialog_=Dialog::None;
             return;
         } else if (dialog_==Dialog::Notice) {
-            if (notice_>=285 && notice_<=287 && resultArt_) {
-                auto p=ImGui::GetCursorScreenPos();
-                Blit(resultArt_.get(),p,0,resultArt_->w,resultArt_->h);
-                ImGui::Dummy({float(resultArt_->w),float(resultArt_->h)});
+            if (CityResult()) {
+                if (resultArt_) {
+                    Blit(resultArt_.get(),ImGui::GetCursorScreenPos(),0,resultArt_->w,resultArt_->h,false,0,
+                         147.f/resultArt_->w,124.f/resultArt_->h);
+                }
+                ImGui::Dummy({147,124});
+                ImGui::SameLine(166);
+                auto message=std::string(String(notice_));
+                for (std::size_t i=0;(i=message.find("\r\n",i))!=std::string::npos;)
+                    message.replace(i,2," ");
+                ImGui::BeginChild("##result",{152,124});
+                ImGui::TextWrapped("%s",message.c_str());
+                ImGui::EndChild();
+                ImGui::SetCursorPosX(65);
+            } else {
+                ImGui::TextWrapped("%s",String(notice_));
+                ImGui::SetCursorPosX(ImGui::GetWindowWidth()-90);
             }
-            ImGui::TextWrapped("%s",String(notice_));
+            if (RaisedButton("OK",CityResult()?36:75) || ImGui::IsKeyPressed(ImGuiKey_Enter) ||
+                ImGui::IsKeyPressed(ImGuiKey_Escape)) CloseDialog();
+            return;
         } else if (dialog_==Dialog::Help) {
             help_.Draw();
         } else if (dialog_==Dialog::About) {
@@ -440,6 +531,8 @@ class Desktop {
         }
     }
 
+    bool CityResult() const { return dialog_==Dialog::Notice && notice_>=285 && notice_<=287; }
+
     void Modal()
     {
         if (dialog_==Dialog::None) return;
@@ -448,10 +541,15 @@ class Desktop {
             "Select Power Plant","Select Arcology","Query Tile","Enter Sign Text","Select Bridge","Pick a Team and Name It","Select Scenario","Edit New Map"};
         bool picking=dialog_==Dialog::Open || dialog_==Dialog::Save || dialog_==Dialog::Scenario;
         auto title=dialog_==Dialog::Help?(help_.version?"Version Information":"SimCity 2000 Help"):titles[int(dialog_)];
+        const bool question=dialog_==Dialog::Offer || (dialog_==Dialog::Bridge && !bridgeCount_);
+        if (question) title="SimCity 2000";
         if (!ImGui::IsPopupOpen(title)) ImGui::OpenPopup(title);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+        const bool scenarioList=dialog_==Dialog::Scenario && !files_.browsing;
         float width=450;
         if (dialog_==Dialog::New) width=302;
+        else if (CityResult()) width=330;
+        else if (scenarioList) width=390;
         else if (picking) width=570;
         else if (dialog_==Dialog::Help) width=help_.version?390:720;
         else if (dialog_==Dialog::About) width=284;
@@ -459,87 +557,99 @@ class Desktop {
         else if (dialog_==Dialog::Budget) width=390;
         else if (dialog_==Dialog::Query) width=306;
         else if (dialog_==Dialog::Sign) width=280;
-        else if (dialog_==Dialog::Plant || dialog_==Dialog::Arcology) width=320;
+        else if (dialog_==Dialog::Arcology) width=460;
+        else if (dialog_==Dialog::Plant) width=320;
+        else if (dialog_==Dialog::Bridge) width=bridgeCount_?bridgeCount_*120.f+16:340;
+        else if (dialog_==Dialog::Team) width=238;
         else if (dialog_==Dialog::Paper) width=539;
         ImGui::SetNextWindowSize({width,dialog_==Dialog::Paper?421.f:0.f});
         ImGui::SetNextWindowSizeConstraints({0,0},{width,ImGui::GetIO().DisplaySize.y-20});
         bool open=true;
         // A pending military decision requires an explicit Yes or No.
         auto flags=ImGuiWindowFlags_AlwaysAutoResize | (dialog_==Dialog::New || dialog_==Dialog::Query?ImGuiWindowFlags_NoTitleBar:0);
+        if (scenarioList || CityResult()) flags|=ImGuiWindowFlags_NoTitleBar;
         if (dialog_==Dialog::Paper) flags=ImGuiWindowFlags_NoDecoration;
-        if (!ImGui::BeginPopupModal(title,dialog_==Dialog::Offer?nullptr:&open,flags)) {
+        if (!ImGui::BeginPopupModal(title,question?nullptr:&open,flags)) {
             if (!open) CloseDialog();
             return;
         }
         if (dialog_==Dialog::Offer) {
-            ImGui::TextWrapped("%s",String(240));
-            for (int answer:{6,7}) {
-                if (ImGui::Button(answer==6?"Yes":"No") &&
-                    city_->session.ResolveDecision(city_->decision->id,answer,error_)) {
-                    city_->decision.reset();
-                    dialog_=Dialog::None;
-                }
-                if (answer==6) ImGui::SameLine();
+            int answer=Question(String(240));
+            if (answer && city_->session.ResolveDecision(city_->decision->id,answer,error_)) {
+                city_->decision.reset();
+                dialog_=Dialog::None;
             }
         } else if (dialog_>=Dialog::Notice && dialog_<=Dialog::Team) Detail();
         else {
             if (!welcome_ && !editing_ && dialog_!=Dialog::Save && city_->changed)
                 ImGui::TextUnformatted("Continuing will discard unsaved city changes.");
             if (dialog_==Dialog::Quit) ImGui::TextUnformatted("Close the city and exit?");
-            bool submit=false;
-            if (picking) {
-                submit=files_.Draw(overwrite_,error_,assets_.palette);
-            } else if (dialog_==Dialog::New || dialog_==Dialog::Editor) {
-                if (dialog_==Dialog::New) {
-                    ImGui::Dummy({1,4});
-                    ImGui::SetCursorPosX(33);
-                    ImGui::SetNextItemWidth(234);
-                    if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
-                    submit=ImGui::InputText("##name",name_,sizeof name_,ImGuiInputTextFlags_AutoSelectAll|ImGuiInputTextFlags_EnterReturnsTrue);
-                    ImGui::Spacing();
-                    const char* difficulty[]={"Easy","Medium","Hard"};
-                    const char* funding[]={"$20,000","$10,000","$10K Bond"};
-                    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,{2,1});
-                    for (int i=0;i<4;++i) {
-                        if (i<3) {
-                            ImGui::SetCursorPosX(23);
-                            ImGui::RadioButton(difficulty[i],&difficulty_,i);
-                            ImGui::SameLine(110);
-                            ImGui::TextUnformatted(funding[i]);
-                            ImGui::SameLine(206);
-                        } else ImGui::SetCursorPosX(206);
-                        ImGui::RadioButton(std::to_string(1900+i*50).c_str(),&yearIndex_,i);
-                    }
-                    ImGui::PopStyleVar();
-                    ImGui::SetCursorPosX(128);
-                } else if (editing_) {
-                    ImGui::TextWrapped("Replace the current terrain with a new map?");
-                    ImGui::InputInt("Terrain seed",&seed_);
-                } else if (!editing_) {
-                    ImGui::InputInt("Terrain seed",&seed_);
-                    ImGui::SliderInt("Hills",&land_.hills,0,47);
-                    ImGui::SliderInt("Water",&land_.water,0,47);
-                    ImGui::SliderInt("Trees",&land_.trees,0,47);
-                    ImGui::Checkbox("River",&land_.river); ImGui::SameLine();
-                    ImGui::Checkbox("Coast",&land_.coast);
+            if (scenarioList) {
+                bool cancel=false;
+                if (files_.ScenarioList(assets_.palette,cancel)) {
+                    try { Confirm(); } catch (const std::exception& e) { error_=e.what(); }
                 }
-            }
-            if (picking) ImGui::SetCursorPosX(ImGui::GetWindowWidth()-182);
-            const bool setup=dialog_==Dialog::New;
-            const char* action=setup?"Done":overwrite_?"Replace":picking?(dialog_==Dialog::Save?"Save":"Open"):title;
-            auto button=ImGui::GetCursorScreenPos();
-            bool hit=ImGui::Button(action,{picking?85.f:setup?46.f:0.f,setup?27.f:0.f});
-            if (setup) Edge(button,46,27,ImGui::IsItemActive());
-            if (hit || submit) {
-                try { Confirm(); } catch (const std::exception& e) { error_=e.what(); }
-            }
-            if (!setup) ImGui::SameLine();
-            if ((!setup && ImGui::Button("Cancel",{picking?75.f:0.f,0})) || ImGui::IsKeyPressed(ImGuiKey_Escape))
-                dialog_=Dialog::None;
+                if (cancel) CloseDialog();
+            } else DrawSetup(picking,title);
         }
         if (!error_.empty()) ImGui::TextWrapped("%s",error_.c_str());
         if (dialog_==Dialog::None) ImGui::CloseCurrentPopup();
         ImGui::EndPopup();
+    }
+
+    void DrawSetup(bool picking,const char* title)
+    {
+        bool submit=false;
+        if (picking) {
+            submit=files_.Draw(overwrite_,error_);
+        } else if (dialog_==Dialog::New || dialog_==Dialog::Editor) {
+            if (dialog_==Dialog::New) {
+                ImGui::Dummy({1,4});
+                ImGui::SetCursorPosX(33);
+                ImGui::SetNextItemWidth(234);
+                if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+                submit=ImGui::InputText("##name",name_,sizeof name_,ImGuiInputTextFlags_AutoSelectAll|ImGuiInputTextFlags_EnterReturnsTrue);
+                ImGui::Spacing();
+                const char* difficulty[]={"Easy","Medium","Hard"};
+                const char* funding[]={"$20,000","$10,000","$10K Bond"};
+                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,{2,1});
+                for (int i=0;i<4;++i) {
+                    if (i<3) {
+                        ImGui::SetCursorPosX(23);
+                        ImGui::RadioButton(difficulty[i],&difficulty_,i);
+                        ImGui::SameLine(110);
+                        ImGui::TextUnformatted(funding[i]);
+                        ImGui::SameLine(206);
+                    } else ImGui::SetCursorPosX(206);
+                    ImGui::RadioButton(std::to_string(1900+i*50).c_str(),&yearIndex_,i);
+                }
+                ImGui::PopStyleVar();
+                ImGui::SetCursorPosX(128);
+            } else if (editing_) {
+                ImGui::TextWrapped("Replace the current terrain with a new map?");
+                ImGui::InputInt("Terrain seed",&seed_);
+            } else if (!editing_) {
+                ImGui::InputInt("Terrain seed",&seed_);
+                ImGui::SliderInt("Hills",&land_.hills,0,47);
+                ImGui::SliderInt("Water",&land_.water,0,47);
+                ImGui::SliderInt("Trees",&land_.trees,0,47);
+                ImGui::Checkbox("River",&land_.river); ImGui::SameLine();
+                ImGui::Checkbox("Coast",&land_.coast);
+            }
+        }
+        if (picking) ImGui::SetCursorPosX(ImGui::GetWindowWidth()-182);
+        const bool setup=dialog_==Dialog::New;
+        const char* action=setup?"Done":overwrite_?"Replace":picking?(dialog_==Dialog::Save?"Save":"Open"):title;
+        auto button=ImGui::GetCursorScreenPos();
+        bool hit=ImGui::Button(action,{picking?85.f:setup?46.f:0.f,setup?27.f:0.f});
+        if (setup) Edge(button,46,27,ImGui::IsItemActive());
+        if (hit || submit) {
+            try { Confirm(); } catch (const std::exception& e) { error_=e.what(); }
+        }
+        if (!setup) ImGui::SameLine();
+        if ((!setup && ImGui::Button("Cancel",{picking?75.f:0.f,0})) || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+            CloseDialog();
+        }
     }
 
     void FileAction(Dialog action)
@@ -764,6 +874,12 @@ public:
 
     void CloseDialog()
     {
+        if (dialog_==Dialog::Scenario && files_.browsing) {
+            files_.browsing=false;
+            error_.clear();
+            return;
+        }
+        if (dialog_==Dialog::Bridge) map_.pending.reset();
         if (dialog_==Dialog::Notice && (notice_==82 || notice_==286 || notice_==287)) {
             welcome_=true;
             audio_.SetEffects(false);
@@ -888,11 +1004,24 @@ public:
                 auto& s=city_->session;
                 unsigned tag=s.City().xtxt?(*s.City().xtxt)[tile.x*128+tile.y]:0;
                 label_[0]=0;
-                if (tag && tag<=200)
+                if (action!=190 && tag && tag<=200)
                     std::snprintf(label_,sizeof label_,"%.*s",24,reinterpret_cast<const char*>(s.State().labels[tag].data()));
                 team_=-1;
-                Ask(action==15?Dialog::Sign:action==153?Dialog::Bridge:
-                    action==190?Dialog::Team:Dialog::Query);
+                if (action==190) {
+                    if (s.City().xmic && tag>=51 && tag<=200) {
+                        sports_=31 & ~s.State().feedback.sectorMask;
+                        const auto& records=*s.City().xmic;
+                        for (unsigned i=0;i<150;++i) {
+                            unsigned sport=records[i*8+7];
+                            if (i+51!=tag && records[i*8]==0xd7 && sport>=251)
+                                sports_&=~(1<<(sport-251));
+                        }
+                        if (sports_) Ask(Dialog::Team);
+                    }
+                } else if (action==15 && tag>50) {
+                    notice_=264;
+                    Ask(Dialog::Notice);
+                } else Ask(action==15?Dialog::Sign:action==153?Dialog::Bridge:Dialog::Query);
             }
         }
         auto& session=city_->session;
@@ -911,7 +1040,7 @@ public:
     }
 
     bool CheckFrame(SDL_Renderer* renderer) const { return map_.CheckFrame(renderer); }
-    bool CheckDialogs(const std::function<void()>& draw)
+    bool CheckDialogs(const std::function<void()>& draw,const std::function<void(const char*)>& capture)
     {
         welcome_=false;
         auto root=demo_.parent_path();
@@ -972,6 +1101,42 @@ public:
             escape();
             if (dialog_!=Dialog::None) return false;
         }
+        auto terrain=std::make_unique<sim::CityModel>(city_->session.City());
+        for (int x=10;x<=17;++x) {
+            int i=x*128+10;
+            terrain->xter[i]=x==10?33:x==17?0:16;
+            terrain->xbit[i]=4;
+            terrain->xbld[i]=terrain->xzon[i]=0;
+            terrain->altm[i]=2;
+        }
+        auto treasury=city_->session.State().treasury;
+        map_.pending=sim::TransportDrag{sim::TransportTool::Road,10,10,17,10};
+        Ask(Dialog::Bridge);
+        QuoteBridges(*terrain,city_->session.State(),*map_.pending);
+        if (bridgeCount_!=3 || bridges_[0].cost!=175 || bridges_[1].cost!=350 || bridges_[2].cost!=525)
+            return false;
+        draw(); draw();
+        capture("bridge");
+        escape();
+        if (dialog_!=Dialog::None || map_.pending || city_->session.State().treasury!=treasury) return false;
+        map_.selection=Tile{10,10};
+        sports_=31;
+        Ask(Dialog::Team);
+        draw(); draw();
+        capture("team");
+        escape();
+        if (dialog_!=Dialog::None) return false;
+        Ask(Dialog::Arcology);
+        draw(); draw();
+        escape();
+        if (dialog_!=Dialog::None) return false;
+        notice_=285;
+        resultArt_=Bitmap(root/"128.BMP");
+        Ask(Dialog::Notice);
+        draw(); draw();
+        capture("victory");
+        escape();
+        if (dialog_!=Dialog::None || welcome_) return false;
         paper_.Publish(*city_,0,root);
         if (paper_.issue.stories.empty()) return false;
         Ask(Dialog::Paper);
@@ -995,6 +1160,14 @@ public:
         escape();
         Ask(Dialog::Scenario);
         if (!files_.Matches("test.SCN") || files_.Matches("test.sc2")) return false;
+        draw(); draw();
+        capture("scenario");
+        files_.browsing=true;
+        draw(); draw();
+        escape();
+        if (dialog_!=Dialog::Scenario || files_.browsing) return false;
+        files_.SelectScenario(demo_);
+        if (files_.preview.Playable() || files_.brief!="This file does not contain a valid scenario.") return false;
         draw(); draw();
         escape();
 #endif

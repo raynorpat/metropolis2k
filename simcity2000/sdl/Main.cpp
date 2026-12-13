@@ -91,7 +91,14 @@ int main(int argc,char** argv)
             ImGui::Render();
             ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(),platform.renderer);
         };
-        if (dialogs) return app->CheckDialogs(draw)?0:1;
+        auto screenshot=[&](const std::filesystem::path& path) {
+            sc2k::sdl::Surface surface(SDL_RenderReadPixels(platform.renderer,nullptr),SDL_DestroySurface);
+            if (!surface || !SDL_SaveBMP(surface.get(),path.c_str())) throw std::runtime_error(SDL_GetError());
+        };
+        if (dialogs) return app->CheckDialogs(draw,[&](const char* name) {
+            if (auto* dir=SDL_getenv("SC2K_DIALOG_SCREENSHOTS"))
+                screenshot(std::filesystem::path(dir)/(std::string(name)+".bmp"));
+        })?0:1;
         if (!smoke) app->SetModalFrame([&] {
             poll();
             app->PumpAudio();
@@ -109,13 +116,7 @@ int main(int argc,char** argv)
             app->Pump(before);
             draw();
             if (smoke && before-start>2200) {
-                if (const auto* path=SDL_getenv("SC2K_SCREENSHOT")) {
-                    auto* surface=SDL_RenderReadPixels(platform.renderer,nullptr);
-                    if (!surface) throw std::runtime_error(SDL_GetError());
-                    bool saved=SDL_SaveBMP(surface,path);
-                    SDL_DestroySurface(surface);
-                    if (!saved) throw std::runtime_error(SDL_GetError());
-                }
+                if (const auto* path=SDL_getenv("SC2K_SCREENSHOT")) screenshot(path);
                 if (!app->CheckFrame(platform.renderer)) throw std::runtime_error("Map pixel mismatch");
             }
             if (!SDL_RenderPresent(platform.renderer)) throw std::runtime_error(SDL_GetError());

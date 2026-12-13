@@ -70,9 +70,15 @@ Use Back to return to the previous topic. WinHelp macros are not executed.
 
 The file dialogs support folder navigation, filters and typed paths. Save
 City As adds `.sc2` when no extension is given and asks before replacing a
-file. Select a scenario to preview its briefing and picture when available.
-The SDLDialogs test exercises the help viewer and all eight advisors in
-both builds, plus file selection in full builds.
+file. The scenario chooser scans the game directory, its SCENARIOS and SCEN
+subdirectories, and a sibling SCENARIOS directory. Select a scenario to
+preview its time limit, summary and picture, or use Browse to add a file.
+
+The SDLDialogs test exercises the help viewer, advisors, account books,
+newspaper, bridge choices, team naming and scenario results in both builds.
+It also checks file selection in full builds. To capture sample dialogs as
+BMP files, set `SC2K_DIALOG_SCREENSHOTS` to an existing output directory
+when running `simcity2000_sdl --dialogs`.
 
 With `SIMCITY2K_DEMO=ON`, Load Demo City starts the supplied city. New City
 and Edit New Map remain available. Loading other cities or scenarios and

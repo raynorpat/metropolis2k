@@ -89,7 +89,8 @@ public:
         if (auto route=std::get_if<TransportTool>(&tool)) {
             TransportDrag drag{*route,a.x,a.y,b.x,b.y};
             auto plan=PlanTransport(session.City(),session.State(),drag);
-            if (plan && (plan->bridge || plan->connectionPrice)) {
+            if (plan && (plan->bridge || (plan->connectionPrice &&
+                session.State().treasury>=plan->charge+plan->connectionPrice))) {
                 pending=drag;
                 clicked=153;
                 return;
