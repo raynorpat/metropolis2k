@@ -107,12 +107,15 @@ sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
     if (!Ready()) return {EditStatus::NotLoaded};
     if (simulation_->advancing) return {EditStatus::Busy};
     if (simulation_->stopped) return {EditStatus::Stopped};
+    const auto prior = Session().State().availability.masks;
     const auto result = simulation_->session.CommitEdit(request);
     if (result.status == EditStatus::Committed) {
         TileHint tile;
         tile.x = request.x;
         tile.y = request.y;
-        UpdateAllViews(nullptr,TreeChanged,&tile);
+        if (request.tool==EditTool::Trees) UpdateAllViews(nullptr,TreeChanged,&tile);
+        else UpdateAllViews(nullptr,MapChanged);
+        if (prior!=Session().State().availability.masks) UpdateAllViews(nullptr,ToolsChanged);
         RefreshCityStatus();
     }
     return result;

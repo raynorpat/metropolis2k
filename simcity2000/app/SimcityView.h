@@ -4,6 +4,7 @@
 #include "render/Dib.h"
 #include "ui/MapNavigation.h"
 #include "ToolPalette.h"
+#include "sim/SimulationSession.h"
 
 // Each view has its own viewport and cached offscreen frame.
 class CSimcityView : public CView
@@ -45,9 +46,9 @@ protected:
 private:
     void Changed();
     void SelectTile(CPoint point);
-    void PlantTree();
+    void ApplyStroke();
     void RedrawTree(int x, int y);
-    bool planting_ = false;
+    std::optional<sc2k::sim::EditRequest> stroke_;
     unsigned editPatches_ = 0;
     void DrawLegend(CDC& dc);
     CRect legendRect_{0,0,0,0};

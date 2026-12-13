@@ -177,14 +177,17 @@ struct AdvanceResult
     std::string call, error;
 };
 
-enum class EditTool { Trees };
+enum class EditTool { Trees, Water, Clear, Level, Raise, Lower };
 struct EditRequest
 {
     EditTool tool;
     int x, y;
     bool cancelled = false;
+    int level = 0; // Ground elevation at the start of a Level stroke.
+    bool underground = false;
+    bool overrideProtection = false; // Alt on a marked connection.
 };
-enum class EditStatus { Committed, NotLoaded, Busy, Stopped, Cancelled, InvalidTile, Blocked, InsufficientFunds };
+enum class EditStatus { Committed, Unchanged, NotLoaded, Busy, Stopped, Cancelled, InvalidTile, Blocked, InsufficientFunds };
 struct EditResult
 {
     EditStatus status;

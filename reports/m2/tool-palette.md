@@ -33,8 +33,8 @@ remains covered by the Windows harness.
 
 Query opens on the next picked tile. Center, rotation, zoom, data layers and
 underground mode use existing view and document operations. The map button
-cycles layers pending a separate map window. Construction and signs select
-tools only. Edit admission and charging start in M2-12. Dispatch, remaining
+cycles layers pending a separate map window. See [edit transactions](edit-commit.md)
+and [terrain and clearing](terrain-clearing.md) for playable tools. Dispatch, remaining
 information windows, visibility switches and help stay disabled.
 
 PaletteRouting checks menu IDs, masks, icon bounds, selection, cursor

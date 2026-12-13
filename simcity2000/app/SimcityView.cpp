@@ -275,7 +275,7 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
         using sc2k::render::DataLayer;
         const auto current = navigation_.Viewport().dataLayer;
         if (key == VK_ESCAPE) {
-            if (planting_ && GetCapture()==this) ReleaseCapture();
+            if (stroke_ && GetCapture()==this) ReleaseCapture();
             palette_.Escape();
             RefreshToolCursor();
             if (current == DataLayer::Off) return;
@@ -344,12 +344,25 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     CView::OnLButtonDown(flags, point);
     if (!lastPick_) return;
     if (flags & MK_SHIFT) { OnQueryTile(); return; }
-    if (flags & MK_CONTROL) return; // Reserved for clearing (00432A85).
-    if (palette_.SelectedCommand() == 32836 && !navigation_.Viewport().underground &&
-        navigation_.Viewport().dataLayer == sc2k::render::DataLayer::Off) {
+    using sc2k::sim::EditTool;
+    std::optional<EditTool> tool;
+    switch ((flags & MK_CONTROL) ? 32831 : palette_.SelectedCommand()) {
+    case 32831: tool=EditTool::Clear; break;
+    case 32832: tool=EditTool::Level; break;
+    case 32833: tool=EditTool::Raise; break;
+    case 32834: tool=EditTool::Lower; break;
+    case 32836: tool=EditTool::Trees; break;
+    case 32837: tool=EditTool::Water; break;
+    }
+    if (tool) {
+        const auto& view=navigation_.Viewport();
+        if (view.dataLayer!=sc2k::render::DataLayer::Off || (view.underground && *tool!=EditTool::Clear)) return;
+        const auto& city=static_cast<CSimcityDoc*>(GetDocument())->City();
+        const int level=city.altm[lastPick_->x*128+lastPick_->y]&31;
         SetCapture();
-        planting_ = GetCapture()==this;
-        if (planting_) PlantTree();
+        if (GetCapture()!=this) return;
+        stroke_=sc2k::sim::EditRequest{*tool,lastPick_->x,lastPick_->y,false,level,view.underground};
+        ApplyStroke();
     }
     else if (palette_.Selected() == 16) OnQueryTile();
     else if (palette_.Selected() == 21) {
@@ -361,15 +374,17 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     }
 }
 
-void CSimcityView::PlantTree()
+void CSimcityView::ApplyStroke()
 {
-    static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(
-        {sc2k::sim::EditTool::Trees,lastPick_->x,lastPick_->y});
+    stroke_->x=lastPick_->x;
+    stroke_->y=lastPick_->y;
+    stroke_->overrideProtection=(::GetKeyState(VK_MENU)&0x8000)!=0;
+    static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(*stroke_);
 }
 
 void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
 {
-    if (planting_ && GetCapture()==this) ReleaseCapture();
+    if (stroke_ && GetCapture()==this) ReleaseCapture();
     CView::OnLButtonUp(flags,point);
 }
 
@@ -391,18 +406,23 @@ void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
     if (!menu.LoadMenu(IDR_TILE_SHORTCUT)) return;
     auto* popup = menu.GetSubMenu(0);
     if (!popup) return;
-    // Center and bulldoze have no command handlers yet.
+    const auto tile=*lastPick_;
+    const auto view=navigation_.Viewport();
     for (int i = 0; i < popup->GetMenuItemCount(); ++i)
-        if (popup->GetMenuItemID(i) != ID_QUERY_TILE)
+        if (popup->GetMenuItemID(i) != ID_QUERY_TILE &&
+            !(popup->GetMenuItemID(i)==ID_BULLDOZE_TILE && view.dataLayer==sc2k::render::DataLayer::Off))
             popup->EnableMenuItem(i, MF_BYPOSITION | MF_GRAYED);
     const auto command = ::TrackPopupMenu(popup->GetSafeHmenu(), TPM_RIGHTBUTTON | TPM_RETURNCMD |
         TPM_NONOTIFY, screen.x, screen.y, 0, GetSafeHwnd(), nullptr);
     if (command == ID_QUERY_TILE) OnQueryTile();
+    if (command == ID_BULLDOZE_TILE)
+        static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(
+            {sc2k::sim::EditTool::Clear,tile.x,tile.y,false,0,view.underground,(::GetKeyState(VK_MENU)&0x8000)!=0});
 }
 
 void CSimcityView::OnMButtonDown(UINT, CPoint point)
 {
-    if (planting_) return;
+    if (stroke_) return;
     SetFocus();
     SetCapture();
     dragging_ = true;
@@ -418,13 +438,17 @@ void CSimcityView::OnMButtonUp(UINT, CPoint)
 
 void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 {
-    if (planting_ && GetCapture()==this) {
-        if (!(flags & MK_LBUTTON) || palette_.SelectedCommand()!=32836 ||
-            navigation_.Viewport().underground || navigation_.Viewport().dataLayer!=sc2k::render::DataLayer::Off)
+    if (stroke_ && GetCapture()==this) {
+        using sc2k::sim::EditTool;
+        if (!(flags & MK_LBUTTON) || stroke_->underground!=navigation_.Viewport().underground ||
+            navigation_.Viewport().dataLayer!=sc2k::render::DataLayer::Off)
             ReleaseCapture();
         else if (!(flags & MK_SHIFT)) {
             SelectTile(point);
-            if (lastPick_) PlantTree();
+            const bool brush=stroke_->tool==EditTool::Trees || stroke_->tool==EditTool::Water;
+            if (!lastPick_) {
+                if (!brush) ReleaseCapture();
+            } else if (brush || lastPick_->x!=stroke_->x || lastPick_->y!=stroke_->y) ApplyStroke();
         }
     }
     if (dragging_ && GetCapture() == this) {
@@ -437,7 +461,7 @@ void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 
 void CSimcityView::OnCaptureChanged(CWnd* window)
 {
-    planting_ = false;
+    stroke_.reset();
     dragging_ = false;
     CView::OnCaptureChanged(window);
 }

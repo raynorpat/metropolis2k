@@ -155,7 +155,16 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
             if (edited==before || PaintMap(second)!=edited) return false;
             first.SendMessage(WM_KEYDOWN,VK_HOME);
             second.SendMessage(WM_KEYDOWN,VK_HOME);
-            return PaintMap(first)==edited && PaintMap(second)==edited;
+            if (PaintMap(first)!=edited || PaintMap(second)!=edited) return false;
+            if (!first.Palette().Choose(1,32837)) return false;
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            first.SendMessage(WM_LBUTTONUP,0,point);
+            if (!(city.City().xbit[i]&4) || city.Session().State().treasury!=funds-106 ||
+                PaintMap(first)==edited || PaintMap(second)!=PaintMap(first)) return false;
+            first.SendMessage(WM_LBUTTONDOWN,MK_CONTROL|MK_LBUTTON,point);
+            first.SendMessage(WM_LBUTTONUP,MK_CONTROL,point);
+            return !::GetCapture() && !(city.City().xbit[i]&4) &&
+                city.Session().State().treasury==funds-107 && PaintMap(first)==PaintMap(second);
         }
     }
     return false;

@@ -4,6 +4,7 @@
 #include "sim/OriginalTables.h"
 #include "sim/BuildingCatalog.h"
 #include "sim/BuildingEdits.h"
+#include "sim/TerrainEdits.h"
 #include "sim/Phase0CallbackDriver.h"
 
 #include <climits>
@@ -160,8 +161,16 @@ EditResult SimulationSession::CommitEdit(EditRequest request)
     const auto index = TileIndex(request.x,request.y);
     if (!index) return {EditStatus::InvalidTile};
 
+    if (request.underground && request.tool!=EditTool::Clear) return {EditStatus::Blocked};
+    if (request.tool != EditTool::Trees) {
+        auto next = std::make_unique<Snapshot>(*committed_);
+        const std::vector<MarkerSpriteMetrics> empty;
+        const auto result = ApplyTerrainEdit(next->city,next->state,next->random,next->redraw,
+            neighbourNames_,next->phase23 ? next->phase23->metrics : empty,request);
+        if (result.status == EditStatus::Committed) committed_ = std::move(next);
+        return result;
+    }
     // 00435900 checks signed funds for each sample before invoking 00433378.
-    if (request.tool != EditTool::Trees) return {EditStatus::Blocked};
     constexpr int charge = 3; // 004C3BA8[0]
     if (State().treasury < charge) return {EditStatus::InsufficientFunds};
     const auto old = City().xbld[*index];

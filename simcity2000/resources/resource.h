@@ -28,6 +28,7 @@
 #define ID_CITY_MAP        32783
 #define IDR_TILE_SHORTCUT  243
 #define ID_QUERY_TILE      32939
+#define ID_BULLDOZE_TILE   32940
 
 // Reconstruction-only dialog and controls.
 #define IDD_TILE_QUERY     4100
