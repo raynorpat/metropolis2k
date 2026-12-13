@@ -31,7 +31,7 @@ CanonicalBytes Bank(unsigned width){
     out.insert(out.end(),{0,1,static_cast<std::uint8_t>(width),4});for(unsigned i=0;i<width;++i)out.push_back(static_cast<std::uint8_t>(17+i));if(width%2)out.push_back(0);out.insert(out.end(),{0,2});return out;
 }
 int main(){try{
-    std::string error;Directory dir;CHECK(dir.Create());RunnerOptions options;options.city=dir.path/L"\u57ce \u5e02.SC2";options.assets=dir.path;options.report=dir.path/L"output report.json";options.seeds={7,11,9};options.growthRootCost=0;options.ticks=0;
+    std::string error;Directory dir;CHECK(dir.Create());RunnerOptions options;options.city=dir.path/fs::u8path(u8"\u57ce \u5e02.SC2");options.assets=dir.path;options.report=dir.path/L"output report.json";options.seeds={7,11,9};options.growthRootCost=0;options.ticks=0;
     auto wrongMode=options;wrongMode.mode=RunnerMode::Help;CHECK(!RunSimulationFromFiles(wrongMode,"test-build",error)&&!error.empty());
 #ifdef SC2K_DEMO_DIR
     CHECK(CompiledTableManifestSha256());
@@ -42,7 +42,7 @@ int main(){try{
 #endif
     const auto city=City(),special=Bank(1),large=Bank(2),small=Bank(3);
     CHECK(Put(options.city,city)&&Put(dir.path/"SPECIAL.DAT",special)&&Put(dir.path/"LARGE.DAT",large)&&Put(dir.path/"SMALLMED.DAT",small));
-    const std::string script="sc2k-decisions-v1\r\n";const CanonicalBytes scriptBytes(script.begin(),script.end());options.decisionScript=dir.path/L"decisions \u00e9.txt";CHECK(Put(*options.decisionScript,scriptBytes));
+    const std::string script="sc2k-decisions-v1\r\n";const CanonicalBytes scriptBytes(script.begin(),script.end());options.decisionScript=dir.path/fs::u8path(u8"decisions \u00e9.txt");CHECK(Put(*options.decisionScript,scriptBytes));
     auto run=RunSimulationFromFiles(options,"file-fixture-v1",error);CHECK(run&&run->inputs&&run->report&&run->report->outcome==ReportOutcome::RequestedComplete&&run->report->completed==0);
     CHECK(run->report->artifacts.at("city")==*Sha256(city,error)&&run->report->artifacts.at("decision-script")==*Sha256(scriptBytes,error));
     CHECK(run->report->artifacts.at("sprites-special")==*Sha256(special,error)&&run->report->artifacts.at("sprites-large")==*Sha256(large,error)&&run->report->artifacts.at("sprites-smallmed")==*Sha256(small,error));

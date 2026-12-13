@@ -6,7 +6,8 @@ namespace sc2k::tools {
 // Acquire before loading/hashing city, sprites and script, and retain through
 // publication. Read each buffer through this lease for both decoding and hashing;
 // do not reopen the original paths after acquiring them. The caller supplies the complete set of actually used inputs.
-// Read sharing is allowed; write/delete sharing is denied for the lifetime.
+// Windows denies write/delete sharing. POSIX retains a locked snapshot and
+// rechecks the file identity and bytes before publication (advisory locking).
 class ProtectedReportInputs {
 public:
     static std::unique_ptr<ProtectedReportInputs> Open(const std::vector<std::filesystem::path>& paths,std::string& error);

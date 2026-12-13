@@ -23,5 +23,6 @@ struct RunnerOptionsResult {
     std::string error;
 };
 // Arguments exclude the executable name. No IO or process-global state.
-RunnerOptionsResult ParseRunnerOptions(const std::vector<std::wstring>& arguments);
+using RunnerArgument = std::filesystem::path::string_type;
+RunnerOptionsResult ParseRunnerOptions(const std::vector<RunnerArgument>& arguments);
 } // namespace sc2k::tools

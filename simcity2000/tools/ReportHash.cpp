@@ -1,10 +1,12 @@
-#ifdef WIN32
-
 #include "tools/ReportHash.h"
+#ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <bcrypt.h>
+#else
+#include <openssl/evp.h>
+#endif
 #include <algorithm>
 #include <array>
 #include <fstream>
@@ -17,6 +19,7 @@ public:
     Hash() = default;
     Hash(const Hash&) = delete;
     Hash& operator=(const Hash&) = delete;
+#ifdef WIN32
     ~Hash() {
         if (hash_) BCryptDestroyHash(hash_);
         if (algorithm_) BCryptCloseAlgorithmProvider(algorithm_, 0);
@@ -43,9 +46,24 @@ public:
         }
         return true;
     }
+#else
+    ~Hash() { EVP_MD_CTX_free(context_); }
+    bool Start(std::string& error) {
+        if (context_ && EVP_DigestInit_ex(context_, EVP_sha256(), nullptr) == 1) return true;
+        error = "cannot initialize SHA-256"; return false;
+    }
+    bool Append(const std::uint8_t* bytes, std::size_t size, std::string& error) {
+        if (!size || EVP_DigestUpdate(context_, bytes, size) == 1) return true;
+        error = "cannot append SHA-256 input"; return false;
+    }
+#endif
     std::optional<std::string> Finish(std::string& error) {
         std::array<std::uint8_t,32> digest{};
+#ifdef WIN32
         if (BCryptFinishHash(hash_, digest.data(), static_cast<ULONG>(digest.size()), 0) < 0) {
+#else
+        if (EVP_DigestFinal_ex(context_, digest.data(), nullptr) != 1) {
+#endif
             error = "cannot finish SHA-256 hash"; return std::nullopt;
         }
         static constexpr char hex[] = "0123456789abcdef";
@@ -54,8 +72,12 @@ public:
         error.clear(); return output;
     }
 private:
+#ifdef WIN32
     BCRYPT_ALG_HANDLE algorithm_ = nullptr;
     BCRYPT_HASH_HANDLE hash_ = nullptr;
+#else
+    EVP_MD_CTX* context_ = EVP_MD_CTX_new();
+#endif
 };
 } // namespace
 std::optional<std::string> Sha256(const CanonicalBytes& bytes, std::string& error)
@@ -82,5 +104,3 @@ std::optional<std::string> Sha256File(const std::filesystem::path& path, std::st
     return hash.Finish(error);
 }
 } // namespace sc2k::tools
-
-#endif // WIN32

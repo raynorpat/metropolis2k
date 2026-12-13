@@ -75,6 +75,7 @@ bool Dib::Create(int width, int height, const data::PaletteResult& palette)
     storage_.reset(pixels);
     pixels_ = pixels;
 #endif
+    colors_ = palette.colors;
     width_ = width;
     height_ = height;
     stride_ = static_cast<std::size_t>(stride);
@@ -82,17 +83,19 @@ bool Dib::Create(int width, int height, const data::PaletteResult& palette)
     return true;
 }
 
-#ifdef WIN32
 bool Dib::SetPalette(const data::PaletteResult& palette)
 {
-    if (!dc_ || !palette) return false;
+    if (!pixels_ || !palette) return false;
+#ifdef WIN32
     RGBQUAD entries[256];
     const auto colors = palette.ToRgbQuad();
     static_assert(sizeof(entries) == sizeof(colors));
     std::memcpy(entries, colors.data(), sizeof(entries));
-    return SetDIBColorTable(dc_, 0, 256, entries) == 256;
-}
+    if (SetDIBColorTable(dc_, 0, 256, entries) != 256) return false;
 #endif
+    colors_ = palette.colors;
+    return true;
+}
 
 void Dib::Clear(std::uint8_t index)
 {

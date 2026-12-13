@@ -207,6 +207,7 @@ inline unsigned PublicationCount(const SimulationState& state)
 }
 class BudgetDraft;
 enum class DebugAction { Funds, Gifts, Graphs, Riots, Volcano, Toxic, FireStorm, Meltdown, Microwave, Flood };
+class Phase0CallbackDriver;
 class SimulationSession
 {
 public:

@@ -9,6 +9,32 @@ Plans live in `docs/superpowers/plans/`, findings in `docs/findings.md`, generat
 reports in `reports/`, tools in `tools/`, Ghidra scripts in `ghidra_scripts/` and
 tests in `tests/`.
 
+## Headless build on Linux
+
+Use a C++17 compiler, CMake 3.25 or newer, Ninja, Python 3 and OpenSSL
+development headers (1.1 or newer). On Ubuntu the packages are
+`build-essential cmake ninja-build python3 libssl-dev`. From the repository root
+with the extracted demo in `work/win95`, run
+
+```sh
+cmake -S simcity2000 -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DSC2K_DEMO_DIR=work/win95
+cmake --build build/linux
+ctest --test-dir build/linux -C Release --output-on-failure
+build/linux/bin/simcity2000_simulate --help
+```
+
+Keep the original filename case on case-sensitive filesystems. Omit
+`SC2K_DEMO_DIR` to build without game data. Tests that require the extracted
+tables are then omitted or skipped, and live simulation requires a rebuild
+with those tables.
+
+The POSIX build supports city saves, CPU rendering with indexed pixels and
+palette updates, MIDI parsing and optional DBOPL synthesis. Desktop windows
+and audio device playback remain Windows-only. The runner uses OpenSSL for
+SHA-256. It takes shared advisory locks on inputs and rechecks their identity
+and contents before publishing a report. Use a trusted local directory for
+outputs because other processes can ignore advisory locks.
+
 ## Windows desktop build
 
 The Win32 project in `simcity2000/` builds the MFC desktop app by default.

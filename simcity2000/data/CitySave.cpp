@@ -1,9 +1,8 @@
-#ifdef WIN32
-
 #include "data/CitySave.h"
 #include "data/CityFile.h"
 #include "sim/SimulationSession.h"
 
+#ifdef WIN32
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -11,6 +10,9 @@
 #include <cstddef>
 #include <cstring>
 #include <cwchar>
+#else
+#include "platform/PosixFiles.h"
+#endif
 #include <stdexcept>
 
 namespace sc2k::data {
@@ -18,6 +20,15 @@ namespace {
 namespace fs = std::filesystem;
 using Bytes = std::vector<std::uint8_t>;
 
+void VerifyCity(const Bytes& actual, const Bytes& expected)
+{
+    const auto loaded = CityFile::LoadBytes(actual);
+    if (!loaded) throw std::runtime_error("Cannot reload city file: " + loaded.error.Format());
+    if (CityFile::EncodeCity(loaded.city) != expected)
+        throw std::runtime_error("City data changed during reload");
+}
+
+#ifdef WIN32
 [[noreturn]] void Fail(const char* operation, DWORD code = GetLastError())
 {
     throw std::runtime_error(std::string(operation) + " (Windows error " + std::to_string(code) + ")");
@@ -124,10 +135,7 @@ public:
             Fail("Cannot read back city file");
         if (count != actual.size() || actual != expected)
             throw std::runtime_error("City data changed during writing");
-        const auto loaded = CityFile::LoadBytes(actual);
-        if (!loaded) throw std::runtime_error("Cannot reload city file: " + loaded.error.Format());
-        if (CityFile::EncodeCity(loaded.city) != expected)
-            throw std::runtime_error("City data changed during reload");
+        VerifyCity(actual, expected);
     }
 
     void Publish(const fs::path& path, CitySaveMode mode)
@@ -151,6 +159,7 @@ private:
     HANDLE file_ = INVALID_HANDLE_VALUE;
     bool published_ = false;
 };
+#endif
 } // namespace
 
 CitySaveResult SaveCity(const sim::SimulationSession& session,
@@ -159,15 +168,30 @@ CitySaveResult SaveCity(const sim::SimulationSession& session,
     error.clear();
     if (!target) return CitySaveResult::Cancelled;
     try {
+#ifdef WIN32
         const auto destination = Destination(target->path);
         CheckDestination(destination);
+#else
+        const auto& destination = target->path;
+        if (!posix::CitySuffix(destination) || destination.stem().empty() || !destination.has_extension())
+            throw std::runtime_error("Choose a city filename ending in .SC2");
+#endif
         const auto snapshot = session.CaptureCity(error);
         if (!snapshot) return CitySaveResult::Failed;
         const auto bytes = CityFile::EncodeCity(*snapshot);
+#ifdef WIN32
         PendingCity pending(destination.parent_path());
         pending.Write(bytes);
         pending.Verify(bytes);
         pending.Publish(destination, target->mode);
+#else
+        posix::PendingFile pending(destination);
+        pending.Write(bytes.data(), bytes.size());
+        const auto actual = pending.Read(bytes.size());
+        if (actual != bytes) throw std::runtime_error("City data changed during writing");
+        VerifyCity(actual, bytes);
+        pending.Publish(target->mode == CitySaveMode::Replace);
+#endif
         return CitySaveResult::Saved;
     } catch (const std::exception& failure) {
         error = failure.what();
@@ -175,5 +199,3 @@ CitySaveResult SaveCity(const sim::SimulationSession& session,
     }
 }
 } // namespace sc2k::data
-
-#endif // WIN32

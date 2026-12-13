@@ -1,5 +1,3 @@
-#ifdef WIN32
-
 #include "tools/RunnerBuildIdentity.h"
 #include "tools/SimulationRunnerFiles.h"
 #include <cstdio>
@@ -18,10 +16,14 @@ int OutcomeExit(sc2k::tools::ReportOutcome outcome) {
     return 5;
 }
 }
+#ifdef WIN32
 int wmain(int argc,wchar_t** argv) {
+#else
+int main(int argc,char** argv) {
+#endif
     using namespace sc2k::tools;
     try {
-        const auto parsed=ParseRunnerOptions(std::vector<std::wstring>(argv+1,argv+argc));
+        const auto parsed=ParseRunnerOptions(std::vector<RunnerArgument>(argv+1,argv+argc));
         if(!parsed.options){std::fprintf(stderr,"%s\n",parsed.error.c_str());return 1;}
         const auto& options=*parsed.options;
         if(options.mode==RunnerMode::Help){
@@ -51,5 +53,3 @@ int wmain(int argc,wchar_t** argv) {
         return OutcomeExit(run->report->outcome);
     }catch(const std::exception& e){std::fprintf(stderr,"Report preparation failed: %s\n",e.what());return 2;}
 }
-
-#endif // WIN32

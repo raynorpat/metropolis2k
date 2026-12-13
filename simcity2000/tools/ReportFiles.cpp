@@ -1,6 +1,5 @@
-#ifdef WIN32
-
 #include "tools/ReportFiles.h"
+#ifdef WIN32
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0602
 #endif
@@ -13,16 +12,20 @@
 #include <cstring>
 #include <cwchar>
 #include <mutex>
+#else
+#include "platform/PosixFiles.h"
+#endif
 #include <stdexcept>
 
 namespace sc2k::tools {
 namespace {
 namespace fs=std::filesystem;
 constexpr std::size_t maximumJson=1024u*1024u*1024u;
+void Require(bool condition,const char* error){if(!condition)throw std::runtime_error(error);}
+#ifdef WIN32
 [[noreturn]] void WindowsError(const char* action,DWORD code=GetLastError()) {
     throw std::runtime_error(std::string(action)+" (Windows error "+std::to_string(code)+")");
 }
-void Require(bool condition,const char* error){if(!condition)throw std::runtime_error(error);}
 class Handle {
 public:
     explicit Handle(HANDLE value=INVALID_HANDLE_VALUE):value_(value){}
@@ -129,6 +132,10 @@ CanonicalBytes ReadBytes(HANDLE file) {
 }
 } // namespace
 struct ProtectedReportInputs::Impl { std::vector<Handle> files;std::vector<FILE_ID_INFO> identities;mutable std::mutex readMutex; };
+#else
+} // namespace
+struct ProtectedReportInputs::Impl { std::vector<posix::Input> files; };
+#endif
 ProtectedReportInputs::ProtectedReportInputs():impl_(std::make_unique<Impl>()){}
 ProtectedReportInputs::~ProtectedReportInputs()=default;
 std::unique_ptr<ProtectedReportInputs> ProtectedReportInputs::Open(const std::vector<fs::path>& paths,std::string& error)
@@ -136,7 +143,11 @@ std::unique_ptr<ProtectedReportInputs> ProtectedReportInputs::Open(const std::ve
     try{
         Require(!paths.empty(),"protected city/input file set is required");
         auto result=std::unique_ptr<ProtectedReportInputs>(new ProtectedReportInputs);
+#ifdef WIN32
         for(const auto& path:paths){auto file=ReadHandle(AbsoluteFile(path));result->impl_->identities.push_back(Identity(file.Get()));result->impl_->files.push_back(std::move(file));}
+#else
+        for (const auto& path : paths) result->impl_->files.emplace_back(path);
+#endif
         error.clear();return result;
     }catch(const std::exception& failure){error=failure.what();return nullptr;}
 }
@@ -144,8 +155,13 @@ std::optional<CanonicalBytes> ProtectedReportInputs::Read(std::size_t index,std:
 {
     try{
         Require(index<impl_->files.size(),"protected input index is out of range");
+#ifdef WIN32
         std::lock_guard<std::mutex> lock(impl_->readMutex);
-        auto bytes=ReadBytes(impl_->files[index].Get());error.clear();return bytes;
+        auto bytes=ReadBytes(impl_->files[index].Get());
+#else
+        const auto& bytes = impl_->files[index].Data();
+#endif
+        error.clear();return bytes;
     }catch(const std::exception& failure){error=failure.what();return std::nullopt;}
 }
 bool WriteSimulationReportFile(const fs::path& output,const ProtectedReportInputs& inputs,const SimulationReport& report,std::string& error)
@@ -153,6 +169,7 @@ bool WriteSimulationReportFile(const fs::path& output,const ProtectedReportInput
     try{
         auto text=SerializeSimulationReport(report,error);if(!text)return false;
         Require(text->size()<=maximumJson,"report JSON exceeds supported size");
+#ifdef WIN32
         const auto requested=AbsoluteFile(output);
         const auto leaf=requested.filename().native();
         Require(leaf.size()<4||CompareStringOrdinal(leaf.data()+leaf.size()-4,4,L".sc2",4,TRUE)!=CSTR_EQUAL,
@@ -171,7 +188,14 @@ bool WriteSimulationReportFile(const fs::path& output,const ProtectedReportInput
         }
         if(!FlushFileBuffers(temporary.Get()))WindowsError("cannot flush report temporary file");
         CheckDestination(destination,inputs.impl_->identities);
-        Rename(temporary.Get(),destination);temporary.Published();error.clear();return true;
+        Rename(temporary.Get(),destination);temporary.Published();
+#else
+        Require(!posix::CitySuffix(output), "report output cannot overwrite or create an SC2 city file");
+        posix::PendingFile temporary(output);
+        temporary.Write(text->data(), text->size());
+        temporary.Publish(true, inputs.impl_->files);
+#endif
+        error.clear();return true;
     }catch(const std::exception& failure){error=failure.what();return false;}
 }
 std::optional<SimulationReport> ReadSimulationReportFile(const fs::path& input,std::string& error)
@@ -189,5 +213,3 @@ ReportComparison CompareSimulationReportFiles(const fs::path& left,const fs::pat
     catch(const std::exception& failure){error=failure.what();return ReportComparison::Invalid;}
 }
 } // namespace sc2k::tools
-
-#endif // WIN32

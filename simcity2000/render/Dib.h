@@ -27,8 +27,11 @@ public:
     // Failure preserves the previous bitmap, including its pixels.
     bool Create(int width, int height, const data::PaletteResult& palette);
     void Clear(std::uint8_t index);
-#ifdef WIN32
     bool SetPalette(const data::PaletteResult& palette);
+    // Together with Pixels() and Stride(), this describes the indexed frame
+    // for presenters that do not use a Windows device context.
+    const std::array<data::Rgb, 256>& Colors() const { return colors_; }
+#ifdef WIN32
     bool BlitTo(HDC target, int x = 0, int y = 0) const;
 #endif
     int Width() const { return width_; }
@@ -46,6 +49,7 @@ private:
 #else
     std::unique_ptr<std::uint8_t[]> storage_;
 #endif
+    std::array<data::Rgb, 256> colors_{};
     std::uint8_t* pixels_ = nullptr;
     int width_ = 0;
     int height_ = 0;

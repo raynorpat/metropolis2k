@@ -1,4 +1,5 @@
 #include "sim/DisasterEffects.h"
+#include "sim/OriginalTables.h"
 #include "sim/SimulationSession.h"
 #include "sim/Power.h"
 #include "sim/Water.h"
@@ -151,6 +152,11 @@ int main()
     SimulationSession session;
     SimulationInputs inputs({7,6,9},StatisticsScratch::Storage{});
     inputs.phase24=EventSelectionRuntime{64,64};
+    if (!OriginalGraphMinima()) {
+        CHECK(!session.Load(city,inputs,error));
+        CHECK(error=="Simulation requires verified original table assets");
+        return 0;
+    }
     CHECK(session.Load(city,inputs,error));
     using Step=SimulationSession::EmergencyStep;
     CHECK(session.State().utilities->powerCapacity>0);

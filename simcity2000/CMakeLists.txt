@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-# SimCity 2000 Win32 M0 reconstruction. The executable targets Win32 x86 with
+# The headless simulator supports Windows and POSIX. The desktop targets x86 with
 # static MFC and a static CRT in MBCS mode to match the Windows 95 demo binary.
 # See docs/superpowers/specs/2026-12-09-win32-mfc-reconstruction-design.md.
 #
@@ -9,12 +9,12 @@ cmake_minimum_required(VERSION 3.25)
 
 project(SimCity2000 LANGUAGES CXX)
 
-if(NOT MSVC OR NOT CMAKE_GENERATOR MATCHES "Visual Studio")
+if(WIN32 AND (NOT MSVC OR NOT CMAKE_GENERATOR MATCHES "Visual Studio"))
     message(FATAL_ERROR
         "The Win32 build requires a Visual Studio generator with MSVC. "
         "Configure with -G \"Visual Studio 18 2026\" -A Win32.")
 endif()
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+if(WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR
         "The Win32 build targets x86. Configure with -A Win32 "
         "(CMAKE_SIZEOF_VOID_P is ${CMAKE_SIZEOF_VOID_P}).")
@@ -23,6 +23,19 @@ endif()
 # WIN32 selects Windows backends independently of the MFC desktop option.
 if(WIN32)
     add_compile_definitions(WIN32)
+    set(_runner_sdk "${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}")
+    set(_runner_arch "${CMAKE_GENERATOR_PLATFORM}")
+elseif(UNIX)
+    find_package(OpenSSL 1.1 REQUIRED COMPONENTS Crypto)
+    find_package(Threads REQUIRED)
+    set(_runner_sdk "${CMAKE_SYSTEM_NAME}")
+    set(_runner_arch "${CMAKE_SYSTEM_PROCESSOR}")
+else()
+    message(FATAL_ERROR "A Windows or POSIX file backend is required")
+endif()
+
+if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build configuration" FORCE)
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -35,7 +48,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 # Runtime demo data is caller-supplied because no game data is committed. The
 # app target copies its runtime assets in app/CMakeLists.txt; the cache variable
 # is declared here so future loader/golden tests can also locate them.
-option(SIMCITY2K_WIN32_MFC "Build the Windows MFC desktop application and its UI tests" ON)
+option(SIMCITY2K_WIN32_MFC "Build the Windows MFC desktop application and its UI tests" ${WIN32})
 option(SIMCITY2K_DEMO "Enable the timed demo, disaster showcase and file restriction notices" ON)
 set(SC2K_DEMO_DIR "" CACHE STRING
     "Directory containing extracted Win95 demo files (simdemo.exe, DEMOCITY.SC2, *.DAT, PAL_MSTR.BMP)")
@@ -167,10 +180,15 @@ add_library(sc2k_core STATIC
 )
 if(WIN32)
     target_link_libraries(sc2k_core PUBLIC gdi32 user32)
+else()
+    target_sources(sc2k_core PRIVATE platform/PosixFiles.cpp)
+    target_link_libraries(sc2k_core PUBLIC Threads::Threads)
 endif()
 if(MSVC)
     # Preserve the recovered operation order and disable FP contraction.
     set_source_files_properties(sim/Demand.cpp sim/Regional.cpp sim/Industry.cpp sim/Cohorts.cpp PROPERTIES COMPILE_OPTIONS "/fp:strict")
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(sc2k_core PRIVATE -ffp-contract=off)
 endif()
 target_include_directories(sc2k_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 set_target_properties(sc2k_core PROPERTIES
@@ -211,6 +229,8 @@ add_library(sc2k_runner STATIC tools/RunnerOptions.cpp tools/ReportHash.cpp tool
 target_link_libraries(sc2k_runner PUBLIC sc2k_core)
 if(WIN32)
     target_link_libraries(sc2k_runner PRIVATE bcrypt)
+else()
+    target_link_libraries(sc2k_runner PRIVATE OpenSSL::Crypto)
 endif()
 if(SC2K_DEMO_DIR)
     file(SHA256 "${_sc2k_tables_out}/manifest.json" _sc2k_table_manifest_sha256)
@@ -224,7 +244,7 @@ set_property(TARGET sc2k_simulate_frontend PROPERTY MSVC_RUNTIME_LIBRARY "MultiT
 set(_runner_identity_dir "${CMAKE_CURRENT_BINARY_DIR}/generated_runner/$<CONFIG>")
 set(_runner_compile_flags "")
 set(_runner_link_flags "")
-foreach(_runner_config IN LISTS CMAKE_CONFIGURATION_TYPES)
+foreach(_runner_config IN LISTS CMAKE_CONFIGURATION_TYPES CMAKE_BUILD_TYPE)
     string(TOUPPER "${_runner_config}" _runner_config_upper)
     string(SHA256 _runner_compile_sha "${CMAKE_CXX_FLAGS}|${CMAKE_CXX_FLAGS_${_runner_config_upper}}")
     string(SHA256 _runner_link_sha "${CMAKE_EXE_LINKER_FLAGS}|${CMAKE_EXE_LINKER_FLAGS_${_runner_config_upper}}")
@@ -240,7 +260,7 @@ add_custom_command(OUTPUT "${_runner_identity_dir}/RunnerBuildIdentity.generated
         "-DBUILD_RULES=${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt"
         "-DOUTPUT_DIR=${_runner_identity_dir}"
         "-DCOMPILER=${CMAKE_CXX_COMPILER_ID}-${CMAKE_CXX_COMPILER_VERSION}"
-        "-DCONFIG=$<CONFIG>" "-DSDK=${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" "-DARCH=${CMAKE_GENERATOR_PLATFORM}"
+        "-DCONFIG=$<CONFIG>" "-DSDK=${_runner_sdk}" "-DARCH=${_runner_arch}"
         "-DCOMPILE_FLAGS_SHA=${_runner_compile_flags}" "-DLINK_FLAGS_SHA=${_runner_link_flags}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_runner_build_identity.cmake"
     DEPENDS sc2k_core sc2k_runner sc2k_simulate_frontend $<TARGET_OBJECTS:sc2k_simulate_frontend>

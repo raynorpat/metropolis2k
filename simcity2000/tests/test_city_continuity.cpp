@@ -1,5 +1,3 @@
-#ifdef WIN32
-
 #include "data/CityFile.h"
 #include "data/CitySave.h"
 #include "data/SpriteBank.h"
@@ -10,7 +8,11 @@
 #include "tools/HeadlessNumericProfile.h"
 #include "tools/HeadlessSimulationHost.h"
 #include <cstdio>
+#ifdef WIN32
 #include <process.h>
+#else
+#include <unistd.h>
+#endif
 
 namespace fs=std::filesystem;
 using namespace sc2k::sim;
@@ -193,7 +195,12 @@ int main()
     auto map=GenerateMap({},42);
     if (!map) return 1;
     ConfigureCity(*map,"First Bond",1900,3,42);
-    const auto dir=fs::current_path()/("continuity-"+std::to_string(_getpid()));
+#ifdef WIN32
+    const auto pid = _getpid();
+#else
+    const auto pid = getpid();
+#endif
+    const auto dir=fs::current_path()/("continuity-"+std::to_string(pid));
     if (!fs::create_directory(dir)) return 1;
     Workspace workspace{dir};
     const auto path=dir/"checkpoint.sc2";
@@ -208,5 +215,3 @@ int main()
     ConfigureCity(*easy,"Repayment",1900,1,42);
     return Simulate(*easy,profile,path,Case::Borrow,borrowed) ? 0:1;
 }
-
-#endif // WIN32

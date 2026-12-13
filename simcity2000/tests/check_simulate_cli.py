@@ -124,7 +124,7 @@ with tempfile.TemporaryDirectory(prefix="sc2k CLI ") as folder:
         try:
             symlink.symlink_to(city_path)
         except OSError as error:
-            print("SKIP symlink alias: creation unavailable, Windows error",error.winerror)
+            print("SKIP symlink alias: creation unavailable", getattr(error, "winerror", error.errno))
         else:
             before = city_path.read_bytes()
             run(code=6,destination=symlink)
@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory(prefix="sc2k CLI ") as folder:
         relocated = root / "移 動"
         relocated.mkdir()
         copied = relocated / "renamed.exe"
-        shutil.copyfile(exe,copied)
+        shutil.copy(exe,copied)
         for source in [city_path,root/"SPECIAL.DAT",root/"LARGE.DAT",root/"SMALLMED.DAT"]:
             shutil.copyfile(source,relocated/source.name)
         run(25,destination=relocated/"report.json",path=relocated/city_path.name,program=copied)
