@@ -310,6 +310,12 @@ private:
 };
 } // namespace
 
+int MapRenderer::SurfaceSpriteId(std::uint8_t terrain, const Viewport& viewport)
+{
+    const int id=TerrainId(TurnTerrain(terrain,viewport.turns & 3));
+    return id<0 ? -1 : id+500*static_cast<int>(viewport.zoom);
+}
+
 ScreenPoint MapRenderer::Project(int x, int y, std::uint16_t altm,
                                  std::uint8_t terrain, const Viewport& viewport)
 {

@@ -27,6 +27,7 @@ public:
     static constexpr LPARAM TreeChanged = 7;
     struct TileHint : CObject { int x, y; };
     sc2k::sim::EditResult CommitEdit(sc2k::sim::EditRequest request);
+    sc2k::sim::EditResult CommitZone(sc2k::sim::ZoneDrag drag);
     const sc2k::data::PaletteResult& MapPalette() const { return mapPalette_; }
     bool Underground() const { return underground_; }
     void ToggleUnderground();

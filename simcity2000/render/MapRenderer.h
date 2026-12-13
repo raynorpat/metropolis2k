@@ -46,6 +46,9 @@ public:
     static ScreenPoint Project(int x, int y, std::uint16_t altm,
                                std::uint8_t terrain, const Viewport& viewport);
 
+    // Surface sprite used to outline a graded tile in the active view.
+    static int SurfaceSpriteId(std::uint8_t terrain, const Viewport& viewport);
+
     // Returns loaded city coordinates. The caller owns client clipping.
     static std::optional<MapTile> Pick(const sim::CityModel& city, const Viewport& viewport,
                                        int screenX, int screenY);

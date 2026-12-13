@@ -152,11 +152,34 @@ void SimulationSession::Reset()
     pending_.reset();committed_.reset();lifetime_.reset();clock_.Reset();calendar_={};failed_=false;failure_={};stopped_=false;stopCode_.reset();
     NotifyCallbackDriver();
 }
+std::optional<EditStatus> SimulationSession::EditRefusal() const
+{
+    if (!Ready()) return EditStatus::NotLoaded;
+    if (pending_ || (callbackDriver_ && callbackDriver_->Busy())) return EditStatus::Busy;
+    if (failed_ || stopped_) return EditStatus::Stopped;
+    return std::nullopt;
+}
+
+EditResult SimulationSession::CommitZone(ZoneDrag drag)
+{
+    if (const auto refusal=EditRefusal()) return {*refusal};
+    if (!TileIndex(drag.x,drag.y) || !TileIndex(drag.endX,drag.endY)) return {EditStatus::InvalidTile};
+    const auto price=ZonePrice(City(),drag);
+    if (!price) return {EditStatus::Blocked};
+    // Group 8's second choice is unlocked by the airport invention.
+    if (drag.zone==8 && !(State().availability.masks[8]&2)) return {EditStatus::Blocked};
+    if (!*price) return {EditStatus::Unchanged};
+    if (*price>State().treasury) return {EditStatus::InsufficientFunds};
+    auto next=std::make_unique<Snapshot>(*committed_);
+    if (!WriteZone(next->city,next->state,drag)) return {EditStatus::Blocked};
+    next->state.treasury-=*price;
+    committed_=std::move(next);
+    return {EditStatus::Committed,*price};
+}
+
 EditResult SimulationSession::CommitEdit(EditRequest request)
 {
-    if (!Ready()) return {EditStatus::NotLoaded};
-    if (pending_ || (callbackDriver_ && callbackDriver_->Busy())) return {EditStatus::Busy};
-    if (failed_ || stopped_) return {EditStatus::Stopped};
+    if (const auto refusal=EditRefusal()) return {*refusal};
     if (request.cancelled) return {EditStatus::Cancelled};
     const auto index = TileIndex(request.x,request.y);
     if (!index) return {EditStatus::InvalidTile};

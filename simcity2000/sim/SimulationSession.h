@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sim/CityModel.h"
+#include "sim/Zoning.h"
 #include "sim/SimulationState.h"
 #include "sim/SimulationClock.h"
 #include "sim/MapLayers.h"
@@ -211,6 +212,7 @@ public:
     bool Ready() const { return committed_!=nullptr; } // Loaded, not full phase coverage.
     // One synchronous tool sample. Accepted samples survive later drag cancellation.
     EditResult CommitEdit(EditRequest request);
+    EditResult CommitZone(ZoneDrag drag);
     // Views require Ready and last until successful load, step, edit or Reset.
     const CityModel& City() const;
     const SimulationState& State() const;
@@ -270,6 +272,7 @@ public:
 
 private:
     friend class Phase0CallbackDriver;
+    std::optional<EditStatus> EditRefusal() const;
     void NotifyCallbackDriver();
     bool CancelCallbackOperation(std::uint64_t operationId,const std::string& reason);
     AdvanceResult TryAdvanceWithEnvironment(const SimulationEnvironment* environment);

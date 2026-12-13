@@ -47,6 +47,9 @@ private:
     void Changed();
     void SelectTile(CPoint point);
     void ApplyStroke();
+    void DrawZonePreview(CDC& dc);
+    void UpdateZoneEnd(CPoint point);
+    std::optional<sc2k::sim::ZoneDrag> zoning_;
     void RedrawTree(int x, int y);
     std::optional<sc2k::sim::EditRequest> stroke_;
     unsigned editPatches_ = 0;

@@ -61,6 +61,7 @@ add_library(sc2k_core STATIC
     sim/Water.cpp
     sim/UtilityInitialization.cpp
     sim/SimulationSession.cpp
+    sim/Zoning.cpp
     sim/SimulationSchedule.cpp
     sim/SimulationCallbacks.cpp
     sim/MonthlyCallback.cpp

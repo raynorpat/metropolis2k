@@ -163,8 +163,62 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
                 PaintMap(first)==edited || PaintMap(second)!=PaintMap(first)) return false;
             first.SendMessage(WM_LBUTTONDOWN,MK_CONTROL|MK_LBUTTON,point);
             first.SendMessage(WM_LBUTTONUP,MK_CONTROL,point);
-            return !::GetCapture() && !(city.City().xbit[i]&4) &&
-                city.Session().State().treasury==funds-107 && PaintMap(first)==PaintMap(second);
+            const auto cleared=PaintMap(first);
+            if (::GetCapture() || (city.City().xbit[i]&4) ||
+                city.Session().State().treasury!=funds-107 || cleared!=PaintMap(second)) return false;
+            if (!first.Palette().Choose(9,32866)) return false;
+            const auto start=first.MapUpdates(),other=second.MapUpdates();
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            first.SendMessage(WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM(400,300));
+            if (::GetCapture()!=first.m_hWnd || PaintMap(first)==cleared || PaintMap(second)!=cleared ||
+                city.Session().State().treasury!=funds-107) return false;
+            first.SendMessage(WM_KEYDOWN,VK_ESCAPE);
+            first.SendMessage(WM_LBUTTONUP,0,point);
+            if (::GetCapture() || PaintMap(first)!=cleared || first.MapUpdates()!=start ||
+                second.MapUpdates()!=other || !first.Palette().Choose(9,32866)) return false;
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            first.SendMessage(WM_LBUTTONUP,0,point);
+            if ((city.City().xzon[i]&15)!=2 || city.Session().State().treasury!=funds-117 ||
+                first.MapUpdates()!=start+1 || second.MapUpdates()!=other+1 ||
+                PaintMap(first)==cleared || PaintMap(first)!=PaintMap(second)) return false;
+            // A matching first pick still has a visible outline. Losing capture cancels the charge.
+            const auto zoned=PaintMap(first);
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            const auto preview=PaintMap(first);
+            if (preview.size()!=zoned.size() || preview.empty()) return false;
+            bool outlined=false;
+            for (int row=int(p.y)-4;row<=p.y;++row) for (int col=int(p.x);col<=p.x+8;++col) {
+                if (row>=0 && row<600 && col>=0 && col<800 && preview[row*800+col]!=zoned[row*800+col])
+                    outlined=true;
+            }
+            second.SetCapture();
+            first.SendMessage(WM_LBUTTONUP,0,point);
+            ::ReleaseCapture();
+            if (!outlined || PaintMap(first)!=zoned || city.Session().State().treasury!=funds-117 ||
+                first.MapUpdates()!=start+1 || second.MapUpdates()!=other+1) return false;
+            if (!first.Palette().Choose(0,32835)) return false;
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            first.SendMessage(WM_LBUTTONUP,0,point);
+            if (::GetCapture() || (city.City().xzon[i]&15) || city.Session().State().treasury!=funds-118 ||
+                PaintMap(first)!=cleared || PaintMap(second)!=cleared) return false;
+            if (!first.Palette().Choose(10,32867)) return false;
+            // Select the endpoint through the captured view, including child-window clipping.
+            first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+            if (!first.LastPick() || first.LastPick()->x!=x || first.LastPick()->y!=127) return false;
+            for (int row=int(p.y)-12;row<int(p.y);++row) for (int col=int(p.x)+8;col<int(p.x)+120;++col) {
+                first.SendMessage(WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM(col,row));
+                const auto end=first.LastPick();
+                if (!end || !ZoneEligible(city.City(),end->x,end->y)) continue;
+                const int j=end->x*128+end->y;
+                if (i==j || (city.City().xbit[j]&4) || (city.City().xzon[j]&15)==3) continue;
+                const auto price=ZonePrice(city.City(),{3,x,127,end->x,end->y,true});
+                if (!price || *price<10 || *price>funds-118) continue;
+                first.SendMessage(WM_LBUTTONUP,0,MAKELPARAM(col,row));
+                return !::GetCapture() && (city.City().xzon[i]&15)==3 && (city.City().xzon[j]&15)==3 &&
+                    city.Session().State().treasury==funds-118-*price && first.MapUpdates()==start+3 &&
+                    second.MapUpdates()==other+3 && PaintMap(first)==PaintMap(second);
+            }
+            return false;
         }
     }
     return false;
