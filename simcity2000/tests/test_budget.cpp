@@ -33,12 +33,23 @@ int main(int argc,char**)
     environment.phase0.emplace();
     environment.phase0->minimized=false;
     sc2k::ui::BudgetHost host(environment,0);
+    bool playing=true;
+    host.playing=[&] { return playing; };
+    CHECK(host.Environment(session).playbackState==1);
+    playing=false;
+    CHECK(!host.Environment(session).playbackState);
+    Random expected(session.RandomStreams());
+    const unsigned manual=BudgetMusic(expected);
+    CHECK(session.SelectBudgetMusic()==manual && session.RandomStreams().feedback==expected.State().feedback);
+    CHECK(session.Load(*city,inputs,error));
+    unsigned cues=0,track=0;
+    host.budgetMusic=[&](unsigned id) { ++cues; track=id; };
     Phase0CallbackDriver driver(session,host);
     unsigned calls=0;
     bool guarded=false;
     host.show=[&](BudgetDraft& edit,unsigned) {
         ++calls;
-        guarded=!driver.Advance() && driver.DispatchPending(error)==Phase0DispatchStatus::Busy &&
+        guarded=cues==1 && !session.SelectBudgetMusic() && !driver.Advance() && driver.DispatchPending(error)==Phase0DispatchStatus::Busy &&
             !session.CommitBudget(edit);
         return edit.SetRate(5,65);
     };
@@ -50,6 +61,7 @@ int main(int argc,char**)
         CHECK(result->callback);
         CHECK(driver.DispatchPending(error)==Phase0DispatchStatus::Handled);
     }
+    CHECK(cues==1 && track==manual);
     CHECK(calls==1 && guarded && session.State().accounts[5].rate==65);
     // Cancel a draft after changing both a rate and the debt schedule.
     host.show=[&](BudgetDraft& edit,unsigned) {
@@ -70,6 +82,7 @@ int main(int argc,char**)
             CHECK(result->callback);
             CHECK(driver.DispatchPending(error)==Phase0DispatchStatus::Handled);
         }
+        CHECK(cues==2);
         CHECK(calls==2 && !session.State().accounts[5].rate && !session.State().bondCount);
     }
     SimulationState state;

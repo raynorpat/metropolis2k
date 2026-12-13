@@ -6,6 +6,7 @@
 #include "Midi.h"
 #include "OutputRoute.h"
 #include <chrono>
+#include <atomic>
 #ifdef SC2K_HAVE_DBOPL
 #include "OplSynth.h"
 #endif
@@ -131,7 +132,7 @@ Score Read(const std::filesystem::path& path) {
     return ParseMidi(bytes);
 }
 
-void Playlist(const std::filesystem::path& directory,Output output,HANDLE stop)
+void PlayTrack(const std::filesystem::path& directory,int id,Output output,HANDLE stop,bool& fallback)
 {
     Native midi;
     OutputRoute route(output);
@@ -143,42 +144,69 @@ void Playlist(const std::filesystem::path& directory,Output output,HANDLE stop)
         bool Play(const Score&,HANDLE) { return false; }
     } wave;
 #endif
-    // 0041EB12 cycles through exactly these five IDs. No simulation RNG.
-    for (;;) {
-        bool played=false;
-        for (int id:{10001,10004,10008,10012,10018}) {
-            if (WaitForSingleObject(stop,0)!=WAIT_TIMEOUT) return;
-            const auto score=Read(directory/(std::to_string(id)+".MID"));
-            if (score.events.empty() || !score.frames) continue;
-            played=true;
-            if (!route.Play(midi,wave,score,stop)) return;
-        }
-        if (!played) return;
-    }
+    const auto score=Read(directory/(std::to_string(id)+".MID"));
+    if (score.events.empty() || !score.frames || WaitForSingleObject(stop,0)!=WAIT_TIMEOUT) return;
+    route.Play(midi,wave,score,stop);
+    fallback=route.UsingOpl3();
 }
+}
+
+int MusicSequence::Select(MusicEvent event,bool playing,int budgetId)
+{
+    // 0041EB12 advances only for rotation requests. Direct cues leave it alone.
+    constexpr int rotation[]={10001,10004,10008,10012,10018};
+    switch (event) {
+    case MusicEvent::Resume:
+        if (playing) return 0;
+        break;
+    case MusicEvent::Enable: break;
+    case MusicEvent::Disaster: return 10004;
+    case MusicEvent::About: return 10001;
+    case MusicEvent::Recreation: return 10010;
+    case MusicEvent::Budget: return budgetId>=10000 && budgetId<=10018 ? budgetId : 0;
+    }
+    const int id=rotation[next_];
+    next_=(next_+1)%std::size(rotation);
+    return id;
 }
 
 struct Music::Player {
     HANDLE stop=CreateEvent(nullptr,TRUE,FALSE,nullptr);
     std::thread worker;
+    std::atomic<bool> playing{true};
+    bool fallback=false; // Read only after joining this worker.
+    void Cancel() {
+        if (worker.joinable()) {
+            SetEvent(stop);
+            worker.join();
+        }
+    }
     ~Player() {
-        if (stop) SetEvent(stop);
-        if (worker.joinable()) worker.join();
+        Cancel();
         if (stop) CloseHandle(stop);
     }
 };
 Music::Music()=default;
 Music::~Music()=default;
+bool Music::Playing() const { return player_ && player_->playing.load(); }
 void Music::Stop() { player_.reset(); }
-void Music::Start(const std::filesystem::path& directory,Output output)
+void Music::Play(const std::filesystem::path& directory,int id,Output output)
 {
-    Stop();
+    if (id<10000 || id>10018) return; // 0046FF3A also rejects raw monthly selectors.
+    if (player_) {
+        player_->Cancel();
+        if (output==Output::Automatic && player_->fallback) output=Output::Opl3;
+        player_.reset();
+    }
     try {
         auto player=std::make_unique<Player>();
+        player->fallback=output==Output::Opl3;
         if (!player->stop) return;
-        player->worker=std::thread([directory,output,stop=player->stop] {
-            try { Playlist(directory,output,stop); }
+        player->worker=std::thread([directory,id,output,p=player.get()] {
+            try { PlayTrack(directory,id,output,p->stop,p->fallback); }
             catch (...) { OutputDebugStringA("Music playback unavailable\n"); }
+            // 0046F6ED closes the finished track without advancing the rotation.
+            p->playing=false;
         });
         player_=std::move(player);
     } catch (...) { OutputDebugStringA("Music thread unavailable\n"); }

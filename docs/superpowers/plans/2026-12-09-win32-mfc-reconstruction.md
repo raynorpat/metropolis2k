@@ -412,7 +412,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** All demo menus, tools, and dialogs are reachable and functional without crashes.
 
 ### M3: Audio
-- **In progress.** [MIDI playback](../../../reports/m3/music.md) uses WinMM with an optional DBOPL fallback. [WAV effects](../../../reports/m3/sound-effects.md) use the six supplied files. Live listening and per-event music checks remain open.
+- **In progress.** [MIDI playback](../../../reports/m3/music.md) uses WinMM with an optional DBOPL fallback. [WAV effects](../../../reports/m3/sound-effects.md) use the six supplied files. Music follows the demo's event requests. Live listening checks remain open.
 - **Goal:** `WINMM` MIDI music and WAV sound effects playback matching the demo's audio triggers.
 - **Entry gate:** M2 Exit Gate passed.
 - **Ghidra attribution targets:** `WINMM` (`mciSendString`/`mciSendCommand`/`waveOut*`/`PlaySound`/`midiOut*`) call sites in `simdemo.exe`, sound effect ID table, music playlist/toggle state.

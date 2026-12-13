@@ -67,6 +67,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_COMMAND(120,&CMainFrame::OnGotoIncident)
     ON_WM_CREATE()
     ON_WM_DESTROY()
+    ON_WM_ACTIVATEAPP()
+    ON_WM_SIZE()
     ON_WM_TIMER()
     ON_WM_INITMENUPOPUP()
     ON_UPDATE_COMMAND_UI_RANGE(32776,32782,&CMainFrame::OnUpdateEmptyOption)
@@ -98,8 +100,24 @@ int CMainFrame::OnCreate(LPCREATESTRUCT create)
     return 0;
 }
 
+void CMainFrame::OnActivateApp(BOOL active,DWORD thread)
+{
+    CMDIFrameWnd::OnActivateApp(active,thread);
+    theApp.SetMusicActive(active && !IsIconic(),m_hWndMDIClient && ActiveCity());
+}
+
+void CMainFrame::OnSize(UINT type,int cx,int cy)
+{
+    CMDIFrameWnd::OnSize(type,cx,cy);
+    if (minimized_==(type==SIZE_MINIMIZED)) return;
+    minimized_=type==SIZE_MINIMIZED;
+    if (minimized_) theApp.SetMusicActive(false,false);
+    else if (::GetActiveWindow()==m_hWnd) theApp.SetMusicActive(true,m_hWndMDIClient && ActiveCity());
+}
+
 void CMainFrame::OnDestroy()
 {
+    theApp.SetMusicActive(false,false);
     KillTimer(1);
     if (motionTimer_) KillTimer(2);
     CMDIFrameWnd::OnDestroy();

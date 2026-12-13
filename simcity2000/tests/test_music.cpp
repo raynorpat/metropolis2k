@@ -14,6 +14,19 @@ using namespace sc2k::audio;
 
 int main(int argc,char** argv)
 {
+    MusicSequence sequence;
+    CHECK(sequence.Select(MusicEvent::Resume,false)==10001);
+    CHECK(!sequence.Select(MusicEvent::Resume,true));
+    CHECK(sequence.Select(MusicEvent::Disaster,true)==10004);
+    CHECK(sequence.Select(MusicEvent::About,true)==10001);
+    CHECK(sequence.Select(MusicEvent::Recreation,true)==10010);
+    for (int id:{10016,10005,10002,10010})
+        CHECK(sequence.Select(MusicEvent::Budget,true,id)==id);
+    for (int selector=0;selector<19;++selector)
+        CHECK(!sequence.Select(MusicEvent::Budget,false,selector));
+    CHECK(sequence.Select(MusicEvent::Enable,false)==10004);
+    for (int id:{10008,10012,10018,10001})
+        CHECK(sequence.Select(MusicEvent::Resume,false)==id);
     struct Device {
         bool available=true,healthy=true;
         int opened=0,played=0,closed=0;
@@ -90,6 +103,11 @@ int main(int argc,char** argv)
 #endif
     }
     Music music;
+    music.Play({},18);
+    CHECK(!music.Playing());
+    music.Play("missing",10001);
+    music.Play("missing",10004);
     music.Stop();
+    CHECK(!music.Playing());
     return 0;
 }

@@ -53,14 +53,30 @@ void CSimcityApp::PumpEffects()
     else effects_.Pump(::GetTickCount64());
 }
 
+void CSimcityApp::CueMusic(sc2k::audio::MusicEvent event,int budgetId)
+{
+    if (!musicReady_ || !music_ || !musicActive_ || !m_pMainWnd || m_pMainWnd->IsIconic()) return;
+    const int id=sequence_.Select(event,MusicPlaying(),budgetId);
+    if (!id) return;
+    if (routingTest_) smokeTrack_=id;
+    else player_.Play(dataDirectory_,id,output_);
+}
+
+void CSimcityApp::SetMusicActive(bool active,bool city)
+{
+    musicActive_=active;
+    if (!active) { smokeTrack_=0; player_.Stop(); }
+    else if (city) CueMusic(sc2k::audio::MusicEvent::Resume);
+}
+
 void CSimcityApp::OnAudio(UINT id)
 {
     auto& enabled=id==ID_MUSIC ? music_ : sound_;
     enabled=!enabled;
     if (id==ID_SOUND_EFFECTS && !sound_) effects_.Stop();
-    if (id==ID_MUSIC && !smokeTest_) {
-        if (music_) player_.Start(dataDirectory_,output_);
-        else player_.Stop();
+    if (id==ID_MUSIC) {
+        if (music_) CueMusic(sc2k::audio::MusicEvent::Enable);
+        else { smokeTrack_=0; player_.Stop(); }
     }
 }
 
@@ -107,6 +123,7 @@ void CSimcityApp::ReportFailure(const CString& message)
 
 int CSimcityApp::ExitInstance()
 {
+    musicReady_=false;
     effects_.Stop();
     player_.Stop();
     const int result = CWinApp::ExitInstance();
@@ -228,7 +245,8 @@ BOOL CSimcityApp::InitInstance()
         welcomePending_=true;
         if (arguments.CompareNoCase("--music=opl3")==0) output_=sc2k::audio::Output::Opl3;
         if (arguments.CompareNoCase("--music=winmm")==0) output_=sc2k::audio::Output::WinMM;
-        if (music_) player_.Start(dataDirectory_,output_);
+        musicReady_=true;
+        CueMusic(sc2k::audio::MusicEvent::Resume);
         frame->UpdateWindow();
         return TRUE;
     }

@@ -12,11 +12,13 @@ public:
     using HeadlessSimulationHost::HeadlessSimulationHost;
     const NewspaperBank* bank=nullptr;
     std::function<void(const sc2k::ui::Newspaper&)> newspaper;
-    std::function<bool()> minimized;
+    std::function<bool()> minimized,playing;
+    std::function<void(unsigned)> budgetMusic;
     std::function<bool(sim::BudgetDraft&,unsigned)> show;
     sim::SimulationEnvironment Environment(const sim::SimulationSession& session) override
     {
         auto env=HeadlessSimulationHost::Environment(session);
+        if (playing) env.playbackState=playing();
         if (env.phase0 && minimized) env.phase0->minimized=minimized();
         return env;
     }
@@ -24,6 +26,9 @@ public:
     {
         if (!HeadlessSimulationHost::Handle(session,request,error)) return false;
         const auto pending=session.PendingPhase0Callback();
+        if (pending && pending->kind==sim::Phase0CallbackKind::Outer &&
+            pending->outer==sim::Phase0Stage::NeedsBudgetMusic && pending->music && budgetMusic)
+            budgetMusic(*pending->music);
         if (pending && bank && newspaper) {
             const bool regular=pending->kind==sim::Phase0CallbackKind::Outer &&
                 pending->outer==sim::Phase0Stage::NeedsNewspaperShow;

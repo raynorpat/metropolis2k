@@ -377,6 +377,12 @@ bool SimulationSession::CommitLabel(int x,int y,unsigned expected,const std::str
     return true;
 }
 
+std::uint32_t SimulationSession::SelectBudgetMusic()
+{
+    // 00463C4E consumes a feedback draw even when music is muted or the user cancels.
+    return EditRefusal() ? 0 : BudgetMusic(committed_->random);
+}
+
 bool SimulationSession::CommitBudget(const BudgetDraft& budget)
 {
     return !EditRefusal() && budget.Apply(committed_->state);

@@ -236,6 +236,7 @@ public:
     const DisasterRuntime& Disasters() const;
     DispatchStatus Dispatch(unsigned service,int x,int y);
     bool CommitLabel(int x,int y,unsigned expected,const std::string& name,int team=-1);
+    std::uint32_t SelectBudgetMusic();
     bool CommitBudget(const BudgetDraft&);
     EditResult CommitFacility(FacilitySite);
     EditResult CommitTransport(TransportDrag);

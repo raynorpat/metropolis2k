@@ -9,6 +9,7 @@ class OutputRoute {
     bool opened_=false;
 public:
     explicit OutputRoute(Output requested):selected_(requested) {}
+    bool UsingOpl3() const { return selected_==Output::Opl3; }
     template<class Midi,class Pcm,class Track,class Stop>
     bool Play(Midi& midi,Pcm& pcm,const Track& track,Stop stop) {
         if (selected_!=Output::Opl3) {

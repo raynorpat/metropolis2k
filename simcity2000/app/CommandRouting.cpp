@@ -303,11 +303,25 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
             Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, demo && present) && Enabled(frame, ID_CITY_SAVE_AS, demo && present);
     };
     if (frame.ActiveCity() != city || !check(true, true)) return fail("Active command state mismatch");
+    // Exercise the same menu and frame gates without opening a MIDI device.
+    musicReady_=true;
+    SetMusicActive(true,true);
+    if (smokeTrack_!=10001) return fail("Initial music rotation failed");
+    CueMusic(sc2k::audio::MusicEvent::Disaster);
+    SetMusicActive(true,true);
+    if (smokeTrack_!=10004) return fail("Active disaster music was replaced");
+    SetMusicActive(false,true);
+    CueMusic(sc2k::audio::MusicEvent::About);
+    if (MusicPlaying()) return fail("Inactive music request escaped");
+    SetMusicActive(true,true);
+    if (smokeTrack_!=10004) return fail("Reactivation skipped a track");
     // Verify the packaged WAVs and menu against a silent WinMM stand-in.
     if (!PlayEffect(508)) return fail("Terrain effect missing");
     frame.SendMessage(WM_COMMAND,ID_MUSIC);
-    if (effects_.Active()!=508) return fail("Music interrupted terrain effect");
+    CueMusic(sc2k::audio::MusicEvent::Resume);
+    if (MusicPlaying() || effects_.Active()!=508) return fail("Music mute failed");
     frame.SendMessage(WM_COMMAND,ID_MUSIC);
+    if (smokeTrack_!=10008) return fail("Music toggle did not advance the rotation");
     frame.SendMessage(WM_COMMAND,ID_SOUND_EFFECTS);
     if (effects_.Active() || PlayEffect(505)) return fail("Effects mute failed");
     frame.SendMessage(WM_COMMAND,ID_SOUND_EFFECTS);

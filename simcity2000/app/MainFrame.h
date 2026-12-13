@@ -33,6 +33,8 @@ public:
 protected:
     afx_msg int OnCreate(LPCREATESTRUCT create);
     afx_msg void OnDestroy();
+    afx_msg void OnActivateApp(BOOL active,DWORD thread);
+    afx_msg void OnSize(UINT type,int cx,int cy);
     afx_msg void OnTimer(UINT_PTR timer);
     afx_msg void OnInitMenuPopup(CMenu*,UINT,BOOL);
     afx_msg void OnUpdateEmptyOption(CCmdUI* command);
@@ -44,6 +46,7 @@ protected:
 
     DECLARE_MESSAGE_MAP()
 private:
+    bool minimized_=false;
     CCityStatusBar status_;
     CDialogBar gotoBar_;
     CSimcityDoc* gotoCity_=nullptr;

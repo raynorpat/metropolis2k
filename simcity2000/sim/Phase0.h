@@ -1,6 +1,7 @@
 #pragma once
 #include "sim/MonthlyFinance.h"
 namespace sc2k::sim {
+std::uint32_t BudgetMusic(Random& random);
 struct Phase0Calendar
 {
     std::int32_t steps=0;

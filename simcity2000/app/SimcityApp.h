@@ -28,6 +28,9 @@ public:
     sc2k::data::TextBankResult text;
     sc2k::ui::NewspaperBank newspapers;
     const std::filesystem::path& DataDirectory() const { return dataDirectory_; }
+    void CueMusic(sc2k::audio::MusicEvent event,int budgetId=0);
+    bool MusicPlaying() const { return routingTest_ ? smokeTrack_!=0 : player_.Playing(); }
+    void SetMusicActive(bool active,bool city);
     bool PlayEffect(int id);
     void EndTerrainSound() { effects_.EndTerrain(); }
     void PumpEffects();
@@ -59,6 +62,8 @@ private:
     bool CheckCommandRouting(CSimcityDoc* city);
     sc2k::audio::SoundEffects effects_;
     sc2k::audio::Music player_;
+    sc2k::audio::MusicSequence sequence_;
+    bool musicActive_=true, musicReady_=false;
     sc2k::audio::Output output_=sc2k::audio::Output::Automatic;
     bool music_=true, sound_=true;
     afx_msg void OnAudio(UINT);
@@ -70,6 +75,7 @@ private:
     std::filesystem::path dataDirectory_;
     int exitCode_ = 0;
     unsigned smokeBudgets_=0;
+    int smokeTrack_=0;
     bool smokeTest_ = false;
     bool routingTest_ = false;
     std::uint32_t removalBusy_=0; // Native004B6B64, application-lifetime raw busy word.

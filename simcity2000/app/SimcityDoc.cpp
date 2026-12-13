@@ -40,6 +40,10 @@ struct CSimcityDoc::LiveSimulation {
         : host(profile.Environment(), 0), driver(session, host)
     {
         host.SetSoundSink([](int id) { theApp.PlayEffect(id); });
+        // The silent year comparison uses the same fixed playback input as
+        // HeadlessNumericProfile. Only interactive sessions query a device.
+        if (!theApp.SmokeTest()) host.playing=[] { return theApp.MusicPlaying(); };
+        host.budgetMusic=[](unsigned id) { theApp.CueMusic(sc2k::audio::MusicEvent::Budget,id); };
         host.bank=&theApp.newspapers;
         host.newspaper=[this](const sc2k::ui::Newspaper& issue) {
             const auto date=session.Calendar();
@@ -159,6 +163,8 @@ BOOL CSimcityDoc::StartCity(const sc2k::sim::CityModel& city,LPCTSTR path,
     mapPalette_ = theApp.palette;
     turns_ = 0;
     underground_ = false;
+    theApp.CueMusic(Session().State().controls.mode==2 ? sc2k::audio::MusicEvent::Disaster :
+                                                    sc2k::audio::MusicEvent::Resume);
     SetModifiedFlag(FALSE);
     return TRUE;
 }
@@ -234,6 +240,8 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
         // 00432A85, after the placement result is known.
         if (site) {
             using K=FacilityKind;
+            if (site->kind>=K::SmallPark && site->kind<=K::Marina)
+                theApp.CueMusic(sc2k::audio::MusicEvent::Recreation);
             switch (site->kind) {
             case K::Bus: theApp.PlayEffect(521); break;
             case K::RailDepot: theApp.PlayEffect(524); theApp.PlayEffect(500); break;
@@ -364,7 +372,10 @@ bool CSimcityDoc::AdvanceSimulation()
         }
         if (step==Step::Idle) return false;
         for (int id:live.session.Disasters().sounds) theApp.PlayEffect(id);
-        if (step==Step::Finished) UpdateAllViews(nullptr,ToolsChanged);
+        if (step==Step::Finished) {
+            theApp.CueMusic(sc2k::audio::MusicEvent::Resume);
+            UpdateAllViews(nullptr,ToolsChanged);
+        }
         UpdateAllViews(nullptr,MapChanged);
         RefreshInformation();
         RefreshCityStatus();
@@ -380,6 +391,7 @@ bool CSimcityDoc::AdvanceSimulation()
             const auto step=live.session.AdvanceEmergency(GetTickCount(),true,error);
             if (step==Step::Failed) break;
             const bool launched=step!=Step::Idle;
+            if (launched) theApp.CueMusic(sc2k::audio::MusicEvent::Disaster);
             if (launched) for (int id:live.session.Disasters().sounds) theApp.PlayEffect(id);
             if (result->calendarChanged) UpdateDateTitle();
             RefreshInformation();
@@ -502,6 +514,8 @@ void CSimcityDoc::OnBudget(UINT id)
     live.advancing=true;
     struct Guard { bool& flag; ~Guard(){flag=false;} } guard{live.advancing};
     sc2k::sim::BudgetDraft draft(Session().State());
+    if (id==ID_BUDGET && !theApp.m_pMainWnd->IsIconic())
+        theApp.CueMusic(sc2k::audio::MusicEvent::Budget,live.session.SelectBudgetMusic());
     if (!ShowBudget(draft,Session().Calendar().month,id==ID_ORDINANCES)) return;
     if (!live.session.CommitBudget(draft)) {
         theApp.ReportFailure("Unable to apply budget changes.");
@@ -531,6 +545,7 @@ void CSimcityDoc::OnSpeed(UINT command)
         : static_cast<sc2k::sim::Speed>(command - ID_SPEED_PAUSE + 1);
     if (simulation_->editor && speed!=sc2k::sim::Speed::Pause) {
         simulation_->editor=false;
+        theApp.CueMusic(sc2k::audio::MusicEvent::Resume);
         UpdateDateTitle();
     }
     simulation_->session.SetSpeed(speed);

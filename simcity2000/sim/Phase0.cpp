@@ -5,6 +5,10 @@
 #include <stdexcept>
 #include <utility>
 namespace sc2k::sim {
+std::uint32_t BudgetMusic(Random& random) {
+    constexpr std::uint32_t ids[]={10016,10005,10002,10010};
+    return ids[random.Feedback(4)];
+}
 namespace {
 std::int16_t Word(int value){const auto raw=static_cast<std::uint16_t>(value);return static_cast<std::int16_t>(raw<32768?int(raw):int(raw)-65536);}
 }
@@ -81,8 +85,7 @@ bool Phase0Operation::ResumeAfterCallback(std::string& error)
     case Phase0Stage::NeedsTitle:next.cursor=Impl::Cursor::Budget;next.stage=Phase0Stage::Ready;break;
     case Phase0Stage::NeedsBudgetPrepare:next.Yield(Phase0Stage::NeedsBudgetStop);break;
     case Phase0Stage::NeedsBudgetStop:{
-        static constexpr std::uint32_t ids[]={10016,10005,10002,10010};
-        next.effects.music=ids[next.random.Feedback(4)];++next.effects.budgetFeedbackDraws;
+        next.effects.music=BudgetMusic(next.random);++next.effects.budgetFeedbackDraws;
         next.Yield(Phase0Stage::NeedsBudgetMusic);break;
     }
     case Phase0Stage::NeedsBudgetMusic:next.Yield(Phase0Stage::NeedsBudgetDialog);break;

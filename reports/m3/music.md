@@ -1,12 +1,49 @@
 # M3 music playback
 
-The desktop player uses the five IDs from simdemo.exe 0041EB12 in order.
-CMake copies the supplied MID files beside the application under data_files.
-No tracks are stored in Git. The desktop starts playback on launch and
-repeats the playlist. Options > Music stops playback, releases the device
-and starts again at the first track when reenabled. Smoke tests and the
-headless runner never start audio. The [numeric callback](../m1/music-callback.md)
-and simulation random streams remain independent.
+The desktop plays one track per accepted event. CMake copies supplied MID
+files from SC2K_DEMO_DIR into data_files. No tracks are stored in Git.
+
+## Event routing
+
+The rotation in simdemo.exe 0041EB12 is 10001, 10004, 10008, 10012,
+10018, then 10001 again. A direct cue replaces the current track and
+leaves the rotation position alone. The sequence belongs to the application
+and survives changes of document.
+
+| Event | Behavior | Original code |
+| --- | --- | --- |
+| Startup | Request the next track if idle | 0041EB8F |
+| City or editor entry, editor exit, return to city after a disaster | Advance if idle | 00476EB5, 0041E9FA with a nonzero argument |
+| Deactivation, hide or minimize | Stop music and release the device | 004078DD, 00408231, 0040819B |
+| Reactivation with a city | Advance if idle | 004078DD, 00408231 |
+| Music off, then on | Stop, then advance the rotation | 0040BC58 |
+| Enter disaster mode | Request 10004 on the transition, including a city loaded in that mode | 0044DEC6, 00476EB5 |
+| About | Request 10001 on entry and again after 101 idle ticks of 50 ms | 00477A9E, 004784D4, 00478401 |
+| Successful recreation facility | Request 10010 | 00432A85 group 14 |
+| Manual or annual budget | One feedback draw selects 10016, 10005, 10002 or 10010 | 00463C4E |
+| Playback completion | Close the finished track and wait for an event | 00407AAF, 0046F6C4, 0046F6ED |
+
+The desktop uses application activation and minimize/restore messages for
+visibility changes. A repeated direct request starts the track over.
+The About timer follows the lifetime of the reconstructed modal dialog.
+
+The supplied demo has the five rotation files. The four additional budget
+and recreation IDs are optional at configure time. As in 0046FFF3, replacing
+the current track stops it before attempting to open the new one. A missing
+file therefore leaves silence until the next accepted event.
+
+## Simulation inputs
+
+The [monthly callback](../m1/music-callback.md) reads the live playback
+flag. While idle it can draw a selector from 0 to 18. The original gate at
+0046FF3A rejects these values because valid IDs start at 10000. The
+simulation retains the draws without turning those selectors into songs.
+Annual budgets reuse the existing phase 0 music selection. Manual budgets
+consume one feedback draw even on cancel or mute. Ordinances bypass it.
+
+Silent tests and the headless runner never open devices. The desktop
+year comparison keeps the reference profile's fixed playback value of 1
+so that the two simulations consume exactly the same random draws.
 
 ## Output selection
 
@@ -19,8 +56,8 @@ and simulation random streams remain independent.
   If no output opens, the simulation continues silently.
 * Launch with `--music=winmm` or `--music=opl3` to isolate one output.
   A forced device never falls back to the other. OutputDebugString
-  identifies the selected device type. Missing and invalid tracks are
-  skipped. A pass with no playable files ends the worker.
+  identifies the selected device type. Each worker closes its output
+  on completion or cancellation.
 
 ## Build and attribution
 
@@ -37,8 +74,7 @@ changes, running status and merged tracks. SysEx payloads are skipped.
 The OPL3 path maps general MIDI instrument families to original two-operator
 patches across 18 voices. It handles pitch bend, sustain, expression,
 volume and stereo pan. Percussion uses a simplified envelope. Exact
-hardware patches, original per-event music triggers and
-listening tests on real devices remain open.
+hardware patches and listening tests on real devices remain open.
 
 ## Verification
 
@@ -47,6 +83,10 @@ cmake --build build --config Release --target simcity2000_music_tests simcity200
 ctest --test-dir build -C Release -R "^Music$" -V
 ```
 
+CommandRouting exercises the rotation, mute and activation gates with a
+silent track recorder. BudgetDialog checks the playback input, the manual
+draw, the annual cue before the dialog, cancellation and suppressed budgets.
+Music checks rotation wraparound, fixed cues and the rejected ID range.
 Music tests use fake output devices for priority, unavailability, send
 failure, sticky fallback and forced modes. They check malformed input,
 tempo changes and running status. With DBOPL enabled they also check pan,

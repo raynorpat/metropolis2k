@@ -11,6 +11,8 @@ public:
         const auto file=theApp.DataDirectory()/"ABOUT.BMP";
         image_.Attach(::LoadImageW(nullptr,file.c_str(),IMAGE_BITMAP,0,0,LR_LOADFROMFILE));
         CenterWindow();
+        theApp.CueMusic(sc2k::audio::MusicEvent::About);
+        SetTimer(0x8097,50,nullptr);
         if (theApp.SmokeTest()) {
             owner_.SendMessage(WM_COMMAND,57664);
             PostMessage(WM_COMMAND,IDOK);
@@ -19,6 +21,14 @@ public:
     }
     bool Loaded() const { return image_.GetSafeHandle()!=nullptr; }
 protected:
+    afx_msg void OnTimer(UINT_PTR id) {
+        // 00478401 waits for 101 idle ticks before replaying the About theme.
+        if (id==0x8097 && !theApp.MusicPlaying() && ++idleTicks_>100) {
+            idleTicks_=0;
+            theApp.CueMusic(sc2k::audio::MusicEvent::About);
+        }
+        CDialog::OnTimer(id);
+    }
     afx_msg void OnPaint() {
         CPaintDC dc(this);
         CRect area;
@@ -41,9 +51,11 @@ protected:
 private:
     CMainFrame& owner_;
     CBitmap image_;
+    unsigned idleTicks_=0;
 };
 BEGIN_MESSAGE_MAP(AboutDialog,CDialog)
     ON_WM_PAINT()
+    ON_WM_TIMER()
 END_MESSAGE_MAP()
 }
 
