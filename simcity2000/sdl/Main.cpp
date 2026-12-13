@@ -22,6 +22,16 @@ struct Platform {
         ImGui::StyleColorsDark();
         const char* font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
         if (std::filesystem::exists(font)) ImGui::GetIO().Fonts->AddFontFromFileTTF(font,13);
+        for (const char* serif:{"/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf",
+                                "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"}) {
+            if (std::filesystem::exists(serif)) {
+                sc2k::sdl::newspaperFont=ImGui::GetIO().Fonts->AddFontFromFileTTF(serif,13);
+                break;
+            }
+        }
+        const char* bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+        if (std::filesystem::exists(bold))
+            sc2k::sdl::ledgerFont=ImGui::GetIO().Fonts->AddFontFromFileTTF(bold,15);
         sc2k::sdl::ClassicStyle();
         input=ImGui_ImplSDL3_InitForSDLRenderer(window,renderer);
         output=ImGui_ImplSDLRenderer3_Init(renderer);

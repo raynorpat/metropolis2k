@@ -26,8 +26,6 @@ struct Finance {
     Surface portrait{nullptr,SDL_DestroySurface};
     int book=-1,adviser=-1,callbackMonth=-1;
     bool standalone=false;
-    static constexpr const char* names[]={"Property Taxes","City Ordinances","Bond Payments",
-        "Police Department","Fire Department","Health & Welfare","Education","Transit Authority"};
     static constexpr int start[]={0,3,4,5,6,7,8,10,16};
 
     void Advise(int row)
@@ -191,47 +189,146 @@ struct Finance {
         ImGui::TextUnformatted("%");
     }
 
-    void Ledger()
+    std::unique_ptr<sim::BudgetDraft> beforeBook;
+    int bondAction=0;
+
+    void BondControls()
     {
         const auto& s=draft->State();
-        constexpr const char* accounts[]={"Residents","Commerce","Industry","Ordinances","Bonds",
-            "Police","Fire","Health","Schools","Colleges","Road","Highway","Bridge","Rail","Subway","Tunnel"};
-        if (book==2) {
-            ImGui::Text("Outstanding bonds  %u     Bank rate  %d%%     Next bond  %d%%",unsigned(s.bondCount),
-                        draft->NextRate()-1,draft->NextRate());
-            ImGui::Text("City value  $%u",draft->CreditBaseValue());
-            ImGui::BeginDisabled(!draft->CanIssue());
-            if (ImGui::Button("Issue Bond")) draft->Issue();
+        constexpr const char* labels[]={"Show Bonds","Issue Bond","Repay Bond"};
+        for (int i=0;i<3;++i) {
+            ImGui::BeginDisabled((i==1 && !draft->CanIssue()) || (i==2 && (!s.bondCount || s.treasury<10000)));
+            auto pos=ImGui::GetCursorScreenPos();
+            bool hit=ImGui::Button(labels[i],{95,26});
+            Edge(pos,95,26,ImGui::IsItemActive());
+            if (hit) {
+                bondAction=i;
+                ImGui::OpenPopup("Bonds");
+            }
             ImGui::EndDisabled();
             ImGui::SameLine();
-            ImGui::BeginDisabled(!s.bondCount);
-            if (ImGui::Button("Repay Bond")) draft->Repay();
-            ImGui::EndDisabled();
-            if (ImGui::TreeNode("Show Bonds")) {
+        }
+        ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+        if (ImGui::BeginPopupModal("Bonds",nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
+            if (!bondAction) {
+                ImGui::Text("Outstanding bonds  %u     Bank rate  %d%%",unsigned(s.bondCount),draft->NextRate()-1);
+                ImGui::Text("City value  $%u     Next bond  %d%%",draft->CreditBaseValue(),draft->NextRate());
                 for (unsigned i=0;i<s.bondCount && i<s.bondInterestRates.size();++i)
                     ImGui::Text("%u     $10,000     %d%%",i+1,int(s.bondInterestRates[i]));
-                ImGui::TreePop();
-            }
-        } else {
-            for (int i=start[book];i<start[book+1];++i) {
-                int rate=s.accounts[i].rate;
-                if (ImGui::SliderInt(accounts[i],&rate,0,i<3?20:100,"%d%%")) draft->SetRate(i,rate);
-            }
-        }
-        if (ImGui::BeginTable("month",1+start[book+1]-start[book],ImGuiTableFlags_Borders|ImGuiTableFlags_SizingStretchSame)) {
-            ImGui::TableSetupColumn("Month");
-            for (int i=start[book];i<start[book+1];++i) ImGui::TableSetupColumn(accounts[i]);
-            ImGui::TableHeadersRow();
-            for (int m=0;m<12;++m) {
-                ImGui::TableNextColumn(); ImGui::Text("%02d",m+1);
-                for (int i=start[book];i<start[book+1];++i) {
-                    auto& a=s.accounts[i];
-                    ImGui::TableNextColumn();
-                    ImGui::Text("%d",int(a.amountHistory[m]));
-                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Rate %d",int(a.rateHistory[m]));
+            } else {
+                bool issue=bondAction==1;
+                ImGui::Text(issue?"Current Rates are %d%%":"Oldest Bond Rate is %d%%",
+                            issue?draft->NextRate():int(s.bondInterestRates[0]));
+                ImGui::TextUnformatted(issue?"Do You Want to Issue the Bond?":"Do You Want to Repay the Bond?");
+                if (ImGui::Button("Yes")) {
+                    if (issue) draft->Issue(); else draft->Repay();
+                    ImGui::CloseCurrentPopup();
                 }
+                ImGui::SameLine();
             }
-            ImGui::EndTable();
+            if (ImGui::Button(bondAction?"No":"OK") || ImGui::IsKeyPressed(ImGuiKey_Escape))
+                ImGui::CloseCurrentPopup();
+            ImGui::EndPopup();
+        }
+    }
+
+    void Ledger(int month)
+    {
+        const auto factors=sim::OriginalSettlementFactors();
+        if (!factors) return;
+        constexpr const char* accounts[]={"Residents","Commerce","Industry","Ordinances","Bond",
+            "Police","Fire","Health","Schools","Colleges","Road","Hwy","Brdg.","Rail","Sub.","Tunnel"};
+        constexpr const char* months[]={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
+        int first=start[book],count=start[book+1]-first;
+        int columns=count==1?5:8;
+        auto p=ImGui::GetCursorScreenPos();
+        auto w=ImGui::GetContentRegionAvail().x;
+        float row=book==7?21:19;
+        ImGui::Dummy({w,31+12*row});
+        Edge({p.x,p.y+25},w,12*row+4,true);
+        auto cell=[&](float col,float y,const std::string& text,ImU32 color=ink) {
+            float x=(col+.5f)*w/columns-ImGui::CalcTextSize(text.c_str()).x/2;
+            ImGui::GetWindowDrawList()->AddText({p.x+x,p.y+y},color,text.c_str());
+        };
+        ImGui::PushFont(ledgerFont,14);
+        cell(0,4,"Month");
+        cell(columns-1,4,"Total");
+        for (int i=0;i<count;++i) {
+            int stride=book==0?2:book==7?1:3;
+            cell(1+i*stride+(book==0?.5f:0.f),4,accounts[first+i]);
+            if (stride==3) { cell(2+i*3,4,"Rate%"); cell(3+i*3,4,"Cost$"); }
+        }
+        ImGui::PopFont();
+        ImGui::PushFont(ledgerFont,book==7?17:15);
+        long long running=0;
+        auto& state=draft->State();
+        for (int m=0;m<12;++m) {
+            ImU32 color=m<=month?IM_COL32(0,0,210,255):IM_COL32(223,0,0,255);
+            int column=0;
+            auto add=[&](const std::string& value){cell(column++,29+m*row,value,color);};
+            add(months[m]);
+            for (int i=first;i<first+count;++i) {
+                const auto& a=state.accounts[i];
+                auto amount=a.amountHistory[m],rate=a.rateHistory[m];
+                int factor=(*factors)[i];
+                long long cost=factor?1LL*amount*rate/factor/12:0;
+                running+=cost;
+                if (book!=0 && book!=7) add(std::to_string(amount));
+                if (book!=7) add(std::to_string(rate)+"%");
+                add(std::to_string(cost));
+            }
+            add(std::to_string(running));
+        }
+        ImGui::PopFont();
+        if (book==2) BondControls();
+        else if (count>1) {
+            constexpr const char* controls[]={"Res","Com","Ind","","","","","","School","College",
+                                              "Road","Hiway","Bridge","Rail","Sub","Tunnel"};
+            auto base=ImGui::GetCursorScreenPos();
+            for (int i=0;i<count;++i) {
+                int account=first+i;
+                ImGui::PushID(account);
+                ImVec2 pos{base.x+(i%3)*130,base.y+(i/3)*32};
+                ImGui::SetCursorScreenPos(pos);
+                ImGui::TextUnformatted(controls[account]);
+                ImGui::SetCursorScreenPos({pos.x+50,pos.y});
+                int rate=state.accounts[account].rate;
+                Rate(rate,account<3?20:100);
+                if (rate!=state.accounts[account].rate) draft->SetRate(account,rate);
+                ImGui::PopID();
+            }
+            ImGui::SetCursorScreenPos({base.x+w-64,base.y});
+        }
+    }
+
+    void OpenBook(int row)
+    {
+        beforeBook=std::make_unique<sim::BudgetDraft>(draft->Fork());
+        book=row;
+    }
+
+    void BookDialog(int month)
+    {
+        if (!ImGui::IsPopupOpen("##book")) ImGui::OpenPopup("##book");
+        ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+        float width=book==0?494:book==1?486:book==6?530:book==7?474:396;
+        ImGui::SetNextWindowSize({width,0});
+        if (ImGui::BeginPopupModal("##book",nullptr,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_AlwaysAutoResize)) {
+            bool bonds=ImGui::IsPopupOpen("Bonds");
+            if (book==1) Ordinances(month); else Ledger(month);
+            auto pos=ImGui::GetCursorScreenPos();
+            bool accept=ImGui::Button("OK",{60,26});
+            Edge(pos,60,26,ImGui::IsItemActive());
+            if (accept) {
+                beforeBook.reset();
+                book=-1;
+                ImGui::CloseCurrentPopup();
+            } else if (!bonds && ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+                draft=std::move(beforeBook);
+                book=-1;
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
         }
     }
 
@@ -240,12 +337,7 @@ struct Finance {
         const auto& s=draft->State();
         auto date=city.session.Calendar();
         if (callbackMonth>=0) date.month=unsigned(callbackMonth);
-        if (book>=0) {
-            if (book==1) Ordinances(date.month);
-            else { ImGui::SeparatorText(names[book]); Ledger(); }
-            if (!standalone && ImGui::Button("Back to Budget")) book=-1;
-            return;
-        }
+        if (standalone) { Ordinances(date.month); return; }
         auto factors=sim::OriginalSettlementFactors();
         if (!factors) return;
         constexpr const char* labels[]={"Property","City Ordinances","Bond","Police","Fire","Health & Welfare","Education","Transit"};
@@ -285,7 +377,7 @@ struct Finance {
             }
             at(183,y); Amount(accrued/12);
             at(244,y); Amount(projected/12);
-            at(306,y); if (Review(0)) book=row;
+            at(306,y); if (Review(0)) OpenBook(row);
             at(340,y); if (Review(1)) Advise(row);
             ImGui::PopID();
         }
@@ -293,15 +385,17 @@ struct Finance {
         if (adviser>=0) {
             if (!ImGui::IsPopupOpen("##advisor")) ImGui::OpenPopup("##advisor");
             ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Always,{.5f,.5f});
-            ImGui::SetNextWindowSize({310,0});
+            ImGui::SetNextWindowSize({296,0});
             if (ImGui::BeginPopupModal("##advisor",nullptr,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_AlwaysAutoResize)) {
                 const char* message=Advice(adviser);
                 ImGui::BeginGroup();
                 if (portrait) {
-                    Blit(portrait.get(),ImGui::GetCursorScreenPos(),0,portrait->w,portrait->h);
-                    ImGui::Dummy({float(portrait->w),float(portrait->h)});
+                    auto pos=ImGui::GetCursorScreenPos();
+                    ImGui::GetWindowDrawList()->AddRectFilled(pos,{pos.x+98,pos.y+98},ink);
+                    Blit(portrait.get(),{pos.x+(98-portrait->w)/2,pos.y+(98-portrait->h)/2},0,portrait->w,portrait->h);
+                    ImGui::Dummy({98,98});
                 }
-                if (ImGui::Button("OK",{90,24}) || ImGui::IsKeyPressed(ImGuiKey_Enter) ||
+                if (ImGui::Button("OK",{98,26}) || ImGui::IsKeyPressed(ImGuiKey_Enter) ||
                     ImGui::IsKeyPressed(ImGuiKey_Escape)) {
                     adviser=-1;
                     ImGui::CloseCurrentPopup();
@@ -333,6 +427,7 @@ struct Finance {
         Edge({p.x+160,p.y+320},141,48,true);
         Edge({p.x+160,p.y+375},141,16,true);
         ImGui::Dummy({374,72});
+        if (book>=0) BookDialog(date.month);
     }
 };
 }

@@ -9,6 +9,8 @@ namespace sc2k::sdl {
 constexpr auto face=IM_COL32(240,240,240,255), ink=IM_COL32(0,0,0,255),
                white=IM_COL32(255,255,255,255), shade=IM_COL32(70,70,70,255),
                navy=IM_COL32(0,0,128,255);
+inline ImFont* newspaperFont=nullptr;
+inline ImFont* ledgerFont=nullptr;
 inline void ClassicStyle()
 {
     auto& s=ImGui::GetStyle();
@@ -60,7 +62,7 @@ inline Surface ControlBitmap(const char* name)
 
 // Draw horizontal color runs for small paletted controls. These participate in
 // ImGui clipping and popup ordering even with the SDL software backend.
-inline void Blit(SDL_Surface* image,ImVec2 p,int src,int w,int h,bool disabled=false,int row=0,float scale=1)
+inline void Blit(SDL_Surface* image,ImVec2 p,int src,int w,int h,bool disabled=false,int row=0,float scale=1,float scaleY=1)
 {
     auto* d=ImGui::GetWindowDrawList();
     for (int y=0;y<h;++y) {
@@ -71,7 +73,7 @@ inline void Blit(SDL_Surface* image,ImVec2 p,int src,int w,int h,bool disabled=f
             if (x<w) SDL_ReadSurfacePixel(image,src+x,row+y,&r,&g,&b,&a);
             ImU32 c=disabled && x<w && (x+y)%2==0 ? face : IM_COL32(r,g,b,a);
             if (c!=color) {
-                if (color) d->AddRectFilled({p.x+start*scale,p.y+y*scale},{p.x+x*scale,p.y+(y+1)*scale},color);
+                if (color) d->AddRectFilled({p.x+start*scale,p.y+y*scaleY},{p.x+x*scale,p.y+(y+1)*scaleY},color);
                 color=c;
                 start=x;
             }
