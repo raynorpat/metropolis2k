@@ -97,9 +97,9 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
     auto word=[&](int n) { return std::uint16_t(bytes[n]*256+bytes[n+1]); };
     auto number=[&](int n) { return std::uint32_t(word(n))*65536u+word(n+2); };
     sc2k::sim::ScenarioProgression scenario;
-    scenario.countdown=word(8);
-    if (!data.present || !scenario.countdown) {
-        theApp.ReportFailure("Missing scenario conditions or invalid time limit.");
+    scenario.countdown=static_cast<std::uint16_t>(data.Months());
+    if (!data.Playable()) {
+        theApp.ReportFailure("Missing scenario conditions, invalid time limit or disaster location.");
         return FALSE;
     }
     auto& goals=scenario.goals;
@@ -114,7 +114,11 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
         goals.buildingIds[i]=bytes[46+i];
         goals.minimumBuildingCounts[i]=std::int16_t(word(48+2*i));
     }
+    // Remove only scenario records from the simulation's accounting. Unknown
+    // city records still prevent lossy saves, even after a scenario victory.
+    loaded.city.chunkCount-=data.metadataChunks;
     if (!StartCity(loaded.city,path,&scenario)) return FALSE;
+    scenarioSource_=path;
     if (!theApp.SmokeTest() && !data.description.empty()) AfxMessageBox(data.description.c_str());
     if (word(4)) {
         using sc2k::sim::Disaster;
@@ -211,6 +215,9 @@ bool CSimcityDoc::Paint(sc2k::sim::MapBrush brush,int x,int y,int target)
 void CSimcityDoc::DeleteContents()
 {
     for (auto& window:information_) window.reset();
+#ifndef SIMCITY2K_DEMO
+    scenarioSource_.Empty();
+#endif
     simulation_.reset();
     mapPalette_ = {};
     cityLabel_.Empty();
@@ -439,6 +446,8 @@ bool CSimcityDoc::AdvanceSimulation()
     }
     for (;;) {
         const auto previousMasks = Session().State().availability.masks;
+        const auto& phase=live.session.Phase22State();
+        const auto months=phase && phase->terminal.scenarioActive ? phase->scenario.countdown : 0;
         const auto result = live.driver.Advance();
         if (!result) return false;
         if (result->completed) {
@@ -450,7 +459,9 @@ bool CSimcityDoc::AdvanceSimulation()
             const bool launched=step!=Step::Idle;
             if (launched) theApp.CueMusic(sc2k::audio::MusicEvent::Disaster);
             if (launched) for (int id:live.session.Disasters().sounds) theApp.PlayEffect(id);
-            if (result->calendarChanged) UpdateDateTitle();
+            const auto& current=live.session.Phase22State();
+            if (result->calendarChanged || result->phase22Effects.terminal.count ||
+                (months && current && current->scenario.countdown!=months)) UpdateDateTitle();
             RefreshInformation();
             RefreshCityStatus();
             if (launched || previousMasks != Session().State().availability.masks)
@@ -495,6 +506,15 @@ void CSimcityDoc::UpdateDateTitle()
     CString title;
     const auto date = sc2k::ui::StatusSnapshot::Read(&Session()).Date();
     title.Format("%s - %s", cityLabel_.GetString(), date.c_str());
+#ifndef SIMCITY2K_DEMO
+    const auto& phase=Session().Phase22State();
+    if (phase && phase->terminal.scenarioActive) {
+        CString remaining;
+        const unsigned months=phase->scenario.countdown;
+        remaining.Format("  [Scenario - %u month%s left]",months,months==1?"":"s");
+        title+=remaining;
+    }
+#endif
     if (simulation_->editor) title+="  [Map Editor - choose Done to start]";
 #ifdef SIMCITY2K_DEMO
     else if (!theApp.SmokeTest()) {

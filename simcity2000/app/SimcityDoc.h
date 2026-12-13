@@ -90,6 +90,7 @@ private:
 #endif
     }
 #ifndef SIMCITY2K_DEMO
+    CString scenarioSource_;
     bool saving_ = false;
     BOOL WriteCity(LPCTSTR path, bool overwrite);
 #endif

@@ -12,9 +12,10 @@ bool SameFile(const fs::path& a, const fs::path& b)
     return !_wcsicmp(a.c_str(),b.c_str()) || fs::equivalent(a,b,ec);
 }
 
-bool ProtectedSource(const fs::path& path)
+bool ProtectedSource(const fs::path& path,const CString& scenario)
 {
     return path.empty() || _wcsicmp(path.extension().c_str(),L".sc2") ||
+           (!scenario.IsEmpty() && SameFile(path,fs::path(scenario.GetString()))) ||
            SameFile(path,theApp.DataDirectory()/"DEMOCITY.SC2");
 }
 
@@ -51,7 +52,8 @@ BOOL CSimcityDoc::CanCloseFrame(CFrameWnd* frame)
 BOOL CSimcityDoc::DoFileSave()
 {
     const auto& path=GetPathName();
-    return DoSave(ProtectedSource(fs::path(path.GetString())) ? nullptr : path.GetString());
+    const fs::path current(path.GetString());
+    return DoSave(ProtectedSource(current,scenarioSource_) ? nullptr : path.GetString());
 }
 
 // Use our writer even if MFC routes a standard File command. CDocument's
@@ -71,14 +73,15 @@ BOOL CSimcityDoc::DoSave(LPCTSTR path, BOOL replace)
         for (int i=0;i<suggestion.GetLength();++i)
             if (_tcschr(_T("\\/:*?\"<>|"),suggestion[i])) suggestion.SetAt(i,'_');
         suggestion+=".sc2";
-        if (!ProtectedSource(fs::path(GetPathName().GetString()))) suggestion=GetPathName();
+        const fs::path current(GetPathName().GetString());
+        if (!ProtectedSource(current,scenarioSource_)) suggestion=GetPathName();
         if (!theApp.saveTestPath_.IsEmpty()) suggestion=theApp.saveTestPath_;
         CityFileDialog dialog(FALSE,suggestion,theApp.saveTestPath_.IsEmpty());
         if (dialog.DoModal()!=IDOK) return FALSE;
         selected=dialog.GetPathName();
     }
     const fs::path destination(selected.GetString());
-    if (ProtectedSource(destination)) {
+    if (ProtectedSource(destination,scenarioSource_)) {
         AfxMessageBox("Choose a different .SC2 file. The bundled city and scenarios are protected.",MB_ICONEXCLAMATION);
         return FALSE;
     }

@@ -26,6 +26,15 @@ struct CityFileError
 struct ScenarioData {
     std::array<std::uint8_t,52> conditions{};
     std::string summary,description;
+    // Only recognized scenario records may be omitted on conversion to a city.
+    std::size_t metadataChunks=0;
+    std::vector<std::uint8_t> picture;
+    unsigned width=0,height=0;
+    unsigned Months() const { return conditions[8]*256u+conditions[9]; }
+    bool Playable() const {
+        return present && Months() && (!(conditions[4] || conditions[5]) ||
+            (conditions[6]<128 && conditions[7]<128));
+    }
     bool present=false;
 };
 

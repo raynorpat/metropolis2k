@@ -21,10 +21,9 @@ The [SC2k file specification](https://github.com/OpenCity2k/SC2k-docs/blob/maste
 documents the raw scenario block. The loader checks the header and
 52 or 56 byte length, reads the two TEXT entries and passes the time
 limit and numeric goals to phase 22. The app queues supported disasters
-and warns on other types. PICT artwork, external tile sets and additional
-retail disaster types are not implemented. No retail scenario was supplied.
-ScenarioPicker constructs a private test file from the supplied city,
-selects it and verifies the active goals and countdown. The non-demo
+and warns on other types. [M5-06](../m5/scenario-play.md) adds PICT
+previews and tests both endings and city conversion. External tile sets
+and additional retail disaster types remain outstanding. The non-demo
 welcome, empty list and Cancel path were checked interactively.
 
 ## Editing and information

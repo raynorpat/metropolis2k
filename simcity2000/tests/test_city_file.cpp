@@ -307,6 +307,39 @@ bool TestOwnedBufferEntry()
     return true;
 }
 
+bool TestScenarioMetadata()
+{
+    Bytes chunks;
+    AppendChunk(chunks,"MISC",ZeroRunRle(sc2k::sim::kMiscSize));
+    AppendStandardChunks(chunks);
+    Bytes conditions(56,0);
+    conditions[0]=128;
+    conditions[9]=12;
+    AppendChunk(chunks,"SCEN",conditions);
+    AppendChunk(chunks,"TEXT",{128,0,0,0,'T'});
+    AppendChunk(chunks,"TEXT",{129,0,0,0,'A'});
+    AppendChunk(chunks,"TMPL",{0});
+    AppendChunk(chunks,"OTHR",{1});
+    auto valid=chunks;
+    AppendChunk(valid,"PICT",{128,0,0,0,0,2,0,2,18,19,255,20,21,0});
+    auto result=std::make_unique<CityFileResult>(CityFile::LoadBytes(WrapForm(valid)));
+    CHECK(*result && result->scenario.Playable());
+    auto& s=result->scenario;
+    CHECK(s.Months()==12 && s.summary=="T" && s.description=="A");
+    CHECK(s.metadataChunks==5 && result->city.chunkCount-s.metadataChunks==7);
+    CHECK(s.width==2 && s.height==2 && s.picture==Bytes({18,19,20,21}));
+    s.conditions[9]=0;
+    CHECK(!s.Playable());
+    s.conditions[9]=1;
+    s.conditions[5]=1;
+    s.conditions[6]=128;
+    CHECK(!s.Playable());
+    AppendChunk(chunks,"PICT",{128,0,0,0,255,255,255,255});
+    auto broken=CityFile::LoadBytes(WrapForm(chunks));
+    CHECK(broken && broken.scenario.Playable() && broken.scenario.picture.empty());
+    return true;
+}
+
 bool TestMinimalContainerWithoutCnam()
 {
     const Bytes bytes = MakeMinimalCity(false);
@@ -809,6 +842,7 @@ int RunCityFileTests()
         bool (*run)();
     };
     const TestCase tests[] = {
+        {"scenario metadata", TestScenarioMetadata},
         {"owned buffer entry", TestOwnedBufferEntry},
         {"retained layers and presence", TestRetainedLayersAndPresence},
         {"late layer failure is transactional", TestLateLayerFailureIsTransactional},

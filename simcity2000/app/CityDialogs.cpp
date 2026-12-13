@@ -189,7 +189,7 @@ END_MESSAGE_MAP()
 void CSimcityApp::ShowCityResult(unsigned image,unsigned message)
 {
     ResultDialog dialog(image,message);
-    if (demoTest_) {
+    if (SmokeTest()) {
         if (!dialog.Create(163,AfxGetMainWnd())) return;
         if (dialog.Loaded() && message>=285 && message<=287) ++demoNotices_[message];
         dialog.DestroyWindow();

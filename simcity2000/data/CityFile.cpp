@@ -256,10 +256,28 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
                 return Failure(id,offset,"invalid or duplicate scenario conditions");
             std::copy_n(payload,52,scenario.conditions.begin());
             scenario.present=true;
+            ++scenario.metadataChunks;
+        }
+        if (id=="TMPL") ++scenario.metadataChunks;
+        if (id=="PICT") {
+            ++scenario.metadataChunks;
+            // Optional scenario artwork has an eight-byte header and one
+            // trailing byte per scanline. An invalid preview must not block play.
+            if (storedSize>=8 && ReadBe32(bytes,payloadOffset)==0x80000000u) {
+                const unsigned w=payload[4]*256u+payload[5], h=payload[6]*256u+payload[7];
+                if (w && h && w<=256 && h<=256 && storedSize==8+(w+1)*h) {
+                    scenario.width=w;
+                    scenario.height=h;
+                    scenario.picture.resize(w*h);
+                    for (unsigned y=0;y<h;++y)
+                        std::copy_n(payload+8+y*(w+1),w,scenario.picture.data()+y*w);
+                }
+            }
         }
         if (id=="TEXT" && storedSize>=4) {
             const auto type=ReadBe32(bytes,payloadOffset);
             if (type==0x80000000u || type==0x81000000u) {
+                ++scenario.metadataChunks;
                 auto& dest=type==0x80000000u?scenario.summary:scenario.description;
                 auto end=std::find(payload+4,payload+storedSize,0);
                 dest.assign(reinterpret_cast<const char*>(payload+4),end-(payload+4));
