@@ -23,6 +23,9 @@ bool UpdateEntityDirtyRegion(const CityModel& city,int slot,DirtyRedrawRuntime& 
     const EntityDirtyEnvironment& environment,const EntityDirtyTables* supplied,
     EntityDirtyEffects& effects,std::string& error)
 {
+    // DEMOCITY saves MISC1040 as -1. There is no associated entity to
+    // invalidate during a full editor repaint. Keep tick validation strict.
+    if (slot==0xffff && environment.editorFullRedraw) {effects={};error.clear();return true;}
     if(slot<0||slot>=40||!city.xthg){error="Entity dirty region requires retained XTHG slot0..39";return false;}
     const auto* record=city.xthg->data()+slot*12;const auto kind=record[0];
     const auto noEffect=[&](){effects={};error.clear();return true;};

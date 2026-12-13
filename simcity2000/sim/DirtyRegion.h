@@ -14,6 +14,7 @@ struct EntityDirtyEnvironment
     MarkerRectangle clip;
     std::uint32_t automaticInvalidate=0; // Active-view DWORD+142.
     bool dirtyAliasesClip=false; // Explicit native004B3818 layout: clip is current runtime.dirty.
+    bool editorFullRedraw=false; // Manual demolition repaints the entire map.
 };
 struct EntityDirtyEffects{bool invalidateActive=false;}; // Whole active window, erase=false.
 // Numeric00443C05 for a retained XTHG slot0..39 and entity type0..16. A reached

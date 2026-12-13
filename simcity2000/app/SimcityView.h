@@ -4,7 +4,7 @@
 #include "render/Dib.h"
 #include "ui/MapNavigation.h"
 #include "ToolPalette.h"
-#include "sim/SimulationSession.h"
+#include "SimcityDoc.h"
 
 // Each view has its own viewport and cached offscreen frame.
 class CSimcityView : public CView
@@ -47,9 +47,9 @@ private:
     void Changed();
     void SelectTile(CPoint point);
     void ApplyStroke();
-    void DrawZonePreview(CDC& dc);
-    void UpdateZoneEnd(CPoint point);
-    std::optional<sc2k::sim::ZoneDrag> zoning_;
+    void DrawPreview(CDC& dc);
+    void UpdateDragEnd(CPoint point);
+    std::optional<CSimcityDoc::Drag> preview_;
     void RedrawTree(int x, int y);
     std::optional<sc2k::sim::EditRequest> stroke_;
     unsigned editPatches_ = 0;

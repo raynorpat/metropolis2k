@@ -121,13 +121,15 @@ sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
     return result;
 }
 
-sc2k::sim::EditResult CSimcityDoc::CommitZone(sc2k::sim::ZoneDrag drag)
+sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
 {
     using namespace sc2k::sim;
     if (!Ready()) return {EditStatus::NotLoaded};
     if (simulation_->advancing) return {EditStatus::Busy};
     if (simulation_->stopped) return {EditStatus::Stopped};
-    const auto result=simulation_->session.CommitZone(drag);
+    const auto* zone=std::get_if<ZoneDrag>(&drag);
+    const auto result=zone ? simulation_->session.CommitZone(*zone)
+                           : simulation_->session.CommitTransport(std::get<TransportDrag>(drag));
     if (result.status==EditStatus::Committed) {
         UpdateAllViews(nullptr,MapChanged);
         RefreshCityStatus();

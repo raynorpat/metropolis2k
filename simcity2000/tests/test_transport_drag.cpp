@@ -1,0 +1,109 @@
+#include "data/CityFile.h"
+#include "data/SpriteBank.h"
+#include "sim/SpriteMetrics.h"
+#include "tools/HeadlessNumericProfile.h"
+#include <cstdio>
+#include <filesystem>
+#include <climits>
+
+using namespace sc2k::sim;
+using namespace sc2k::tools;
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr,"TransportDrag %d: %s [%s]\n",__LINE__,#c,error.c_str()); return 1; } } while(0)
+
+int main()
+{
+    std::string error;
+    const std::filesystem::path root(SC2K_DEMO_DIR);
+    auto demo=sc2k::data::CityFile::Load(root/"DEMOCITY.SC2");
+    CHECK(demo);
+    std::vector<MarkerSpriteMetrics> metrics;
+    using sc2k::data::SpriteBank;
+    CHECK(BuildSpriteMetrics(SpriteBank::Load(root/"SPECIAL.DAT"),SpriteBank::Load(root/"LARGE.DAT"),
+                             SpriteBank::Load(root/"SMALLMED.DAT"),metrics,error));
+    HeadlessNumericProfile profile({1,1,1},std::move(metrics),std::uint8_t{0});
+    SimulationSession s;
+    auto fixture=std::make_unique<CityModel>(demo.city);
+    fixture->xzon.fill(0x80); fixture->xbld.fill(0); fixture->xter.fill(0); fixture->xbit.fill(0);
+    CHECK(fixture->xund);
+    fixture->xtxt->fill(0);
+    fixture->altm.fill(3); fixture->xund->fill(0);
+    auto load=[&](unsigned funds) {
+        for(int i=23;i>=20;--i) { fixture->misc[i]=std::uint8_t(funds); funds>>=8; }
+        return s.Load(*fixture,profile.Inputs(),error);
+    };
+    using T=TransportTool;
+    auto at=[](int x,int y){return x*128+y;};
+    CHECK(load(1000));
+    CHECK(s.CommitTransport({T::Road,6,4,2,4}).charge==50);
+    CHECK(s.City().xbld[at(4,4)]==30);
+    CHECK(s.CommitTransport({T::Rail,4,2,4,6}).charge==125);
+    CHECK(s.City().xbld[at(4,4)]==70 && s.City().xbld[at(4,3)]==44);
+    CHECK(s.CommitTransport({T::Road,3,2,3,6}).charge==50);
+    CHECK(s.City().xbld[at(3,4)]==43 && s.State().treasury==775);
+    CHECK(s.CommitTransport({T::Subway,8,2,8,6}).charge==500);
+    CHECK((*s.City().xund)[at(8,3)]==1);
+    CHECK(s.CommitTransport({T::Link,8,7,8,7}).status==EditStatus::Committed);
+    CHECK((*s.City().xund)[at(8,7)]==35 && s.City().xbld[at(8,7)]==109);
+    fixture->xbld[at(2,2)]=120;
+    CHECK(load(19));
+    const auto* prior=&s.City();
+    CHECK(s.CommitTransport({T::Road,0,2,4,2}).status==EditStatus::InsufficientFunds);
+    CHECK(&s.City()==prior && s.State().treasury==19);
+    CHECK(load(20) && s.CommitTransport({T::Road,0,2,4,2}).charge==20);
+    CHECK(s.City().xbld[at(1,2)]==30 && s.City().xbld[at(2,2)]==120 && !s.City().xbld[at(3,2)]);
+    CHECK(s.CommitTransport({T::Road,2,2,2,4}).status==EditStatus::Blocked);
+    CHECK(s.CommitTransport({T::Rail,0,0,INT_MAX,1}).status==EditStatus::InvalidTile);
+    CHECK(s.State().treasury==0);
+    fixture->xter[at(7,5)]=3;
+    fixture->xter[at(10,5)]=1;
+    fixture->altm[at(8,5)]=4;
+    fixture->altm[at(9,5)]=5;
+    CHECK(load(600) && s.CommitTransport({T::Tunnel,7,5,7,5}).charge==600);
+    CHECK(s.City().xbld[at(7,5)]==65 && s.City().xbld[at(10,5)]==63);
+    CHECK((s.City().altm[at(9,5)]>>10)==3);
+    CHECK(load(601) && s.CommitTransport({T::Tunnel,7,5,7,5}).charge==600);
+    CHECK(s.CommitEdit({EditTool::Clear,7,5}).charge==1);
+    CHECK(!s.City().xbld[at(10,5)] && s.City().altm==fixture->altm);
+    CHECK(load(599) && s.CommitTransport({T::Tunnel,7,5,7,5}).status==EditStatus::InsufficientFunds);
+    CHECK(s.City().altm==fixture->altm && s.City().xbld==fixture->xbld);
+    for (int x=10;x<=14;++x) {
+        fixture->xter[at(x,9)]=x==10?33:x==14?35:16;
+        fixture->xbit[at(x,9)]=4;
+    }
+    for(auto tool : {T::Road,T::Rail}) {
+        const int cost=tool==T::Road ? 125 : 375;
+        CHECK(load(cost) && s.CommitTransport({tool,10,9,14,9}).charge==cost);
+        CHECK(s.City().xbld[at(12,9)]==(tool==T::Road?87:90));
+        CHECK((s.City().xbit[at(12,9)]&2) && !(s.City().xbit[at(14,9)]&4));
+        CHECK(load(cost+1) && s.CommitTransport({tool,10,9,14,9}).charge==cost);
+        CHECK(s.CommitEdit({EditTool::Clear,12,9}).charge==1);
+        for(int k=11;k<=13;++k) CHECK(!s.City().xbld[at(k,9)]);
+        CHECK(load(cost-1) && s.CommitTransport({tool,10,9,14,9}).status==EditStatus::InsufficientFunds);
+        CHECK(s.City().xbld==fixture->xbld && s.City().xter==fixture->xter);
+    }
+    // A rejected extension must not replace the last accepted junction.
+    CHECK(load(30) && s.CommitTransport({T::Road,30,30,32,30}).charge==30);
+    prior=&s.City();
+    CHECK(s.CommitTransport({T::Road,31,29,31,31}).status==EditStatus::InsufficientFunds);
+    CHECK(prior==&s.City() && s.City().xbld[at(31,30)]==30 && s.State().treasury==0);
+    (*fixture->xund)[at(15,16)]=16;
+    fixture->xbld[at(15,16)]=14;
+    fixture->xzon[at(15,16)]=0xf1;
+    CHECK(load(330));
+    CHECK(s.CommitTransport({T::Road,14,16,16,16}).charge==30);
+    CHECK(s.City().xbld[at(15,16)]==68 && s.City().xzon[at(15,16)]==0xf0);
+    CHECK(s.CommitTransport({T::Subway,14,16,16,16}).charge==300);
+    CHECK((*s.City().xund)[at(15,16)]==32 && s.City().xbld[at(15,16)]==68);
+    CHECK(s.State().treasury==0);
+    CHECK(load(100) && s.CommitTransport({T::Road,127,127,125,125}).charge==50);
+    CHECK(s.City().xbld[at(127,126)]==37 && s.City().xbld[at(125,125)]==30);
+    fixture->xter[at(40,40)]=5;
+    CHECK(load(35) && s.CommitTransport({T::Road,40,40,40,40}).charge==35);
+    CHECK(s.City().xter[at(40,40)]==13 && s.State().treasury==0);
+    fixture->misc[471*4+3]=1;
+    CHECK(load(1000) && !(s.State().availability.masks[7]&2));
+    CHECK(s.CommitTransport({T::Subway,0,0,1,0}).status==EditStatus::Blocked);
+    CHECK(s.CommitTransport({T::Link,0,0,0,0}).status==EditStatus::Blocked);
+    CHECK(s.State().treasury==1000);
+    return 0;
+}

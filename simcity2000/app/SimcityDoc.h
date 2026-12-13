@@ -4,6 +4,7 @@
 #include "data/Palette.h"
 #include "sim/CityModel.h"
 #include "sim/SimulationSession.h"
+#include <variant>
 
 // A validated city shared by all MDI views of this document.
 class CSimcityDoc : public CDocument
@@ -27,7 +28,8 @@ public:
     static constexpr LPARAM TreeChanged = 7;
     struct TileHint : CObject { int x, y; };
     sc2k::sim::EditResult CommitEdit(sc2k::sim::EditRequest request);
-    sc2k::sim::EditResult CommitZone(sc2k::sim::ZoneDrag drag);
+    using Drag=std::variant<sc2k::sim::ZoneDrag,sc2k::sim::TransportDrag>;
+    sc2k::sim::EditResult CommitDrag(const Drag& drag);
     const sc2k::data::PaletteResult& MapPalette() const { return mapPalette_; }
     bool Underground() const { return underground_; }
     void ToggleUnderground();

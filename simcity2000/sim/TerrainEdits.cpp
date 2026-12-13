@@ -36,7 +36,7 @@ struct TerrainEdit {
     bool Rebuild(short x,short y);
     bool Around(int x,int y);
     bool WaterShape(int x,int y);
-    bool Repair(int x,int y,bool below);
+
     bool Smooth(int root);
     void Shores(int x,int y);
     bool Water(short x,short y);
@@ -56,6 +56,7 @@ bool TerrainEdit::Remove(short x,short y)
     RemovalResources resources{*tiles,*entities,names,*sprites,metrics,terrain};
     RemovalEnvironment env{};
     env.activeViewToken=1;
+    env.tile.view.editorFullRedraw=true;
     RemovalReceiver receiver{1,false};
     BuildingCatalog catalog;
     RemovalCalls calls;
@@ -163,7 +164,7 @@ bool TerrainEdit::Clear(short x,short y,bool underground)
     const auto repairNeighbors=[&]() {
         for (bool below : {false,true})
             for (int d : {6,2,0,4})
-                if (TileIndex(x+dx[d],y+dy[d]) && !Repair(x+dx[d],y+dy[d],below)) return false;
+                if (TileIndex(x+dx[d],y+dy[d]) && !RepairNetwork(city,state,x+dx[d],y+dy[d],below,error)) return false;
         return true;
     };
     if (underground) {
@@ -196,8 +197,10 @@ bool TerrainEdit::Clear(short x,short y,bool underground)
 
 // 0043F136 and 0043F323 repair the four adjacent links after demolition.
 // Mask bits run N,E,S,W. 004CFAD0 maps the mask to a family-relative ID.
-bool TerrainEdit::Repair(int x,int y,bool below)
+} // namespace
+bool RepairNetwork(CityModel& city,SimulationState& state,int x,int y,bool below,std::string& error)
 {
+    if (!TileIndex(x,y)) return false;
     const int i=x*128+y;
     if (below && !city.xund) return true;
     const int id=below ? (*city.xund)[i] : city.xbld[i];
@@ -247,6 +250,7 @@ bool TerrainEdit::Repair(int x,int y,bool below)
                  : ReplaceBuildingTile(city,state,short(x),short(y),short(replacement),error);
 }
 
+namespace {
 // 00438D8B corrects steep adjacent ground without another debit. An explicit
 // stack preserves the native child-before-rebuild order on imported terrain.
 bool TerrainEdit::Smooth(int root)

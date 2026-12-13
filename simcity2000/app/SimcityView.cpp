@@ -99,7 +99,7 @@ void CSimcityView::RedrawTree(int x, int y)
 
 void CSimcityView::OnUpdate(CView*, LPARAM hint, CObject* object)
 {
-    if (zoning_ && (hint==CSimcityDoc::UndergroundChanged || hint==CSimcityDoc::RotationChanged)
+    if (preview_ && (hint==CSimcityDoc::UndergroundChanged || hint==CSimcityDoc::RotationChanged)
         && GetCapture()==this) ReleaseCapture();
     if (hint == CSimcityDoc::TreeChanged) {
         const auto* tile = static_cast<CSimcityDoc::TileHint*>(object);
@@ -155,58 +155,67 @@ void CSimcityView::OnDraw(CDC* dc)
     if (renderError_.IsEmpty() && !dib_.BlitTo(dc->GetSafeHdc()))
         renderError_ = "Unable to copy the rendered map to the window.";
     if (!renderError_.IsEmpty()) PostMessage(WM_APP + 1);
-    else if (zoning_) DrawZonePreview(*dc);
+    else if (preview_) DrawPreview(*dc);
     else DrawLegend(*dc);
 }
 
-void CSimcityView::DrawZonePreview(CDC& dc)
+void CSimcityView::DrawPreview(CDC& dc)
 {
     using namespace sc2k;
     const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
     const auto& city=doc->City();
-    const auto drag=*zoning_;
-    const auto price=sim::ZonePrice(city,drag);
-    if (!price) return;
+    std::vector<int> tiles;
+    int price=0;
+    if (const auto* zone=std::get_if<sim::ZoneDrag>(&*preview_)) {
+        const auto quote=sim::ZonePrice(city,*zone);
+        if (!quote) return;
+        price=*quote;
+        for (int x=(std::min)(zone->x,zone->endX);x<=(std::max)(zone->x,zone->endX);++x)
+            for (int y=(std::min)(zone->y,zone->endY);y<=(std::max)(zone->y,zone->endY);++y)
+                if ((x==zone->x && y==zone->y) || sim::ZoneEligible(city,x,y)) tiles.push_back(x*128+y);
+    } else {
+        auto route=sim::PlanTransport(city,doc->Session().State(),std::get<sim::TransportDrag>(*preview_));
+        if (!route) return;
+        price=route->charge;
+        tiles=std::move(route->tiles);
+    }
     const auto& view=navigation_.Viewport();
     const int scale=1<<static_cast<int>(view.zoom);
     const int saved=dc.SaveDC();
     if (!saved) return;
-    const bool affordable=*price<=doc->Session().State().treasury;
+    const bool affordable=price<=doc->Session().State().treasury;
     const COLORREF color=affordable ? RGB(255,255,100) : RGB(255,90,80);
     CPen pen(PS_SOLID,1,color);
     dc.SelectObject(&pen);
     dc.SelectStockObject(HOLLOW_BRUSH);
-    for (int x=(std::min)(drag.x,drag.endX);x<=(std::max)(drag.x,drag.endX);++x) {
-        for (int y=(std::min)(drag.y,drag.endY);y<=(std::max)(drag.y,drag.endY);++y) {
-            const int i=x*128+y;
-            if ((x!=drag.x || y!=drag.y) && !sim::ZoneEligible(city,x,y)) continue;
-            const auto p=render::MapRenderer::Project(x,y,city.altm[i],city.xter[i],view);
-            // The first pick stays highlighted even on a non-writable slope.
-            if (city.xter[i]) {
-                const auto id=render::MapRenderer::SurfaceSpriteId(city.xter[i],view);
-                const auto& bank=view.zoom==render::Zoom::Large ? theApp.large : theApp.smallmed;
-                for (const auto& sprite : bank.sprites) {
-                    if (sprite.id!=id) continue;
-                    const auto top=p.y-sprite.height;
-                    if (p.x+sprite.width<=0 || p.y<=0 || p.x>=dib_.Width() || top>=dib_.Height()) break;
-                    for (int v=0;v<sprite.height;++v) for (int u=0;u<sprite.width;++u) {
-                        if (sprite.Opaque(u,v) && (!sprite.Opaque(u-1,v) || !sprite.Opaque(u+1,v) ||
-                            !sprite.Opaque(u,v-1) || !sprite.Opaque(u,v+1)))
-                            dc.SetPixelV(int(p.x)+u,int(top)+v,color);
-                    }
-                    break;
+    for (int i : tiles) {
+        const int x=i/128,y=i%128;
+        const auto p=render::MapRenderer::Project(x,y,city.altm[i],city.xter[i],view);
+        // The first pick stays highlighted even on a non-writable slope.
+        if (city.xter[i] && !view.underground) {
+            const auto id=render::MapRenderer::SurfaceSpriteId(city.xter[i],view);
+            const auto& bank=view.zoom==render::Zoom::Large ? theApp.large : theApp.smallmed;
+            for (const auto& sprite : bank.sprites) {
+                if (sprite.id!=id) continue;
+                const auto top=p.y-sprite.height;
+                if (p.x+sprite.width<=0 || p.y<=0 || p.x>=dib_.Width() || top>=dib_.Height()) break;
+                for (int v=0;v<sprite.height;++v) for (int u=0;u<sprite.width;++u) {
+                    if (sprite.Opaque(u,v) && (!sprite.Opaque(u-1,v) || !sprite.Opaque(u+1,v) ||
+                        !sprite.Opaque(u,v-1) || !sprite.Opaque(u,v+1)))
+                        dc.SetPixelV(int(p.x)+u,int(top)+v,color);
                 }
-                continue;
+                break;
             }
-            if (p.x+8*scale<0 || p.y<0 || p.x>=dib_.Width() || p.y-4*scale>=dib_.Height()) continue;
-            const int left=int(p.x),bottom=int(p.y);
-            CPoint diamond[]={{left,bottom-2*scale},{left+4*scale,bottom-4*scale},
-                              {left+8*scale,bottom-2*scale},{left+4*scale,bottom}};
-            dc.Polygon(diamond,4);
+            continue;
         }
+        if (p.x+8*scale<0 || p.y<0 || p.x>=dib_.Width() || p.y-4*scale>=dib_.Height()) continue;
+        const int left=int(p.x),bottom=int(p.y);
+        CPoint diamond[]={{left,bottom-2*scale},{left+4*scale,bottom-4*scale},
+                          {left+8*scale,bottom-2*scale},{left+4*scale,bottom}};
+        dc.Polygon(diamond,4);
     }
     CString label;
-    label.Format(affordable ? " $%d " : " $%d - Insufficient funds ",*price);
+    label.Format(affordable ? " $%d " : " $%d - Insufficient funds ",price);
     dc.SelectStockObject(DEFAULT_GUI_FONT);
     dc.SetBkColor(RGB(0,0,0));
     dc.SetBkMode(OPAQUE);
@@ -327,7 +336,7 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
     const int step = (::GetKeyState(VK_SHIFT) & 0x8000) ? 128 : 32;
     switch (key) {
     case VK_SHIFT:
-        if (zoning_ && GetCapture()==this) ReleaseCapture();
+        if (preview_ && GetCapture()==this) ReleaseCapture();
         return;
     case 'Q':
         if (!(flags & KF_REPEAT) && !(::GetKeyState(VK_CONTROL) & 0x8000)) OnQueryTile();
@@ -336,7 +345,7 @@ void CSimcityView::OnKeyDown(UINT key, UINT repeat, UINT flags)
     case VK_ESCAPE: {
         using sc2k::render::DataLayer;
         const auto current = navigation_.Viewport().dataLayer;
-        if (zoning_ && GetCapture()==this) ReleaseCapture();
+        if (preview_ && GetCapture()==this) ReleaseCapture();
         if (key == VK_ESCAPE) {
             if (stroke_ && GetCapture()==this) ReleaseCapture();
             palette_.Escape();
@@ -411,6 +420,26 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     std::optional<EditTool> tool;
     const int command=(flags & MK_CONTROL) ? 32831 : palette_.SelectedCommand();
     switch (command) {
+    case 32853: case 32855: case 32858: case 32859: case 32862: {
+        using namespace sc2k::sim;
+        const auto& view=navigation_.Viewport();
+        if (view.dataLayer!=sc2k::render::DataLayer::Off) return;
+        if (command!=32862 && view.underground!=(command==32859)) return;
+        const auto tool=command==32853 ? TransportTool::Road :
+                        command==32855 ? TransportTool::Tunnel :
+                        command==32858 ? TransportTool::Rail :
+                        command==32859 ? TransportTool::Subway : TransportTool::Link;
+        const auto [x,y]=*lastPick_;
+        const TransportDrag drag{tool,x,y,x,y};
+        const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
+        if (!PlanTransport(doc->City(),doc->Session().State(),drag)) return;
+        SetCapture();
+        if (GetCapture()==this) {
+            preview_=drag;
+            Invalidate(FALSE);
+        }
+        return;
+    }
     case 32835: case 32863: case 32864:
     case 32865: case 32866: case 32867: case 32868: case 32869: case 32870: {
         const auto& view=navigation_.Viewport();
@@ -421,7 +450,7 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         if (!sc2k::sim::ZonePrice(static_cast<CSimcityDoc*>(GetDocument())->City(),drag)) return;
         SetCapture();
         if (GetCapture()==this) {
-            zoning_=drag;
+            preview_=drag;
             Invalidate(FALSE);
         }
         return;
@@ -461,23 +490,26 @@ void CSimcityView::ApplyStroke()
     static_cast<CSimcityDoc*>(GetDocument())->CommitEdit(*stroke_);
 }
 
-void CSimcityView::UpdateZoneEnd(CPoint point)
+void CSimcityView::UpdateDragEnd(CPoint point)
 {
     SelectTile(point);
-    if (!lastPick_ || (lastPick_->x==zoning_->endX && lastPick_->y==zoning_->endY)) return;
-    zoning_->endX=lastPick_->x;
-    zoning_->endY=lastPick_->y;
-    zoning_->moved=true;
-    Invalidate(FALSE);
+    if (!lastPick_) return;
+    std::visit([&](auto& drag) {
+        if (lastPick_->x==drag.endX && lastPick_->y==drag.endY) return;
+        drag.endX=lastPick_->x;
+        drag.endY=lastPick_->y;
+        if (auto* zone=std::get_if<sc2k::sim::ZoneDrag>(&*preview_)) zone->moved=true;
+        Invalidate(FALSE);
+    },*preview_);
 }
 
 void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
 {
-    if (zoning_ && GetCapture()==this) {
-        UpdateZoneEnd(point);
-        const auto drag=*zoning_;
+    if (preview_ && GetCapture()==this) {
+        UpdateDragEnd(point);
+        const auto drag=*preview_;
         ReleaseCapture();
-        if (!(flags & MK_SHIFT)) static_cast<CSimcityDoc*>(GetDocument())->CommitZone(drag);
+        if (!(flags & MK_SHIFT)) static_cast<CSimcityDoc*>(GetDocument())->CommitDrag(drag);
     }
     if (stroke_ && GetCapture()==this) ReleaseCapture();
     CView::OnLButtonUp(flags,point);
@@ -485,7 +517,7 @@ void CSimcityView::OnLButtonUp(UINT flags, CPoint point)
 
 void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
 {
-    if (dragging_ || zoning_ || stroke_) return;
+    if (dragging_ || preview_ || stroke_) return;
     if (screen == CPoint(-1,-1)) {
         CRect r;
         GetClientRect(&r);
@@ -517,7 +549,7 @@ void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
 
 void CSimcityView::OnMButtonDown(UINT, CPoint point)
 {
-    if (stroke_ || zoning_) return;
+    if (stroke_ || preview_) return;
     SetFocus();
     SetCapture();
     dragging_ = true;
@@ -533,9 +565,9 @@ void CSimcityView::OnMButtonUp(UINT, CPoint)
 
 void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 {
-    if (zoning_ && GetCapture()==this) {
+    if (preview_ && GetCapture()==this) {
         if (!(flags & MK_LBUTTON) || (flags & MK_SHIFT)) ReleaseCapture();
-        else UpdateZoneEnd(point);
+        else UpdateDragEnd(point);
     }
     if (stroke_ && GetCapture()==this) {
         using sc2k::sim::EditTool;
@@ -560,8 +592,8 @@ void CSimcityView::OnMouseMove(UINT flags, CPoint point)
 
 void CSimcityView::OnCaptureChanged(CWnd* window)
 {
-    if (zoning_) {
-        zoning_.reset();
+    if (preview_) {
+        preview_.reset();
         Invalidate(FALSE);
     }
     stroke_.reset();

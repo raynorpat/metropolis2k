@@ -160,6 +160,20 @@ std::optional<EditStatus> SimulationSession::EditRefusal() const
     return std::nullopt;
 }
 
+EditResult SimulationSession::CommitTransport(TransportDrag drag)
+{
+    if (const auto refusal=EditRefusal()) return {*refusal};
+    if (!TileIndex(drag.x,drag.y) || !TileIndex(drag.endX,drag.endY)) return {EditStatus::InvalidTile};
+    const auto route=PlanTransport(City(),State(),drag);
+    if (!route) return {EditStatus::Blocked};
+    if (route->charge>State().treasury) return {EditStatus::InsufficientFunds};
+    auto next=std::make_unique<Snapshot>(*committed_);
+    if (!WriteTransport(next->city,next->state,drag.tool,*route)) return {EditStatus::Blocked};
+    next->state.treasury-=route->charge;
+    committed_=std::move(next);
+    return {EditStatus::Committed,route->charge};
+}
+
 EditResult SimulationSession::CommitZone(ZoneDrag drag)
 {
     if (const auto refusal=EditRefusal()) return {*refusal};

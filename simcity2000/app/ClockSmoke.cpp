@@ -214,9 +214,30 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
                 const auto price=ZonePrice(city.City(),{3,x,127,end->x,end->y,true});
                 if (!price || *price<10 || *price>funds-118) continue;
                 first.SendMessage(WM_LBUTTONUP,0,MAKELPARAM(col,row));
-                return !::GetCapture() && (city.City().xzon[i]&15)==3 && (city.City().xzon[j]&15)==3 &&
-                    city.Session().State().treasury==funds-118-*price && first.MapUpdates()==start+3 &&
-                    second.MapUpdates()==other+3 && PaintMap(first)==PaintMap(second);
+                if (::GetCapture() || (city.City().xzon[i]&15)!=3 || (city.City().xzon[j]&15)!=3 ||
+                    city.Session().State().treasury!=funds-118-*price || first.MapUpdates()!=start+3 ||
+                    second.MapUpdates()!=other+3 || PaintMap(first)!=PaintMap(second)) return false;
+                if (!first.Palette().Choose(6,32853)) return false;
+                const auto commercial=PaintMap(first);
+                const auto balance=city.Session().State().treasury;
+                const auto road=PlanTransport(city.City(),city.Session().State(),
+                    {TransportTool::Road,x,127,end->x,end->y});
+                if (!road || road->tiles.size()<2) return false;
+                for (bool cancel : {true,false}) {
+                    first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+                    first.SendMessage(WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM(col,row));
+                    if (::GetCapture()!=first.m_hWnd || PaintMap(first)==commercial ||
+                        PaintMap(second)!=commercial || city.Session().State().treasury!=balance) return false;
+                    if (cancel) first.SendMessage(WM_KEYDOWN,VK_ESCAPE);
+                    first.SendMessage(WM_LBUTTONUP,0,MAKELPARAM(col,row));
+                    if (::GetCapture()) return false;
+                    if (cancel && (PaintMap(first)!=commercial || !first.Palette().Choose(6,32853))) return false;
+                }
+                for (int tile : road->tiles)
+                    if (city.City().xbld[tile]<29 || city.City().xbld[tile]>43) return false;
+                return city.Session().State().treasury==balance-road->charge &&
+                    first.MapUpdates()==start+4 && second.MapUpdates()==other+4 &&
+                    PaintMap(first)!=commercial && PaintMap(first)==PaintMap(second);
             }
             return false;
         }
