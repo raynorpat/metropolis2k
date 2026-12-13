@@ -46,6 +46,7 @@ enable_testing()
 # property keeps it link-compatible with both targets, which pin the same CRT.
 add_library(sc2k_core STATIC
     data/CityFile.cpp
+    data/CitySave.cpp
     data/CityFile.h
     data/Palette.cpp
     data/Palette.h

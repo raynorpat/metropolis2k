@@ -627,6 +627,11 @@ endif()
 add_test(NAME SimulationRunnerFiles COMMAND simcity2000_runner_files_tests)
 
 if(SC2K_DEMO_DIR)
+    add_executable(simcity2000_save_tests test_city_save.cpp)
+    target_link_libraries(simcity2000_save_tests PRIVATE sc2k_core)
+    target_compile_definitions(simcity2000_save_tests PRIVATE SC2K_DEMO_DIR="${_sc2k_tables_demo}")
+    add_test(NAME CitySave COMMAND simcity2000_save_tests)
+
     add_executable(simcity2000_snapshot_tests test_city_snapshot.cpp)
     target_link_libraries(simcity2000_snapshot_tests PRIVATE sc2k_runner)
     target_compile_definitions(simcity2000_snapshot_tests PRIVATE SC2K_DEMO_DIR="${_sc2k_tables_demo}")
