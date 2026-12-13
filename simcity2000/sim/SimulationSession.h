@@ -196,6 +196,7 @@ struct EditResult
 {
     EditStatus status;
     int charge = 0;
+    int removalSound = 0;
 };
 
 enum class CityOption { AutoBudget, AutoGoto, Subscription, Extra };

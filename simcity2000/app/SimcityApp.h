@@ -2,6 +2,7 @@
 
 #include <afxwin.h>
 #include "audio/Music.h"
+#include "audio/SoundEffects.h"
 #include "data/Palette.h"
 #include "data/SpriteBank.h"
 #include "data/TextBank.h"
@@ -19,6 +20,7 @@ public:
 
     BOOL InitInstance() override;
     BOOL OnIdle(LONG count) override;
+    BOOL PreTranslateMessage(MSG* message) override;
     int ExitInstance() override;
     int DoMessageBox(LPCTSTR prompt, UINT type, UINT promptId) override;
     sc2k::data::PaletteResult palette;
@@ -26,6 +28,9 @@ public:
     sc2k::data::TextBankResult text;
     sc2k::ui::NewspaperBank newspapers;
     const std::filesystem::path& DataDirectory() const { return dataDirectory_; }
+    bool PlayEffect(int id);
+    void EndTerrainSound() { effects_.EndTerrain(); }
+    void PumpEffects();
     bool SmokeTest() const { return smokeTest_; }
     bool StartingEditor() const { return startingEditor_; }
     unsigned smokePapers=0;
@@ -52,6 +57,7 @@ private:
     bool CheckLiveClock(CSimcityDoc* city);
     bool CheckWindows(CSimcityDoc* city);
     bool CheckCommandRouting(CSimcityDoc* city);
+    sc2k::audio::SoundEffects effects_;
     sc2k::audio::Music player_;
     sc2k::audio::Output output_=sc2k::audio::Output::Automatic;
     bool music_=true, sound_=true;

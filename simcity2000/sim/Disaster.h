@@ -1,6 +1,7 @@
 #pragma once
 #include "sim/EventSelection.h"
 #include <array>
+#include <vector>
 
 namespace sc2k::sim {
 enum class Disaster : std::uint16_t {
@@ -20,6 +21,8 @@ struct DisasterRuntime {
     std::array<unsigned,3> capacity{}, cursor{};
     std::array<std::array<int,39>,3> deployed{};
     std::array<bool,3> warned{};
+    // Coalesced one-shot requests from the latest completed emergency frame.
+    std::vector<int> sounds;
     unsigned Mask() const { return (capacity[0]?1:0)|(capacity[1]?2:0)|(capacity[2]?4:0); }
 };
 

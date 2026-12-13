@@ -143,7 +143,10 @@ bool HeadlessSimulationHost::ConsumeCommitted(const AdvanceResult& result,std::s
     for(unsigned i=0;i<ending.count;++i){const auto& effects=ending.invocations[i].effects;
         if(effects.count>effects.events.size()){error="Headless terminal event count out of range";return false;}
         for(unsigned j=0;j<effects.count;++j){const auto& event=effects.events[j];switch(event.kind){
-        case TerminalEffectKind::Sound:emit("terminal.sound:"+std::to_string(event.resource));break;
+        case TerminalEffectKind::Sound:
+            emit("terminal.sound:"+std::to_string(event.resource));
+            if (sound_) sound_(event.resource);
+            break;
         case TerminalEffectKind::Text:emit("terminal.text:"+std::to_string(event.resource)+":"+std::to_string(event.messageResource));break;
         case TerminalEffectKind::Dialog:emit("terminal.dialog:"+std::to_string(event.resource)+":"+std::to_string(event.messageResource));break;
         default:error="Unknown headless terminal event";return false;

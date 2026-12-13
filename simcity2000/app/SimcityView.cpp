@@ -557,7 +557,10 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         if (view.dataLayer!=sc2k::render::DataLayer::Off || (view.underground && command!=32841 && command!=32861)) return;
         const FacilitySite site{*kind,lastPick_->x,lastPick_->y};
         const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
-        if (!FacilityFootprint(doc->City(),doc->Session().State(),site)) return;
+        if (!FacilityFootprint(doc->City(),doc->Session().State(),site)) {
+            theApp.PlayEffect(501);
+            return;
+        }
         SetCapture();
         if (GetCapture()==this) {
             preview_=site;
@@ -581,7 +584,10 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         const auto [x,y]=*lastPick_;
         const TransportDrag drag{tool,x,y,x,y};
         const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
-        if (!PlanTransport(doc->City(),doc->Session().State(),drag)) return;
+        if (!PlanTransport(doc->City(),doc->Session().State(),drag)) {
+            theApp.PlayEffect(501);
+            return;
+        }
         SetCapture();
         if (GetCapture()==this) {
             preview_=drag;
@@ -596,10 +602,14 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         const int zone=command==32835 ? 0 : command==32863 ? 9 : command==32864 ? 8 : command-32864;
         const auto [x,y]=*lastPick_;
         const sc2k::sim::ZoneDrag drag{zone,x,y,x,y};
-        if (!sc2k::sim::ZonePrice(static_cast<CSimcityDoc*>(GetDocument())->City(),drag)) return;
+        if (!sc2k::sim::ZonePrice(static_cast<CSimcityDoc*>(GetDocument())->City(),drag)) {
+            theApp.PlayEffect(501);
+            return;
+        }
         SetCapture();
         if (GetCapture()==this) {
             preview_=drag;
+            if (!zone) theApp.PlayEffect(508);
             Invalidate(FALSE);
         }
         return;
@@ -619,10 +629,12 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
         SetCapture();
         if (GetCapture()!=this) return;
         stroke_=sc2k::sim::EditRequest{*tool,lastPick_->x,lastPick_->y,false,level,view.underground};
+        if (*tool!=EditTool::Trees && *tool!=EditTool::Water) theApp.PlayEffect(508);
         ApplyStroke();
     }
     else if (palette_.Selected() == 16) OnQueryTile();
     else if (palette_.Selected() == 21) {
+        theApp.PlayEffect(505);
         CRect client;
         GetClientRect(&client);
         if (point == client.CenterPoint()) return;
@@ -713,6 +725,7 @@ void CSimcityView::OnContextMenu(CWnd*, CPoint screen)
     const auto command = ::TrackPopupMenu(popup->GetSafeHmenu(), TPM_RIGHTBUTTON | TPM_RETURNCMD |
         TPM_NONOTIFY, screen.x, screen.y, 0, GetSafeHwnd(), nullptr);
     if (command==ID_CENTER_TILE) {
+        theApp.PlayEffect(505);
         CRect r;
         GetClientRect(&r);
         navigation_.Pan(r.Width()/2-anchor.x,r.Height()/2-anchor.y);
@@ -773,6 +786,7 @@ void CSimcityView::OnCaptureChanged(CWnd* window)
         preview_.reset();
         Invalidate(FALSE);
     }
+    theApp.EndTerrainSound();
     stroke_.reset();
     dragging_ = false;
     CView::OnCaptureChanged(window);

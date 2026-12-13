@@ -114,6 +114,12 @@ CSimcityDoc* CMainFrame::ActiveCity()
 
 void CMainFrame::OnGotoIncident()
 {
+    theApp.PlayEffect(505);
+    CenterIncident();
+}
+
+void CMainFrame::CenterIncident()
+{
     auto* child=MDIGetActive();
     auto* view=child?DYNAMIC_DOWNCAST(CSimcityView,child->GetActiveView()):nullptr;
     if (view && gotoCity_==ActiveCity() && gotoCity_) view->GoToTile(gotoX_,gotoY_);
@@ -133,7 +139,7 @@ void CMainFrame::RefreshStatus()
         gotoY_=y;
         if (bool(gotoBar_.GetStyle()&WS_VISIBLE)!=visible)
             ShowControlBar(&gotoBar_,visible,FALSE);
-        if (visible && changed && city->Session().State().settings.autoGoto) OnGotoIncident();
+        if (visible && changed && city->Session().State().settings.autoGoto) CenterIncident();
     }
     const bool emergency=city && city->Ready() && city->Session().State().controls.mode==2 &&
         city->Session().CurrentSpeed()!=sc2k::sim::Speed::Pause && sc2k::sim::HasDisasterMotion(city->City());
@@ -145,6 +151,7 @@ void CMainFrame::RefreshStatus()
 void CMainFrame::OnTimer(UINT_PTR timer)
 {
     if (timer == 1) {
+        theApp.PumpEffects();
         if (auto* city = ActiveCity()) city->Heartbeat();
     }
     if (timer==2 && motionTimer_ && IsWindowEnabled() && !theApp.RemovalInProgress()) {

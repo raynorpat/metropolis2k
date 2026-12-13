@@ -86,6 +86,8 @@ int main()
         if (type==3) CHECK(tags[centre]==253 || tags[centre]==254);
         if (type==4) CHECK(tags[centre]==251);
         if (type==6) CHECK(f->runtime.damage>0);
+        if (type==6 || type==11) CHECK(f->runtime.sounds==std::vector<int>{504});
+        if (type==10) CHECK(f->runtime.sounds==std::vector<int>{514});
         if (type==16) CHECK(f->runtime.hurricaneTicks==50);
         if (type==7 || type==8 || type==18) {
             const auto* unit=city.xthg->data()+12;
@@ -102,7 +104,11 @@ int main()
             for (int i=1;i<16;++i) CHECK(f->Apply(0,true,false,error));
             CHECK((*city.xthg)[12]==1 && (*city.xthg)[17]==0);
             CHECK(f->Apply(0,true,false,error) && (*city.xthg)[12]==6);
-            for (int i=0;i<3;++i) CHECK(f->Apply(0,true,false,error));
+            for (int i=0;i<3;++i) {
+                CHECK(f->Apply(0,true,false,error));
+                if (!i) CHECK(f->runtime.sounds==std::vector<int>{504});
+                else CHECK(f->runtime.sounds.empty());
+            }
             CHECK((*city.xthg)[12]==0);
         }
         for (int step=0;step<4096 && f->state.events.active;++step)

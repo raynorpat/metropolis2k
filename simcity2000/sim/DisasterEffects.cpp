@@ -31,6 +31,10 @@ struct Frame {
     std::string& error;
     BuildingCatalog buildings;
     bool ok=true;
+    std::vector<int> sounds;
+    void Sound(int id) {
+        if (sounds.empty() || sounds.back()!=id) sounds.push_back(id);
+    }
 
     Byte& Tag(Point p) { return (*city.xtxt)[Index(p)]; }
     int Height(Point p) const { return city.altm[Index(p)]&31; }
@@ -173,10 +177,11 @@ struct Frame {
                 }
             }
         }
-        if (seen[2] || seen[3]) rng.Crt();
-        if (seen[1]) rng.Crt();
+        // 004505AB uses the same draws even if effects are muted.
+        if ((seen[2] || seen[3]) && !(rng.Crt()&7)) Sound(512);
+        if (seen[1] && !(rng.Crt()&7)) Sound(511);
         if (runtime.floodTicks && runtime.hurricaneTicks) {
-            rng.Crt();
+            if (!(rng.Crt()&7)) Sound(502);
             if (!rng.Feedback(2)) {
                 Point p{rng.Feedback(128),rng.Feedback(128)};
                 if (city.xbld[Index(p)]>112) Damage(p);
@@ -276,6 +281,7 @@ struct Frame {
         }
         e[1]=Byte(heading);
         Move(slot,heading);
+        if (e[8]&128) Sound(514); // 004465CA, monster attack
     }
     void Motion() {
         for (int slot=1;slot<40 && ok;++slot) {
@@ -293,7 +299,9 @@ struct Frame {
                 } else {
                     e[0]=6;e[1]=0;e[2]=5;e[11]=1;
                 }
-            } else if (e[0]==6 && e[1]++>=2) {
+            } else if (e[0]==6) {
+                if (!e[1]) Sound(504); // 00446433, first explosion frame
+                if (e[1]++<2) continue;
                 Retire(slot);
                 if (e[11] && !state.settings.eventSuppression) {
                     for (int i=0;i<4;++i) {
@@ -373,13 +381,14 @@ struct Frame {
             }
             break;
         case 4: Tag(p)=251;break;
-        case 6: Quake(p,false);break;
+        case 6: Sound(504);Quake(p,false);break;
         case 7: case 8: case 18: Spawn(p,type);break;
         case 9: Damage(p,true);Quake(p,true);break;
         case 10: {
             int heading=rng.Crt()&7;
             for (int i=0;i<39 && Inside(p);++i) {
                 if (city.xbld[Index(p)]!=205) {
+                    Sound(514);
                     if (Wet(p) && Tag(p)<201) Tag(p)=251;
                     else Ignite(p,true);
                 }
@@ -404,7 +413,7 @@ struct Frame {
                     state.treasury-=1000;
                 const Point q{p.x+int(rng.Crt()&31)-16,p.y+int(rng.Crt()&31)-16};
                 if (Inside(q) && Tag(q)<201) Tag(q)=Wet(q) ? 251 : 255;
-                rng.Crt();
+                if (rng.Crt()&7) Sound(504);
             }
             state.treasury=balance;
             break;
@@ -488,6 +497,7 @@ bool UpdateDisasterEffects(CityModel& city,SimulationState& state,Random& rng,
             runtime={};
         }
     }
+    runtime.sounds=std::move(frame.sounds);
     return frame.ok;
 }
 }

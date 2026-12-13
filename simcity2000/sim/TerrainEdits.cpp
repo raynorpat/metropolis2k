@@ -3,6 +3,7 @@
 #include "sim/BuildingEdits.h"
 #include "sim/UndergroundEdits.h"
 #include "sim/RemovalCalls.h"
+#include <type_traits>
 #include "sim/OriginalTables.h"
 #include <algorithm>
 #include <bitset>
@@ -25,6 +26,7 @@ struct TerrainEdit {
     const std::vector<MarkerSpriteMetrics>& metrics;
     const TerrainReconstructionTables& terrain;
     std::string error;
+    int removalSound=0;
 
     int Ground(int i) const { return city.altm[i]&31; }
     void SetGround(int i,int h) { city.altm[i]=std::uint16_t((city.altm[i]&0xffe0)|h); }
@@ -67,6 +69,13 @@ bool TerrainEdit::Remove(short x,short y)
         case RemovalStage::Ready: {
             RemovalStepEffects effects;
             if (!calls.Advance(env,resources,effects,error)) return false;
+            // Only publish the sound if the complete edit commits.
+            std::visit([this](const auto& step) {
+                if constexpr (!std::is_same_v<std::decay_t<decltype(step)>,std::monostate>) {
+                    for (const auto& event:step.events)
+                        if (event.kind==decltype(event.kind)::Sound) removalSound=event.value;
+                }
+            },effects);
             break;
         }
         case RemovalStage::Presenting:
@@ -394,6 +403,6 @@ EditResult ApplyTerrainEdit(CityModel& city,SimulationState& state,Random& rando
     default: break;
     }
     if (!ok) return {EditStatus::Blocked};
-    return {EditStatus::Committed,funds-state.treasury};
+    return {EditStatus::Committed,funds-state.treasury,edit.removalSound};
 }
 }

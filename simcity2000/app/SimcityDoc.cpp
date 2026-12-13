@@ -39,6 +39,7 @@ struct CSimcityDoc::LiveSimulation {
     explicit LiveSimulation(const sc2k::tools::HeadlessNumericProfile& profile)
         : host(profile.Environment(), 0), driver(session, host)
     {
+        host.SetSoundSink([](int id) { theApp.PlayEffect(id); });
         host.bank=&theApp.newspapers;
         host.newspaper=[this](const sc2k::ui::Newspaper& issue) {
             const auto date=session.Calendar();
@@ -195,6 +196,11 @@ sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
     if (simulation_->stopped) return {EditStatus::Stopped};
     const auto prior = Session().State().availability.masks;
     const auto result = simulation_->session.CommitEdit(request);
+    if (result.removalSound) theApp.PlayEffect(result.removalSound);
+    if (request.tool==EditTool::Trees || request.tool==EditTool::Water) {
+        if (result.status==EditStatus::InsufficientFunds) theApp.PlayEffect(501);
+        if (result.status==EditStatus::Committed) theApp.PlayEffect(request.tool==EditTool::Trees ? 503 : 511);
+    }
     if (result.status == EditStatus::Committed) {
         TileHint tile;
         tile.x = request.x;
@@ -221,7 +227,33 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
     const auto result=zone ? session.CommitZone(*zone) :
                       site ? session.CommitFacility(*site) :
                              session.CommitTransport(std::get<TransportDrag>(drag));
+    const bool dezone=zone && !zone->zone;
+    if (!dezone && (result.status==EditStatus::Blocked || result.status==EditStatus::InsufficientFunds ||
+                    result.status==EditStatus::Unchanged)) theApp.PlayEffect(501);
     if (result.status==EditStatus::Committed) {
+        // 00432A85, after the placement result is known.
+        if (site) {
+            using K=FacilityKind;
+            switch (site->kind) {
+            case K::Bus: theApp.PlayEffect(521); break;
+            case K::RailDepot: theApp.PlayEffect(524); theApp.PlayEffect(500); break;
+            case K::Police: case K::Hospital: theApp.PlayEffect(506); break;
+            case K::Fire: theApp.PlayEffect(509); break;
+            case K::Prison: theApp.PlayEffect(522); break;
+            case K::Zoo: theApp.PlayEffect(527); break;
+            case K::School: case K::College: case K::Library: case K::Museum:
+                theApp.PlayEffect(523); break;
+            case K::Mayor: case K::CityHall: case K::Statue: case K::Dome:
+            case K::Plymouth: case K::Forest: case K::Darco: case K::Launch:
+            case K::SmallPark: case K::BigPark: case K::Stadium: case K::Marina:
+                theApp.PlayEffect(513); break;
+            default: theApp.PlayEffect(500); break;
+            }
+        } else if (zone) {
+            if (!dezone) theApp.PlayEffect(zone->zone>=8 ? 500 : 503);
+        } else {
+            theApp.PlayEffect(std::get<TransportDrag>(drag).tool==TransportTool::PowerLine ? 514 : 500);
+        }
         UpdateAllViews(nullptr,MapChanged);
         if (prior!=session.State().availability.masks) UpdateAllViews(nullptr,ToolsChanged);
         RefreshInformation();
@@ -261,7 +293,13 @@ void CSimcityDoc::Dispatch(unsigned service,int x,int y)
     if (!CanRouteDisaster() || service>=3) return;
     using sc2k::sim::DispatchStatus;
     const auto status=simulation_->session.Dispatch(service,x,y);
-    if (status==DispatchStatus::Placed) UpdateAllViews(nullptr,MapChanged);
+    if (status==DispatchStatus::Placed) {
+        constexpr int sounds[]={506,509,525};
+        theApp.PlayEffect(sounds[service]);
+        UpdateAllViews(nullptr,MapChanged);
+    }
+    if (status==DispatchStatus::InvalidTarget || status==DispatchStatus::RepeatedWarning)
+        theApp.PlayEffect(501);
     if (status==DispatchStatus::Unavailable) AfxMessageBox(120+2*service);
     if (status==DispatchStatus::InvalidTarget) AfxMessageBox(121+2*service);
 }
@@ -325,6 +363,7 @@ bool CSimcityDoc::AdvanceSimulation()
             return false;
         }
         if (step==Step::Idle) return false;
+        for (int id:live.session.Disasters().sounds) theApp.PlayEffect(id);
         if (step==Step::Finished) UpdateAllViews(nullptr,ToolsChanged);
         UpdateAllViews(nullptr,MapChanged);
         RefreshInformation();
@@ -341,6 +380,7 @@ bool CSimcityDoc::AdvanceSimulation()
             const auto step=live.session.AdvanceEmergency(GetTickCount(),true,error);
             if (step==Step::Failed) break;
             const bool launched=step!=Step::Idle;
+            if (launched) for (int id:live.session.Disasters().sounds) theApp.PlayEffect(id);
             if (result->calendarChanged) UpdateDateTitle();
             RefreshInformation();
             RefreshCityStatus();

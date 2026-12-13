@@ -10,6 +10,10 @@ namespace sc2k::tools {
 class HeadlessSimulationHost : public sim::Phase0CallbackHost {
 public:
     explicit HeadlessSimulationHost(sim::SimulationEnvironment environment,std::size_t traceLimit=1024);
+    void SetSoundSink(HeadlessRemovalConsumer::SoundSink sink) {
+        sound_=sink;
+        removal_.SetSoundSink(sink);
+    }
     const HeadlessRemovalConsumer& RemovalEffects()const{return removal_;}
     sim::SimulationEnvironment Environment(const sim::SimulationSession&) override;
     bool Handle(sim::SimulationSession&,const sim::PendingPhase0Call&,std::string&) override;
@@ -19,6 +23,7 @@ public:
     void ReleaseOperation(std::uint64_t) noexcept override;
 private:
     const sim::SimulationEnvironment environment_;
+    HeadlessRemovalConsumer::SoundSink sound_=nullptr;
     HeadlessRemovalConsumer removal_;
     struct Newspaper {std::uint64_t operation;bool shown=false;};
     std::optional<Newspaper> newspaper_;

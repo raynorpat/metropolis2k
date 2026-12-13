@@ -1,4 +1,4 @@
-add_library(sc2k_music STATIC Midi.cpp Music.cpp)
+add_library(sc2k_music STATIC Midi.cpp Music.cpp SoundEffects.cpp)
 target_include_directories(sc2k_music PUBLIC "${PROJECT_SOURCE_DIR}")
 target_link_libraries(sc2k_music PRIVATE winmm)
 set_property(TARGET sc2k_music PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")

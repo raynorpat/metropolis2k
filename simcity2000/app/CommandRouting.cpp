@@ -303,6 +303,29 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
             Enabled(frame, ID_APP_EXIT, true) && Enabled(frame, ID_CITY_SAVE, demo && present) && Enabled(frame, ID_CITY_SAVE_AS, demo && present);
     };
     if (frame.ActiveCity() != city || !check(true, true)) return fail("Active command state mismatch");
+    // Verify the packaged WAVs and menu against a silent WinMM stand-in.
+    if (!PlayEffect(508)) return fail("Terrain effect missing");
+    frame.SendMessage(WM_COMMAND,ID_MUSIC);
+    if (effects_.Active()!=508) return fail("Music interrupted terrain effect");
+    frame.SendMessage(WM_COMMAND,ID_MUSIC);
+    frame.SendMessage(WM_COMMAND,ID_SOUND_EFFECTS);
+    if (effects_.Active() || PlayEffect(505)) return fail("Effects mute failed");
+    frame.SendMessage(WM_COMMAND,ID_SOUND_EFFECTS);
+    CDialog controls;
+    CEdit edit;
+    if (!controls.Create("IDD_MAPGRAPH1",&frame) ||
+        !edit.Create(WS_CHILD,CRect(0,0,40,20),&controls,900)) return fail("Click fixture");
+    MSG press{edit.GetSafeHwnd(),WM_LBUTTONDOWN};
+    PreTranslateMessage(&press);
+    const bool quiet=!effects_.Active();
+    press.hwnd=::GetDlgItem(controls.GetSafeHwnd(),318);
+    PreTranslateMessage(&press);
+    controls.DestroyWindow();
+    if (!quiet || effects_.Active()!=505) return fail("Dialog effect routing failed");
+    using namespace sc2k::sim;
+    if (city->CommitDrag(FacilitySite{FacilityKind::Coal,0,0}).status!=EditStatus::Blocked ||
+        effects_.Active()!=501) return fail("Blocked placement sound failed");
+    effects_.Stop();
     for (UINT id : {ID_AUTO_BUDGET, ID_AUTO_GOTO, ID_MUSIC, ID_SOUND_EFFECTS}) {
         frame.SendMessage(WM_COMMAND,id);
         if (!Enabled(frame,id,true,id==ID_AUTO_BUDGET)) return fail("Option check did not toggle");

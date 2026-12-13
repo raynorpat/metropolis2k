@@ -2,13 +2,18 @@
 #include <algorithm>
 namespace sc2k::tools {
 using namespace sim;
+void HeadlessRemovalConsumer::Sound(int id)
+{
+    Emit("sound:"+std::to_string(id));
+    if (sound_) sound_(id);
+}
 void HeadlessRemovalConsumer::Emit(std::string event){++traceTotal_;if(trace_.size()<traceLimit_)trace_.push_back(std::move(event));}
 bool HeadlessRemovalConsumer::Tile(const GrowthScanTileEffects& tile,std::string& error){
     if(!tile.military&&!tile.port){error="Headless growth tile effects missing";return false;}
     if(tile.military)for(std::uint32_t i=0;i<tile.military->activeInvalidations;++i)Emit("invalidate.active");
     if(tile.port){
         for(std::uint32_t i=0;i<tile.port->activeInvalidations;++i)Emit("invalidate.active");
-        if(tile.port->shipSound)Emit("sound:517");
+        if(tile.port->shipSound)Sound(517);
     }
     error.clear();return true;
 }
@@ -74,7 +79,7 @@ bool HeadlessRemovalConsumer::Effects(const RemovalStepEffects& effects,bool all
         case RemovalExplosionEventKind::Cleanup:Emit("raster.cleanup");break;
         case RemovalExplosionEventKind::InvalidateReceiver:Emit("invalidate.receiver");break;
         case RemovalExplosionEventKind::Present:Emit("present");break;
-        case RemovalExplosionEventKind::Sound:Emit("sound:"+std::to_string(event.value));break;
+        case RemovalExplosionEventKind::Sound:Sound(event.value);break;
         case RemovalExplosionEventKind::Wait:Emit("wait:"+std::to_string(event.value));break;
         default:error="Unknown headless explosion event";return false;
         }
@@ -90,7 +95,7 @@ bool HeadlessRemovalConsumer::Effects(const RemovalStepEffects& effects,bool all
         // Prefix/footprint fields describe numeric work already performed by
         // the core. Acknowledging them must never repeat state writes or draws.
         for(const auto& event:ordinary->events)switch(event.kind){
-        case OrdinaryRemovalEventKind::Sound:Emit("sound:"+std::to_string(event.value));break;
+        case OrdinaryRemovalEventKind::Sound:Sound(event.value);break;
         case OrdinaryRemovalEventKind::Wait:Emit("wait:"+std::to_string(event.value));break;
         case OrdinaryRemovalEventKind::Terrain:Emit("terrain");break;
         case OrdinaryRemovalEventKind::Redraw:if(!ordinary->redraw){error="Headless ordinary redraw missing";return false;}if(!Redraw(*ordinary->redraw,error))return false;break;
@@ -111,7 +116,7 @@ bool HeadlessRemovalConsumer::Effects(const RemovalStepEffects& effects,bool all
         case Kind::Cleanup:Emit("raster.cleanup");break;
         case Kind::InvalidateReceiver:Emit("invalidate.receiver");break;
         case Kind::Present:Emit("present");break;
-        case Kind::Sound:Emit("sound:"+std::to_string(event.value));break;
+        case Kind::Sound:Sound(event.value);break;
         case Kind::Wait:Emit("wait:"+std::to_string(event.value));break;
         case Kind::Redraw:if(!payload.redraw){error="Headless removal redraw missing";return false;}if(!Redraw(*payload.redraw,error))return false;break;
         default:error="Unknown headless tunnel/port event";return false;
@@ -136,7 +141,7 @@ bool HeadlessRemovalConsumer::Effects(const RemovalStepEffects& effects,bool all
             default:error="Unknown headless bridge span event";return false;
             }}break;
         case BridgeRemovalEventKind::InvalidateActive:Emit("invalidate.active");break;
-        case BridgeRemovalEventKind::Sound:Emit("sound:"+std::to_string(event.value));break;
+        case BridgeRemovalEventKind::Sound:Sound(event.value);break;
         case BridgeRemovalEventKind::PrepareRaster:Emit("raster.prepare");break;
         case BridgeRemovalEventKind::Cleanup:Emit("raster.cleanup");break;
         case BridgeRemovalEventKind::InvalidateReceiver:Emit("invalidate.receiver");break;

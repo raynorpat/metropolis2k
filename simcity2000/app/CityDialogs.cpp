@@ -66,7 +66,7 @@ private:
         CString text;
         GetDlgItemText(152,text);
         const int team=team_?Sport():-1;
-        if (team_ && team<0) { AfxMessageBox(400); return; }
+        if (team_ && team<0) { theApp.PlayEffect(501); AfxMessageBox(400); return; }
         saved=doc_.SetLabel(x_,y_,tag_,text,team);
         if (!saved) { AfxMessageBox(263); return; }
         CDialog::OnOK();

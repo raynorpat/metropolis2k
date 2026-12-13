@@ -48,6 +48,7 @@ private:
     CDialogBar gotoBar_;
     CSimcityDoc* gotoCity_=nullptr;
     int gotoX_=-1,gotoY_=-1;
+    void CenterIncident();
     afx_msg void OnGotoIncident();
     unsigned debugPrefix_=0;
     bool helpBusy_=false;

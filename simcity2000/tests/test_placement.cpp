@@ -102,7 +102,8 @@ int main()
                 CHECK(s.CommitFacility(site).status==EditStatus::Committed);
                 const auto marker=(*s.City().xtxt)[at(64,64)];
                 CHECK(s.CommitLabel(64,64,marker,"Visitors",2));
-                CHECK(s.CommitEdit({EditTool::Clear,64,64}).status==EditStatus::Committed);
+                const auto removal=s.CommitEdit({EditTool::Clear,64,64});
+                CHECK(removal.status==EditStatus::Committed && removal.removalSound==504);
                 CHECK(s.State().feedback.sectorMask==0);
             }
             if (v.kind==K::SubwayStation) CHECK((*s.City().xund)[at(64,64)]==35 && !(s.City().xbit[at(64,64)]&32));

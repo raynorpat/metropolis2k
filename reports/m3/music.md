@@ -37,7 +37,7 @@ changes, running status and merged tracks. SysEx payloads are skipped.
 The OPL3 path maps general MIDI instrument families to original two-operator
 patches across 18 voices. It handles pitch bend, sustain, expression,
 volume and stereo pan. Percussion uses a simplified envelope. Exact
-hardware patches, WAV effects, original per-event music triggers and
+hardware patches, original per-event music triggers and
 listening tests on real devices remain open.
 
 ## Verification

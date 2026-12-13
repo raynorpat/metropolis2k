@@ -1,4 +1,5 @@
 #include "ToolPalette.h"
+#include "SimcityApp.h"
 #include "InformationWindow.h"
 #include "SimcityView.h"
 #include "SimcityDoc.h"
@@ -175,6 +176,7 @@ void CToolPalette::OnLButtonDown(UINT, CPoint point)
     Cancel();
     dragging_ = tools_.Layout().InGrip(point.x, point.y);
     if (!dragging_ && !tools_.Press(point.x,point.y)) return;
+    if (!dragging_) theApp.PlayEffect(505);
     anchor_ = point;
     SetCapture();
     if (::GetCapture() != m_hWnd) Cancel();

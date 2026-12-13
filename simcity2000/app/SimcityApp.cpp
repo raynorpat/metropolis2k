@@ -26,10 +26,38 @@ BEGIN_MESSAGE_MAP(CSimcityApp, CWinApp)
     ON_UPDATE_COMMAND_UI(ID_CITY_SAVE_AS, &CSimcityApp::OnUpdateDemoSave)
 END_MESSAGE_MAP()
 
+BOOL CSimcityApp::PreTranslateMessage(MSG* message)
+{
+    // 00470CC8 handles mouse presses on child controls except CEdit.
+    if (message->message==WM_LBUTTONDOWN && message->hwnd &&
+        (::GetWindowLong(message->hwnd,GWL_STYLE)&WS_CHILD)) {
+        auto* parent=CWnd::FromHandlePermanent(::GetParent(message->hwnd));
+        TCHAR name[32]{};
+        if (parent && parent->IsKindOf(RUNTIME_CLASS(CDialog)) &&
+            !parent->IsKindOf(RUNTIME_CLASS(CCommonDialog)) &&
+            ::GetClassName(message->hwnd,name,_countof(name)) && _tcsicmp(name,_T("Edit"))!=0)
+            PlayEffect(505);
+    }
+    return CWinApp::PreTranslateMessage(message);
+}
+
+bool CSimcityApp::PlayEffect(int id)
+{
+    if (!sound_ || (smokeTest_ && !routingTest_) || !m_pMainWnd || (id!=520 && m_pMainWnd->IsIconic())) return false;
+    return effects_.Play(id,::GetTickCount64());
+}
+
+void CSimcityApp::PumpEffects()
+{
+    if (m_pMainWnd->IsIconic()) effects_.Stop();
+    else effects_.Pump(::GetTickCount64());
+}
+
 void CSimcityApp::OnAudio(UINT id)
 {
     auto& enabled=id==ID_MUSIC ? music_ : sound_;
     enabled=!enabled;
+    if (id==ID_SOUND_EFFECTS && !sound_) effects_.Stop();
     if (id==ID_MUSIC && !smokeTest_) {
         if (music_) player_.Start(dataDirectory_,output_);
         else player_.Stop();
@@ -79,6 +107,7 @@ void CSimcityApp::ReportFailure(const CString& message)
 
 int CSimcityApp::ExitInstance()
 {
+    effects_.Stop();
     player_.Stop();
     const int result = CWinApp::ExitInstance();
     // The self-check exits from InitInstance, before a WM_QUIT supplies MFC's
@@ -96,6 +125,7 @@ BOOL CSimcityApp::OnIdle(LONG count)
     if (frame && frame->HelpBusy()) return FALSE;
     if (city && city->DemoEnded()) {
         city->OnCloseDocument();
+        effects_.Stop();
         welcomePending_=true;
         return TRUE;
     }
@@ -192,7 +222,9 @@ BOOL CSimcityApp::InitInstance()
         frame->DestroyWindow();
         return FALSE;
     }
+    if (routingTest_) effects_.Load(dataDirectory_,[](const char*,bool) { return true; });
     if (!smokeTest_) {
+        effects_.Load(dataDirectory_);
         welcomePending_=true;
         if (arguments.CompareNoCase("--music=opl3")==0) output_=sc2k::audio::Output::Opl3;
         if (arguments.CompareNoCase("--music=winmm")==0) output_=sc2k::audio::Output::WinMM;

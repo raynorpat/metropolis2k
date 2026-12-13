@@ -132,6 +132,11 @@ if(_sc2k_demo_dir)
     # Relative paths are resolved against the repository root (the parent of
     # simcity2000/), matching `-DSC2K_DEMO_DIR=work/win95` from there.
     if(IS_DIRECTORY "${_sc2k_demo_dir}")
+        foreach(_id RANGE 500 529)
+            if(EXISTS "${_sc2k_demo_dir}/${_id}.WAV")
+                list(APPEND _sc2k_runtime_assets "${_id}.WAV")
+            endif()
+        endforeach()
         set(_sc2k_found_assets)
         foreach(_sc2k_asset IN LISTS _sc2k_runtime_assets)
             if(EXISTS "${_sc2k_demo_dir}/${_sc2k_asset}")

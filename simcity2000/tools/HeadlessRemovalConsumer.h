@@ -12,6 +12,8 @@ public:
     explicit HeadlessRemovalConsumer(std::size_t traceLimit):traceLimit_(traceLimit){}
     HeadlessRemovalConsumer(const HeadlessRemovalConsumer&)=delete;
     HeadlessRemovalConsumer& operator=(const HeadlessRemovalConsumer&)=delete;
+    using SoundSink=void (*)(int);
+    void SetSoundSink(SoundSink sink) { sound_=sink; }
     void RecordIntent(std::string event){Emit(std::move(event));}
     bool Tile(const sim::GrowthScanTileEffects&,std::string&);
     bool Begin(RemovalBindingKey,const sim::RemovalEntryEffects&,std::string&);
@@ -24,6 +26,8 @@ public:
     const std::vector<std::string>& Trace()const{return trace_;}
     std::uint64_t TraceTotal()const{return traceTotal_;}
 private:
+    SoundSink sound_=nullptr;
+    void Sound(int id);
     void Emit(std::string);
     void Retire()noexcept;
     bool Active(RemovalBindingKey,std::string&)const;

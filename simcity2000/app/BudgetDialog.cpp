@@ -382,7 +382,10 @@ class Budget final : public CDialog {
         if (HIWORD(w)==BN_CLICKED && (id==4241 || id==4242)) {
             const int group=int(SendDlgItemMessage(4240,CB_GETCURSEL));
             if (group<0 || group>=8 || !ReadRates(true)) return TRUE;
-            if (id==4242) Advisor(draft_,group,this).DoModal();
+            if (id==4242) {
+                Advisor(draft_,group,this).DoModal();
+                theApp.PlayEffect(512);
+            }
             else if (group==7) Ordinances(draft_,month_,this).DoModal();
             else {
                 auto child=draft_.Fork();
