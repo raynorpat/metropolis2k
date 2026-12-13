@@ -29,6 +29,13 @@ It covers a cancelled first save, Save As, overwrite refusal, a locked
 destination, a second open city, duplicate views, final close and a new
 city. A second process uses Load City twice, checks the road, sign and
 paused clock, saves the changed speed and advances the simulation.
+
+The test also runs the simulator against three saves from those processes.
+It verifies five years of calendar advancement, the balances of the two
+unbuilt cities and continued population and power in the edited city.
+The saved files and bundled city must stay byte-for-byte unchanged.
+Build both the simcity2000 and simcity2000_simulate targets for this test.
+
 The dialog tests use the classic Windows picker. Interactive builds request
 the system picker through MFC.
 

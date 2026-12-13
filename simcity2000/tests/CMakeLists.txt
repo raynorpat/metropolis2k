@@ -495,8 +495,9 @@ if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
     set_tests_properties(Reachability PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
     if(NOT SIMCITY2K_DEMO)
         add_test(NAME SaveLifecycle COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/check_city_save.py" "$<TARGET_FILE:simcity2000>")
-        set_tests_properties(SaveLifecycle PROPERTIES TIMEOUT 75 RUN_SERIAL TRUE)
+            "${CMAKE_CURRENT_SOURCE_DIR}/check_city_save.py" "$<TARGET_FILE:simcity2000>"
+            "$<TARGET_FILE:simcity2000_simulate>")
+        set_tests_properties(SaveLifecycle PROPERTIES TIMEOUT 150 RUN_SERIAL TRUE)
         add_test(NAME ScenarioPicker COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/check_scenario.py"
             "$<TARGET_FILE:simcity2000>" "${_sc2k_test_demo_dir}/DEMOCITY.SC2")
