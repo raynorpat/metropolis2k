@@ -39,11 +39,13 @@ struct CityFileResult
     explicit operator bool() const noexcept { return ok; }
 };
 
-// Loads SimCity 2000 .sc2 city files. The API never throws: both container and
-// chunk failures are reported through CityFileResult::error.
+// Both load methods report container and chunk failures through CityFileResult::error.
 class CityFile
 {
 public:
+    // Encode only the modeled city chunks. The caller supplies file-order MISC
+    // and CNAM snapshots. Scenario metadata and live session state are separate.
+    static std::vector<std::uint8_t> EncodeCity(const sim::CityModel& city);
     static CityFileResult Load(const std::filesystem::path& path);
     // Decode a captured input lease without reopening a path. Shares the path
     // parser and error contract; result owns every byte and retains no pointers.

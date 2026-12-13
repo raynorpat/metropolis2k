@@ -687,6 +687,52 @@ bool GoldenRetainedLayers(const sc2k::sim::CityModel& city)
     return true;
 }
 
+bool CheckCityRoundTrip(const sc2k::sim::CityModel& city)
+{
+    const auto encoded = CityFile::EncodeCity(city);
+    const TempFile saved(encoded);
+    CHECK(saved.valid());
+    auto loaded = CityFile::Load(saved.path());
+    CHECK(loaded);
+    CHECK(loaded.city.misc == city.misc);
+    CHECK(loaded.city.altm == city.altm);
+    CHECK(loaded.city.xter == city.xter);
+    CHECK(loaded.city.xbld == city.xbld);
+    CHECK(loaded.city.xzon == city.xzon);
+    CHECK(loaded.city.xbit == city.xbit);
+    std::size_t chunks = 6;
+    for (const auto& layer : kRetainedLayers) {
+        const auto* before = layer.data(city);
+        const auto* after = layer.data(loaded.city);
+        CHECK(bool(before) == bool(after));
+        if (before) {
+            ++chunks;
+            CHECK(std::equal(before, before + layer.size, after));
+        }
+    }
+    CHECK(loaded.city.chunkCount == chunks);
+    CHECK(CityFile::EncodeCity(loaded.city) == encoded);
+    return true;
+}
+
+bool TestCityEncoding()
+{
+    auto city = std::make_unique<sc2k::sim::CityModel>();
+    city->altm[0] = 0x1234;
+    city->altm.back() = 0xff80;
+    for (std::size_t i = 0; i < city->xter.size(); ++i)
+        city->xter[i] = static_cast<std::uint8_t>(i);
+    std::fill_n(city->xbld.begin(), 129, 0xab);
+    city->xbit.back() = 0xff;
+    const auto bytes = CityFile::EncodeCity(*city);
+    // No CNAM. MISC starts at 12 with an eight-byte header and a 128-byte repeat.
+    CHECK(bytes.size() > 21 && bytes[20] == 255 && bytes[21] == 0);
+    CHECK(CheckCityRoundTrip(*city));
+    city->xund.emplace();
+    city->xund->back() = 0x7f;
+    return CheckCityRoundTrip(*city);
+}
+
 bool TestGoldenWin95()
 {
 #ifdef SC2K_DEMO_DIR
@@ -709,6 +755,7 @@ bool TestGoldenWin95()
     CHECK(result.city.altm.size() == 128 * 128);
     CHECK(result.city.xter.size() == 128 * 128);
     CHECK(GoldenRetainedLayers(result.city));
+    CHECK(CheckCityRoundTrip(result.city));
     return GoldenTiles(result.city);
 #else
     std::printf("SKIP: SC2K_DEMO_DIR is not defined\n");
@@ -748,6 +795,7 @@ bool TestGoldenMacDos()
     }
     CHECK(result.city.chunkCount == 20);
     CHECK(result.city.name.empty());
+    CHECK(CheckCityRoundTrip(result.city));
     return GoldenTiles(result.city);
 }
 
@@ -784,6 +832,7 @@ int RunCityFileTests()
         {"truncated chunk payload", TestTruncatedChunkPayload},
         {"Format sanitizes chunk ID", TestFormatSanitizesChunkId},
         {"missing file", TestMissingFile},
+        {"SC2 city encoding", TestCityEncoding},
         {"golden Win95 DEMOCITY.SC2", TestGoldenWin95},
         {"golden Mac/DOS DEMOCITY.SC2", TestGoldenMacDos},
     };

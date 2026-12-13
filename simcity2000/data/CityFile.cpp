@@ -394,7 +394,80 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
     return result;
 }
 
+using Bytes = std::vector<std::uint8_t>;
+
+void SetLength(Bytes& bytes, std::size_t field)
+{
+    // All chunk sizes are bounded by the fixed-size CityModel arrays.
+    const auto size = bytes.size() - field - 4;
+    for (unsigned i = 0; i < 4; ++i)
+        bytes[field+i] = static_cast<std::uint8_t>(size >> (24 - i*8));
+}
+
+void EncodeRle(Bytes& out, const std::uint8_t* data, std::size_t size)
+{
+    for (std::size_t i = 0; i < size;) {
+        const auto start = i++;
+        if (i < size && data[i] == data[start]) {
+            while (i < size && i-start < 128 && data[i] == data[start]) ++i;
+            out.push_back(static_cast<std::uint8_t>(127 + i-start));
+            out.push_back(data[start]);
+        } else {
+            while (i < size && i-start < 127 && (i+1 == size || data[i] != data[i+1])) ++i;
+            out.push_back(static_cast<std::uint8_t>(i-start));
+            out.insert(out.end(), data+start, data+i);
+        }
+    }
+}
 } // namespace
+
+std::vector<std::uint8_t> CityFile::EncodeCity(const sim::CityModel& city)
+{
+    Bytes bytes{'F','O','R','M',0,0,0,0,'S','C','D','H'};
+    const auto beginChunk = [&](std::string_view id) {
+        bytes.insert(bytes.end(), id.begin(), id.end());
+        const auto field = bytes.size();
+        bytes.resize(field+4);
+        return field;
+    };
+    const auto compressed = [&](std::string_view id, const auto& plane) {
+        const auto field = beginChunk(id);
+        EncodeRle(bytes, plane.data(), plane.size());
+        SetLength(bytes, field);
+    };
+    if (city.cnam) {
+        const auto field = beginChunk("CNAM");
+        bytes.insert(bytes.end(), city.cnam->begin(), city.cnam->end());
+        SetLength(bytes, field);
+    }
+    compressed("MISC", city.misc);
+    const auto altitude = beginChunk("ALTM");
+    for (const auto value : city.altm) {
+        bytes.push_back(static_cast<std::uint8_t>(value >> 8));
+        bytes.push_back(static_cast<std::uint8_t>(value));
+    }
+    SetLength(bytes, altitude);
+    compressed("XTER", city.xter);
+    compressed("XBLD", city.xbld);
+    compressed("XZON", city.xzon);
+    if (city.xund) compressed("XUND", *city.xund);
+    if (city.xtxt) compressed("XTXT", *city.xtxt);
+    if (city.xlab) compressed("XLAB", *city.xlab);
+    if (city.xmic) compressed("XMIC", *city.xmic);
+    if (city.xthg) compressed("XTHG", *city.xthg);
+    compressed("XBIT", city.xbit);
+    if (city.xtrf) compressed("XTRF", *city.xtrf);
+    if (city.xplt) compressed("XPLT", *city.xplt);
+    if (city.xval) compressed("XVAL", *city.xval);
+    if (city.xcrm) compressed("XCRM", *city.xcrm);
+    if (city.xplc) compressed("XPLC", *city.xplc);
+    if (city.xfir) compressed("XFIR", *city.xfir);
+    if (city.xpop) compressed("XPOP", *city.xpop);
+    if (city.xrog) compressed("XROG", *city.xrog);
+    if (city.xgrp) compressed("XGRP", *city.xgrp);
+    SetLength(bytes, 4);
+    return bytes;
+}
 
 std::string CityFileError::Format() const
 {
