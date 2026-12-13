@@ -36,7 +36,7 @@ target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
 set_target_properties(simcity2000 PROPERTIES VS_GLOBAL_CharacterSet MultiByte)
-target_link_libraries(simcity2000 PRIVATE sc2k_runner)
+target_link_libraries(simcity2000 PRIVATE sc2k_runner sc2k_music)
 add_dependencies(simcity2000 simcity2000_simulate)
 
 # Resource generation is separate from the runtime data copy: it needs the
@@ -113,6 +113,7 @@ endif()
 # configure.
 set(_sc2k_runtime_assets
     DEMOCITY.SC2
+    10001.MID 10004.MID 10008.MID 10012.MID 10018.MID
     LARGE.DAT
     SMALLMED.DAT
     SPECIAL.DAT

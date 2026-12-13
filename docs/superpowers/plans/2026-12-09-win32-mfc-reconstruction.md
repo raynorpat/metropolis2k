@@ -399,7 +399,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** Demo city evolves over simulated months/years with plausible values verified by automated tick tests and live rendering.
 
 ### M2: Tools and UI
-- **Verification complete, awaiting user review before M3.** See the [acceptance report](../../../reports/m2/acceptance.md), [M2 task plan](2026-12-12-m2-tools-ui.md) and [command inventory](../../../reports/m2/commands.md).
+- **Verification complete.** See the [dialog follow-up](../../../reports/m2/interactive-dialogs.md) for subsequent work and remaining differences. See the [acceptance report](../../../reports/m2/acceptance.md), [M2 task plan](2026-12-12-m2-tools-ui.md) and [command inventory](../../../reports/m2/commands.md).
 - **Goal:** Full interactive demo UIâ€”tool palette, status bar, dialogs (budget, disasters, newspaper, query/graphs), map controls (rotation, underground, overlays), and scenario behavior.
 - **Entry gate:** M1 Exit Gate passed.
 - **Ghidra attribution targets:** Tool palette window & hit-testing, tile editing (bulldoze, zone, road/rail/power/water placement, cost checks), dialog classes (`CDialog` subclasses and `DoDataExchange`/message maps), newspaper generator, underground/overlay renderers, scenario/demo triggers.
@@ -412,6 +412,7 @@ Each milestone below begins only after the previous milestone's exit gate is sig
 - **Exit condition:** All demo menus, tools, and dialogs are reachable and functional without crashes.
 
 ### M3: Audio
+- **In progress.** [MIDI playback](../../../reports/m3/music.md) uses WinMM with an optional DBOPL fallback. WAV effects and live listening checks remain open.
 - **Goal:** `WINMM` MIDI music and WAV sound effects playback matching the demo's audio triggers.
 - **Entry gate:** M2 Exit Gate passed.
 - **Ghidra attribution targets:** `WINMM` (`mciSendString`/`mciSendCommand`/`waveOut*`/`PlaySound`/`midiOut*`) call sites in `simdemo.exe`, sound effect ID table, music playlist/toggle state.

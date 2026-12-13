@@ -30,6 +30,10 @@ void CSimcityApp::OnAudio(UINT id)
 {
     auto& enabled=id==ID_MUSIC ? music_ : sound_;
     enabled=!enabled;
+    if (id==ID_MUSIC && !smokeTest_) {
+        if (music_) player_.Start(dataDirectory_,output_);
+        else player_.Stop();
+    }
 }
 
 void CSimcityApp::OnUpdateAudio(CCmdUI* ui)
@@ -75,6 +79,7 @@ void CSimcityApp::ReportFailure(const CString& message)
 
 int CSimcityApp::ExitInstance()
 {
+    player_.Stop();
     const int result = CWinApp::ExitInstance();
     // The self-check exits from InitInstance, before a WM_QUIT supplies MFC's
     // normal result. A modal probe may leave a timer ID in the current wParam.
@@ -189,6 +194,9 @@ BOOL CSimcityApp::InitInstance()
     }
     if (!smokeTest_) {
         welcomePending_=true;
+        if (arguments.CompareNoCase("--music=opl3")==0) output_=sc2k::audio::Output::Opl3;
+        if (arguments.CompareNoCase("--music=winmm")==0) output_=sc2k::audio::Output::WinMM;
+        if (music_) player_.Start(dataDirectory_,output_);
         frame->UpdateWindow();
         return TRUE;
     }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <afxwin.h>
+#include "audio/Music.h"
 #include "data/Palette.h"
 #include "data/SpriteBank.h"
 #include "data/TextBank.h"
@@ -51,6 +52,8 @@ private:
     bool CheckLiveClock(CSimcityDoc* city);
     bool CheckWindows(CSimcityDoc* city);
     bool CheckCommandRouting(CSimcityDoc* city);
+    sc2k::audio::Music player_;
+    sc2k::audio::Output output_=sc2k::audio::Output::Automatic;
     bool music_=true, sound_=true;
     afx_msg void OnAudio(UINT);
     afx_msg void OnUpdateAudio(CCmdUI*);

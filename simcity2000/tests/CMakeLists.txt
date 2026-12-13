@@ -476,6 +476,12 @@ add_test(NAME MapNavigation COMMAND simcity2000_tests navigation)
 
 # Real MFC startup against the executable-relative runtime copy. The launcher
 # bounds each child process and isolates negative fixtures from that copy.
+add_executable(simcity2000_music_tests test_music.cpp)
+target_link_libraries(simcity2000_music_tests PRIVATE sc2k_music)
+set_property(TARGET simcity2000_music_tests PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+add_test(NAME Music COMMAND simcity2000_music_tests ${_sc2k_test_demo_dir})
+set_tests_properties(Music PROPERTIES TIMEOUT 120)
+
 if(_sc2k_test_demo_dir AND Python3_Interpreter_FOUND)
     add_test(NAME DialogTemplates COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/check_dialog_templates.py"
