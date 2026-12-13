@@ -1,4 +1,5 @@
 #include "SimcityView.h"
+#include "InformationWindow.h"
 #include "SimcityDoc.h"
 #include "SimcityApp.h"
 #include "resource.h"
@@ -326,7 +327,8 @@ void CSimcityView::ApplyTool(int slot, std::optional<bool> underground)
         CRect client;
         GetClientRect(&client);
         Zoom(slot == 19 ? -1 : 1,client.CenterPoint());
-    } else if (slot == 22) OnKeyDown('D',1,0);
+    } else if (slot>=22 && slot<=26) doc->ToggleInformation(CInformationWindow::Commands[slot-22]);
+    else if (slot==27) AfxGetMainWnd()->SendMessage(WM_COMMAND,ID_BUDGET);
     else if (slot == 32 || (slot < 15 && underground)) {
         if (navigation_.Viewport().dataLayer != sc2k::render::DataLayer::Off) {
             navigation_.SetDataLayer(sc2k::render::DataLayer::Off);

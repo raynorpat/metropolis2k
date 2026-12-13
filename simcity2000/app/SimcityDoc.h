@@ -6,6 +6,8 @@
 #include "sim/SimulationSession.h"
 #include <variant>
 
+class CInformationWindow;
+
 // A validated city shared by all MDI views of this document.
 class CSimcityDoc : public CDocument
 {
@@ -35,6 +37,10 @@ public:
     void ToggleUnderground();
     int Turns() const { return turns_; }
     void Rotate(bool clockwise);
+    HWND InformationWindow(UINT id) const;
+    void SetIndustryTax(int index,int rate,bool all);
+    void ToggleInformation(UINT id);
+    void ActivateInformation(bool active);
     void Heartbeat();
     bool AdvanceSimulation();
     void UpdateDateTitle();
@@ -48,6 +54,8 @@ protected:
     afx_msg void OnUpdateSpeed(CCmdUI* command);
     DECLARE_MESSAGE_MAP()
 private:
+    void RefreshInformation();
+    std::array<std::unique_ptr<CInformationWindow>,5> information_;
     struct LiveSimulation;
     std::unique_ptr<LiveSimulation> simulation_;
     CString cityLabel_;

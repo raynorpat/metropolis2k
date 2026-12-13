@@ -1,4 +1,5 @@
 #include "ToolPalette.h"
+#include "InformationWindow.h"
 #include "SimcityView.h"
 #include "SimcityDoc.h"
 #include <algorithm>
@@ -65,7 +66,7 @@ void CToolPalette::Refresh()
 void CToolPalette::UpdateTips()
 {
     constexpr UINT names[] = {8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,28,29,
-                               30,31,33,32,34,35,36,37,38,235,39,40,41,42,43,44,45};
+                               30,31,33,32,34,35,37,235,36,38,39,40,41,42,43,44,45};
     if (!tips_.GetSafeHwnd()) return;
     for (int i=0; i<tools_.Layout().Count(); ++i) {
         CString label;
@@ -89,6 +90,7 @@ void CToolPalette::OnPaint()
     CDC src;
     src.CreateCompatibleDC(&dc);
     auto* old = src.SelectObject(&icons_);
+    const auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
     const COLORREF face = RGB(192,192,192), light = RGB(255,255,255), shadow = RGB(70,70,70);
     CRect client;
     GetClientRect(&client);
@@ -99,7 +101,8 @@ void CToolPalette::OnPaint()
         const auto r = tools_.Layout().Bounds(i);
         const auto icon = tools_.Icon(i);
         const int w = icon.right-icon.left, h = icon.bottom;
-        const bool down = i == Pressed() || i == Selected() || (i == 32 && underground_);
+        const bool down = (i>=22 && i<=26 && doc && doc->InformationWindow(CInformationWindow::Commands[i-22])) ||
+                          i == Pressed() || i == Selected() || (i == 32 && underground_);
         const int x = (r.left+r.right-w)/2 + down, y = (r.top+r.bottom-h)/2 + down;
         dc.BitBlt(x,y,w,h,&src,icon.left,0,SRCCOPY);
         if (!tools_.Layout().Enabled(i)) {

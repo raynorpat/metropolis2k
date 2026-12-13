@@ -26,6 +26,10 @@
 #define ID_CITY_SAVE_AS    32806
 #define IDS_DEMO_SAVE      83
 #define ID_CITY_MAP        32783
+#define ID_POPULATION      32786
+#define ID_INDUSTRY        32787
+#define ID_GRAPHS          32788
+#define ID_NEIGHBORS       32789
 #define IDR_TILE_SHORTCUT  243
 #define ID_QUERY_TILE      32939
 #define ID_BULLDOZE_TILE   32940

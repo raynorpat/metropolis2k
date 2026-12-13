@@ -1,5 +1,6 @@
 #include "SimcityApp.h"
 #include "BudgetDialog.h"
+#include "InformationWindow.h"
 #include "MainFrame.h"
 #include "SimcityDoc.h"
 #include "ToolPalette.h"
@@ -131,6 +132,108 @@ bool ControlKey(CMainFrame& frame, UINT key, bool requireHandled = true)
 }
 }
 
+bool CSimcityApp::CheckWindows(CSimcityDoc* city)
+{
+    auto& frame=*static_cast<CMainFrame*>(m_pMainWnd);
+    auto pos=city->GetFirstViewPosition();
+    auto* view=static_cast<CSimcityView*>(city->GetNextView(pos));
+    frame.MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
+    constexpr UINT ids[]={32783,32786,32789,32788,32787};
+    constexpr UINT keys[]={'M','C','H','G','I'};
+    HWND windows[5]{};
+    auto fail=[](const char* why){std::fprintf(stderr,"WindowLifecycle: %s\n",why);return false;};
+    for (int i=0;i<5;++i) {
+        if (!Enabled(frame,ids[i],true,false) || !ControlKey(frame,keys[i]))
+            return fail("Shortcut unavailable");
+        windows[i]=city->InformationWindow(ids[i]);
+        if (!windows[i] || !Enabled(frame,ids[i],true,true) ||
+            frame.ActiveCity()!=city) return fail("Window owner or checked state");
+        if (::GetActiveWindow()!=windows[i]) return fail("Opened window did not receive activation");
+        ::UpdateWindow(windows[i]);
+        ::SendMessage(windows[i],WM_CLOSE,0,0);
+        if (city->InformationWindow(ids[i])) return fail("Close left the dialog open");
+        if (!Enabled(frame,ids[i],true,false)) return fail("Close did not clear the check");
+        frame.SendMessage(WM_COMMAND,ids[i]);
+        if (city->InformationWindow(ids[i])!=windows[i]) return fail("Duplicate window");
+    }
+    auto readout=[&](int i) {
+        return static_cast<CInformationWindow*>(CWnd::FromHandlePermanent(windows[i]))->Readout();
+    };
+    auto checkData=[&](int start) {
+        const auto& state=city->Session().State();
+        CString graph,region,population;
+        graph.Format("City Size %d",state.graphHistory[0][start]);
+        region.Format("GNP %u",state.regionalDemand.quantityB);
+        population.Format("Population %u",state.census.population);
+        return readout(3)==graph && readout(2).Find(region)>=0 && readout(1).Find(population)==0;
+    };
+    if (!checkData(0)) return fail("Monthly data");
+    ::SendDlgItemMessage(windows[3],281,BM_CLICK,0,0);
+    if (!checkData(12)) return fail("Ten-year data");
+    auto list=::GetDlgItem(windows[0],449);
+    ::SendMessage(list,LB_SETCURSEL,1,0);
+    ::SendMessage(windows[0],WM_COMMAND,MAKEWPARAM(449,LBN_SELCHANGE),reinterpret_cast<LPARAM>(list));
+    ::SendDlgItemMessage(windows[0],457,BM_CLICK,0,0);
+    if (view->CurrentLayer()!=sc2k::render::DataLayer::Traffic) return fail("Map overlay");
+    ::SendDlgItemMessage(windows[0],457,BM_CLICK,0,0);
+    if (view->CurrentLayer()!=sc2k::render::DataLayer::Off) return fail("Map overlay clear");
+    ::SendDlgItemMessage(windows[1],253,BM_CLICK,0,0);
+    ::SendDlgItemMessage(windows[3],282,BM_CLICK,0,0);
+    ::SendDlgItemMessage(windows[4],292,BM_CLICK,0,0);
+    RECT bar{};
+    ::GetWindowRect(::GetDlgItem(windows[4],295),&bar);
+    ::MapWindowPoints(nullptr,windows[4],reinterpret_cast<POINT*>(&bar),2);
+    const int oldTax=city->Session().State().industries[0].taxRatePercent;
+    const int nextTax=oldTax ? 0 : 20;
+    const auto point=MAKELPARAM(nextTax ? bar.right-1 : bar.left,bar.top+1);
+    ::SendMessage(windows[4],WM_LBUTTONDOWN,MK_LBUTTON,point);
+    ::SendMessage(windows[4],WM_LBUTTONUP,0,point);
+    if (city->Session().State().industries[0].taxRatePercent!=nextTax)
+        return fail("Industry tax bar did not edit the selected rate");
+    city->SetIndustryTax(0,oldTax,false);
+    ::SendDlgItemMessage(windows[4],293,BM_CLICK,0,0);
+    if (!::IsDlgButtonChecked(windows[1],253) || !::IsDlgButtonChecked(windows[3],282) ||
+        !::IsDlgButtonChecked(windows[4],293)) return fail("Chart mode");
+    if (!checkData(32)) return fail("Hundred-year data");
+    for (auto window:windows) ::UpdateWindow(window);
+    const auto before=city->Session().Calendar().steps;
+    frame.SendMessage(WM_COMMAND,ID_SPEED_SWALLOW);
+    frame.SendMessage(WM_TIMER,1);
+    if (!city->AdvanceSimulation() || city->Session().Calendar().steps==before)
+        return fail("Modeless tick");
+    for (auto window:windows) {
+        if (!::GetUpdateRect(window,nullptr,FALSE)) return fail("Missing redraw");
+        ::UpdateWindow(window);
+    }
+    if (!checkData(32)) return fail("Stale readings after tick");
+    const CString path=city->GetPathName();
+    auto* other=DYNAMIC_DOWNCAST(CSimcityDoc,cityTemplate_->CreateNewDocument());
+    if (!other || !other->OnOpenDocument(path)) return fail("Second city");
+    auto* child=static_cast<CMDIChildWnd*>(cityTemplate_->CreateNewFrame(other,nullptr));
+    if (!child) return fail("Second frame");
+    cityTemplate_->InitialUpdateFrame(child,other,FALSE);
+    frame.MDIActivate(child);
+    if (frame.ActiveCity()!=other || !Enabled(frame,ID_GRAPHS,true,false))
+        return fail("Inactive city selection leaked");
+    for (auto window:windows) if (::IsWindowVisible(window)) return fail("Inactive window visible");
+    frame.MDIActivate(static_cast<CMDIChildWnd*>(view->GetParentFrame()));
+    for (auto window:windows) if (!::IsWindowVisible(window)) return fail("Window not restored");
+    other->OnCloseDocument();
+    if (!view->Palette().Place(*view,false,{0,0})) return fail("Palette unavailable");
+    for (int i=0;i<5;++i) {
+        if (!view->Palette().Choose(22+i) || city->InformationWindow(ids[i]) ||
+            !view->Palette().Choose(22+i) || city->InformationWindow(ids[i])!=windows[i])
+            return fail("Palette toggle");
+    }
+    city->OnCloseDocument();
+    for (auto window:windows) if (::IsWindow(window)) return fail("Orphan after close");
+    auto* reload=static_cast<CSimcityDoc*>(cityTemplate_->OpenDocumentFile(path,FALSE));
+    if (!reload) return fail("Reload");
+    for (auto id:ids) if (reload->InformationWindow(id)) return fail("Stale selection");
+    reload->OnCloseDocument();
+    return true;
+}
+
 bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
 {
     auto& frame = *static_cast<CMainFrame*>(m_pMainWnd);
@@ -165,7 +268,10 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
         return ControlKey(frame, 'S', present);
     };
     if (!trySave(true)) return fail("Active save routing failed");
-    if (!ControlKey(frame, 'M')) return fail("Map accelerator was not handled");
+    if (!ControlKey(frame, 'M') || !city->InformationWindow(ID_CITY_MAP) ||
+        !ControlKey(frame, 'M') || city->InformationWindow(ID_CITY_MAP))
+        return fail("Map accelerator was not handled");
+    frame.SendMessage(WM_COMMAND,ID_WINDOW_NEW);
     pos = city->GetFirstViewPosition();
     unsigned views = 0;
     CSimcityView* other = nullptr;
@@ -174,7 +280,7 @@ bool CSimcityApp::CheckCommandRouting(CSimcityDoc* city)
         if (candidate != view) other = static_cast<CSimcityView*>(candidate);
         ++views;
     }
-    if (views != 2 || frame.ActiveCity() != city) return fail("Map accelerator lost the active document");
+    if (views != 2 || frame.ActiveCity() != city) return fail("New Window lost the active document");
     auto* first = static_cast<CSimcityView*>(view);
     first->SetWindowPos(nullptr, 0, 0, 800, 600, SWP_NOZORDER | SWP_NOACTIVATE);
     first->SendMessage(WM_KEYDOWN, VK_HOME);

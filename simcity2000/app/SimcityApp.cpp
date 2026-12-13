@@ -112,7 +112,8 @@ BOOL CSimcityApp::InitInstance()
     CString arguments(m_lpCmdLine);
     arguments.Trim();
     routingTest_ = arguments.CompareNoCase("--command-routing") == 0;
-    smokeTest_ = routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
+    const bool windowsTest=arguments.CompareNoCase("--window-lifecycle")==0;
+    smokeTest_ = windowsTest || routingTest_ || arguments.CompareNoCase("--smoke-test") == 0;
     if (!CWinApp::InitInstance()) return FALSE;
     std::vector<wchar_t> path(32768);
     const DWORD length = ::GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
@@ -165,7 +166,10 @@ BOOL CSimcityApp::InitInstance()
         return FALSE;
     }
     if (smokeTest_) {
-        if (routingTest_) {
+        if (windowsTest) {
+            if (!CheckWindows(static_cast<CSimcityDoc*>(document))) exitCode_=2;
+        }
+        else if (routingTest_) {
             if (!CheckCommandRouting(static_cast<CSimcityDoc*>(document))) exitCode_ = 2;
         }
         else CheckStartup(document);

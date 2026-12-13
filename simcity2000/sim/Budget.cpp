@@ -55,6 +55,21 @@ bool BudgetDraft::SetRate(unsigned account,int percent)
     return true;
 }
 
+// 00461ECE and 004239DD apply the click to all sectors while Alt is held.
+bool BudgetDraft::SetIndustryTax(int index,int rate,bool all)
+{
+    auto& s=*draft_;
+    if (index<0 || index>=int(s.industries.size()) || rate<0 || rate>20) return false;
+    int sum=0;
+    for (int i=0;i<int(s.industries.size());++i) {
+        auto& tax=s.industries[i].taxRatePercent;
+        if (all || i==index) tax=short(rate);
+        sum+=tax;
+    }
+    s.accounts[2].rate=(sum+6)/11;
+    return true;
+}
+
 bool BudgetDraft::SetPolicies(std::uint32_t mask)
 {
     auto& s=*draft_;

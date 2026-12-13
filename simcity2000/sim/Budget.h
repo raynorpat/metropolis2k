@@ -9,6 +9,7 @@ public:
     explicit BudgetDraft(const SimulationState& state);
     const SimulationState& State() const { return *draft_; }
     bool SetRate(unsigned account,int percent);
+    bool SetIndustryTax(int index,int rate,bool all);
     bool SetPolicies(std::uint32_t mask);
     int NextRate() const;
     bool CanIssue() const;

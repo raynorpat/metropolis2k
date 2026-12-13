@@ -34,8 +34,8 @@ protected:
     afx_msg void OnUpdateEmptyOption(CCmdUI* command);
     afx_msg void OnUpdateSpeed(CCmdUI* command);
     HMENU GetWindowMenuPopup(HMENU menuBar) override;
-    afx_msg void OnCityMap();
-    afx_msg void OnUpdateCityMap(CCmdUI* command);
+    afx_msg void OnInformation(UINT);
+    afx_msg void OnUpdateInformation(CCmdUI* command);
 
     DECLARE_MESSAGE_MAP()
 private:

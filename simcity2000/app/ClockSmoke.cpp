@@ -525,7 +525,7 @@ bool CSimcityApp::CheckLiveClock(CSimcityDoc* city)
         return fail("Clock check: inactive document accumulated catch-up work.");
     other->OnCloseDocument();
 
-    frame->SendMessage(WM_COMMAND, ID_CITY_MAP);
+    frame->SendMessage(WM_COMMAND, ID_WINDOW_NEW);
     unsigned views = 0;
     position = city->GetFirstViewPosition();
     while (position) {

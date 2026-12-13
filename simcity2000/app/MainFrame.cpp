@@ -62,8 +62,10 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_UPDATE_COMMAND_UI_RANGE(ID_BUDGET, ID_ORDINANCES, &CMainFrame::OnUpdateEmptyOption)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SPEED_PAUSE, ID_SPEED_CHEETAH, &CMainFrame::OnUpdateSpeed)
     ON_UPDATE_COMMAND_UI_RANGE(ID_SPEED_SWALLOW, ID_SPEED_SWALLOW, &CMainFrame::OnUpdateSpeed)
-    ON_COMMAND(ID_CITY_MAP, &CMainFrame::OnCityMap)
-    ON_UPDATE_COMMAND_UI(ID_CITY_MAP, &CMainFrame::OnUpdateCityMap)
+    ON_COMMAND_RANGE(ID_CITY_MAP, ID_CITY_MAP, &CMainFrame::OnInformation)
+    ON_COMMAND_RANGE(ID_POPULATION, ID_NEIGHBORS, &CMainFrame::OnInformation)
+    ON_UPDATE_COMMAND_UI(ID_CITY_MAP, &CMainFrame::OnUpdateInformation)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_POPULATION, ID_NEIGHBORS, &CMainFrame::OnUpdateInformation)
 END_MESSAGE_MAP()
 
 int CMainFrame::OnCreate(LPCREATESTRUCT create)
@@ -134,13 +136,14 @@ HMENU CMainFrame::GetWindowMenuPopup(HMENU menuBar)
     return CMDIFrameWnd::GetWindowMenuPopup(menuBar);
 }
 
-void CMainFrame::OnCityMap()
+void CMainFrame::OnInformation(UINT id)
 {
-    if (MDIGetActive() && MDIGetActive()->GetActiveDocument()) OnWindowNew();
+    if (auto* city=ActiveCity()) city->ToggleInformation(id);
 }
 
-void CMainFrame::OnUpdateCityMap(CCmdUI* command)
+void CMainFrame::OnUpdateInformation(CCmdUI* command)
 {
-    auto* child = MDIGetActive();
-    command->Enable(child && child->GetActiveDocument());
+    auto* city=ActiveCity();
+    command->Enable(city!=nullptr);
+    command->SetCheck(city && city->InformationWindow(command->m_nID));
 }

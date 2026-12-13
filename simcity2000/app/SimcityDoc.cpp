@@ -1,4 +1,5 @@
 #include "SimcityDoc.h"
+#include "InformationWindow.h"
 #include "MainFrame.h"
 #include "SimcityApp.h"
 #include "data/CityFile.h"
@@ -80,6 +81,7 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
     }
     cityLabel_ = loaded.city.name.empty()
         ? CString(std::filesystem::path(path).stem().c_str()) : CString(loaded.city.name.c_str());
+    for (auto& window:information_) window.reset();
     simulation_ = std::move(next);
     mapPalette_ = theApp.palette;
     turns_ = 0;
@@ -90,6 +92,7 @@ BOOL CSimcityDoc::OnOpenDocument(LPCTSTR path)
 
 void CSimcityDoc::DeleteContents()
 {
+    for (auto& window:information_) window.reset();
     simulation_.reset();
     mapPalette_ = {};
     cityLabel_.Empty();
@@ -127,6 +130,7 @@ sc2k::sim::EditResult CSimcityDoc::CommitEdit(sc2k::sim::EditRequest request)
         if (request.tool==EditTool::Trees) UpdateAllViews(nullptr,TreeChanged,&tile);
         else UpdateAllViews(nullptr,MapChanged);
         if (prior!=Session().State().availability.masks) UpdateAllViews(nullptr,ToolsChanged);
+        RefreshInformation();
         RefreshCityStatus();
     }
     return result;
@@ -148,6 +152,7 @@ sc2k::sim::EditResult CSimcityDoc::CommitDrag(const Drag& drag)
     if (result.status==EditStatus::Committed) {
         UpdateAllViews(nullptr,MapChanged);
         if (prior!=session.State().availability.masks) UpdateAllViews(nullptr,ToolsChanged);
+        RefreshInformation();
         RefreshCityStatus();
     }
     return result;
@@ -175,6 +180,7 @@ bool CSimcityDoc::AdvanceSimulation()
         if (!result) return false;
         if (result->completed) {
             if (result->calendarChanged) UpdateDateTitle();
+            RefreshInformation();
             RefreshCityStatus();
             if (previousMasks != Session().State().availability.masks)
                 UpdateAllViews(nullptr, ToolsChanged);
@@ -216,6 +222,14 @@ void CSimcityDoc::UpdateDateTitle()
     SetTitle(title);
 }
 
+void CSimcityDoc::SetIndustryTax(int index,int rate,bool all)
+{
+    if (!Ready() || simulation_->stopped || simulation_->advancing) return;
+    sc2k::sim::BudgetDraft draft(Session().State());
+    if (draft.SetIndustryTax(index,rate,all) && simulation_->session.CommitBudget(draft))
+        RefreshInformation();
+}
+
 void CSimcityDoc::OnCityOption(UINT id)
 {
     using sc2k::sim::CityOption;
@@ -249,6 +263,7 @@ void CSimcityDoc::OnBudget(UINT id)
         return;
     }
     UpdateAllViews(nullptr,ToolsChanged);
+    RefreshInformation();
     RefreshCityStatus();
 }
 

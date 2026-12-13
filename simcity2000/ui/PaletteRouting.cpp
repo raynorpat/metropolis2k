@@ -14,8 +14,8 @@ constexpr Group groups[] = {
 PaletteRouting::PaletteRouting()
 {
     masks_.fill(0xffffffffu);
-    // Unimplemented information windows, visibility toggles and help.
-    for (int i = 23; i <= 33; ++i)
+    // Unimplemented visibility toggles and help.
+    for (int i = 28; i <= 33; ++i)
         if (i != 32) layout_.SetEnabled(i,false);
 }
 

@@ -23,6 +23,14 @@ public:
     std::optional<sc2k::render::MapTile> LastPick() const { return lastPick_; }
     CToolPalette& Palette() { return palette_; }
     sc2k::render::Zoom MapZoom() const { return navigation_.Viewport().zoom; }
+    sc2k::render::DataLayer CurrentLayer() const { return navigation_.Viewport().dataLayer; }
+    void ShowDataLayer(sc2k::render::DataLayer layer)
+    {
+        navigation_.SetDataLayer(layer);
+        lastPick_.reset();
+        legendRect_.SetRectEmpty();
+        Changed();
+    }
     void ApplyTool(int slot, std::optional<bool> underground);
     void RefreshToolCursor();
 

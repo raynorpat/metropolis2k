@@ -98,6 +98,9 @@ int main(int argc,char**)
     CHECK(!(state.availability.additionalMask&16));
     CHECK(state.accounts[5].rate==75 && state.accounts[1].rate==7);
     for(auto& i:state.industries) CHECK(i.taxRatePercent==12);
+    CHECK(!draft.SetIndustryTax(11,0,true) && !draft.SetIndustryTax(0,21,true));
+    CHECK(draft.SetIndustryTax(1,0,false) && draft.State().accounts[2].rate==11);
+    CHECK(draft.SetIndustryTax(2,18,true) && draft.State().accounts[2].rate==18);
     state.regionalDemand.controlA=7;
     BudgetDraft next(state);
     CHECK(next.Issue() && next.Repay() && next.Apply(state));

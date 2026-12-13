@@ -21,7 +21,7 @@ The matching constant at 004077C5 is a timer ID.
 | 32768–32771, 32934 | View updates 0040BD68, 0040BD88, 0040BD48, 0040BD28 and 0040BD08 check speed word 004B6D74 against 1–5 respectively. These set check marks only. |
 | 32772–32775 | View updates 0040BB52 and 0040BBCA disable and clear automatic budget and goto when word 004B302C is zero. Otherwise they enable and check 004B50B0 and 004B31D8. Sound and music updates are 0040BCA5 and 0040BC42. |
 | 32776–32782, 32919–32920 | View disaster actions. Only 32782 has an explicit update here (0040B344 checks 004B50D4). |
-| 32783–32789 | View window actions. Map 0040B4FC uses selector F6. The current frame opens another view of the same document pending the information windows work. |
+| 32783–32789 | View window actions. Map 0040B4FC uses selector F6. See [M2-19 information windows](information-windows.md) for the modeless routes. |
 | 32791–32792, 32793–32799 | View newspaper updates check 004B3FD0 and 004B50BC. Seven additional action/update pairs exist outside the static main menu. Dynamic insertion remains to verify. |
 
 Frame popup handler 004062DB calls 004A2A59 then uses positional flags
@@ -57,7 +57,8 @@ The native evidence above does not establish equivalent runtime states.
 Run `ctest --test-dir build -C Release -R "^(CommandRouting|LaunchSmoke.*)$" --output-on-failure`
 and repeat with Debug. Both configurations passed all seven cases.
 CommandRouting refreshes real popups, translates Ctrl+P and Ctrl+1–4,
-opens a shared view with Ctrl+M and forces the existing failed-tick fixture
+toggles City Map with Ctrl+M, opens a shared editing view with New Window
+and forces the existing failed-tick fixture
 at step 9623. The harness expects exit 1 and precisely the divisor diagnostic.
 Save, Save As and Ctrl+S must produce three notices before failure, three
 after failure and none after document closure. The temporary city must

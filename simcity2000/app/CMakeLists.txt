@@ -15,6 +15,7 @@ add_executable(simcity2000 WIN32
     SimcityView.cpp
     ClockSmoke.cpp
     CommandRouting.cpp
+    InformationWindow.cpp
     ToolPalette.cpp
     TileQuery.cpp
     TileQuery.rc

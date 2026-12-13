@@ -31,6 +31,7 @@ private:
     bool LoadAssets();
     bool CheckStartup(CDocument* document);
     bool CheckLiveClock(CSimcityDoc* city);
+    bool CheckWindows(CSimcityDoc* city);
     bool CheckCommandRouting(CSimcityDoc* city);
     bool music_=true, sound_=true;
     afx_msg void OnAudio(UINT);
