@@ -15,7 +15,7 @@ Month11 sets the full32 settlement latch to1; other months preserve its raw bits
 The kernel validates month0..11 rather than allowing malformed indices to
 overwrite adjacent account fields.
 
-Replacement amount4 is the signed bond-rate sum. Amounts5/6/7/8 are signed
+Replacement amount 4 is the outstanding bond count at 004B50E8. Amounts5/6/7/8 are signed
 building countsD2/D3/D1/D6 divided by9; amount9 is signed countD9 divided by16.
 All divisions truncate toward zero. Amounts10..15 start at zero and collect
 the original overlapping transport/infrastructure ranges:

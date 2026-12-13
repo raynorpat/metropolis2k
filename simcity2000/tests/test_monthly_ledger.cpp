@@ -26,7 +26,7 @@ int main()
         }
         for(unsigned i=0;i<256;++i)s->buildingTileCounts[i]=static_cast<std::int16_t>(int((i*733+profile*1999)&65535)-32768);
         if(profile>=32&&profile<288){s->buildingTileCounts.fill(0);s->buildingTileCounts[profile-32]=profile&1?-32768:32767;}
-        s->settlementLatch=profile&1?0x80000000u:0;s->bondInterestRateSum=values[profile%7];
+        s->settlementLatch=profile&1?0x80000000u:0;s->bondCount=static_cast<unsigned>(values[profile%7]);
         s->support.native004B301C=static_cast<std::uint16_t>(profile*7919);
         s->feedback.native004B20C4=profile*0x1234567u;s->census.population=profile*0x3456789u;
         s->settings.policies=profile<20?(1u<<(profile%20)):(profile&1?0xffffffffu:0);
@@ -39,7 +39,7 @@ int main()
         if(profile>=304){seed=policySeeds[profile-304];s->treasury=2147483647;s->settings.policies=profile&1?0xffffffffu:0;
             const int p[]={30,24,15};priorities[41]=static_cast<std::int16_t>(p[profile%3]);}
         Hash input;
-        for(auto v:{month,s->settlementLatch,static_cast<unsigned>(s->bondInterestRateSum),unsigned(s->support.native004B301C),s->feedback.native004B20C4,
+        for(auto v:{month,s->settlementLatch,s->bondCount,unsigned(s->support.native004B301C),s->feedback.native004B20C4,
             s->census.population,s->settings.policies,seed,static_cast<unsigned>(s->treasury),s->settings.eventSuppression,disabled,suppressed})input.Add(v);
         input.Accounts(*s);for(auto v:s->buildingTileCounts)input.Add(v,2);for(auto v:priorities)input.Add(v,2);input.Queue(s->messages);
         CHECK(input.value==ledgerExpected[profile][0]);

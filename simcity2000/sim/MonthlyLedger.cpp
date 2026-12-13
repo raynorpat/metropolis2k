@@ -48,7 +48,9 @@ bool UpdateMonthlyLedger(SimulationState& state,Random& random,unsigned month,
         a.accrual=Add(a.accrual,Signed(static_cast<std::uint32_t>(a.amount)*static_cast<std::uint32_t>(a.rate)));
     }
     const auto count=[&](unsigned id){return static_cast<int>(state.buildingTileCounts[id]);};
-    accounts[4].amount=state.bondInterestRateSum;
+    // 00463EEC copies 004B50E8 (outstanding bonds). The account rate
+    // already includes the average interest rate and principal.
+    accounts[4].amount=Signed(state.bondCount);
     accounts[5].amount=count(0xd2)/9;accounts[6].amount=count(0xd3)/9;
     accounts[7].amount=count(0xd1)/9;accounts[8].amount=count(0xd6)/9;accounts[9].amount=count(0xd9)/16;
     for(unsigned i=10;i<16;++i)accounts[i].amount=0;
