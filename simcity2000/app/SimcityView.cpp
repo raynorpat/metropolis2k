@@ -173,6 +173,12 @@ void CSimcityView::DrawPreview(CDC& dc)
         for (int x=(std::min)(zone->x,zone->endX);x<=(std::max)(zone->x,zone->endX);++x)
             for (int y=(std::min)(zone->y,zone->endY);y<=(std::max)(zone->y,zone->endY);++y)
                 if ((x==zone->x && y==zone->y) || sim::ZoneEligible(city,x,y)) tiles.push_back(x*128+y);
+    } else if (const auto* site=std::get_if<sim::UtilitySite>(&*preview_)) {
+        const auto& state=doc->Session().State();
+        auto footprint=sim::UtilityFootprint(city,state,*site);
+        if (!footprint) return;
+        price=sim::UtilityOption(state,site->kind)->cost;
+        tiles=std::move(*footprint);
     } else {
         auto route=sim::PlanTransport(city,doc->Session().State(),std::get<sim::TransportDrag>(*preview_));
         if (!route) return;
@@ -420,12 +426,30 @@ void CSimcityView::OnLButtonDown(UINT flags, CPoint point)
     std::optional<EditTool> tool;
     const int command=(flags & MK_CONTROL) ? 32831 : palette_.SelectedCommand();
     switch (command) {
+    case 32839: case 32841: case 32842: case 32843: case 32844: {
+        using namespace sc2k::sim;
+        const auto& view=navigation_.Viewport();
+        if (view.dataLayer!=sc2k::render::DataLayer::Off || (view.underground && command!=32841)) return;
+        const auto kind=command==32839 ? palette_.Plant() : UtilityKind(int(UtilityKind::Pump)+command-32841);
+        const UtilitySite site{kind,lastPick_->x,lastPick_->y};
+        const auto* doc=static_cast<CSimcityDoc*>(GetDocument());
+        if (!UtilityFootprint(doc->City(),doc->Session().State(),site)) return;
+        SetCapture();
+        if (GetCapture()==this) {
+            preview_=site;
+            Invalidate(FALSE);
+        }
+        return;
+    }
+    case 32838: case 32840:
     case 32853: case 32855: case 32858: case 32859: case 32862: {
         using namespace sc2k::sim;
         const auto& view=navigation_.Viewport();
         if (view.dataLayer!=sc2k::render::DataLayer::Off) return;
-        if (command!=32862 && view.underground!=(command==32859)) return;
-        const auto tool=command==32853 ? TransportTool::Road :
+        if (command!=32862 && view.underground!=(command==32859 || command==32840)) return;
+        const auto tool=command==32838 ? TransportTool::PowerLine :
+                        command==32840 ? TransportTool::Pipe :
+                        command==32853 ? TransportTool::Road :
                         command==32855 ? TransportTool::Tunnel :
                         command==32858 ? TransportTool::Rail :
                         command==32859 ? TransportTool::Subway : TransportTool::Link;
@@ -494,13 +518,21 @@ void CSimcityView::UpdateDragEnd(CPoint point)
 {
     SelectTile(point);
     if (!lastPick_) return;
-    std::visit([&](auto& drag) {
-        if (lastPick_->x==drag.endX && lastPick_->y==drag.endY) return;
-        drag.endX=lastPick_->x;
-        drag.endY=lastPick_->y;
-        if (auto* zone=std::get_if<sc2k::sim::ZoneDrag>(&*preview_)) zone->moved=true;
-        Invalidate(FALSE);
-    },*preview_);
+    if (auto* site=std::get_if<sc2k::sim::UtilitySite>(&*preview_)) {
+        site->x=lastPick_->x;
+        site->y=lastPick_->y;
+    } else if (auto* zone=std::get_if<sc2k::sim::ZoneDrag>(&*preview_)) {
+        if (lastPick_->x==zone->endX && lastPick_->y==zone->endY) return;
+        zone->endX=lastPick_->x;
+        zone->endY=lastPick_->y;
+        zone->moved=true;
+    } else {
+        auto& route=std::get<sc2k::sim::TransportDrag>(*preview_);
+        if (lastPick_->x==route.endX && lastPick_->y==route.endY) return;
+        route.endX=lastPick_->x;
+        route.endY=lastPick_->y;
+    }
+    Invalidate(FALSE);
 }
 
 void CSimcityView::OnLButtonUp(UINT flags, CPoint point)

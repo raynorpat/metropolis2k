@@ -160,6 +160,32 @@ std::optional<EditStatus> SimulationSession::EditRefusal() const
     return std::nullopt;
 }
 
+EditResult SimulationSession::CommitUtility(UtilitySite site)
+{
+    if (const auto refusal=EditRefusal()) return {*refusal};
+    if (!TileIndex(site.x,site.y)) return {EditStatus::InvalidTile};
+    const auto* spec=UtilityOption(State(),site.kind);
+    if (!spec) return {EditStatus::Blocked};
+    if (spec->cost>State().treasury) return {EditStatus::InsufficientFunds};
+    auto next=std::make_unique<Snapshot>(*committed_);
+    const auto placement=PlaceUtility(next->city,next->state,next->random,site);
+    if (placement!=UtilityPlacement::Placed) {
+        // 0043391C consumes the feedback draw even on a neighborhood veto.
+        if (placement==UtilityPlacement::Opposed) committed_->random=next->random;
+        return {EditStatus::Blocked};
+    }
+    next->state.treasury-=spec->cost;
+    if (next->state.census.population<50000) {
+        std::string error;
+        if (!ExecuteSimulationPhase(1,next->city,next->state,next->scratch,next->random,error) ||
+            (site.kind!=UtilityKind::Hydro &&
+             !ExecuteSimulationPhase(20,next->city,next->state,next->scratch,next->random,error)))
+            return {EditStatus::Blocked};
+    }
+    committed_=std::move(next);
+    return {EditStatus::Committed,spec->cost};
+}
+
 EditResult SimulationSession::CommitTransport(TransportDrag drag)
 {
     if (const auto refusal=EditRefusal()) return {*refusal};
@@ -170,6 +196,13 @@ EditResult SimulationSession::CommitTransport(TransportDrag drag)
     auto next=std::make_unique<Snapshot>(*committed_);
     if (!WriteTransport(next->city,next->state,drag.tool,*route)) return {EditStatus::Blocked};
     next->state.treasury-=route->charge;
+    // 00432A85 refreshes only the purchased network below 50,000.
+    if (next->state.census.population<50000 &&
+        (drag.tool==TransportTool::PowerLine || drag.tool==TransportTool::Pipe)) {
+        std::string error;
+        if (!ExecuteSimulationPhase(drag.tool==TransportTool::PowerLine ? 1 : 20,
+                next->city,next->state,next->scratch,next->random,error)) return {EditStatus::Blocked};
+    }
     committed_=std::move(next);
     return {EditStatus::Committed,route->charge};
 }

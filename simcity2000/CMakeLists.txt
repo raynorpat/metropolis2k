@@ -63,6 +63,7 @@ add_library(sc2k_core STATIC
     sim/SimulationSession.cpp
     sim/Zoning.cpp
     sim/TransportEdits.cpp
+    sim/UtilityEdits.cpp
     sim/SimulationSchedule.cpp
     sim/SimulationCallbacks.cpp
     sim/MonthlyCallback.cpp

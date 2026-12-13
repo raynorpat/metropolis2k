@@ -4,6 +4,11 @@
 #include <algorithm>
 
 using sc2k::ui::ToolLayout;
+namespace {
+// Private to the TPM_RETURNCMD plant submenu.
+constexpr int plantBase=50000;
+constexpr int plants=int(sc2k::sim::UtilityKind::Pump);
+}
 
 BEGIN_MESSAGE_MAP(CToolPalette, CWnd)
     ON_WM_MOUSEACTIVATE()
@@ -194,7 +199,14 @@ BOOL CToolPalette::PreTranslateMessage(MSG* message)
 
 bool CToolPalette::Choose(int slot, int command)
 {
-    if (!m_hWnd || !tools_.Select(slot,command)) return false;
+    if (!m_hWnd) return false;
+    if (slot==3 && command>=plantBase && command<plantBase+plants) {
+        const auto kind=sc2k::sim::UtilityKind(command-plantBase);
+        const auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
+        if (!doc || !doc->Ready() || !UtilityOption(doc->Session().State(),kind) ||
+            !tools_.Select(slot,32839)) return false;
+        plant_=kind;
+    } else if (!tools_.Select(slot,command)) return false;
     view_->ApplyTool(slot,tools_.Underground());
     UpdateTips();
     Invalidate(FALSE);
@@ -213,7 +225,21 @@ bool CToolPalette::BuildFlyout(int slot, CMenu& menu) const
         if (id != UINT(tools_.CommandAt(slot,i)) || !source->GetMenuString(i,label,MF_BYPOSITION))
             return false;
         const UINT flags = id == UINT(tools_.Command(slot)) ? MF_CHECKED : MF_UNCHECKED;
-        if (!menu.AppendMenu(flags,id,label)) return false;
+        if (id==32839) {
+            const auto* doc=static_cast<CSimcityDoc*>(view_->GetDocument());
+            CMenu types;
+            if (!doc || !doc->Ready() || !types.CreatePopupMenu()) return false;
+            for (int j=0;j<plants;++j) {
+                const auto kind=sc2k::sim::UtilityKind(j);
+                const auto* option=UtilityOption(doc->Session().State(),kind);
+                if (!option) continue;
+                CString text;
+                text.Format("%s  $%d",option->name,option->cost);
+                if (!types.AppendMenu(plant_==kind ? MF_CHECKED : MF_STRING,plantBase+j,text)) return false;
+            }
+            if (!menu.AppendMenu(flags|MF_POPUP,reinterpret_cast<UINT_PTR>(types.GetSafeHmenu()),label)) return false;
+            types.Detach(); // The parent menu now owns the submenu.
+        } else if (!menu.AppendMenu(flags,id,label)) return false;
     }
     return menu.GetMenuItemCount() > 0;
 }

@@ -28,7 +28,7 @@ public:
     static constexpr LPARAM TreeChanged = 7;
     struct TileHint : CObject { int x, y; };
     sc2k::sim::EditResult CommitEdit(sc2k::sim::EditRequest request);
-    using Drag=std::variant<sc2k::sim::ZoneDrag,sc2k::sim::TransportDrag>;
+    using Drag=std::variant<sc2k::sim::ZoneDrag,sc2k::sim::TransportDrag,sc2k::sim::UtilitySite>;
     sc2k::sim::EditResult CommitDrag(const Drag& drag);
     const sc2k::data::PaletteResult& MapPalette() const { return mapPalette_; }
     bool Underground() const { return underground_; }

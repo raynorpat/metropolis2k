@@ -235,9 +235,45 @@ bool CheckEdit(CSimcityDoc& city, CSimcityView& first, CSimcityView& second)
                 }
                 for (int tile : road->tiles)
                     if (city.City().xbld[tile]<29 || city.City().xbld[tile]>43) return false;
-                return city.Session().State().treasury==balance-road->charge &&
-                    first.MapUpdates()==start+4 && second.MapUpdates()==other+4 &&
-                    PaintMap(first)!=commercial && PaintMap(first)==PaintMap(second);
+                if (city.Session().State().treasury!=balance-road->charge ||
+                    first.MapUpdates()!=start+4 || second.MapUpdates()!=other+4 ||
+                    PaintMap(first)==commercial || PaintMap(first)!=PaintMap(second)) return false;
+                CMenu power;
+                if (!first.Palette().BuildFlyout(3,power)) return false;
+                auto* plants=power.GetSubMenu(1);
+                if (!plants || plants->GetMenuItemCount()<3 ||
+                    !first.Palette().Choose(3,plants->GetMenuItemID(1)) ||
+                    first.Palette().Plant()!=UtilityKind::Hydro ||
+                    !first.Palette().Choose(3,32838) || city.Underground()) return false;
+                const auto cash=city.Session().State().treasury;
+                first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,point);
+                first.SendMessage(WM_LBUTTONUP,0,point);
+                if (!(city.City().xbit[i]&0x80) || city.Session().State().treasury!=cash-2 ||
+                    PaintMap(first)!=PaintMap(second)) return false;
+                if (!first.Palette().Choose(4,32840) || !city.Underground()) return false;
+                const auto underground=PaintMap(first);
+                if (underground.empty() || underground!=PaintMap(second)) return false;
+                for (int py=220;py<380;py+=4) for (int px=220;px<580;px+=8) {
+                    const auto sample=MAKELPARAM(px,py);
+                    first.SendMessage(WM_LBUTTONDOWN,MK_LBUTTON,sample);
+                    const auto pick=first.LastPick();
+                    if (::GetCapture()!=first.m_hWnd) continue;
+                    if (!pick || (*city.City().xund)[pick->x*128+pick->y] ||
+                        city.City().xter[pick->x*128+pick->y]) {
+                        first.SendMessage(WM_KEYDOWN,VK_ESCAPE);
+                        if (!first.Palette().Choose(4,32840)) return false;
+                        continue;
+                    }
+                    const int tile=pick->x*128+pick->y;
+                    const int surface=city.City().xbld[tile];
+                    if (PaintMap(first)==underground || PaintMap(second)!=underground) return false;
+                    first.SendMessage(WM_LBUTTONUP,0,sample);
+                    return !::GetCapture() && (*city.City().xund)[tile]>=16 &&
+                        (city.City().xbit[tile]&0x20) && city.City().xbld[tile]==surface &&
+                        city.Session().State().treasury==cash-5 && PaintMap(first)!=underground &&
+                        PaintMap(first)==PaintMap(second);
+                }
+                return false;
             }
             return false;
         }

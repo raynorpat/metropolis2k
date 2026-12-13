@@ -5,7 +5,7 @@
 
 namespace sc2k::sim {
 class SimulationState;
-enum class TransportTool { Road, Rail, Subway, Tunnel, Link };
+enum class TransportTool { Road, Rail, Subway, Tunnel, Link, PowerLine, Pipe };
 struct TransportDrag {
     TransportTool tool;
     int x,y,endX,endY;

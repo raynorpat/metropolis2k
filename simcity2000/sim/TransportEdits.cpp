@@ -83,7 +83,7 @@ bool Bridge(const CityModel& c,int i,int d,Tool tool,TransportRoute& route)
         if (c.xter[end]<48 && (c.altm[end]&31)==31) return false;
     route.bridge=true;
     route.direction=d;
-    route.charge=int(route.tiles.size())*(tool==Tool::Rail ? 75 : 25);
+    route.charge=int(route.tiles.size())*(tool==Tool::PowerLine ? 10 : tool==Tool::Rail ? 75 : 25);
     return true;
 }
 
@@ -91,11 +91,24 @@ bool Bridge(const CityModel& c,int i,int d,Tool tool,TransportRoute& route)
 // are valid starting picks. Crossings retain both networks in a single ID.
 int Replacement(Tool tool,int id)
 {
+    if (tool==Tool::Pipe) {
+        if (id>=16 && id<=32) return id;
+        return id==0 ? 16 : id==1 ? 31 : id==2 ? 32 : -1;
+    }
     if (tool==Tool::Subway) {
         if (Subway(id)) return id;
         return id==0 ? 1 : id==16 ? 32 : id==17 ? 31 : -1;
     }
     if (id==5 || id==13) return -1;
+    // 0043D549 retains the crossed surface network and zoning.
+    if (tool==Tool::PowerLine) {
+        if (id<13) return 14;
+        if ((id>=14 && id<=28) || id==67 || id==68 || id==71 || id==72 || id==79 || id==80) return id;
+        if (id==29 || id==30) return id+38;
+        if (id==44 || id==45) return id+27;
+        if (id==73 || id==74) return id+6;
+        return -1;
+    }
     const bool road=tool==Tool::Road;
     if (id<13) return road?29:44;
     if (id==14 || id==15) return (road?68:72)-(id-14);
@@ -128,6 +141,8 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
     if (!start || !TileIndex(a.endX,a.endY) || (c.xzon[*start]&15)==7) return {};
     int group=7,option=0,unit=0;
     switch (a.tool) {
+    case Tool::PowerLine: group=3; unit=2; break;
+    case Tool::Pipe: group=4; unit=3; break;
     case Tool::Road: group=6; unit=10; break;
     case Tool::Rail: unit=25; break;
     case Tool::Subway: option=1; unit=100; break;
@@ -146,7 +161,7 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
         if (c.xbld[i]>=14 || c.xbld[i]==5 || !Tunnel(c,i,route)) return {};
         return route;
     }
-    const bool below=a.tool==Tool::Subway;
+    const bool below=a.tool==Tool::Subway || a.tool==Tool::Pipe;
     if (below && !c.xund) return {};
     int d=Direction(a.endX-a.x,a.endY-a.y);
     if (!below && (c.xbit[i]&4) && c.xter[i]<64) {
@@ -202,7 +217,7 @@ std::optional<TransportRoute> PlanTransport(const CityModel& c,const SimulationS
 bool WriteTransport(CityModel& c,SimulationState& state,Tool tool,const TransportRoute& route)
 {
     std::string error;
-    const bool below=tool==Tool::Subway;
+    const bool below=tool==Tool::Subway || tool==Tool::Pipe;
     if ((below || tool==Tool::Link) && !c.xund) return false;
     for (int i : route.tiles) if (i<0 || i>=128*128) return false;
     const int length=int(route.tiles.size());
@@ -224,7 +239,10 @@ bool WriteTransport(CityModel& c,SimulationState& state,Tool tool,const Transpor
         } else if (route.bridge && !end) {
             c.xbit[i]=std::uint8_t((c.xbit[i]&0xfd)|((route.direction&1)<<1));
             const int offset=std::abs(k-length/2);
-            id=tool==Tool::Road ? 87 : offset==1 || offset==2 ? 91 : 90;
+            if (tool==Tool::PowerLine) {
+                id=92;
+                c.xbit[i]|=0x80;
+            } else id=tool==Tool::Road ? 87 : offset==1 || offset==2 ? 91 : 90;
         } else {
             if (route.bridge) {
                 if (c.xter[i]<48) ++c.altm[i];
@@ -246,19 +264,25 @@ bool WriteTransport(CityModel& c,SimulationState& state,Tool tool,const Transpor
             id=Replacement(tool,old);
             if (id<0) return false;
             if (id==old) continue;
-            if (!below) c.xzon[i]&=0xf0;
+            if (tool==Tool::PowerLine) c.xbit[i]|=0x80;
+            else if (tool==Tool::Pipe) c.xbit[i]|=0x20;
+            else if (!below) c.xzon[i]&=0xf0;
         }
         if (below) {
             if (!ReplaceUndergroundTile(c,state,x,y,short(id),error)) return false;
         } else if (!ReplaceBuildingTile(c,state,x,y,short(id),error)) return false;
     }
     // Resolve shapes against the complete accepted path. Leave unrelated
-    // power lines and pipes alone when refreshing adjacent transport.
+    // networks alone when refreshing adjacent tiles.
     const auto repair=[&](int x,int y,bool sub) {
         const auto i=TileIndex(x,y);
         if (!i) return true;
         const int b=sub ? (*c.xund)[*i] : c.xbld[*i];
-        if (sub ? b<1 || b>15 : b<29 || b>58) return true;
+        if (tool==Tool::PowerLine) {
+            if (b<14 || b>28) return true;
+        } else if (tool==Tool::Pipe) {
+            if (b<16 || b>30) return true;
+        } else if (sub ? b<1 || b>15 : b<29 || b>58) return true;
         return RepairNetwork(c,state,x,y,sub,error);
     };
     for (int i : route.tiles) {
