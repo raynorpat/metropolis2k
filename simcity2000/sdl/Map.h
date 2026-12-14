@@ -38,6 +38,7 @@ public:
     }
 
     std::optional<int> clicked;
+    unsigned dispatchNotice=0;
     bool visible[4]={true,true,true,true};
     std::optional<Tile> selection;
     std::string message;
@@ -61,7 +62,7 @@ public:
     int Width() const { return dib_.Width(); }
     int Height() const { return dib_.Height(); }
     void Invalidate() { dirty_=true; }
-    void Reset() { dirty_=true; selection.reset(); anchor_.reset(); tool={}; action=21; clicked.reset(); message.clear(); }
+    void Reset() { dirty_=true; selection.reset(); anchor_.reset(); tool={}; action=21; clicked.reset(); dispatchNotice=0; message.clear(); }
 
     void Apply(City& city,Tile a,Tile b)
     {
@@ -77,9 +78,19 @@ public:
                 const int scale=1<<int(city.view.Viewport().zoom);
                 city.view.Pan(Width()/2-int(point.x)-4*scale,Height()/2-int(point.y)+2*scale);
                 dirty_=true;
-            } else if (action>=32850 && action<=32852)
-                session.Dispatch(action-32850,b.x,b.y);
-            else clicked=action;
+            } else if (action>=32850 && action<=32852) {
+                unsigned service=action-32850;
+                auto status=session.Dispatch(service,b.x,b.y);
+                if (status==DispatchStatus::Placed) {
+                    constexpr int sounds[]={506,509,525};
+                    Audio::Effect(sounds[service]);
+                    dirty_=city.changed=true;
+                }
+                if (status==DispatchStatus::InvalidTarget || status==DispatchStatus::RepeatedWarning)
+                    Audio::Effect(501);
+                if (status==DispatchStatus::Unavailable) dispatchNotice=120+2*service;
+                if (status==DispatchStatus::InvalidTarget) dispatchNotice=121+2*service;
+            } else clicked=action;
             return;
         }
         if (city.view.Viewport().dataLayer!=render::DataLayer::Off) return;
@@ -141,7 +152,91 @@ public:
         dirty_=false;
     }
 
-    void Draw(Audio& audio,SDL_Renderer* renderer,const Assets& assets,City& city)
+    // Match the MFC view timer without advancing the simulation or moving the camera.
+    static ImVec2 Shake(std::uint64_t elapsed)
+    {
+        if (elapsed>=1200) return {};
+        constexpr int offsets[]={-3,2,-1,3,-2,1,2,-3,1,-2,3,-1,2};
+        int frame=int(elapsed/32), strength=1+int((1199-elapsed)/400);
+        return {float(offsets[frame%13]*strength),float(offsets[(frame*5+2)%13]*strength/2)};
+    }
+
+    void DrawEmergency(const City& city,ImVec2 pos) const
+    {
+        const auto& response=city.session.Disasters();
+        if (!response.Mask()) return;
+        auto* list=ImGui::GetWindowDrawList();
+        auto label=[&](float x,float y,const char* text,ImU32 color) {
+            auto size=ImGui::CalcTextSize(text);
+            float left=pos.x+x-int(size.x/2);
+            list->AddRectFilled({left,pos.y+y},{left+size.x,pos.y+y+size.y},color);
+            list->AddText({left,pos.y+y},white,text);
+        };
+        const auto& model=city.session.City();
+        const auto& view=city.view.Viewport();
+        int scale=1<<int(view.zoom);
+        if (model.xthg) for (int slot=1;slot<40;++slot) {
+            const auto* unit=model.xthg->data()+12*slot;
+            int x=unit[3],y=unit[4];
+            if (x>=128 || y>=128 || !unit[0]) continue;
+            auto mark=[&](const char* text,ImU32 color) {
+                int i=x*128+y;
+                auto p=render::MapRenderer::Project(x,y,model.altm[i],model.xter[i],view);
+                label(p.x+4*scale,p.y-2*scale-8,text,color);
+            };
+            switch (unit[0]) {
+            case 1: if (unit[2]==7) mark(" Air ",shade); break;
+            case 5: mark(" Monster ",IM_COL32(20,85,30,255)); break;
+            case 6: mark(" ! ",IM_COL32(190,40,0,255)); break;
+            case 7: mark(" P ",IM_COL32(0,45,140,255)); break;
+            case 8: mark(" F ",IM_COL32(185,45,0,255)); break;
+            case 14: mark(" M ",IM_COL32(40,85,25,255)); break;
+            case 15: mark(" Tornado ",IM_COL32(60,65,80,255)); break;
+            }
+        }
+        constexpr const char* names[]={"Emergency","Fire","Flood","Rioters","Pollution","Emergency",
+            "Earthquake","Tornado","Monster","Meltdown","Microwave accident","Volcano","Fire storm",
+            "Mass riots","Major flood","Contamination","Hurricane","Emergency","Air Crash"};
+        auto type=response.start.type;
+        auto name=type<std::size(names)?names[type]:names[0];
+        auto banner=std::string("  ")+name+"  |  Dispatch emergency services  ";
+        label(Width()/2,6,banner.c_str(),IM_COL32(132,0,0,255));
+    }
+
+    void DrawLegend(const Assets& assets,render::DataLayer layer,ImVec2 origin,ImVec2 toolbox) const
+    {
+        const auto legend=render::Legend(layer);
+        if (!legend.count) return;
+        float row=std::max(15.f,ImGui::GetFontSize()+3);
+        float width=ImGui::CalcTextSize(legend.name).x;
+        for (int i=0;i<legend.count;++i)
+            width=std::max(width,22+ImGui::CalcTextSize(legend.bands[i].label).x);
+        width+=16;
+        float height=14+row*(legend.count+1);
+        ImVec2 p{origin.x+8,origin.y+8};
+        // A floating palette can cover the normal upper-left position.
+        if (toolbox.x<p.x+width && toolbox.x+96>p.x && toolbox.y<p.y+height && toolbox.y+393>p.y)
+            p.x=std::min(toolbox.x+104,origin.x+Width()-width-8);
+        auto* list=ImGui::GetWindowDrawList();
+        list->AddRectFilled(p,{p.x+width,p.y+height},face);
+        Edge(p,width,height);
+        list->AddText({p.x+8,p.y+6},ink,legend.name);
+        for (int i=0;i<legend.count;++i) {
+            const auto& band=legend.bands[i];
+            float top=p.y+6+row*(i+1);
+            list->AddText({p.x+30,top},ink,band.label);
+            auto sprite=assets.medium.Find(500+band.sprite);
+            if (!sprite || sprite->width!=16 || sprite->height!=9) continue;
+            for (int y=0;y<9;++y) for (int x=0;x<16;++x) {
+                if (!sprite->Opaque(x,y)) continue;
+                auto color=assets.palette.colors[sprite->Pixel(x,y)];
+                float left=p.x+8+x, line=top+int((row-9)/2)+y;
+                list->AddRectFilled({left,line},{left+1,line+1},IM_COL32(color.r,color.g,color.b,255));
+            }
+        }
+    }
+
+    void Draw(Audio& audio,SDL_Renderer* renderer,const Assets& assets,City& city,ImVec2 toolbox)
     {
         auto& nav=city.view;
         const auto& model=city.session.City();
@@ -149,7 +244,16 @@ public:
         if (size.x<1 || size.y<1) return;
         const int w=int(size.x), h=int(size.y);
         nav.Resize(w,h);
-        const auto pos=ImGui::GetCursorScreenPos();
+        const auto origin=ImGui::GetCursorScreenPos();
+        auto pos=origin;
+        ImVec2 shake{};
+        if (city.quakeStart) {
+            auto elapsed=SDL_GetTicks()-*city.quakeStart;
+            shake=Shake(elapsed);
+            if (elapsed>=1200) city.quakeStart.reset();
+            pos.x+=shake.x;
+            pos.y+=shake.y;
+        }
         origin_=pos;
         ImGui::InvisibleButton("map",size,ImGuiButtonFlags_MouseButtonLeft|ImGuiButtonFlags_MouseButtonRight);
         auto& io=ImGui::GetIO();
@@ -177,8 +281,12 @@ public:
         auto* list=ImGui::GetWindowDrawList();
         // SDL's software geometry path can drop one of an image quad's
         // triangles. Copy the entire city directly, under the ImGui overlays.
-        const SDL_FRect rect{pos.x,pos.y,float(w),float(h)};
-        if (!SDL_RenderTexture(renderer,texture_.get(),nullptr,&rect))
+        // Crop the translated texture to the map. The uncovered edge stays black.
+        const SDL_FRect src{std::max(0.f,-shake.x),std::max(0.f,-shake.y),
+                            w-std::abs(shake.x),h-std::abs(shake.y)};
+        if (src.w<=0 || src.h<=0) return;
+        const SDL_FRect rect{pos.x+src.x,pos.y+src.y,src.w,src.h};
+        if (!SDL_RenderTexture(renderer,texture_.get(),&src,&rect))
             throw std::runtime_error(SDL_GetError());
         const auto& view=nav.Viewport();
         const float s=float(1<<int(view.zoom));
@@ -223,9 +331,9 @@ public:
                 list->AddText({x-width+3,y-30},IM_COL32_WHITE,label.c_str());
             }
         }
-        if (action==21 && !tool.index()) return;
-        if (selection) outline(*selection,IM_COL32(69,245,228,255));
-        if (hit) {
+        bool preview=tool.index() || (action!=21 && (action<32850 || action>32852));
+        if (preview && selection) outline(*selection,IM_COL32(69,245,228,255));
+        if (preview && hit) {
             constexpr auto white=IM_COL32(255,240,145,255);
             auto a=anchor_.value_or(*hit);
             if (std::holds_alternative<int>(tool)) {
@@ -245,6 +353,8 @@ public:
                 if (anchor_) outline(a,white);
             }
         }
+        DrawEmergency(city,pos);
+        DrawLegend(assets,view.dataLayer,origin,toolbox);
     }
 };
 } // namespace sc2k::sdl

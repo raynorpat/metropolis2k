@@ -75,7 +75,8 @@ subdirectories, and a sibling SCENARIOS directory. Select a scenario to
 preview its time limit, summary and picture, or use Browse to add a file.
 
 The SDLDialogs test exercises the help viewer, advisors, account books,
-newspaper, bridge choices, team naming and scenario results in both builds.
+newspaper, bridge choices, team naming, scenario results, growth legend,
+emergency dispatch and earthquake shake in both builds.
 It also checks file selection in full builds. To capture sample dialogs as
 BMP files, set `SC2K_DIALOG_SCREENSHOTS` to an existing output directory
 when running `simcity2000_sdl --dialogs`.

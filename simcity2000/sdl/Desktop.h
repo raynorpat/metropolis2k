@@ -48,7 +48,28 @@ class Desktop {
     int yearIndex_=0, difficulty_=0, seed_=42;
     sim::Landscape land_;
     bool overwrite_=false;
-    std::string error_;
+    std::string error_,noticeText_;
+
+    bool CanSave() const
+    {
+#ifdef SIMCITY2K_DEMO
+        return true; // Keep the demo restriction message accessible.
+#else
+        const auto& session=city_->session;
+        const auto& state=session.State();
+        const auto& phase=session.Phase22State();
+        return state.controls.mode!=2 && !state.events.active && !state.events.pending &&
+               !(phase && phase->terminal.scenarioActive);
+#endif
+    }
+
+    bool ProtectedSource(const std::filesystem::path& path) const
+    {
+        std::error_code ec;
+        return std::filesystem::equivalent(path,demo_,ec) ||
+            (!city_->scenarioSource.empty() && std::filesystem::equivalent(path,city_->scenarioSource,ec));
+    }
+
 
     struct BridgeChoice { int type, length, cost; };
     std::array<BridgeChoice,7> bridges_{};
@@ -195,6 +216,11 @@ class Desktop {
         }
 #ifndef SIMCITY2K_DEMO
         case Dialog::Save: {
+            if (!CanSave()) { error_="This city cannot be saved right now."; return; }
+            if (ProtectedSource(path_)) {
+                error_="Choose a different .SC2 file. The bundled city and scenarios are protected.";
+                return;
+            }
             if (!overwrite_ && std::filesystem::exists(path_)) {
                 overwrite_=true;
                 return;
@@ -500,7 +526,7 @@ class Desktop {
                 ImGui::EndChild();
                 ImGui::SetCursorPosX(65);
             } else {
-                ImGui::TextWrapped("%s",String(notice_));
+                ImGui::TextWrapped("%s",notice_?String(notice_):noticeText_.c_str());
                 ImGui::SetCursorPosX(ImGui::GetWindowWidth()-90);
             }
             if (RaisedButton("OK",CityResult()?36:75) || ImGui::IsKeyPressed(ImGuiKey_Enter) ||
@@ -549,6 +575,10 @@ class Desktop {
         float width=450;
         if (dialog_==Dialog::New) width=302;
         else if (CityResult()) width=330;
+        else if (dialog_==Dialog::Notice) {
+            auto text=notice_?String(notice_):noticeText_.c_str();
+            width=std::clamp(ImGui::CalcTextSize(text).x+48,234.f,450.f);
+        }
         else if (scenarioList) width=390;
         else if (picking) width=570;
         else if (dialog_==Dialog::Help) width=help_.version?390:720;
@@ -679,8 +709,8 @@ class Desktop {
             if (ImGui::MenuItem("Edit New Map","Ctrl+E")) FileAction(Dialog::Editor);
             if (ImGui::MenuItem("Load Scenario","Ctrl+Z")) FileAction(Dialog::Scenario);
             ImGui::Separator();
-            if (ImGui::MenuItem("Save City","Ctrl+S")) FileAction(Dialog::Save);
-            if (ImGui::MenuItem("Save City As...")) FileAction(Dialog::Save);
+            if (ImGui::MenuItem("Save City","Ctrl+S",false,CanSave())) FileAction(Dialog::Save);
+            if (ImGui::MenuItem("Save City As...",nullptr,false,CanSave())) FileAction(Dialog::Save);
             ImGui::Separator();
             if (ImGui::MenuItem("Exit","Ctrl+X")) Quit();
             ImGui::EndMenu();
@@ -708,14 +738,17 @@ class Desktop {
             using D=sim::Disaster;
             auto request=[&](const char* label,D kind) {
                 if (!ImGui::MenuItem(label)) return;
-                auto t=map_.selection.value_or(Tile{64,64});
-                map_.message=session.RequestDisaster(kind,{t.x,t.y})?"Disaster queued":"Disaster unavailable";
+                auto tile=city_->view.Pick(session.City(),map_.Width()/2,map_.Height()/2);
+                const auto& saved=session.State().viewport;
+                auto centre=tile.value_or(Tile{int(saved.centreX),int(saved.centreY)});
+                map_.message=session.RequestDisaster(kind,{centre.x,centre.y})?"":"Disaster unavailable";
             };
             request("Fire",D::Fire); request("Flood",D::Flood); request("Air Crash",D::AirCrash);
             request("Tornado",D::Tornado); request("Earthquake",D::Earthquake);
             request("Monster",D::Monster); request("Hurricane",D::Hurricane); request("Rioters",D::Riot);
             ImGui::Separator();
-            if (ImGui::MenuItem("No Disasters",nullptr,bool(settings.eventSuppression))) session.ToggleDisasters();
+            if (ImGui::MenuItem("No Disasters",nullptr,bool(settings.eventSuppression)) && session.ToggleDisasters())
+                city_->changed=true;
             ImGui::EndMenu();
         }
         if (ImGui::BeginMenu("Windows",!editing_)) {
@@ -754,7 +787,7 @@ class Desktop {
         if (dialog_!=Dialog::None || ImGui::GetIO().WantTextInput || !ImGui::GetIO().KeyCtrl) return;
         auto key=[](ImGuiKey k){return ImGui::IsKeyPressed(k,false);};
         if (key(ImGuiKey_X)) Quit();
-        if (key(ImGuiKey_S)) FileAction(Dialog::Save);
+        if (key(ImGuiKey_S) && CanSave()) FileAction(Dialog::Save);
         if (key(ImGuiKey_L)) FileAction(Dialog::Open);
         if (key(ImGuiKey_N)) FileAction(Dialog::New);
         if (key(ImGuiKey_E)) FileAction(Dialog::Editor);
@@ -880,6 +913,7 @@ public:
             return;
         }
         if (dialog_==Dialog::Bridge) map_.pending.reset();
+        if (dialog_==Dialog::Notice) noticeText_.clear();
         if (dialog_==Dialog::Notice && (notice_==82 || notice_==286 || notice_==287)) {
             welcome_=true;
             audio_.SetEffects(false);
@@ -908,6 +942,12 @@ public:
         audio_.Pump();
         auto& session=city_->session;
         if (welcome_ || dialog_!=Dialog::None) { nextBeat_=now+200; return; }
+        if (!city_->briefing.empty()) {
+            notice_=0;
+            noticeText_.swap(city_->briefing);
+            Ask(Dialog::Notice);
+            return;
+        }
         if (now>=nextBeat_) {
             nextBeat_+=200;
 #ifdef SIMCITY2K_DEMO
@@ -929,7 +969,9 @@ public:
             }
         } catch (const std::exception& e) {
             session.SetSpeed(sim::Speed::Pause);
-            map_.message=e.what();
+            notice_=0;
+            noticeText_=e.what();
+            Ask(Dialog::Notice);
         }
     }
 
@@ -993,8 +1035,13 @@ public:
             ImGui::End();
         }
         ImGui::BeginChild("viewport",{0,height},ImGuiChildFlags_None,ImGuiWindowFlags_NoScrollbar);
-        map_.Draw(audio_,renderer,assets_,*city_);
+        map_.Draw(audio_,renderer,assets_,*city_,toolboxPos_);
         ImGui::EndChild();
+        if (map_.dispatchNotice) {
+            notice_=int(map_.dispatchNotice);
+            map_.dispatchNotice=0;
+            Ask(Dialog::Notice);
+        }
         if (map_.clicked) {
             int action=*map_.clicked;
             map_.clicked.reset();
@@ -1030,6 +1077,13 @@ public:
 #ifdef SIMCITY2K_DEMO
         ImGui::SameLine();
         ImGui::Text("[%02u:%02u]",timer_.remaining/300,timer_.remaining/5%60);
+#else
+        const auto& phase=session.Phase22State();
+        if (phase && phase->terminal.scenarioActive) {
+            unsigned months=phase->scenario.countdown;
+            ImGui::SameLine();
+            ImGui::Text("[Scenario - %u month%s left]",months,months==1?"":"s");
+        }
 #endif
         ImGui::SameLine();
         ImGui::TextUnformatted(map_.message.c_str());
@@ -1155,7 +1209,12 @@ public:
         escape();
         Ask(Dialog::Save);
         std::snprintf(files_.name,sizeof files_.name,"Harbor");
-        if (files_.Target().filename()!="Harbor.sc2") return false;
+        if (files_.Target().filename()!="Harbor.sc2" || !ProtectedSource(demo_)) return false;
+        auto steps=Steps();
+        escape();
+        city_->briefing="Build a stadium.";
+        Pump(nextBeat_);
+        if (dialog_!=Dialog::Notice || notice_ || noticeText_!="Build a stadium." || Steps()!=steps) return false;
         draw(); draw();
         escape();
         Ask(Dialog::Scenario);
@@ -1171,7 +1230,58 @@ public:
         draw(); draw();
         escape();
 #endif
-        return dialog_==Dialog::None;
+        if (dialog_!=Dialog::None) return false;
+
+        city_->view.SetDataLayer(render::DataLayer::GrowthTrend);
+        map_.Invalidate();
+        draw();
+        capture("growth-legend");
+        city_->view.SetDataLayer(render::DataLayer::Off);
+        map_.Invalidate();
+
+        // Exercise the same emergency and map-click paths as the running desktop.
+        auto& session=city_->session;
+        session.SetSpeed(sim::Speed::Cheetah);
+        if (!session.RequestDisaster(sim::Disaster::Monster,{64,64}) ||
+            !city_->Emergency(audio_,true) || !session.Disasters().Mask()) return false;
+#ifndef SIMCITY2K_DEMO
+        if (CanSave()) return false;
+#endif
+        unsigned service=0;
+        while (!session.Disasters().capacity[service]) ++service;
+        map_.action=32850+service;
+        Tile target{};
+        const auto& model=session.City();
+        if (!model.xtxt) return false;
+        bool found=false;
+        for (int i=0;i<128*128;++i) {
+            if ((model.xbit[i]&4) || (*model.xtxt)[i]) continue;
+            Tile tile{i/128,i%128};
+            auto p=render::MapRenderer::Project(tile.x,tile.y,model.altm[i],model.xter[i],city_->view.Viewport());
+            if (p.x>map_.Width()/3 && p.x<map_.Width()*2/3 && p.y>map_.Height()/3 && p.y<map_.Height()*2/3) {
+                target=tile;
+                found=true;
+                break;
+            }
+        }
+        if (!found) return false;
+        city_->changed=false;
+        map_.Apply(*city_,target,target);
+        if (!city_->changed || map_.dispatchNotice) return false;
+        draw(); draw();
+        capture("emergency");
+        map_.Apply(*city_,target,target);
+        draw(); draw();
+        if (dialog_!=Dialog::Notice || notice_!=int(121+2*service) || !*String(notice_)) return false;
+        capture("dispatch");
+        escape();
+        map_.Apply(*city_,target,target);
+        if (map_.dispatchNotice || dialog_!=Dialog::None) return false;
+        if (!session.RequestDisaster(sim::Disaster::Earthquake,{64,64}) ||
+            !city_->Emergency(audio_,true) || !city_->quakeStart) return false;
+        draw();
+        return Map::Shake(0).x==-9 && Map::Shake(400).x==4 && Map::Shake(1199).x==-1 &&
+               Map::Shake(1200).x==0 && Map::Shake(1200).y==0;
     }
 
     bool CheckLifecycle()

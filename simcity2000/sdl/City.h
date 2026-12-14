@@ -39,6 +39,9 @@ struct City {
     ui::MapNavigation view;
     bool changed=false;
     unsigned resultImage=0, resultMessage=0;
+    std::optional<std::uint64_t> quakeStart;
+    std::string briefing;
+    std::filesystem::path scenarioSource;
     std::optional<sim::PendingDecision> decision;
 
     City(const sim::CityModel& model,const tools::HeadlessNumericProfile& profile,
@@ -85,6 +88,8 @@ struct City {
         // city records still prevent lossy saves, even after a scenario victory.
         loaded.city.chunkCount-=data.metadataChunks;
         auto next=std::make_unique<City>(loaded.city,profile,&scenario);
+        next->scenarioSource=path;
+        next->briefing=data.description;
         if (word(4)) {
             auto kind=sim::Disaster(word(4));
             switch (kind) {
@@ -93,7 +98,10 @@ struct City {
             case sim::Disaster::Hurricane: case sim::Disaster::AirCrash:
                 next->session.RequestDisaster(kind,{bytes[6],bytes[7]});
                 break;
-            default: break;
+            default:
+                if (!next->briefing.empty()) next->briefing+="\n\n";
+                next->briefing+="The starting disaster is unavailable for this scenario.";
+                break;
             }
         }
         return next;
@@ -103,9 +111,14 @@ struct City {
     {
         using Step=sim::SimulationSession::EmergencyStep;
         std::string error;
-        auto result=session.AdvanceEmergency(SDL_GetTicks(),afterTick,error);
+        const auto now=SDL_GetTicks();
+        const auto pending=session.State().events.pending;
+        auto result=session.AdvanceEmergency(std::uint32_t(now),afterTick,error);
         if (result==Step::Failed) throw std::runtime_error(error);
         if (result==Step::Idle) return false;
+        // A short quake or meltdown can finish on its first scan.
+        const auto& events=session.State().events;
+        if ((pending==6 || pending==9) && !events.pending && events.last==pending) quakeStart=now;
         if (afterTick) audio.Cue(audio::MusicEvent::Disaster);
         for (int id:session.Disasters().sounds) Audio::Effect(id);
         if (result==Step::Finished) audio.Cue(audio::MusicEvent::Resume);
