@@ -1288,6 +1288,216 @@ clean-room C++ name inferred from behaviour).
   literal string); `CDib::LoadBMP` remains a hypothesis, although the
   `PAL_MSTR.BMP` file layout itself is confirmed.
 
+### Renderer (Task 8 complete, 2026-12-10)
+
+- Implemented the first Task 8 slice: an MFC-free top-down 8-bit GDI DIB and
+  a clipped decoded-sprite blitter. The DIB owns its bitmap/DC, restores the
+  previous selected object before deletion, and preserves its previous surface
+  if recreation fails. Row strides are DWORD-aligned. CPU pixels use the
+  loader's positional opacity mask, so literal index zero remains opaque.
+  Sprite mirroring happens in source coordinates after destination clipping.
+- Win32 API contract: negative `biHeight` selects top-down RGB storage and the
+  8-bit color table contains RGBQUAD entries, per Microsoft's
+  [BITMAPINFOHEADER documentation](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfoheader).
+  The DIB uses `DIB_RGB_COLORS` and flushes GDI after `BitBlt` so the caller
+  can immediately write source pixels again, following the synchronization
+  requirement in [CreateDIBSection](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createdibsection).
+- Binary evidence (Ghidra, not REA): the pre-existing `DecompileAt.java` helper
+  successfully extracted `0x004303B7`, `0x00431120`, and `0x0042EE48` from the
+  existing read-only `SimcityWin32` project. Output is under git-ignored
+  `work/win32_decomp/`; `work/renderer_decompile.log` records the run. The first
+  sandboxed launcher produced no output and was stopped; rerunning with the
+  installed JDK explicitly selected and elevated filesystem access succeeded.
+- Projection (observation): `0x0042FC8C` traverses constant-coordinate-sum
+  diagonals back to front, beginning `(0,0)`, then `(0,1)`, `(1,0)`; large
+  spacing is `(x-y)*16` horizontally and `(x+y)*8` vertically before elevation.
+  `0x00430FC2` follows the same traversal at half spacing, 8 and 4. The tile
+  routines are `0x004303B7` (large) and `0x00431120` (medium). These observations
+  describe the default orientation only; rotated array addressing is not yet
+  attributed.
+- Terrain/elevation (observation): those tile routines use `ALTM & 0x1f` when
+  `XTER < 0x10`, otherwise `(ALTM & 0x3e0) >> 5`; elevation subtracts 12 pixels
+  per level at large zoom and 6 at medium zoom. Terrain sprite IDs are a u16
+  lookup from `0x004CF4B0` plus 1000/500, with top-left y equal to the projected
+  baseline minus the selected sprite height. `0x0042EE48` is a separate path
+  with more overlay/underground state; do not assume it is the normal map
+  renderer simply because it also computes an isometric position.
+- Dispatch/zoom (observation): `0x0042D4E5` sets up the render buffer and clipping
+  state and dispatches normal above-ground rendering to `0x00431D76` (small),
+  `0x00430FC2` (medium), or `0x0042FC8C` (large) from view offset `+0x140`.
+  Small uses `0x00431EC7` per tile, spacing 4/2, elevation step 3 and sprite base
+  0. Medium uses 8/4, step 6, base 500; large uses 16/8, step 12, base 1000.
+- Anchors/indexing (observation): dispatch sets `0x004B0918` from the u16 table
+  at `0x004C3F00`, indexed by orientation `0x004B202C`. That orientation is
+  initialized to zero by `0x00429038` and loaded from MISC word 2 by
+  `0x0042812B`. The mask table begins `0x80,0x10,0x20,0x40`; default orientation
+  therefore emits multi-tile sprites only at `XZON & 0x80` anchors. `XBIT & 2`
+  mirrors transport and building sprites. Large building baseline adjustment is
+  `sprite.width/4 - tileHalfHeight`. The file planes are addressed as
+  `x*128+y`, matching the original pointer-to-column layout. Corrected earlier
+  candidate-ledger evidence: plane `0x004B2B58` is XTER; `0x004B2DF0` is XZON.
+- Terrain/transport (observation): the terrain lookup at `0x004CF4B0` selects
+  slope/surface IDs 256..290 before zoom base addition. Bare flat zones use
+  `290+zone+base`. Front edges stack sprite `269+base` for ground and
+  `284+base` for water. Building IDs 1..28 draw over terrain/zone; ordinary
+  transport 29..111 uses `building+base`, with a one-elevation-step correction
+  on slope 13. The small routine only redraws terrain under such transport on
+  slope 13. IDs 97..107 emit at their corner anchor and add half-height to the
+  baseline; medium/large first draw four neighboring terrain sprites, while
+  small uses the ground included in its transport sprite.
+- Supplemental bank (observation): `0x004243E4` calls the bank loader three
+  times. Inspection of SPECIAL's index confirms IDs 573..607, 698..707 and
+  751..755, filling all the medium building IDs omitted from SMALLMED. The
+  first demo-city run failed on missing ID 595, identifying the incomplete
+  asset set rather than a need for a guessed fallback. `MapRenderer` now loads
+  the supplemental table before the selected primary bank, preserving
+  last-wins primary precedence and lifetime only for the duration of a call.
+- Implementation: `MapRenderer` handles normal above-ground rendering in the
+  default orientation. Projection uses 64-bit arithmetic; sprites are clipped
+  before narrowing to the blitter's integer API. Invalid zoom/terrain, uncreated
+  targets, malformed banks/sprites, missing required IDs, and transport
+  footprints crossing map bounds return error strings. Failed draws may leave
+  a partial frame, as documented by the API. Rotation, underground/overlays,
+  traffic/power markers, moving objects, and animation remain M2 work; the MFC
+  window integration remains Task 9.
+- Verification: `Render` failed against the initial stubs, then all five CTest
+  suites passed in both Debug and Release. The GDI round trip checks actual
+  colors and orientation through a 32-bit destination; the sprite test checks
+  all visible pixels and row padding across clipped/mirrored placements.
+  `MapRenderer` tests also failed against the stubs before implementation. Seven
+  cases now cover projection/packed elevations, three zooms, terrain/zones,
+  same- and different-diagonal occlusion, transport mirroring, anchor exclusion,
+  four underlays, special-bank fallback/precedence, small transport ground,
+  exposed dirt/water walls, extreme pan coordinates, invalid inputs, and the
+  real demo. At 1024×768 small/medium/large frames contain 276,344 / 551,146 /
+  769,205 non-background pixels and >16 colors; translating the viewport by
+  (17,11) preserves every overlapping pixel. All six CTest suites pass in both
+  Debug and Release, and both complete builds succeed. Independent review
+  found no concrete implementation defect; the transport/bank proof gap it
+  raised is addressed by focused synthetic tests. No new original assets or
+  decompiled C are included in source changes.
+- Local visual verification: previews at `work/demo_zoom_{0,1,2}.png` were
+  inspected for terrain, water, city structures and clipping. To regenerate
+  inspection images, set `SC2K_RENDER_OUTPUT_DIR` to an existing git-ignored
+  directory and run `build/bin/Debug/simcity2000_tests.exe map`; the test writes
+  RGB PPMs. An explicit `SC2K_DEMO_DIR` environment variable overrides the
+  configured test asset directory; a configured-but-missing asset fails the
+  test instead of skipping it. Original-versus-reconstruction runtime parity
+  remains Task 10, not established by these offscreen checks.
+
+### MFC integration (Task 9 complete, 2026-12-10)
+
+- Ownership: `CSimcityApp` loads the palette, LARGE/SMALLMED/SPECIAL banks and
+  TEXT_USA pair once, from `GetModuleFileNameW`'s directory plus `data_files`.
+  `CSimcityDoc::OnOpenDocument` owns the validated city; each `CSimcityView`
+  owns a top-down DIB and independent navigation state. Resources remain
+  generated at build time. Unsupported custom type 240/id 190 is preserved
+  and identified through `OutputDebugString`, without rejecting startup.
+- MDI: both recovered templates (3 and 77) use the recovered document/view
+  classes and a separate `CMyMDIChildWnd`. The Task 3 `OnCreateClient` bypass
+  is removed, restoring `CMDIFrameWnd::OnCreateClient`. `LoadFrame` sets up
+  `m_hMenuDefault`; accelerator 2 is loaded explicitly after its unsuccessful
+  implicit ID-3 lookup. The Windows popup has original Map command 32783,
+  rather than a standard MFC Window command, and Newspaper sits between it
+  and Help. `GetWindowMenuPopup` therefore finds that command instead of
+  relying on menu position or standard MFC IDs. Actual child-list insertion
+  and activation were verified through Windows -> 1/2 DEMOCITY.SC2.
+- MFC API evidence: the installed MSVC 14.52.37025 `winmdi.cpp` implements
+  the default creation path, Window-popup scan and `OnWindowNew`; `winfrm.cpp`
+  shows `LoadFrame` retaining the menu and loading a same-ID accelerator.
+  Microsoft's [CMDIFrameWnd reference](https://learn.microsoft.com/en-us/cpp/mfc/reference/cmdiframewnd-class?view=msvc-170)
+  documents the frame/menu APIs, and its
+  [CMultiDocTemplate reference](https://learn.microsoft.com/en-us/cpp/mfc/reference/cmultidoctemplate-class?view=msvc-170)
+  documents binding document, child-frame and view runtime classes.
+- Painting/input: normal `CView::OnDraw` renders into the cached DIB only
+  when navigation or size changes, then blits to the paint DC. Each view
+  starts centered at medium zoom. Arrows pan by 32 pixels (Shift: 128), Home
+  recenters, middle drag pans, and wheel/+/- changes zoom. Zoom preserves the
+  pointer/viewport-center anchor with 64-bit arithmetic and saturated origins.
+  Mouse capture is released on button-up and cleared on capture loss. These
+  are M0 usability choices, not a claim of original input/timing parity.
+- Command routing: File -> Load City opens an SC2-filtered `CFileDialog`.
+  Windows -> Map / Ctrl+M creates another frame over the current document.
+  Original unsupported menu commands auto-disable. A focused UI regression
+  check found Map still enabled with no document; `ON_UPDATE_COMMAND_UI` and
+  a command guard now disable/no-op it, verified after closing the last view.
+  File -> Exit and Ctrl+X retain MFC's normal app-exit handling.
+- Failures: loader errors are formatted only in the MFC layer, naming the
+  file and retaining structured chunk/offset details. Rendering errors post
+  a deferred message, avoiding a modal dialog in `OnDraw`. A failure sets
+  exit status 1 and closes after the message is acknowledged. The first
+  missing-city test exposed an invisible modal owner during `InitInstance`;
+  showing the frame before opening the city fixed it. Missing palette is also
+  visible when failing before frame creation.
+- Verification: the original empty-workspace startup was observed before
+  integration. The navigation suite failed against stubs, then all seven CTest
+  suites passed in Debug and Release, with both complete builds succeeding.
+  Native desktop checks confirmed map appearance in both configurations,
+  keyboard/wheel zoom, accelerated pan, resize/repaint, two MDI views and
+  Windows-menu activation, empty-workspace menu enablement and the Load City
+  picker. Debug File Exit and Release Ctrl+X returned 0. Missing DEMOCITY.SC2,
+  invalid MISC RLE (chunk offset 0x34), and missing PAL_MSTR.BMP displayed clear
+  messages and returned 1. Both runtime files were restored and matched their
+  original SHA-256 hashes. Independent review found no actionable defect;
+  physical middle-drag and GDI handle-count stress were not measured.
+- Remaining gate: Task 10 owns the persistent launch-smoke CTest, comparison
+  against the running original and M0 spec reconciliation. M1/M2 simulation,
+  editing/dialogs, rotation and overlays remain unimplemented. Existing
+  uncommitted decompiler helpers and `reports/decomp_failures.tsv` were not
+  changed or included with Task 9.
+
+### M0 verification and original comparison (Task 10 complete, 2026-12-10)
+
+- Launch checks: `--smoke-test` follows actual MFC initialization, bank loading
+  and city-template document/view creation, then renders that document into a
+  640×480 DIB. It checks the view/child-frame types, seven original menus,
+  16,384 visited tiles, drawn sprites and at least 16 colors before emitting
+  `SC2K startup/render OK` and exiting 0. Failures emit stderr and exit 1.
+  It does not exercise interactive WM_PAINT; Task 9's desktop checks cover that.
+- `tools/smoke_win32_launch.py` launches from a different working directory,
+  requires the marker and exit status, and bounds the child at ten seconds.
+  Missing/corrupt-city cases copy EXE/runtime data into disposable temp
+  directories, preserving the built runtime copy. The three launch cases are
+  registered when SC2K_DEMO_DIR/Python are configured. With the seven existing
+  suites, all ten tests pass in Debug and Release.
+- Review/fix: MFC can call `AfxMessageBox` for document/frame creation failure
+  (`docmulti.cpp`), bypassing app-local error formatting. Smoke mode overrides
+  `CWinApp::DoMessageBox`, recording failure and returning Cancel without UI;
+  normal mode delegates to MFC. Routing missing-city failure through MFC without
+  the override timed out; adding the override made the same black-box check
+  pass with exit 1. The positive smoke test also failed against the old EXE.
+- Original setup: `0x0041ECC3` requires nonempty REGISTRATION/MAYOR NAME via
+  `CWinApp::GetProfileString`; otherwise it shows the not-registered message.
+  `0x00476077` selects registry company Maxis, and `0x004785A5`/`0x004789B2`
+  resolve PATHS/HOME, DATA, GRAPHICS and other directories. The original profile
+  at `HKCU\Software\Maxis\SimCity 2000 Win95 Demo` was exported, temporarily
+  supplied with a comparison mayor/asset paths, and restored exactly after the
+  original exited. Before/after exports matched. Local exports remain ignored;
+  system display settings and original EXE bytes were unchanged. The original
+  warned that non-256-color displays affect some animations; only static M0
+  appearance was compared.
+- Visual comparison: loaded the original DEMOCITY, paused it, expanded its
+  frame and used its centering tool to inspect both city clusters. Terrain
+  grid/slopes, exposed earth/water edges, shorelines, river, trees, buildings
+  and bridges agree at M0 scope. File, Speed, Options, Disasters, Windows,
+  Newspaper and Help match the extracted menu layout. Viewport origin/scale
+  and UI chrome differ; this is not a pixel-aligned screenshot test. Tool/status
+  panels, labels, traffic/animation and simulation remain M1/M2/M4 work.
+- Parity correction: `0x004243E4` assigns map background `0x02001737`
+  (PALETTERGB, RGB 55,23,0), exactly PAL_MSTR entry 130. `MapNavigation` now
+  selects 130 instead of black; its new assertion failed first and then passed.
+  The updated interactive Release frame was inspected with the brown background.
+- Palette attribution is resolved: `0x00424F08` gets PATHS/GRAPHICS, appends
+  the `pal_mstr.bmp` literal at `0x004CF164`, calls `CDib::LoadBMP` (`0x00465921`),
+  then obtains palette objects from that DIB. This closes Task 6's uncertainty.
+- Build/hygiene: complete Debug/Release builds pass. Dumpbin confirms PE32 x86
+  and neither imports MFC/CRT DLLs. The original simdemo.exe SHA-256 remains
+  `4AA2E3A2C11CEA2CEB0A2475042623BDCDDBBC631D4FC874BF51FADB4FD58FF0`.
+  Tracked files contain no work/build assets, extracted resource payloads,
+  original EXE or demo archive. Earlier uncommitted decompiler helpers and
+  `reports/decomp_failures.tsv` edits remain untouched. All six M0 technical
+  criteria are checked in the spec; human review remains the M1 entry gate.
+
 ### Text bank (Task 7, 2026-12-09)
 
 - Index and lookup (observation). `TextBank::GetText` (`0x004248BA`) is the
@@ -1324,3 +1534,114 @@ clean-room C++ name inferred from behaviour).
   4444/9999. The loader rejects a missing/unreadable either file, an empty
   index, an index size that is not a multiple of 8, an empty data file, a
   record offset at or past data EOF, and offsets that are equal or decreasing.
+# M1 Task 1: clock and independent random state (2026-12-10)
+
+The user approved a core-first implementation after M0 sign-off. The MFC-free
+`SimulationClock` loads big-endian MISC version `0x122`, base year (word 3),
+elapsed steps (word 4), and speed (word 1019). `0042812B` supplies the field
+mapping; read-only Ghidra output and the fixed-length loader loops confirm the
+speed index. The demo contains base year 1950, steps 9610, speed 4: January
+1982, phase 10. `0040EB0F` increments steps before a 25-way simulation dispatch;
+the calendar uses 25 steps/month and 300/year. Date display `004091CB` adds the
+base year to elapsed years.
+
+Main-frame setup `00405FF3` requests a 200 ms timer through `00408074`.
+Capstone at `00407D41` confirms Turtle/Llama/Cheetah divisors 4/2/1 and Swallow
+every heartbeat. Pause raises a coalescing pending flag on the eighth beat but
+the app dispatcher `004763A6` refuses simulation while paused. Ordinary speeds
+clear the flag after a step; Swallow retains it for further idle work. The
+core preserves this distinction without introducing wall-clock catch-up.
+
+There are three independent random states: game LCG (`0046F4DD`, seed
+`0046F4CB`), CRT LCG (`00479D15`, thread state), and feedback generator
+(`0046F51F` and bit helpers, seed `0046F50D`). The feedback polynomial is
+`0x1BF5`; seed zero remains zero. `tools/probe_win32_random.py` executes the
+original x86 arithmetic under Unicorn with an emulated TLS pointer accessor;
+its fixed output vectors are the independent test oracle. The tool requires
+optional pefile/Unicorn packages; normal CMake/CTest does not.
+
+The design and implementation plan are in `docs/superpowers/`. Tests cover
+calendar boundaries, speed rates, paused pending work, coalescing, Swallow,
+bad metadata preserving state, overflow refusal, all three random vectors,
+invalid bounds and state resumption. A reviewer found a missing pause-gating
+assertion; its new seven/eight-beat resume check was verified with a failing
+mutation before restoring the correct code. Final Debug and Release builds
+and all 11 CTests passed. This provides a deterministic foundation, not city
+evolution: application scheduling and simulation passes remained unimplemented
+at the end of Task 1. The following slice supplies live scheduling.
+
+## M1 live clock integration (2026-12-10)
+
+CSimcityDoc now owns its loaded SimulationClock. Main-frame SetTimer supplies
+one 200 ms heartbeat to the active ready document; CSimcityApp::OnIdle first
+finishes MFC cleanup and then consumes one step. Multiple map views share the
+document clock, inactive documents stay frozen, and Swallow requests further
+idle work only when a step actually succeeds. The original Pause/Turtle/Llama/
+Cheetah/Swallow IDs route through the document; empty workspace controls are
+disabled. Pause selects pause (it is not a toggle); selecting a speed resumes.
+
+The document title shows the city label and date and updates on month changes.
+Visible shared MDI frames refresh through CDocument::SetTitle. The installed
+MFC source revealed that UpdateFrameCounts deliberately skips invisible views,
+so the headless check explicitly exercises hidden frames' normal caption
+refresh. Live UI verification confirmed automatic progression, Ctrl+P pause,
+menu resume, Ctrl+M shared captions, and clean Ctrl+X shutdown without saving.
+
+The existing bounded startup check now proves real queued timer delivery,
+command/menu routing, idle counts 0..3, independent documents, shared views,
+modal-loop coalescing across an idle opportunity, date captions, empty-workspace
+handling and reload reset. Clock-invalid and INT_MAX/Swallow fixtures pass
+through the actual loader. Independent review tightened modal/idle-count proof.
+The real modal probe also exposed MFC's InitInstance self-check exit result:
+ExitInstance read the last timer wParam (2). Smoke mode now reports its explicit
+status after framework cleanup, with a failing-before/passing-after launch test.
+
+Both complete builds and all 13 CTests pass in Debug and Release. Microsoft
+framework sources and scope/limitations are linked in the live-clock design.
+SetTimer uses the original fallback scheduling path; exact multimedia-timer
+timing is not claimed. Raw MISC stays the loaded snapshot; growth, budget,
+utilities, random call order, simulation dispatch and save writing are pending.
+
+## M1-03: structural dispatch recovery (2026-12-10)
+
+The full M1 plan was approved and execution began with the structural survey.
+`reports/m1/schedule.md` records the phase order, caller/nested guards, state
+bindings, unresolved worklist and M1-05 runtime-capture requirements;
+`schedule-calls.tsv` accounts for all 48 root call sites and 30 distinct targets.
+
+The original order is power at phase 1, combined statistics at phase 2,
+16 interleaved residue-class tile scans at phases 3–18, traffic decay at 19,
+water at 20, aggregation/support/history at 21, milestone/terminal conditions
+at 22, view publication at 23 and advisory/random-event selection at 24.
+Phase 0 includes budget/accounting and conditional newspaper paths before
+clearing eight 32-bit scan accumulators. This is not a schedule of independent
+passes that may be reordered by implementation convenience.
+
+The ledger's old `00429D26` per-tile-redraw hypothesis was corrected: the
+routine scans tile residues with stride four and changes model/counter state.
+The phase-0 budget path consumes feedback randomness, and the last phase
+updates advisory state before its random-event guard. UI deferral therefore
+needs explicit compatibility effects/policy, now recorded in the approved plan.
+The scenario countdown is a 16-bit decrement despite overlapping decompiler
+globals. Two shared utility traversal helpers use a 512-slot ring that discards
+the oldest coordinate on collision; detailed allocation remains domain research.
+
+`SurveyWin32Schedule.java` ran read-only over 46 functions; all decompiled.
+Every exported instruction matched the original PE: 9,233 instructions,
+32,488 bytes. `probe_win32_dispatch.py` checked original dispatcher instructions
+for 25 phases and 20 guard cases with all callees stubbed. Independent review
+added fixed month/season/year assertions and annual-guard negative cases.
+Repeated JSON outputs were identical and wrong-target hash rejection passed.
+These verify structure, not original pass execution or whole-city evolution.
+No application behavior changed; M1-04 state/load recovery is next.
+
+## M1 integrated demo (2026-12-12)
+
+The [acceptance record](../reports/m1/acceptance.md) maps all 25 calendar
+phases to implementations and original pass evidence. The CLI and MFC
+document now run the same session. Starting at step 9,610 with seeds 1/1/1
+and root cost 0, the first year ends at 9,910 with 10,300 residents and a
+treasury of 967,281. The MFC smoke run matches the CLI gameplay digest and
+both map views paint the evolved city. Fresh headless processes compare
+equal through 30,000 steps. See [replay evidence](../reports/m1/replay-baselines.md)
+for the controlled inputs and limits of this comparison.

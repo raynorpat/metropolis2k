@@ -384,6 +384,21 @@ bool TestSpriteBankDecodesByIndexAndId()
     return true;
 }
 
+bool TestSpriteBufferOwnsDecodedData()
+{
+    Bytes bytes = MakeBank({{42, 3, 2, SpriteWithTwoRows()}});
+    const auto result = SpriteBank::LoadBytes(bytes);
+    CHECK(result.ok && result.sprites.size() == 1);
+    bytes.assign(1, 0xff);
+    const auto* sprite = result.Find(42);
+    CHECK(sprite && sprite->width == 3 && sprite->height == 2);
+    CHECK(sprite->mask[0] == 0 && sprite->Pixel(2, 1) == 0x55);
+    const auto invalid = SpriteBank::LoadBytes(Bytes{0});
+    CHECK(!invalid.ok && invalid.sprites.empty() && invalid.error.offset == 0);
+    CHECK(invalid.error.message.find("index") != std::string::npos);
+    return true;
+}
+
 bool TestSpriteBankDuplicateIdResolvesLast()
 {
     std::vector<BankRecord> records;
@@ -826,6 +841,7 @@ int RunSpriteBankTests()
     };
     const TestCase tests[] = {
         {"decodes by index and ID", TestSpriteBankDecodesByIndexAndId},
+        {"owned buffer decoding", TestSpriteBufferOwnsDecodedData},
         {"duplicate ID resolves last", TestSpriteBankDuplicateIdResolvesLast},
         {"accepts aligned data start", TestSpriteBankAcceptsAlignedDataStart},
         {"missing file", TestSpriteBankRejectsMissingFile},

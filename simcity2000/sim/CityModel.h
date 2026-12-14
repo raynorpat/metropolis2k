@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace sc2k::sim {
@@ -32,8 +33,8 @@ inline constexpr std::size_t kXrogSize = 1024;
 inline constexpr std::size_t kXgrpSize = 3328;
 
 // Plain-data model shared by the loaders, renderer and (later) simulation.
-// ALTM stores one big-endian uint16 elevation per tile; the remaining tile
-// arrays store one byte per tile in row-major order. MISC is kept raw because
+// ALTM holds decoded elevation words; byte tile planes retain file order.
+// Both use native index x*128+y, matching the renderer. MISC is kept raw because
 // its fields are consumed by later simulation work.
 struct CityModel
 {
@@ -43,6 +44,25 @@ struct CityModel
     std::array<std::uint8_t, kTileCount> xzon{};
     std::array<std::uint8_t, kTileCount> xbit{};
     std::array<std::uint8_t, kMiscSize> misc{};
+    // Decoded file snapshots, not initialized runtime simulation maps. A missing
+    // optional chunk stays disengaged, including when a native initializer later
+    // supplies a default (XLAB/XGRP). Multi-byte ancillary fields retain file byte
+    // order for explicit decoding by their runtime owners.
+    std::optional<std::array<std::uint8_t, kCnamSize>> cnam;
+    std::optional<std::array<std::uint8_t, kTileCount>> xund;
+    std::optional<std::array<std::uint8_t, kTileCount>> xtxt;
+    std::optional<std::array<std::uint8_t, kXlabSize>> xlab;
+    std::optional<std::array<std::uint8_t, kXmicSize>> xmic;
+    std::optional<std::array<std::uint8_t, kXthgSize>> xthg;
+    std::optional<std::array<std::uint8_t, kXtrfSize>> xtrf;
+    std::optional<std::array<std::uint8_t, kXpltSize>> xplt;
+    std::optional<std::array<std::uint8_t, kXvalSize>> xval;
+    std::optional<std::array<std::uint8_t, kXcrmSize>> xcrm;
+    std::optional<std::array<std::uint8_t, kXplcSize>> xplc;
+    std::optional<std::array<std::uint8_t, kXfirSize>> xfir;
+    std::optional<std::array<std::uint8_t, kXpopSize>> xpop;
+    std::optional<std::array<std::uint8_t, kXrogSize>> xrog;
+    std::optional<std::array<std::uint8_t, kXgrpSize>> xgrp;
     std::string name;
     std::size_t chunkCount = 0;
 };

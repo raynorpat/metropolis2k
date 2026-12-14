@@ -291,6 +291,17 @@ const Sprite* SpriteBankResult::Find(std::uint16_t id) const
     return nullptr;
 }
 
+SpriteBankResult SpriteBank::LoadBytes(const std::vector<std::uint8_t>& bytes)
+{
+    try {
+        return Parse(bytes);
+    } catch (const std::exception& error) {
+        return Failure(0, std::string("unexpected error while loading: ") + error.what());
+    } catch (...) {
+        return Failure(0, "unexpected non-standard error while loading");
+    }
+}
+
 SpriteBankResult SpriteBank::Load(const std::filesystem::path& path)
 {
     try {

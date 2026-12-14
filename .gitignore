@@ -21,6 +21,7 @@ simcity2000/data_files/
 # Extracted Win32 resources and rc.exe intermediates, even when a build tree
 # lives outside the default build/ directory.
 generated_rsrc/
+generated_simulation/
 *.res
 # Test fixtures are synthetic and safe to commit even when named like archives
 # or Mac side-cars; the negation must come after the archive patterns above.

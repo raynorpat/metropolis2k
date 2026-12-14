@@ -1,0 +1,44 @@
+#if defined(WIN32) && defined(SIMCITY2K_WIN32_MFC)
+
+#include <windows.h>
+#include "resource.h"
+
+IDD_TILE_QUERY DIALOGEX 0, 0, 248, 202
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Query Tile"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CTEXT "", IDC_QUERY_NAME, 8, 7, 232, 11, SS_NOPREFIX
+    GROUPBOX "Site", -1, 7, 20, 234, 52
+    LTEXT "Tile", -1, 15, 32, 36, 9
+    LTEXT "", IDC_QUERY_TILE, 51, 32, 55, 9
+    LTEXT "Footprint", -1, 109, 32, 40, 9
+    LTEXT "", IDC_QUERY_OWNER, 149, 32, 86, 9
+    LTEXT "Zoned", -1, 15, 45, 36, 9
+    LTEXT "", IDC_QUERY_ZONE, 51, 45, 182, 9
+    LTEXT "Altitude", -1, 15, 58, 36, 9
+    LTEXT "", IDC_QUERY_HEIGHT, 51, 58, 182, 9
+    GROUPBOX "Services", -1, 7, 75, 234, 40
+    LTEXT "Powered", -1, 15, 87, 38, 9
+    LTEXT "", IDC_QUERY_POWER, 54, 87, 40, 9
+    LTEXT "Water", -1, 99, 87, 28, 9
+    LTEXT "", IDC_QUERY_WATER, 128, 87, 107, 9
+    LTEXT "Police coverage", -1, 15, 100, 59, 9
+    LTEXT "", IDC_QUERY_POLICE, 76, 100, 32, 9
+    LTEXT "Fire coverage", -1, 123, 100, 56, 9
+    LTEXT "", IDC_QUERY_FIRE, 181, 100, 52, 9
+    GROUPBOX "Neighborhood", -1, 7, 118, 234, 55
+    LTEXT "Land value", -1, 15, 130, 50, 9
+    LTEXT "", IDC_QUERY_VALUE, 67, 130, 166, 9
+    LTEXT "Crime", -1, 15, 143, 35, 9
+    LTEXT "", IDC_QUERY_CRIME, 51, 143, 67, 9
+    LTEXT "Pollution", -1, 123, 143, 36, 9
+    LTEXT "", IDC_QUERY_POLLUTION, 161, 143, 73, 9
+    LTEXT "Traffic", -1, 15, 156, 35, 9
+    LTEXT "", IDC_QUERY_TRAFFIC, 51, 156, 70, 9
+    LTEXT "Population density", -1, 123, 156, 68, 9
+    LTEXT "", IDC_QUERY_DENSITY, 193, 156, 39, 9
+    DEFPUSHBUTTON "OK", IDOK, 99, 181, 50, 14
+END
+
+#endif // WIN32 && SIMCITY2K_WIN32_MFC

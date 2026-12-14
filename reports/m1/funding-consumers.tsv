@@ -1,0 +1,54 @@
+function	encoded_operands	classification	observed_output_or_use	owner
+00409F06	7	defaults/new-city	Initial account/rate/bond state; modifier reset	M1-07/30
+0040EB0F	3	dispatch	Read account amounts for root stop thresholds	M1-11/40
+0040F3DC	1	history	Read account amounts for history normalization	M1-30/40
+004131F7	7	allocation	Edit RCI selected tax rates	M1-31/34
+00413343	3	allocation	Edit selected service/infrastructure rates	M1-31/34
+00413413	3	allocation	Edit selected service/infrastructure rates	M1-31/34
+004134E3	3	allocation	Edit selected service/infrastructure rates	M1-31/34
+004135B3	5	allocation	Edit selected service/infrastructure rates	M1-31/34
+004136BE	4	allocation	Edit selected service/infrastructure rates	M1-31/34
+004137B3	28	forecast	Write derived per-account forecast +0x6C and budget aggregates	M1-30/31/34
+00413F77	2	policy	Update policy account amount/forecast and availability	M1-08/30/31
+00414099	6	policy	Update policy account amount/forecast and availability	M1-08/30/31
+00414244	7	policy	Update policy account amount/forecast and availability	M1-08/30/31
+004146CD	3	dialog-input	Copy selected rates into dialog state	M1-31/34 adapter
+00414AA0	1	allocation	Publish edited rates to accounting records	M1-31/34
+00414AD8	1	allocation	Publish edited rates to accounting records	M1-31/34
+00414B14	1	allocation	Publish edited rates to accounting records	M1-31/34
+00414B4D	2	financial-display	Read current/history account values for monthly financial displays	M1-31/34 adapter
+00414ED1	6	adviser	Select adviser output from accounting and city values	M1-30/40
+00415785	2	financial-display	Read current/history account values for monthly financial displays	M1-31/34 adapter
+00415CB8	2	dialog-input	Copy selected rates into dialog state	M1-31/34 adapter
+0041601F	1	allocation	Publish edited rates to accounting records	M1-31/34
+0041609C	1	allocation	Publish edited rates to accounting records	M1-31/34
+00416119	2	financial-display	Read current/history account values for monthly financial displays	M1-31/34 adapter
+00416397	6	dialog-input	Copy selected rates into dialog state	M1-31/34 adapter
+0041684C	6	dialog-input	Copy selected rates into dialog state	M1-31/34 adapter
+00416DC3	1	allocation	Publish edited rates to accounting records	M1-31/34
+00416E05	1	allocation	Publish edited rates to accounting records	M1-31/34
+00416E44	1	allocation	Publish edited rates to accounting records	M1-31/34
+00416E83	1	allocation	Publish edited rates to accounting records	M1-31/34
+00416EC5	1	allocation	Publish edited rates to accounting records	M1-31/34
+00416F04	1	allocation	Publish edited rates to accounting records	M1-31/34
+00416F43	2	financial-display	Read current/history account values for monthly financial displays	M1-31/34 adapter
+00418FB2	2	financial-display	Read current/history account values for monthly financial displays	M1-31/34 adapter
+00424101	18	policy	Derive ordinance amount from account tax bases	M1-30/31
+00425120	1	lifetime	Allocate/free accounting storage	M1-07/10
+00425B5A	1	lifetime	Allocate/free accounting storage	M1-07/10
+004266A2	6	defaults/new-city	Initial account/rate/bond state; modifier reset	M1-07/30
+0042812B	6	load	MISC accounts and signed modifier	M1-07
+00429D26	6	maintenance	Read low16 account10..15 rates for stochastic tile/underground decline	M1-07A predicates; M1-24/36/39/40 maintenance mutations
+0043391C	5	inventory	Increment service accounting amounts during tile scan	M1-23/30/33
+00440501	2	support-create	Initialize XMIC record fields from service rates and random helper	M1-08/36 support
+00440A94	25	periodic-support	Update XMIC slots1..149 and shared support/modifier state	M1-30..34 support
+00458959	5	census	Write accounting bases; read selected tax rates for demand changes	M1-23/30/35
+00459429	4	demographic	Read rates7..9 and policy/account0 quantity for demographic coefficients	M1-07A/30/35
+0045AD35	3	coverage	Read current rates5/6 and signed modifier for station strength	M1-07A/22
+004614F8	2	industry-display	Read account2 aggregate selected rate during industry tax chart paint	M1-31/34 adapter
+004623EE	5	event	Read account amounts in pending-event selection	M1-30/40
+00462D01	1	adviser	Read tax rate for adviser sampling/ranking state	M1-30/40
+00463EEC	22	accounting	Products/accruals/forecast/inventory/policy/settlement	M1-30..34
+0046440D	2	debt	Issue bond; update account4 amount/rate	M1-33/34
+00464558	3	debt	Repay bond; update account4 amount/rate	M1-33/34
+00464701	1	industry-rate	Edit eleven industry rates and recompute account2 aggregate	M1-31/34

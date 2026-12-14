@@ -5,12 +5,14 @@
 
 #include "data/CityFile.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -174,6 +176,168 @@ Bytes MakeCityWithMiscPayload(const Bytes& miscPayload, bool withCnam = false)
 Bytes MakeMinimalCity(bool withCnam = false)
 {
     return MakeCityWithMiscPayload(ZeroRunRle(sc2k::sim::kMiscSize), withCnam);
+}
+
+struct RetainedLayer
+{
+    const char* id;
+    std::size_t size;
+    bool raw;
+    const std::uint8_t* (*data)(const sc2k::sim::CityModel&);
+};
+
+#define LAYER(id, member, size, raw) \
+    {id, sc2k::sim::size, raw, [](const sc2k::sim::CityModel& city) { \
+        return city.member ? city.member->data() : nullptr; }}
+const RetainedLayer kRetainedLayers[] = {
+    LAYER("CNAM", cnam, kCnamSize, true),
+    LAYER("XUND", xund, kTileCount, false),
+    LAYER("XTXT", xtxt, kTileCount, false),
+    LAYER("XLAB", xlab, kXlabSize, false),
+    LAYER("XMIC", xmic, kXmicSize, false),
+    LAYER("XTHG", xthg, kXthgSize, false),
+    LAYER("XTRF", xtrf, kXtrfSize, false),
+    LAYER("XPLT", xplt, kXpltSize, false),
+    LAYER("XVAL", xval, kXvalSize, false),
+    LAYER("XCRM", xcrm, kXcrmSize, false),
+    LAYER("XPLC", xplc, kXplcSize, false),
+    LAYER("XFIR", xfir, kXfirSize, false),
+    LAYER("XPOP", xpop, kXpopSize, false),
+    LAYER("XROG", xrog, kXrogSize, false),
+    LAYER("XGRP", xgrp, kXgrpSize, false),
+};
+#undef LAYER
+
+Bytes LayerPattern(std::size_t size, unsigned seed)
+{
+    Bytes bytes(size);
+    for (std::size_t i = 0; i < size; ++i)
+        bytes[i] = static_cast<std::uint8_t>(i * 37 + seed);
+    return bytes;
+}
+
+Bytes LiteralRle(const Bytes& bytes)
+{
+    Bytes encoded;
+    for (std::size_t start = 0; start < bytes.size(); start += 127) {
+        const auto size = std::min<std::size_t>(127, bytes.size() - start);
+        encoded.push_back(static_cast<std::uint8_t>(size));
+        encoded.insert(encoded.end(), bytes.begin() + start, bytes.begin() + start + size);
+    }
+    return encoded;
+}
+
+bool TestRetainedLayersAndPresence()
+{
+    // Missing, present-zero and distinct patterned payloads are different inputs.
+    for (unsigned mode = 0; mode < 3; ++mode) {
+        Bytes chunks;
+        AppendChunk(chunks, "MISC", ZeroRunRle(sc2k::sim::kMiscSize));
+        AppendStandardChunks(chunks);
+        if (mode) {
+            unsigned seed = 17;
+            for (const auto& layer : kRetainedLayers) {
+                const Bytes payload = mode == 1 ? Bytes(layer.size, 0) : LayerPattern(layer.size, seed);
+                AppendChunk(chunks, layer.id, layer.raw ? payload : LiteralRle(payload));
+                seed += 11;
+            }
+        }
+        TempFile file(WrapForm(chunks));
+        CHECK(file.valid());
+        const auto result = CityFile::Load(file.path());
+        CHECK(result.ok);
+        unsigned seed = 17;
+        for (const auto& layer : kRetainedLayers) {
+            const auto* data = layer.data(result.city);
+            if (!mode) {
+                CHECK(data == nullptr);
+            } else {
+                CHECK(data != nullptr);
+                const Bytes expected = mode == 1 ? Bytes(layer.size, 0) : LayerPattern(layer.size, seed);
+                if (!std::equal(expected.begin(), expected.end(), data)) {
+                    std::fprintf(stderr, "retained payload differs: %s\n", layer.id);
+                    return false;
+                }
+            }
+            seed += 11;
+        }
+    }
+    return true;
+}
+
+bool TestLateLayerFailureIsTransactional()
+{
+    Bytes chunks;
+    AppendChunk(chunks, "MISC", ZeroRunRle(sc2k::sim::kMiscSize));
+    AppendStandardChunks(chunks);
+    for (const auto& layer : kRetainedLayers) {
+        const Bytes payload = LayerPattern(layer.size, 51);
+        AppendChunk(chunks, layer.id, std::string(layer.id) == "XGRP" ? Bytes{0} :
+                    layer.raw ? payload : LiteralRle(payload));
+    }
+    TempFile file(WrapForm(chunks));
+    CHECK(file.valid());
+    const auto result = CityFile::Load(file.path());
+    CHECK(!result.ok);
+    CHECK(result.error.chunkId == "XGRP");
+    for (const auto& layer : kRetainedLayers)
+        CHECK(layer.data(result.city) == nullptr);
+    CHECK(result.city.name.empty());
+    return true;
+}
+
+// Keep large result temporaries outside the comparison frame's Win32 stack.
+std::unique_ptr<CityFileResult> OwnedPath(const fs::path& path){return std::make_unique<CityFileResult>(CityFile::Load(path));}
+std::unique_ptr<CityFileResult> OwnedBytes(const Bytes& bytes){return std::make_unique<CityFileResult>(CityFile::LoadBytes(bytes));}
+bool TestOwnedBufferEntry()
+{
+    Bytes chunks;AppendChunk(chunks,"MISC",ZeroRunRle(sc2k::sim::kMiscSize));AppendStandardChunks(chunks);
+    for(const auto& layer:kRetainedLayers){const auto payload=LayerPattern(layer.size,17);AppendChunk(chunks,layer.id,layer.raw?payload:LiteralRle(payload));}
+    Bytes bytes=WrapForm(chunks);TempFile file(bytes);CHECK(file.valid());
+    const auto path=OwnedPath(file.path());const auto buffer=OwnedBytes(bytes);
+    CHECK(path->ok&&buffer->ok&&path->city.name==buffer->city.name&&path->city.chunkCount==buffer->city.chunkCount);
+    CHECK(path->city.misc==buffer->city.misc&&path->city.altm==buffer->city.altm&&path->city.xter==buffer->city.xter&&path->city.xbld==buffer->city.xbld&&path->city.xzon==buffer->city.xzon&&path->city.xbit==buffer->city.xbit);
+    for(const auto& layer:kRetainedLayers){CHECK(layer.data(path->city)&&layer.data(buffer->city));CHECK(std::equal(layer.data(path->city),layer.data(path->city)+layer.size,layer.data(buffer->city)));}
+    bytes.clear();bytes.shrink_to_fit();CHECK((*buffer->city.xund)[0]==17&&(*buffer->city.xund)[1]==54);
+    std::vector<Bytes> bad{{},Bytes{'F','O','R','M'},MakeMinimalCity()};bad.back()[4]=0xff;
+    Bytes late;AppendChunk(late,"MISC",ZeroRunRle(sc2k::sim::kMiscSize));AppendStandardChunks(late);AppendChunk(late,"XUND",ZeroRunRle(sc2k::sim::kTileCount));AppendChunk(late,"XTHG",ZeroRunRle(sc2k::sim::kXthgSize-1));bad.push_back(WrapForm(late));
+    for(const auto& input:bad){TempFile invalid(input);CHECK(invalid.valid());const auto a=OwnedPath(invalid.path());const auto b=OwnedBytes(input);
+        CHECK(!a->ok&&!b->ok&&a->error.chunkId==b->error.chunkId&&a->error.offset==b->error.offset&&a->error.message==b->error.message);
+        CHECK(!b->city.xund&&b->city.chunkCount==0&&b->city.name.empty());}
+    return true;
+}
+
+bool TestScenarioMetadata()
+{
+    Bytes chunks;
+    AppendChunk(chunks,"MISC",ZeroRunRle(sc2k::sim::kMiscSize));
+    AppendStandardChunks(chunks);
+    Bytes conditions(56,0);
+    conditions[0]=128;
+    conditions[9]=12;
+    AppendChunk(chunks,"SCEN",conditions);
+    AppendChunk(chunks,"TEXT",{128,0,0,0,'T'});
+    AppendChunk(chunks,"TEXT",{129,0,0,0,'A'});
+    AppendChunk(chunks,"TMPL",{0});
+    AppendChunk(chunks,"OTHR",{1});
+    auto valid=chunks;
+    AppendChunk(valid,"PICT",{128,0,0,0,0,2,0,2,18,19,255,20,21,0});
+    auto result=std::make_unique<CityFileResult>(CityFile::LoadBytes(WrapForm(valid)));
+    CHECK(*result && result->scenario.Playable());
+    auto& s=result->scenario;
+    CHECK(s.Months()==12 && s.summary=="T" && s.description=="A");
+    CHECK(s.metadataChunks==5 && result->city.chunkCount-s.metadataChunks==7);
+    CHECK(s.width==2 && s.height==2 && s.picture==Bytes({18,19,20,21}));
+    s.conditions[9]=0;
+    CHECK(!s.Playable());
+    s.conditions[9]=1;
+    s.conditions[5]=1;
+    s.conditions[6]=128;
+    CHECK(!s.Playable());
+    AppendChunk(chunks,"PICT",{128,0,0,0,255,255,255,255});
+    auto broken=CityFile::LoadBytes(WrapForm(chunks));
+    CHECK(broken && broken.scenario.Playable() && broken.scenario.picture.empty());
+    return true;
 }
 
 bool TestMinimalContainerWithoutCnam()
@@ -531,6 +695,77 @@ bool GoldenTiles(const sc2k::sim::CityModel& city)
     return true;
 }
 
+bool GoldenRetainedLayers(const sc2k::sim::CityModel& city)
+{
+    // FNV-1a32 of complete decoded payloads, independently calculated from the
+    // supplied Win95 city (SHA-256 9c4c6e36...fe42da4), not from this loader.
+    const std::uint32_t expected[] = {
+        0xe6e84c96u, 0x427ae127u, 0x3f203338u, 0xcbb1fbb6u, 0xc3a25340u,
+        0x24accf97u, 0x4c078e11u, 0x1b4b0ce5u, 0x2862bac8u, 0x15be1faau,
+        0xc5de2ee0u, 0xb7e6e909u, 0xcf270729u, 0xf0067aadu, 0x70ae79b9u,
+    };
+    static_assert(std::size(expected) == std::size(kRetainedLayers));
+    for (std::size_t index = 0; index < std::size(kRetainedLayers); ++index) {
+        const auto& layer = kRetainedLayers[index];
+        const auto* data = layer.data(city);
+        CHECK(data != nullptr);
+        std::uint32_t checksum = 2166136261u;
+        for (std::size_t i = 0; i < layer.size; ++i)
+            checksum = (checksum ^ data[i]) * 16777619u;
+        if (checksum != expected[index]) {
+            std::fprintf(stderr, "golden retained layer differs: %s\n", layer.id);
+            return false;
+        }
+    }
+    return true;
+}
+
+bool CheckCityRoundTrip(const sc2k::sim::CityModel& city)
+{
+    const auto encoded = CityFile::EncodeCity(city);
+    const TempFile saved(encoded);
+    CHECK(saved.valid());
+    auto loaded = CityFile::Load(saved.path());
+    CHECK(loaded);
+    CHECK(loaded.city.misc == city.misc);
+    CHECK(loaded.city.altm == city.altm);
+    CHECK(loaded.city.xter == city.xter);
+    CHECK(loaded.city.xbld == city.xbld);
+    CHECK(loaded.city.xzon == city.xzon);
+    CHECK(loaded.city.xbit == city.xbit);
+    std::size_t chunks = 6;
+    for (const auto& layer : kRetainedLayers) {
+        const auto* before = layer.data(city);
+        const auto* after = layer.data(loaded.city);
+        CHECK(bool(before) == bool(after));
+        if (before) {
+            ++chunks;
+            CHECK(std::equal(before, before + layer.size, after));
+        }
+    }
+    CHECK(loaded.city.chunkCount == chunks);
+    CHECK(CityFile::EncodeCity(loaded.city) == encoded);
+    return true;
+}
+
+bool TestCityEncoding()
+{
+    auto city = std::make_unique<sc2k::sim::CityModel>();
+    city->altm[0] = 0x1234;
+    city->altm.back() = 0xff80;
+    for (std::size_t i = 0; i < city->xter.size(); ++i)
+        city->xter[i] = static_cast<std::uint8_t>(i);
+    std::fill_n(city->xbld.begin(), 129, 0xab);
+    city->xbit.back() = 0xff;
+    const auto bytes = CityFile::EncodeCity(*city);
+    // No CNAM. MISC starts at 12 with an eight-byte header and a 128-byte repeat.
+    CHECK(bytes.size() > 21 && bytes[20] == 255 && bytes[21] == 0);
+    CHECK(CheckCityRoundTrip(*city));
+    city->xund.emplace();
+    city->xund->back() = 0x7f;
+    return CheckCityRoundTrip(*city);
+}
+
 bool TestGoldenWin95()
 {
 #ifdef SC2K_DEMO_DIR
@@ -552,6 +787,8 @@ bool TestGoldenWin95()
     CHECK(result.city.name == "DEMOCITY");
     CHECK(result.city.altm.size() == 128 * 128);
     CHECK(result.city.xter.size() == 128 * 128);
+    CHECK(GoldenRetainedLayers(result.city));
+    CHECK(CheckCityRoundTrip(result.city));
     return GoldenTiles(result.city);
 #else
     std::printf("SKIP: SC2K_DEMO_DIR is not defined\n");
@@ -591,6 +828,7 @@ bool TestGoldenMacDos()
     }
     CHECK(result.city.chunkCount == 20);
     CHECK(result.city.name.empty());
+    CHECK(CheckCityRoundTrip(result.city));
     return GoldenTiles(result.city);
 }
 
@@ -604,6 +842,10 @@ int RunCityFileTests()
         bool (*run)();
     };
     const TestCase tests[] = {
+        {"scenario metadata", TestScenarioMetadata},
+        {"owned buffer entry", TestOwnedBufferEntry},
+        {"retained layers and presence", TestRetainedLayersAndPresence},
+        {"late layer failure is transactional", TestLateLayerFailureIsTransactional},
         {"minimal container without CNAM", TestMinimalContainerWithoutCnam},
         {"minimal container with CNAM", TestMinimalContainerWithCnam},
         {"optional pad after odd chunk", TestOptionalPadAfterOddChunk},
@@ -624,6 +866,7 @@ int RunCityFileTests()
         {"truncated chunk payload", TestTruncatedChunkPayload},
         {"Format sanitizes chunk ID", TestFormatSanitizesChunkId},
         {"missing file", TestMissingFile},
+        {"SC2 city encoding", TestCityEncoding},
         {"golden Win95 DEMOCITY.SC2", TestGoldenWin95},
         {"golden Mac/DOS DEMOCITY.SC2", TestGoldenMacDos},
     };

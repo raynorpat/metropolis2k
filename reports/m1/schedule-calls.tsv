@@ -1,0 +1,49 @@
+site	phase	raw_target	resolved_target	caller_guard	classification	owner
+0040EBB1	pre	0040166D	0042727E	interval>0 && elapsed_year_short%interval==0 && month==0 && steps%25==0	demo-stub	M1-11
+0040EBD9	0	00401780	004091CB	phase	date-title-publication	M1-02/41
+0040EBE9	0	004015B4	00463C4E	budget_latch!=0; nested callee guards separate	budget-modal-and-RNG	M1-05/30/34
+0040EBF1	0	00402DAB	00463EEC	phase	accounting-history-policy	M1-30/34
+0040EC1B	0	00401FC3	00467A2B	newspaper!=0 && month in {3,7}	newspaper-constructor	M1-05;M2
+0040EC3A	0	00402239	00470B2E	newspaper!=0 && month in {3,7}	modal-wrapper	M1-05/11;M2
+0040EC46	0	0040ECB7	0040ECB7	newspaper!=0 && month in {3,7}	compiler-cleanup-boundary	M1-05;M2
+0040ECC2	1	00402784	00458117	phase	power-rebuild	M1-14/17
+0040ECCC	2	00401145	0045AD35	phase	combined-statistics	M1-09/21/24/27
+0040ECDA	3	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ECEB	4	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ECFC	5	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ED0D	6	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ED1E	7	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ED2F	8	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ED40	9	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ED51	10	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040ED62	11	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EDB9	12	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EDCA	13	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EDDB	14	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EDEC	15	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EDFD	16	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EE0E	17	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EE1F	18	004023A1	00429D26	phase	interleaved-tile-simulation	M1-36/40
+0040EE2C	19	00402DC9	00449DD0	phase	traffic-decay	M1-24/25
+0040EE36	20	00401D11	00454F2E	phase	water-rebuild	M1-18/20
+0040EE40	21	00402216	00458959	phase	census-macro-weather-availability	M1-04/23/30/35/40
+0040EE45	21	00401244	00459429	phase	regional-macro-demand-state	M1-04/30/35/40
+0040EE4A	21	004020C7	0040F3DC	phase	history-summary	M1-04/30/40
+0040EE7F	22	00402D6F	0046F3FD	threshold[index]!=0 && threshold[index] < population	presentation-status-state	M1-05;M2
+0040EE94	22	0040297D	0046B500	threshold[index]!=0 && threshold[index] < population	event-queue-and-UI	M1-04/05/30/35
+0040EEA1	22	004021A3	004771C6	threshold[index]!=0 && threshold[index] < population	newspaper-menu-refresh	M1-05;M2
+0040EEBF	22	00401D1B	0040F806	threshold[index]!=0 && threshold[index] < population && new_index==4	decision-and-map-mutation	M1-08/11/36/38
+0040EED4	22	00401640	004353DD	threshold[index]!=0 && threshold[index] < population && (new_index<4 || new_index==5)	availability-and-menu	M1-08/36
+0040EEDC	22	00402487	0045A5E2	threshold[index]!=0 && threshold[index] < population	availability-mask-rebuild	M1-08/30/36
+0040EEE6	22	004021A3	004771C6	threshold[index]!=0 && threshold[index] < population	newspaper-menu-refresh	M1-05;M2
+0040EEF4	22	00402D6F	0046F3FD	threshold[index]!=0 && threshold[index] < population	presentation-status-state	M1-05;M2
+0040F03B	22	00402522	0040FE6C	scenario_enabled && (goals_met || failed_goals_countdown_decrements_to_zero)	terminal-state-and-UI	M1-11/30/34;M2-scenario
+0040F051	22	00402522	0040FE6C	signed_treasury < -100000	terminal-state-and-UI	M1-11/30/34;M2-scenario
+0040F067	23	00497662	00497662	phase	view-notification	M1-05/41
+0040F06E	23	00401668	0040FE18	phase	auxiliary-UI-refresh	M1-41;M2
+0040F078	23	00401406	0040FE2D	phase	auxiliary-UI-refresh	M1-41;M2
+0040F082	23	004010A0	0040FE42	phase	auxiliary-UI-refresh	M1-41;M2
+0040F092	24	00402F81	00407FB7	phase	control-invalidation	M1-41;M2
+0040F099	24	00402437	0040FE03	phase	auxiliary-UI-refresh	M1-41;M2
+0040F0A3	24	004012DA	0040FE57	phase	auxiliary-UI-refresh	M1-41;M2
+0040F0AB	24	00401F05	004623EE	phase	advisory-and-random-event-selection	M1-05/30/35/40;M2-disaster

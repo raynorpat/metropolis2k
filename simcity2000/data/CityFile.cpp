@@ -213,6 +213,7 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
     }
 
     sim::CityModel city;
+    ScenarioData scenario;
     bool seenMisc = false;
     bool seenAltm = false;
     bool seenXter = false;
@@ -248,6 +249,41 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
         }
 
         const std::uint8_t* payload = bytes.data() + payloadOffset;
+        // SCEN and scenario TEXT are raw, even when the map planes use RLE.
+        if (id=="SCEN") {
+            if (scenario.present || (storedSize!=52 && storedSize!=56) ||
+                ReadBe32(bytes,payloadOffset)!=0x80000000u)
+                return Failure(id,offset,"invalid or duplicate scenario conditions");
+            std::copy_n(payload,52,scenario.conditions.begin());
+            scenario.present=true;
+            ++scenario.metadataChunks;
+        }
+        if (id=="TMPL") ++scenario.metadataChunks;
+        if (id=="PICT") {
+            ++scenario.metadataChunks;
+            // Optional scenario artwork has an eight-byte header and one
+            // trailing byte per scanline. An invalid preview must not block play.
+            if (storedSize>=8 && ReadBe32(bytes,payloadOffset)==0x80000000u) {
+                const unsigned w=payload[4]*256u+payload[5], h=payload[6]*256u+payload[7];
+                if (w && h && w<=256 && h<=256 && storedSize==8+(w+1)*h) {
+                    scenario.width=w;
+                    scenario.height=h;
+                    scenario.picture.resize(w*h);
+                    for (unsigned y=0;y<h;++y)
+                        std::copy_n(payload+8+y*(w+1),w,scenario.picture.data()+y*w);
+                }
+            }
+        }
+        if (id=="TEXT" && storedSize>=4) {
+            const auto type=ReadBe32(bytes,payloadOffset);
+            if (type==0x80000000u || type==0x81000000u) {
+                ++scenario.metadataChunks;
+                auto& dest=type==0x80000000u?scenario.summary:scenario.description;
+                auto end=std::find(payload+4,payload+storedSize,0);
+                dest.assign(reinterpret_cast<const char*>(payload+4),end-(payload+4));
+                std::replace(dest.begin(),dest.end(),'\r','\n');
+            }
+        }
         const ChunkSpec* spec = FindSpec(id);
         if (spec != nullptr) {
             if (spec->raw) {
@@ -259,6 +295,8 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
                                        std::to_string(spec->uncompressedSize));
                 }
                 if (id == "CNAM") {
+                    auto& nameBytes = city.cnam.emplace();
+                    std::copy(payload, payload + sim::kCnamSize, nameBytes.begin());
                     ParseCityName(payload, city.name);
                 } else if (id == "ALTM") {
                     // ALTM is 128x128 big-endian uint16 elevations.
@@ -292,6 +330,34 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
                 } else if (id == "XBIT") {
                     std::copy(decoded.begin(), decoded.end(), city.xbit.begin());
                     seenXbit = true;
+                } else if (id == "XUND") {
+                    std::copy(decoded.begin(), decoded.end(), city.xund.emplace().begin());
+                } else if (id == "XTXT") {
+                    std::copy(decoded.begin(), decoded.end(), city.xtxt.emplace().begin());
+                } else if (id == "XLAB") {
+                    std::copy(decoded.begin(), decoded.end(), city.xlab.emplace().begin());
+                } else if (id == "XMIC") {
+                    std::copy(decoded.begin(), decoded.end(), city.xmic.emplace().begin());
+                } else if (id == "XTHG") {
+                    std::copy(decoded.begin(), decoded.end(), city.xthg.emplace().begin());
+                } else if (id == "XTRF") {
+                    std::copy(decoded.begin(), decoded.end(), city.xtrf.emplace().begin());
+                } else if (id == "XPLT") {
+                    std::copy(decoded.begin(), decoded.end(), city.xplt.emplace().begin());
+                } else if (id == "XVAL") {
+                    std::copy(decoded.begin(), decoded.end(), city.xval.emplace().begin());
+                } else if (id == "XCRM") {
+                    std::copy(decoded.begin(), decoded.end(), city.xcrm.emplace().begin());
+                } else if (id == "XPLC") {
+                    std::copy(decoded.begin(), decoded.end(), city.xplc.emplace().begin());
+                } else if (id == "XFIR") {
+                    std::copy(decoded.begin(), decoded.end(), city.xfir.emplace().begin());
+                } else if (id == "XPOP") {
+                    std::copy(decoded.begin(), decoded.end(), city.xpop.emplace().begin());
+                } else if (id == "XROG") {
+                    std::copy(decoded.begin(), decoded.end(), city.xrog.emplace().begin());
+                } else if (id == "XGRP") {
+                    std::copy(decoded.begin(), decoded.end(), city.xgrp.emplace().begin());
                 }
             }
         }
@@ -342,10 +408,84 @@ CityFileResult Parse(const std::vector<std::uint8_t>& bytes)
     CityFileResult result;
     result.ok = true;
     result.city = std::move(city);
+    result.scenario=std::move(scenario);
     return result;
 }
 
+using Bytes = std::vector<std::uint8_t>;
+
+void SetLength(Bytes& bytes, std::size_t field)
+{
+    // All chunk sizes are bounded by the fixed-size CityModel arrays.
+    const auto size = bytes.size() - field - 4;
+    for (unsigned i = 0; i < 4; ++i)
+        bytes[field+i] = static_cast<std::uint8_t>(size >> (24 - i*8));
+}
+
+void EncodeRle(Bytes& out, const std::uint8_t* data, std::size_t size)
+{
+    for (std::size_t i = 0; i < size;) {
+        const auto start = i++;
+        if (i < size && data[i] == data[start]) {
+            while (i < size && i-start < 128 && data[i] == data[start]) ++i;
+            out.push_back(static_cast<std::uint8_t>(127 + i-start));
+            out.push_back(data[start]);
+        } else {
+            while (i < size && i-start < 127 && (i+1 == size || data[i] != data[i+1])) ++i;
+            out.push_back(static_cast<std::uint8_t>(i-start));
+            out.insert(out.end(), data+start, data+i);
+        }
+    }
+}
 } // namespace
+
+std::vector<std::uint8_t> CityFile::EncodeCity(const sim::CityModel& city)
+{
+    Bytes bytes{'F','O','R','M',0,0,0,0,'S','C','D','H'};
+    const auto beginChunk = [&](std::string_view id) {
+        bytes.insert(bytes.end(), id.begin(), id.end());
+        const auto field = bytes.size();
+        bytes.resize(field+4);
+        return field;
+    };
+    const auto compressed = [&](std::string_view id, const auto& plane) {
+        const auto field = beginChunk(id);
+        EncodeRle(bytes, plane.data(), plane.size());
+        SetLength(bytes, field);
+    };
+    if (city.cnam) {
+        const auto field = beginChunk("CNAM");
+        bytes.insert(bytes.end(), city.cnam->begin(), city.cnam->end());
+        SetLength(bytes, field);
+    }
+    compressed("MISC", city.misc);
+    const auto altitude = beginChunk("ALTM");
+    for (const auto value : city.altm) {
+        bytes.push_back(static_cast<std::uint8_t>(value >> 8));
+        bytes.push_back(static_cast<std::uint8_t>(value));
+    }
+    SetLength(bytes, altitude);
+    compressed("XTER", city.xter);
+    compressed("XBLD", city.xbld);
+    compressed("XZON", city.xzon);
+    if (city.xund) compressed("XUND", *city.xund);
+    if (city.xtxt) compressed("XTXT", *city.xtxt);
+    if (city.xlab) compressed("XLAB", *city.xlab);
+    if (city.xmic) compressed("XMIC", *city.xmic);
+    if (city.xthg) compressed("XTHG", *city.xthg);
+    compressed("XBIT", city.xbit);
+    if (city.xtrf) compressed("XTRF", *city.xtrf);
+    if (city.xplt) compressed("XPLT", *city.xplt);
+    if (city.xval) compressed("XVAL", *city.xval);
+    if (city.xcrm) compressed("XCRM", *city.xcrm);
+    if (city.xplc) compressed("XPLC", *city.xplc);
+    if (city.xfir) compressed("XFIR", *city.xfir);
+    if (city.xpop) compressed("XPOP", *city.xpop);
+    if (city.xrog) compressed("XROG", *city.xrog);
+    if (city.xgrp) compressed("XGRP", *city.xgrp);
+    SetLength(bytes, 4);
+    return bytes;
+}
 
 std::string CityFileError::Format() const
 {
@@ -363,6 +503,18 @@ std::string CityFileError::Format() const
     }
     text << "at 0x" << std::hex << offset << std::dec << ": " << message;
     return text.str();
+}
+
+CityFileResult CityFile::LoadBytes(const std::vector<std::uint8_t>& bytes)
+{
+    try {
+        return Parse(bytes);
+    } catch (const std::exception& error) {
+        return Failure({}, 0,
+                       std::string("unexpected error while loading: ") + error.what());
+    } catch (...) {
+        return Failure({}, 0, "unexpected non-standard error while loading");
+    }
 }
 
 CityFileResult CityFile::Load(const std::filesystem::path& path)

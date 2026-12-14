@@ -5,19 +5,42 @@
 # rather than be set and unset in a parent directory.
 set(CMAKE_MFC_FLAG 1)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-add_compile_definitions(_MBCS)
 
 add_executable(simcity2000 WIN32
     SimcityApp.cpp
     MainFrame.cpp
+    ChildFrame.cpp
     SimcityDoc.cpp
     SimcityView.cpp
+    MapEditor.cpp
+    MapEditor.rc
+    ClockSmoke.cpp
+    DemoLifecycle.cpp
+    Scenario.cpp
+    CityDialogs.cpp
+    HelpRoutes.cpp
+    Reachability.cpp
+    CommandRouting.cpp
+    InformationWindow.cpp
+    ToolPalette.cpp
+    TileQuery.cpp
+    TileQuery.rc
+    NewspaperDialog.cpp
+    NewspaperDialog.rc
+    BudgetDialog.cpp
 )
+target_compile_definitions(simcity2000 PRIVATE SIMCITY2K_WIN32_MFC _MBCS)
+if(SIMCITY2K_DEMO)
+    target_compile_definitions(simcity2000 PRIVATE SIMCITY2K_DEMO)
+else()
+    target_sources(simcity2000 PRIVATE DocumentSave.cpp SaveSmoke.cpp)
+endif()
 target_include_directories(simcity2000 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
 set_target_properties(simcity2000 PROPERTIES VS_GLOBAL_CharacterSet MultiByte)
-target_link_libraries(simcity2000 PRIVATE sc2k_core)
+target_link_libraries(simcity2000 PRIVATE sc2k_runner sc2k_music)
+add_dependencies(simcity2000 simcity2000_simulate)
 
 # Resource generation is separate from the runtime data copy: it needs the
 # caller-supplied simdemo.exe, not just the .DAT/.SC2 files.  Running at
@@ -93,18 +116,39 @@ endif()
 # configure.
 set(_sc2k_runtime_assets
     DEMOCITY.SC2
+    10001.MID 10004.MID 10008.MID 10012.MID 10018.MID
     LARGE.DAT
     SMALLMED.DAT
     SPECIAL.DAT
+    DATA_USA.DAT
+    DATA_USA.IDX
     TEXT_USA.DAT
     TEXT_USA.IDX
     PAL_MSTR.BMP
+    TITLESCR.BMP
+    NEIGHBOR.BMP
+    ABOUT.BMP 128.BMP
+    400.BMP 401.BMP 402.BMP 403.BMP 404.BMP 405.BMP
+    406.BMP 407.BMP 408.BMP 409.BMP 410.BMP 411.BMP
+    VERSION.INF
+    SC2USA.HLP
 )
 
 if(_sc2k_demo_dir)
     # Relative paths are resolved against the repository root (the parent of
     # simcity2000/), matching `-DSC2K_DEMO_DIR=work/win95` from there.
     if(IS_DIRECTORY "${_sc2k_demo_dir}")
+        # Optional IDs requested by the budget and recreation paths.
+        foreach(_id IN ITEMS 10016 10005 10002 10010)
+            if(EXISTS "${_sc2k_demo_dir}/${_id}.MID")
+                list(APPEND _sc2k_runtime_assets "${_id}.MID")
+            endif()
+        endforeach()
+        foreach(_id RANGE 500 529)
+            if(EXISTS "${_sc2k_demo_dir}/${_id}.WAV")
+                list(APPEND _sc2k_runtime_assets "${_id}.WAV")
+            endif()
+        endforeach()
         set(_sc2k_found_assets)
         foreach(_sc2k_asset IN LISTS _sc2k_runtime_assets)
             if(EXISTS "${_sc2k_demo_dir}/${_sc2k_asset}")
